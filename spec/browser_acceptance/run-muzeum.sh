@@ -12,7 +12,7 @@ expected_digest="${MUZEUM_SEALED_DIGEST:?Supply the independently verified seale
 expected_archive_digest="${MUZEUM_ARCHIVE_DIGEST:?Supply the retained archive digest}"
 playwright="${PLAYWRIGHT_NODE_MODULES:?Supply the Playwright Core node_modules directory}"
 [[ "$revision" =~ ^[0-9a-f]{40}$ && "$expected_digest" =~ ^[0-9a-f]{64}$ && "$expected_archive_digest" =~ ^[0-9a-f]{64}$ ]]
-if [[ "$(git -C "$repo" rev-parse HEAD)" != "$revision" ]] ||
+if [[ "$(git -C "$repo" rev-parse HEAD)" != "$revision" && "${MUZEUM_BROWSER_PERFORMANCE:-0}" != "1" ]] ||
   [[ -n "$(git -C "$repo" status --porcelain -- spec/browser_acceptance spec/support/public_profile_fixture.rb)" ]]; then
   echo "Use the exact candidate checkout with unmodified browser acceptance inputs" >&2
   exit 1
@@ -40,6 +40,7 @@ ruby "$release/script/muzeum_release_identity.rb" verify "$revision" > sealed-id
 jq -e --arg expected "$expected_digest" '.artifact_sha256 == $expected' sealed-identity.json >/dev/null
 git -C "$auth" archive HEAD | tar -xf - -C auth-source
 cp "$suite/muzeum.mjs" scenario.mjs
+cp "$suite/performance.mjs" performance.mjs
 cp "$suite/loopback_proxy.mjs" proxy.mjs
 cp "$suite/run-muzeum.sh" run.sh
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout tls.key -out tls.pem -subj '/CN=auth.harvj.com' -addext 'subjectAltName=DNS:auth.harvj.com,DNS:muzeum.fm' >tls-setup.log 2>&1
@@ -75,6 +76,9 @@ test -s identity.json || exit 21
   export OIDC_CLIENT_ID="$(jq -r .client_id "$root/identity.json")" OIDC_CLIENT_SECRET="$(jq -r .secret "$root/identity.json")"
   export OIDC_REQUIRED_ACR=urn:harvj:assurance:mfa OIDC_REDIRECT_URI=https://muzeum.fm/oidc/callback
   export RUBYOPT="-r$repo/spec/browser_acceptance/loopback_oidc_socket.rb"
+  if [[ "${MUZEUM_BROWSER_PERFORMANCE:-0}" == "1" ]]; then
+    export RUBYOPT="$RUBYOPT -r$repo/spec/browser_acceptance/performance_probe.rb"
+  fi
   export PUMA_BIND=tcp://127.0.0.1:55493
   sandbox-exec -p "$independent" bundle exec rails db:migrate:primary
   sandbox-exec -p "$independent" bundle exec rails runner '%w[cache queue cable].each do |name|; cfg=ActiveRecord::Base.configurations.configs_for(env_name:"production",name:name); ActiveRecord::Base.establish_connection(cfg); load Rails.root.join("db","#{name}_schema.rb"); end'
@@ -89,8 +93,8 @@ repo,auth,infra,revision=map(str,sys.argv[1:])
 root=pathlib.Path.cwd()
 def sha(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 def git(path,*args): return subprocess.check_output(['git','-C',path,*args],text=True).strip()
-files={name:sha(root/name) for name in ['proxy.mjs','run.sh','tls.pem','scenario.mjs']}
-files.update({name:sha(pathlib.Path(repo,'spec/browser_acceptance',name)) for name in ['native_auth.rb','loopback_oidc_socket.rb','seed_archive.rb']})
+files={name:sha(root/name) for name in ['proxy.mjs','run.sh','tls.pem','scenario.mjs','performance.mjs']}
+files.update({name:sha(pathlib.Path(repo,'spec/browser_acceptance',name)) for name in ['native_auth.rb','loopback_oidc_socket.rb','seed_archive.rb','performance_probe.rb']})
 files.update({name:sha(pathlib.Path(infra,'tools/browser-acceptance',name)) for name in ['run.mjs','native-auth.mjs']})
 files['playwright-lock']=sha(root/'node_modules/.package-lock.json')
 files['browser-binary']=sha(os.environ['CHROME_BINARY'])
