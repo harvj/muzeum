@@ -9,17 +9,20 @@ module RecordingResolution
     MAX_WIKIMEDIA_CACHE_ROWS = 200
     LIMITS = { musicbrainz: 300, discogs: 150 }.freeze
     WIKIMEDIA = %i[wikidata commons wikipedia].freeze
-    SPACING = { musicbrainz: 1.second, discogs: 3.seconds, wikidata: 1.second, wikipedia: 1.second, commons: 1.second }.freeze
+    SPACING = { musicbrainz: 1.1.seconds, discogs: 3.seconds, wikidata: 1.second, wikipedia: 1.second, commons: 1.second }.freeze
     ORIGINS = { musicbrainz: "https://musicbrainz.org", discogs: "https://api.discogs.com",
       wikidata: "https://www.wikidata.org", wikipedia: "https://en.wikipedia.org", commons: "https://commons.wikimedia.org" }.freeze
 
-    attr_reader :provenance, :current_request
+    attr_reader :provenance, :current_request, :diagnostics
+    attr_writer :phase
 
     def initialize(work, token, fixture: nil, catalog: false)
       @work, @token, @fixture = work, token, fixture
       @catalog = catalog
       @pilot = Pilot.find(work.pilot_id) unless catalog
       @provenance = []
+      @diagnostics = {}
+      @phase = "discovery"
       @http = HTTP.timeout(connect: 5, read: 10, write: 5)
     end
 
@@ -40,18 +43,78 @@ module RecordingResolution
           path.start_with?("/ws/2/recording/") || path.start_with?("/ws/2/release/") && query["inc"].to_s.include?("genres+tags"))
         "catalog-publication-evidence-v1"
       else
-        @catalog ? [ "catalog-v1", @work.id ] : [ "v1", @pilot.id ]
+        @catalog ? (provider == :musicbrainz ? "catalog-public-musicbrainz-v1" : [ "catalog-v1", @work.id ]) : [ "v1", @pilot.id ]
       end
       key = Digest::SHA256.hexdigest([ scope, provider, path, query.sort ].to_json)
-      cached = RequestCache.find_by(request_key: key, expires_at: Time.current..)
-      return remember(provider, path, query, cached.document) if cached
+      cached = cached_response(provider, path, query, key)
+      return cached if cached
 
+      if @catalog && provider == :musicbrainz
+        with_request_lock(key) do
+          cached_response(provider, path, query, key) || fetch_and_cache(provider, path, params, query, headers, key, project)
+        end
+      else
+        fetch_and_cache(provider, path, params, query, headers, key, project)
+      end
+    rescue ProviderError => error
+      increment_diagnostic(error.deferred ? "deferred" : "errors")
+      increment_diagnostic("http_#{error.http_status}") if error.http_status
+      raise
+    rescue HTTP::Error, JSON::ParserError, URI::InvalidURIError
+      increment_diagnostic("errors")
+      raise ProviderError, "#{provider} response unavailable"
+    rescue KeyError, TypeError, NoMethodError, ArgumentError
+      increment_diagnostic("errors")
+      raise ProviderError, "#{provider} response contract mismatch"
+    end
+
+    def self.assert_lease!(work, token, state: "leased")
+      return if work.state == state && work.lease_token == token && work.lease_until.future?
+
+      raise ActiveRecord::StaleObjectError.new(work, "resolve")
+    end
+
+    private
+
+    def increment_diagnostic(key, amount = 1)
+      phase = (@diagnostics[@phase] ||= {})
+      phase[key] = phase.fetch(key, 0) + amount
+    end
+
+    def cached_response(provider, path, query, key)
+      cached = RequestCache.find_by(request_key: key, expires_at: Time.current..)
+      return unless cached
+
+      increment_diagnostic("reused")
+      remember(provider, path, query, cached.document)
+    end
+
+    # The advisory lock is held by a checked-out connection, outside any SQL
+    # transaction, and never blocks another investigation's worker.
+    def with_request_lock(key)
+      id = [ key.first(16) ].pack("H*").unpack1("q>")
+      RequestCache.with_connection do |connection|
+        unless connection.select_value(RequestCache.sanitize_sql_array([ "SELECT pg_try_advisory_lock(?)", id ]))
+          raise ProviderError.new("MusicBrainz request already in progress", deferred: true,
+            retry_at: (1.25 + rand * 0.75).seconds.from_now)
+        end
+
+        begin
+          yield
+        ensure
+          connection.select_value(RequestCache.sanitize_sql_array([ "SELECT pg_advisory_unlock(?)", id ]))
+        end
+      end
+    end
+
+    def fetch_and_cache(provider, path, params, query, headers, key, project)
       reserve!(provider)
+      increment_diagnostic("made")
       status, response_headers, body = fetch(provider, path, live? ? query : params, headers)
       document = interpret(provider, status, response_headers, body, project)
       document["retrieved_at"] = Time.current.iso8601(6)
       document["cache_family"] = "wikimedia" if WIKIMEDIA.include?(provider)
-      retain = WIKIMEDIA.include?(provider) ? 7.days : (provider == :discogs ? 30.minutes : 1.day)
+      retain = WIKIMEDIA.include?(provider) ? 7.days : (provider == :discogs ? 30.minutes : (status == 404 ? 15.minutes : 1.day))
       @work.with_lock do
         self.class.assert_lease!(@work, @token, state: @catalog ? "refreshing" : "leased")
         RequestCache.where(expires_at: ...Time.current).delete_all
@@ -65,19 +128,7 @@ module RecordingResolution
         RequestCache.where(request_key: family.order(expires_at: :desc, request_key: :desc).offset(capacity).select(:request_key)).delete_all
       end
       remember(provider, path, query, document)
-    rescue HTTP::Error, JSON::ParserError, URI::InvalidURIError
-      raise ProviderError, "#{provider} response unavailable"
-    rescue KeyError, TypeError, NoMethodError, ArgumentError
-      raise ProviderError, "#{provider} response contract mismatch"
     end
-
-    def self.assert_lease!(work, token, state: "leased")
-      return if work.state == state && work.lease_token == token && work.lease_until.future?
-
-      raise ActiveRecord::StaleObjectError.new(work, "resolve")
-    end
-
-    private
 
     def canonical_query(params)
       params.each_with_object({}) do |(key, value), query|
@@ -122,6 +173,7 @@ module RecordingResolution
       raise unless @work.kind == Investigation::KIND && error.deferred &&
         delay&.positive? && delay <= SPACING.fetch(provider) && Time.current + delay < @work.lease_until
 
+      increment_diagnostic("wait_ms", (delay * 1000).round)
       sleep(delay)
       reserve_catalog_slot!(provider)
     end

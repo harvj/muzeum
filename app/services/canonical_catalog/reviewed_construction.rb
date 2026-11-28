@@ -26,8 +26,9 @@ module CanonicalCatalog
         next [] if existing.many?
 
         compilation = compilations.include?(group)
-        Construction.selectable_bases(evidence, compilation:).filter_map do |base|
-          construction = Construction.new(evidence, base:, recording_mbid: source_ids, compilation:)
+        verified_bases = Construction.selectable_bases(evidence, compilation:)
+        verified_bases.filter_map do |base|
+          construction = Construction.new(evidence, base:, recording_mbid: source_ids, compilation:, verified_bases:)
           if (base.slots + construction.additional_slots).any? { |slot| source_ids.include?(slot.dig(:recording, "id")) }
             Proposal.new(construction, existing.first)
           end
@@ -37,9 +38,9 @@ module CanonicalCatalog
       end
     end
 
-    def self.resolution_choices(assessment, recording_mbid, recording, source_ids: [ recording_mbid ])
+    def self.resolution_choices(assessment, recording_mbid, recording, source_ids: [ recording_mbid ], contexts: nil)
       admitted = recording.admitted_releases.where.not(catalog_verified_at: nil) if recording
-      choices = self.for(assessment, recording_mbid, source_ids:)
+      choices = contexts ? contexts.dup : self.for(assessment, recording_mbid, source_ids:)
       if admitted&.exists?
         choices.select! { |proposal| proposal.existing && admitted.exists?(id: proposal.existing.id) }
       end

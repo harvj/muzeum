@@ -67,3 +67,23 @@ midwest_recording = midwest_album.fetch("media").first.fetch("tracks").fetch(6).
   RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
     digest: Digest::SHA256.hexdigest(evidence.to_json), actor: "fixture", evidence:)
 end
+
+if ENV["MUZEUM_BROWSER_PERFORMANCE"] == "1"
+  hot = RecordingResolution::Investigation.new(owner, Scrobble.find(293212)).group(RecordingResolution::Ledger.attach!(Scrobble.find(293212)))
+  { 294698 => "Reported album", 294699 => "Pending evidence" }.each do |id, album|
+    play = Scrobble.create!(id:, user: owner, lastfm_account: owner.source_account, played_at: Time.utc(2026, 11, 25),
+      payload: { "artist_name" => "Chappell Roan", "track_name" => "HOT TO GO!", "album_name" => album })
+    surface = RecordingResolution::Ledger.attach!(play)
+    claims = play.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims:)
+    if id == 294698
+      final = RecordingResolution::Assessment.find_by!(group_id: hot.id)
+      payload = final.evidence.merge("source_claims" => claims)
+      RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+        digest: Digest::SHA256.hexdigest(payload.to_json), actor: "fixture", evidence: payload)
+    else
+      CatalogImport.create!(kind: "recording_investigation", entity_id: group.id, due_at: Time.current,
+        state: "incomplete", failure: "Original release verification is incomplete.")
+    end
+  end
+end

@@ -46,8 +46,7 @@ module CanonicalCatalog
       end.sort_by { |edition| edition.data.fetch("id") }
     end
 
-    def self.selectable_bases(editions, compilation: false)
-      originals = self.originals(editions, compilation:)
+    def self.selectable_bases(editions, compilation: false, originals: self.originals(editions, compilation:))
       return originals unless originals.many?
 
       originals | editions.select do |edition|
@@ -59,11 +58,11 @@ module CanonicalCatalog
       edition.slots.map { |slot| slot.dig(:recording, "id") }
     end
 
-    def initialize(editions, base: nil, recording_mbid: nil, compilation: false)
+    def initialize(editions, base: nil, recording_mbid: nil, compilation: false, verified_bases: nil)
       editions = editions.select { |edition| Edition.collection_context?(edition.data, compilation:) }
-      originals = self.class.originals(editions, compilation:)
+      originals = verified_bases || self.class.originals(editions, compilation:)
       raise Store::Unverified, "The original tracklist remains unverified" if originals.empty?
-      if base ? !self.class.selectable_bases(editions, compilation:).include?(base) : originals.many?
+      if base ? !(verified_bases || self.class.selectable_bases(editions, compilation:, originals:)).include?(base) : originals.many?
         raise Store::Unverified, "Original tracklists disagree on order or membership"
       end
 

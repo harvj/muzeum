@@ -72,7 +72,8 @@ module CanonicalCatalog
     end
 
     def retry_due_at(error, attempts)
-      return error.retry_at if error.deferred
+      return error.retry_at + rand.seconds if error.deferred
+      return [ error.retry_at, (2**attempts).seconds.from_now ].compact.max + (rand * 3).seconds if error.http_status.in?([ 429, 503 ])
 
       [ error.retry_at, (2**attempts).seconds.from_now ].compact.max
     end
@@ -255,7 +256,7 @@ module CanonicalCatalog
     def complete_assessment(evidence)
       incomplete = evidence.fetch("recording_publications", {}).values.select { |history| publication_incomplete?(history) }
       message = if incomplete.any?
-        errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values + [ history["error"] ].compact }
+        errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values + [ history["error"], history["optional_error"] ].compact }
         status = errors.filter_map { |error| error["http_status"] }.uniq
         detail = errors.filter_map { |error| error["reason"] }.uniq
         [ "Original release verification is incomplete.", *detail.map { |reason| "#{reason}." },
@@ -297,11 +298,20 @@ module CanonicalCatalog
       evidence["reassessment"]["pending_publication_retries"] = ids
       result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids,
         retained: Array(evidence["construction_editions"]))
-      evidence.merge!(result.merge("recording_publications" => histories.merge(result.fetch("recording_publications"))))
+      evidence.merge!(result.merge("recording_publications" => merge_publications(histories, result.fetch("recording_publications"))))
+    end
+
+    def merge_publications(previous, fresh)
+      previous.merge(fresh) do |_, retained, updated|
+        next updated unless publication_incomplete?(updated)
+
+        retained.merge(updated).merge("original_groups" => Array(retained["original_groups"]) | Array(updated["original_groups"]),
+          "edition_coverage" => retained.fetch("edition_coverage", {}).merge(updated.fetch("edition_coverage", {})))
+      end
     end
 
     def publication_incomplete?(history)
-      history["pending"] || history["appearance_browse_incomplete"] || Array(history["pending_groups"]).any?
+      history["pending"] || history["appearance_browse_incomplete"] || history["optional_error"] || Array(history["pending_groups"]).any?
     end
 
     def investigate_publication(surface, evidence)
@@ -358,6 +368,9 @@ module CanonicalCatalog
     end
 
     def write_assessment(evidence)
+      if @session.respond_to?(:diagnostics)
+        evidence["research_diagnostics"] = @session.diagnostics
+      end
       local_contexts = Array(@local_candidates).index_by { |candidate| candidate["id"] }
       provider_candidates = Array(evidence["candidates"]).map do |candidate|
         verified = evidence.dig("recording_publications", candidate["id"], "verified_recording") || {}

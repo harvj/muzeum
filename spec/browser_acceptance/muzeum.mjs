@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { measure } from './performance.mjs';
 
 const shared = process.env.INFRA_BROWSER_TOOLS;
 const { runCandidate } = await import(pathToFileURL(shared + '/run.mjs'));
@@ -28,7 +29,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
@@ -66,7 +67,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await summaryLink.click();
         await page.waitForURL(origin + '/archive/summary');
         await page.getByRole('heading', { name: 'Archive summary', exact: true }).waitFor();
-        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), '99');
+        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '101' : '99');
         await trigger.getByText(identity.username, { exact: true }).waitFor();
         const geometry = await page.evaluate(() => {
           const wordmark = document.querySelector('.harvj-wordmark').getBoundingClientRect();
@@ -172,6 +173,10 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.locator('summary').filter({ hasText: 'GB · 1991-08-27' }).filter({ hasText: '(preferred)' }).waitFor();
       await page.locator('summary').filter({ hasText: 'US · 1991-09-24' }).waitFor();
     });
+    if (env.MUZEUM_BROWSER_PERFORMANCE === '1') {
+      await step('performance-samples', () => measure({ page, origin, viewports, screenshot, trigger, logout }));
+      return;
+    }
     async function verifyTracklist(list, title, position, count) {
       await list.locator('li').first().waitFor();
       assert.deepEqual(await list.locator('li > span:first-child').allTextContents(),
@@ -249,7 +254,27 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           await action.scrollIntoViewIfNeeded();
           await screenshot(name + '-release-backed-' + title.toLowerCase(), [trigger]);
         }
-        await action.click();
+        if (title === 'Crash') {
+          let send;
+          const gate = new Promise(resolve => { send = resolve; });
+          await page.route(origin + path + '/decide', async route => {
+            await gate;
+            await route.continue();
+          }, { times: 1 });
+          await action.focus();
+          await page.keyboard.press('Enter');
+          try {
+            const pending = page.locator('#recording-resolution-confirmation .resolution-primary:disabled');
+            await pending.waitFor();
+            assert.match(await pending.innerText(), /Saving…/);
+            assert.equal(await page.getByText('Recording decision saved.', { exact: true }).count(), 0);
+            await screenshot('resolve-pending', [trigger]);
+          } finally {
+            send();
+          }
+        } else {
+          await action.click();
+        }
         await page.getByText('Recording decision saved.', { exact: true }).waitFor();
         await page.goto(origin + path + '?section=observations');
         const table = page.getByRole('table', { name: 'Matching observations' });

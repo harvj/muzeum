@@ -4,7 +4,7 @@
   release = choices.first.construction.base.data
   [release.dig("release-group", "primary-type") == "Album" ? 0 : 1, release.fetch("date"), release.fetch("id")]
 end %>
-<% plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count) %>
+<% plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity: resolution_recording_identity(@assessment, mbid), contexts:) %>
 <% catalog_recording = plan.recording || catalog_rows[1][1].first %>
 <% comparison = CanonicalCatalog::ReleaseComparison.new(plan.proposals) %>
 <% proposals = comparison.representatives %>
@@ -68,7 +68,8 @@ end %>
   <%= link_to "Review evidence", resolution_surface_path(@observation, **navigation.merge(section: "evidence")) %>
 <% end %>
 <% if confirmable %>
-  <%= form_with url: decide_resolution_surface_path(@observation), class: "resolution-confirmation", id: "recording-resolution-confirmation" do |form| %>
+  <%= form_with url: decide_resolution_surface_path(@observation), class: "resolution-confirmation", id: "recording-resolution-confirmation",
+    data: { controller: "resolve-submission", action: "turbo:submit-start->resolve-submission#start turbo:submit-end->resolve-submission#finish turbo:before-cache@document->resolve-submission#finish" } do |form| %>
     <%= form.hidden_field :recording_mbid, value: mbid %>
     <%= form.hidden_field :assessment_id, value: @assessment.id %>
     <%= hidden_field_tag :latest_release_review, "1" if @release_review&.policy || (proposals.any? && params[:assessment].blank?) %>
@@ -155,8 +156,8 @@ end %>
     </p>
     <div class="resolution-actions">
       <%= form.button class: "resolution-primary", disabled: @release_review&.policy && !has_membership,
-        data: (@release_review&.policy && !has_membership ? { pending_release_review_target: "confirm",
-          required_recording_ids: (plan.identity.source_ids || [mbid]).join(",") } : {}) do %>
+        data: { turbo_submits_with: "Saving…", **(@release_review&.policy && !has_membership ? { pending_release_review_target: "confirm",
+          required_recording_ids: (plan.identity.source_ids || [mbid]).join(",") } : {}) } do %>
         <span class="resolution-confirmation-mark" aria-hidden="true">✓</span>
         <%= if @release_review&.policy && @affected_count.positive?
           "Resolve all #{@affected_count} observations"
@@ -170,6 +171,7 @@ end %>
           "Resolve all #{@affected_count}"
         end %>
       <% end %>
+      <span class="visually-hidden" role="status" data-resolve-submission-target="status"></span>
       <%= link_to "Review evidence", resolution_surface_path(@observation, **navigation.merge(section: "evidence")) %>
       <%= form.button "Defer", name: "feedback", value: "deferred", formnovalidate: true, formaction: defer_resolution_surface_path(@observation) %>
     </div>

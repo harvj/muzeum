@@ -149,6 +149,31 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     expect(Clients::Musicbrainz.new.recording_releases(provider, id, limit: 25).pluck("id")).to eq([ first, second, third ].pluck("id"))
   end
 
+  it "retains a verified original on an optional 503 and reuses it when the investigation resumes" do
+    id = NarrowStairsFixture::RECORDING
+    original = narrow_stairs_editions.find { |edition| edition["id"] == NarrowStairsFixture::ORIGINAL }
+    later = narrow_stairs_editions.find { |edition| edition["id"] == NarrowStairsFixture::LATER }
+    group = NarrowStairsFixture::GROUP
+    rows = [ original, later ]
+    allow(client).to receive(:verify_recording).with(provider, id, catalog: true).and_return("data" => { "id" => id })
+    allow(client).to receive(:recording_releases).with(provider, id, limit: 25).and_return(rows)
+    allow(client).to receive(:collection_editions).with(provider, group, limit: 25).and_return(rows)
+    allow(client).to receive(:edition).with(provider, later.fetch("id"), catalog: true)
+      .and_raise(RecordingResolution::ProviderError.new("MusicBrainz unavailable", http_status: 503, retry_at: 30.seconds.from_now))
+
+    first = described_class.new(client, provider).call([ id ], retained: [ original ])
+    history = first.fetch("recording_publications").fetch(id)
+    expect(history["original_groups"]).to eq([ group ])
+    expect(history["optional_error"]).to include("http_status" => 503)
+    expect(first["construction_editions"]).to eq([ original ])
+
+    allow(client).to receive(:edition).with(provider, later.fetch("id"), catalog: true).and_return(later)
+    recovered = described_class.new(client, provider).call([ id ], retained: first.fetch("construction_editions"))
+    expect(recovered.dig("recording_publications", id)).not_to have_key("optional_error")
+    expect(recovered["construction_editions"]).to contain_exactly(original, later)
+    expect(client).not_to have_received(:edition).with(provider, original.fetch("id"), catalog: true)
+  end
+
   it "lets an HTTP 503 reach the existing worker retry instead of fabricating an original" do
     id = NarrowStairsFixture::RECORDING
     allow(client).to receive(:verify_recording).with(provider, id, catalog: true).and_return("data" => { "id" => id })
