@@ -36,3 +36,11 @@ The exact candidate passed all eleven disposable native-Auth steps on retry. The
 - Heartland heading [desktop light](desktop-heartland-heading-light.png), [desktop dark](desktop-heartland-heading-dark.png), [mobile light](mobile-heartland-heading-light.png), [mobile dark](mobile-heartland-heading-dark.png)
 - [Heartland confirmation preview](desktop-release-backed-heartland.png) and [Crash confirmation preview](desktop-release-backed-crash.png)
 - [Shared Chromium report](shared-chromium.json)
+
+## Production review
+
+The [guarded deployment](https://github.com/harvj/muzeum/deployments) completed as deployment `8132144967` from exact source `739846f8217f16000c85d58ed87fdd7c5a819966`. The public footer displays v0.8.7-rc.3. Web, Solid Queue, Auth discovery, and anonymous private-route denial passed. Neighbor process identities and catalog, preference, observation, and decision fingerprints matched before and after activation. No migrations were pending. Read-only counts confirmed 19 assigned Crash observations, four unassigned Heartland observations, and zero canonical Live Instinct releases. The rc.2 rollback seal verified.
+
+- [Production artifact identity](production-artifact.json)
+- [Live Heartland review](https://muzeum.fm/resolution/293210)
+- [Protected merge](https://github.com/harvj/muzeum/pull/52)
