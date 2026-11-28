@@ -29,11 +29,13 @@ class ReleaseConfigurationSelection
     selected = @configurations.slice(*release_ids).transform_values(&:release_configuration).compact
     fallback = ReleaseTrackListeningDecision.included_memberships(@listener, release_ids)
       .where.not(release_id: selected.keys).distinct.pluck(:release_id, :recording_id)
+    additions = ReleaseTrackListeningDecision.included_memberships(@listener, selected.keys)
+      .additional_appearances.distinct.pluck(:release_id, :recording_id)
     recordings = ReleaseConfiguration.recordings_by_source(selected.values.flat_map { |snapshot| snapshot.tracks.pluck("source_recording_mbid") }.uniq)
     selected.each do |release_id, snapshot|
       ids = snapshot.tracks.filter_map { |track| recordings[track.fetch("source_recording_mbid")]&.id }.uniq
       ids.each { |recording_id| fallback << [ release_id, recording_id ] }
     end
-    fallback
+    fallback | additions
   end
 end

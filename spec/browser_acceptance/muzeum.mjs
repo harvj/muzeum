@@ -28,7 +28,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : ['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide'].includes(url.pathname);
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide'].includes(url.pathname) || /^\/releases\/\d+\/(admit_edition_track|track_listening)$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
@@ -227,6 +227,31 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await choices.scrollIntoViewIfNeeded();
       await screenshot('mobile-ambiguous-recordings', [trigger]);
       await page.goto(origin + '/archive');
+    });
+    await step('additional-recording-admission-and-preference', async () => {
+      await page.goto(origin + '/releases?q=Songs%3A+Ohia');
+      await page.getByRole('link', { name: 'Songs: Ohia', exact: true }).first().click();
+      await page.locator('summary').filter({ hasText: 'Alternative edition evidence' }).click();
+      await page.getByRole('link', { name: 'Greenbrier', exact: true }).click();
+      await page.getByRole('button', { name: 'Admit additional recording' }).click();
+      const checkbox = page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals' });
+      await checkbox.waitFor();
+      assert.equal(await checkbox.isChecked(), false);
+      await checkbox.focus();
+      await page.keyboard.press('Space');
+      await page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals', checked: true }).waitFor();
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.reload();
+        await page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals', checked: true }).waitFor();
+        const section = page.getByRole('region', { name: 'Additional recordings' });
+        await section.getByRole('link', { name: 'Greenbrier', exact: true }).waitFor();
+        await section.scrollIntoViewIfNeeded();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await screenshot(name + '-greenbrier-membership', [trigger]);
+      }
+      await checkbox.click();
+      await page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals', checked: false }).waitFor();
     });
     await step('logout-and-private-boundary', async () => {
       const disclosure = page.locator('.harvj-session');

@@ -1034,10 +1034,10 @@ h3.resolution-release-title { margin: 0; }
 .investigation-badge[data-state] { color: var(--status-ink); background: var(--status-fill); }
 .investigation-queue-details { font-size: .85rem; }
 .investigation-queue-details p { margin-block: .25rem; }
-.additional-track-table { min-width: 41rem; table-layout: auto; }
+.additional-track-table { table-layout: auto; }
 .additional-track-table tbody td.additional-track-check { vertical-align: middle; }
-.additional-track-table .additional-track-sources { display: inline-block; margin: 0 .3rem; font-size: .8rem; }
-.additional-track-table :is(th, td), .additional-track-table .table-number { white-space: nowrap; }
+.additional-track-table .additional-track-sources { margin: 0; font-size: .8rem; font-weight: normal; }
+.additional-track-table :is(.table-number, .track-play-count) { white-space: nowrap; }
 
 .pending-release-choice {
   display: flex;

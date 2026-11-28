@@ -1060,14 +1060,14 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     click_button "Resolve all 3"
     expect(page).to have_text("Recording decision saved.")
     within(".review-catalog-context") { click_link "Guilt Show" }
-    expect(page).to have_css("details.additional-edition-tracks:not([open])", text: "Additional edition tracks")
-    within(".additional-edition-tracks") { expect(page).to have_no_link("Like a Man Possessed") }
-    find("summary", text: "Additional edition tracks").send_keys(:enter)
+    expect(page).to have_css("section.additional-edition-tracks", text: /Additional recordings/i)
     within(".additional-track-table tbody tr") do
       expect(page).to have_link("Like a Man Possessed")
       edition = guilt_show_editions.second.fetch("id")
+      find("summary", text: "edition evidence").click
       expect(page).to have_css("a[href='https://musicbrainz.org/release/#{edition}']", exact_text: edition.first(8))
       expect(page).to have_text("Guilt Show")
+      find("summary", text: "edition evidence").click
       expect(page).to have_text("4:08")
       expect(page).to have_css("td:last-child", exact_text: "3")
     end
@@ -1085,12 +1085,12 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
           const rect = row.getBoundingClientRect()
           const checkbox = row.cells[0].querySelector("input[type=checkbox]").getBoundingClientRect()
           return [Math.abs((checkbox.top + checkbox.height / 2) - (rect.top + rect.height / 2)), baseHeight, rect.height,
-            Array.from(row.cells).map(cell => getComputedStyle(cell).whiteSpace)]
+            row.cells.length]
         })()
       JS
       expect(geometry[0]).to be < 1
-      expect((geometry[1] - geometry[2]).abs).to be < 2
-      expect(geometry[3]).to eq(Array.new(6, "nowrap"))
+      expect(geometry[2]).to be >= geometry[1]
+      expect(geometry[3]).to eq(4)
     end
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1280, height: 800, deviceScaleFactor: 1, mobile: false)
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
@@ -1121,10 +1121,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       (() => {
         const row = document.querySelector(".additional-track-table tbody tr")
         const scroller = row.closest(".table-scroll")
-        scroller.scrollLeft = scroller.scrollWidth
-        const visible = scroller.scrollLeft > 0 && row.lastElementChild.textContent.trim() === "3"
-        scroller.scrollLeft = 0
-        return visible && document.documentElement.scrollWidth <= innerWidth
+        return row.lastElementChild.textContent.trim() === "3" &&
+          scroller.scrollWidth <= scroller.clientWidth && document.documentElement.scrollWidth <= innerWidth
       })()
     JS
     capture_resolution("guilt-show-track-preferences", full: true)

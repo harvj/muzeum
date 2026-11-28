@@ -45,67 +45,61 @@
 </section>
 
 <% groups_by_mbid = @additional_edition_evidence.to_h { |track| track.values_at("recording_mbid", "comparison_group") } %>
-<% admitted = @additional_appearances.group_by(&:recording_id) %>
+<% admitted = @additional_appearances.group_by(&:recording_id).except(*@displayed_track_ids) %>
 <% evidence = @additional_edition_evidence.group_by { |track| track.fetch("comparison_group") } %>
 <% if admitted.any? %>
-  <section class="card library-card music-sheet">
-    <details class="additional-edition-tracks"<%= " open" if params[:edition_tracks] == "1" %>>
-      <summary><strong>Additional edition tracks</strong> <span class="muted"><%= pluralize(admitted.size, "track") %></span></summary>
-      <% if @archive_available && !@public_profile && !@preferred_configuration %><p class="muted">These recordings have been admitted to the release. Check a recording to count it in your listening totals.</p><% end %>
-      <%= dense_table("Additional edition tracks", classes: "release-tracks additional-track-table") do %>
-        <thead><tr>
-          <th scope="col" class="track-number"><span class="visually-hidden">Include</span></th>
-          <th scope="col">Recording</th><th scope="col">Source edition</th><th scope="col">MBID</th>
-          <th scope="col" class="table-number">Length</th><th scope="col" class="table-number">Resolved plays</th>
-        </tr></thead>
-        <tbody>
-          <% admitted.each do |recording_id, slots| %>
-            <% entries = slots.flat_map { |slot| evidence.fetch(groups_by_mbid[slot.evidence_recording_mbid], []) }.uniq %>
-            <% admitted_sources = slots.map do |slot|
-              entries.find { |entry| entry["edition_mbid"] == slot.edition_mbid } ||
-                { "edition_mbid" => slot.edition_mbid, "edition_appearance_date" => slot.appearance_date }
-            end %>
-            <% sources = (admitted_sources + entries).uniq { |row| row.fetch("edition_mbid") } %>
-            <% primary, *others = sources %>
-            <% title = slots.first.title %>
-            <% version = entries.filter_map { |entry| entry["version"].presence }.first %>
-            <% recording = slots.first.recording %>
-            <% duration = slots.first&.duration_ms || primary.dig("source_track", "duration_ms") || recording&.duration_ms || primary.dig("source_track", "recording", "length") %>
-            <tr id="<%= "edition-track-#{slots.first.recording_id}" if slots.any? %>">
-              <td class="track-number additional-track-check">
-                <% if @archive_available && !@public_profile && !@preferred_configuration %>
-                  <% checked = slots.any? && @counted_tracks.include?(slots.first.recording_id) %>
-                  <%= form_with url: track_listening_release_path(@entry), method: :patch, class: "edition-track-choice",
-                    data: { controller: "edition-track" } do %>
-                    <%= hidden_field_tag :recording_id, slots.first.recording_id, id: nil %>
-                    <%= hidden_field_tag :decision, "exclude", id: nil %>
-                    <%= check_box_tag :decision, "include", checked, id: "edition-track-choice-#{recording_id}",
-                      aria: { label: "Count #{title} in release listening totals" }, data: { action: "change->edition-track#save" } %>
-                    <noscript><%= submit_tag "Save", name: nil %></noscript>
-                  <% end %>
+  <section class="card library-card music-sheet additional-edition-tracks" aria-labelledby="additional-recordings">
+    <h2 class="section-heading" id="additional-recordings">Additional recordings</h2>
+    <p class="muted">Provisional release membership<%= " · Checked recordings count in your release listening statistics." if @archive_available && !@public_profile %></p>
+    <%= dense_table("Additional recordings", classes: "release-tracks additional-track-table") do %>
+      <thead><tr>
+        <th scope="col" class="track-number"><span class="visually-hidden">Include in statistics</span></th>
+        <th scope="col">Recording</th><th scope="col" class="table-number">Length</th><th scope="col" class="track-play-count">Resolved plays</th>
+      </tr></thead>
+      <tbody>
+        <% admitted.each do |recording_id, slots| %>
+          <% slot = slots.first %>
+          <% sources = slots.map { |item| { "edition_mbid" => item.edition_mbid, "edition_appearance_date" => item.appearance_date } } %>
+          <% sources += slots.flat_map { |item| evidence.fetch(groups_by_mbid[item.evidence_recording_mbid], []) } %>
+          <% sources = sources.reverse.uniq { |source| source.fetch("edition_mbid") } %>
+          <% title = slot.title %>
+          <% recording = slot.recording %>
+          <tr id="edition-track-<%= recording_id %>">
+            <td class="track-number additional-track-check">
+              <% if @archive_available && !@public_profile %>
+                <%= form_with url: track_listening_release_path(@entry), method: :patch, class: "edition-track-choice",
+                  data: { controller: "edition-track" } do %>
+                  <%= hidden_field_tag :recording_id, recording_id, id: nil %>
+                  <%= hidden_field_tag :decision, "exclude", id: nil %>
+                  <%= check_box_tag :decision, "include", @counted_tracks.include?(recording_id), id: "edition-track-choice-#{recording_id}",
+                    aria: { label: "Count #{title} in release listening totals" }, data: { action: "change->edition-track#save" } %>
+                  <noscript><%= submit_tag "Save", name: nil %></noscript>
                 <% end %>
-              </td>
-              <th scope="row"><%= recording ? catalog_link(recording, title:) : title %>
-                <% if version %><small class="muted"> · <%= version %></small><% end %>
-              </th>
-              <td><%= [primary["edition_name"].presence || "Edition title unavailable", primary["edition_country"], primary["edition_appearance_date"]].compact.join(" · ") %></td>
-              <td>
-                <%= render "edition_source_link", source: primary %>
-                <% if others.any? %>
-                  <details class="additional-track-sources"><summary><%= pluralize(others.size, "other source") %></summary>
-                    <% others.each do |edition| %>
-                      <div><%= edition["edition_name"] %> · <%= edition["edition_appearance_date"] %> · <%= render "edition_source_link", source: edition %></div>
-                    <% end %>
-                  </details>
+              <% end %>
+            </td>
+            <th scope="row">
+              <%= catalog_link(recording, title:) %>
+              <details class="additional-track-sources">
+                <summary><%= [sources.first["edition_appearance_date"], "edition evidence"].compact.join(" ") %></summary>
+                <% sources.each do |source| %>
+                  <div><%= [source["edition_name"], source["edition_appearance_date"]].compact.join(" · ") %>
+                    · <%= render "edition_source_link", source: %></div>
                 <% end %>
-              </td>
-              <td class="table-number"><%= recording_duration(duration) %></td>
-              <td class="table-number"><%= @archive_available ? number_with_delimiter(@track_counts.fetch(recording_id, 0)) : "Unavailable" %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      <% end %>
-    </details>
+                <% Array(@original_release_targets&.fetch(recording_id, nil)).each do |target| %>
+                  <div><%= catalog_link(target) %>
+                    <%= button_to "Reclassify under #{target.title}", reclassify_edition_track_release_path(@entry),
+                      params: { recording_id:, original_release_id: target.id },
+                      form: { data: { turbo_confirm: "Remove provisional membership here? #{title} remains part of #{target.title} and its listening history is preserved." } } %>
+                  </div>
+                <% end %>
+              </details>
+            </th>
+            <td class="table-number"><%= recording_duration(slot.duration_ms || recording.duration_ms) %></td>
+            <td class="track-play-count"><%= @archive_available ? number_with_delimiter(@track_counts.fetch(recording_id, 0)) : "Unavailable" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    <% end %>
   </section>
 <% end %>
 
@@ -125,7 +119,7 @@
                   <li>
                     <%= [source["edition_name"], source["edition_country"], source["edition_appearance_date"]].compact.join(" · ") %>
                     · <%= render "edition_source_link", source: %> · Medium <%= source["medium"] %> · Track <%= source["position"] %>
-                    <% if !@public_profile && @archive_available && source["source_track"].present? %>
+                    <% if @may_import && @archive_available && source["source_track"].present? %>
                       <%= button_to "Admit additional recording", admit_edition_track_release_path(@entry),
                         params: { source_recording_mbid: source.fetch("recording_mbid"), edition_mbid: source.fetch("edition_mbid"),
                           release_revision_id: @edition_evidence_revision_id } %>

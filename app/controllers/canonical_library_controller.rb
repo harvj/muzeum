@@ -81,14 +81,17 @@ class CanonicalLibraryController < ApplicationController
         @legacy_slots = legacy_slots.includes(recording: { recording_artists: :artist }).limit(101).to_a
         @next_legacy_track = @legacy_slots.pop && @legacy_slots.last.id if @legacy_slots.size > 100
       end
+      if @may_import
+        @original_release_targets = original_release_targets(@entry, @additional_appearances.map(&:recording_id).uniq)
+      end
       @counted_tracks = ReleaseTrackListeningDecision.included_memberships(listening_user, [ @entry.id ])
         .pluck(:recording_id).to_set
       base_recording_ids = base_slots.distinct.pluck(:recording_id)
-      displayed_ids = @configuration_tracks ? @configuration_tracks.filter_map(&:recording_id) : base_recording_ids
-      track_recording_ids = displayed_ids | @additional_appearances.map(&:recording_id)
+      @displayed_track_ids = @configuration_tracks ? @configuration_tracks.filter_map(&:recording_id).to_set : base_recording_ids.to_set
+      track_recording_ids = @displayed_track_ids.to_a | @additional_appearances.map(&:recording_id)
       @track_counts = recording_plays(track_recording_ids)
         .group("effective_resolution.recording_id").count(:id)
-      @base_track_max = @track_counts.values_at(*displayed_ids).compact.max.to_i
+      @base_track_max = @track_counts.values_at(*@displayed_track_ids).compact.max.to_i
       other_ids = Array(params[:with_release]).first(PAGE).map { |id| Integer(id, exception: false) }.compact
       @activity_releases = catalog_scope.where(id: [ @entry.id, *other_ids ]).order(:id).to_a
       memberships = ReleaseConfigurationSelection.new(listening_user, @activity_releases.map(&:id)).memberships
@@ -186,7 +189,7 @@ class CanonicalLibraryController < ApplicationController
       decisions.create!(included:) unless decisions.order(id: :desc).first&.included == included
       recording
     end
-    redirect_to release_path(release, edition_tracks: "1", anchor: "edition-track-#{updated_recording.id}"), status: :see_other
+    redirect_to release_path(release, anchor: "edition-track-#{updated_recording.id}"), status: :see_other
   rescue CanonicalCatalog::Store::Unverified
     redirect_to release_path(release), alert: "Edition evidence changed. Review the release before including the track.", status: :see_other
   end
@@ -200,9 +203,34 @@ class CanonicalLibraryController < ApplicationController
       release.lock!
       admit_edition_recording!(release, params[:source_recording_mbid], params[:edition_mbid], params[:release_revision_id])
     end
-    redirect_to release_path(release, edition_tracks: "1"), notice: "Additional recording admitted.", status: :see_other
+    redirect_to release_path(release, anchor: "additional-recordings"), notice: "Additional recording admitted.", status: :see_other
   rescue ArgumentError, CanonicalCatalog::Store::Unverified
     redirect_to release_path(release), alert: "Edition evidence changed. Review the source before admitting the recording.", status: :see_other
+  end
+
+  def reclassify_edition_track
+    return head :forbidden unless current_user.managed_archive_grants.exists?
+
+    release = catalog_scope.find(params[:id])
+    target = catalog_scope.find(params[:original_release_id])
+    Release.transaction do
+      RecordingSourceDecision.lock!
+      Release.where(id: [ release.id, target.id ]).order(:id).lock.load
+      slots = release.catalog_track_slots.additional_appearances.where(recording_id: params[:recording_id])
+      recording = slots.first!.recording
+      destination = original_release_targets(release, [ recording.id ]).fetch(recording.id, []).find { |item| item == target }
+      raise CanonicalCatalog::Store::Unverified unless destination
+      raise CanonicalCatalog::Store::Unverified if release.catalog_track_slots.base_sequence.exists?(recording:)
+
+      tracklist = RecordingResolution::ReleaseTracklist.new(destination)
+      CatalogImport.create!(kind: "release_track_reclassification", state: "imported", entity_id: release.id, due_at: Time.current,
+        context: { reviewer_id: current_user.id, recording_id: recording.id, removed_memberships: slots.as_json,
+          original_release_id: destination.id, original_tracklist_revision_id: tracklist.revision.id })
+      slots.destroy_all
+    end
+    redirect_to release_path(release), notice: "Additional membership reclassified under #{target.title}.", status: :see_other
+  rescue ArgumentError, CanonicalCatalog::Store::Unverified
+    redirect_to release_path(release), alert: "A verified original tracklist containing this recording is required.", status: :see_other
   end
 
   def musical_identity
@@ -253,6 +281,23 @@ class CanonicalLibraryController < ApplicationController
   end
 
   private
+
+  def original_release_targets(release, recording_ids)
+    return {} if recording_ids.empty?
+
+    slots = CatalogTrackSlot.base_sequence.where(recording_id: recording_ids).where.not(release_id: release.id)
+      .includes(:release).to_a.group_by(&:release)
+    targets = Hash.new { |hash, id| hash[id] = [] }
+    slots.each do |target, tracks|
+      verified = RecordingResolution::ReleaseTracklist.new(target)
+      next unless verified.revision.evidence["original_context"] == true
+
+      tracks.map(&:recording_id).uniq.each { |id| targets[id] << target }
+    rescue ArgumentError
+      next
+    end
+    targets
+  end
 
   def admit_edition_recording!(release, source_mbid, edition_mbid, revision_id)
     appearances = additional_edition_evidence(release)
