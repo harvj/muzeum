@@ -14,3 +14,12 @@ Muzeum requires corroboration from aligned track titles, artist credits, duratio
 - [Shared Chromium results](shared-chromium.json)
 
 All 428 local Rails and Chromium examples passed. Shared Chromium passed all 13 checks against the exact sealed disposable candidate. Two preceding browser runs reached the final logout step successfully, then failed the private-boundary assertion when an older concurrent Shell navigation overwrote the logout session cookie. The same-artifact run passed with the existing harness and assertions.
+
+## Production review
+
+Guarded deployment 8136722029 succeeded. The production footer shows v0.8.7-rc.8. Protected main `226c3296833d48e6c4114e8e01b35363ba88598d` contains the exact candidate. Hosted CI, disposable Linux deployment and recovery, and signed Shell v2.0.0 preflight passed.
+
+Read-only production health, Auth discovery, private-route access, and neighboring-service checks passed. No migrations were required. Catalog memberships, observations, source decisions, configuration snapshots, and listener preferences matched before and after. HOT TO GO! still has all 65 observations unresolved. Crash and Heartland retain their 19 and four assignments. The rc.7 rollback seal verified. Final v0.8.7 remains unpublished.
+
+- [Live owner review](https://muzeum.fm/resolution/293212)
+- [Production artifact](production-artifact.json)
