@@ -8,14 +8,9 @@ export default class extends Controller {
   static values = { urls: Object }
 
   connect() {
-    const body = this.element.parentElement
-    this.regions = {
-      top: body.querySelector(":scope > header"),
-      default: body.querySelector(":scope > main"),
-      bottom: body.querySelector(":scope > footer")
-    }
-    this.snapshot = this.urlsValue
-    this.themeControl = body.querySelector(":scope > .shell-appearance")
+    this.background = this.element.querySelector(".site-art-background")
+    this.snapshot ??= this.urlsValue
+    this.refreshRegions()
     this.refreshTimer = setInterval(() => this.refreshSnapshot(), refreshInterval)
     this.scheme = matchMedia("(prefers-color-scheme: dark)")
     this.updateBackground = () => this.showBackground()
@@ -28,13 +23,14 @@ export default class extends Controller {
       this.iconLoad?.abort()
       this.icon?.remove()
     }
-    this.prepareCache = () => {
-      this.backgroundLoad?.abort()
-      this.clearBackground()
+    this.render = () => {
+      this.refreshRegions()
+      this.showBackground()
     }
-    document.addEventListener("turbo:before-cache", this.prepareCache)
+    document.addEventListener("turbo:render", this.render)
     document.addEventListener("turbo:before-render", this.clearIcon)
     this.showBackground()
+    if (!this.snapshot.release) this.refreshSnapshot()
     this.showIcon()
   }
 
@@ -46,11 +42,20 @@ export default class extends Controller {
     this.iconURL = undefined
     this.scheme.removeEventListener("change", this.updateBackground)
     this.appearance.disconnect()
-    document.removeEventListener("turbo:before-cache", this.prepareCache)
+    document.removeEventListener("turbo:render", this.render)
     document.removeEventListener("turbo:before-render", this.clearIcon)
     this.clearIcon()
     this.backgroundLoad?.abort()
-    this.clearBackground()
+  }
+
+  refreshRegions() {
+    this.regions = {
+      top: document.querySelector("body > header"),
+      default: document.querySelector("body > main"),
+      bottom: document.querySelector("body > footer")
+    }
+    this.themeControl = document.querySelector("body > .shell-appearance")
+    this.applyTreatment(this.background ? this.appliedRecord : undefined)
   }
 
   async refreshSnapshot() {
@@ -78,11 +83,13 @@ export default class extends Controller {
   clearBackground() {
     this.background?.remove()
     this.background = undefined
+    this.appliedRecord = undefined
     this.applyTreatment()
   }
 
   applyTreatment(record) {
     for (const [region, element] of Object.entries(this.regions)) {
+      if (!element) continue
       const values = record ? artworkTreatment(record, region) : {}
       for (const name of ["foreground", "text-shadow", "backing"]) {
         const property = `--art-${name}`
@@ -117,6 +124,7 @@ export default class extends Controller {
     this.backgroundKey = key
     this.backgroundLoad?.abort()
     if (this.background && this.background.getAttribute("src") === record?.url) {
+      this.appliedRecord = record
       this.applyTreatment(record)
       root.dataset.appearance = appearance
       return
@@ -132,16 +140,25 @@ export default class extends Controller {
     const image = await this.decode(record.url, load.signal)
     if (load.signal.aborted) return
 
+    if (!image) {
+      this.clearBackground()
+      root.dataset.appearance = "system"
+      this.backgroundKey = undefined
+      return
+    }
+
     this.clearBackground()
     root.dataset.appearance = appearance
-    if (!image) return
 
     image.className = "site-art-background"
     image.alt = ""
-    image.dataset.turboTemporary = ""
     image.addEventListener("error", () => {
-      if (this.background === image) this.clearBackground()
+      if (this.background === image) {
+        this.backgroundKey = undefined
+        this.clearBackground()
+      }
     }, { once: true })
+    this.appliedRecord = record
     this.background = image
     this.element.prepend(image)
     this.applyTreatment(record)
@@ -182,7 +199,7 @@ export default class extends Controller {
       await image.decode()
       return image
     } catch (_) {
-      // The selection key prevents retrying this candidate on an unchanged snapshot.
+      // A later snapshot refresh can retry the failed URL.
     } finally {
       clearTimeout(timeout)
       signal.removeEventListener("abort", cancel)

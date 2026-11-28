@@ -1,5 +1,8 @@
 module RecordingResolution
   class ProviderError < StandardError
+    class BudgetExhausted < self
+    end
+
     attr_reader :retry_at, :terminal, :deferred, :http_status
 
     def initialize(message, retry_at: nil, terminal: false, deferred: false, http_status: nil)

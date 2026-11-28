@@ -11,15 +11,25 @@ module RecordingResolution
 
     def call(recording_ids, retained:)
       editions = retained.index_by { |edition| edition["id"] }
+      comparisons = {}
       histories = recording_ids.index_with do |id|
-        investigate(id, editions)
+        investigate(id, editions, comparisons)
+      rescue ProviderError::BudgetExhausted
+        { "pending" => true, "error" => { "reason" => "Provider lookup budget exhausted" } }
+      end
+      coverage = comparisons.transform_values do |options|
+        compare_editions(**options, editions:)
+      end
+      histories.each_value do |history|
+        groups = Array(history["original_groups"])
+        history["edition_coverage"] = coverage.slice(*groups) if groups.any?
       end
       { "recording_publications" => histories, "construction_editions" => editions.values }
     end
 
     private
 
-    def investigate(id, editions)
+    def investigate(id, editions, comparisons)
       recording = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
       return { "pending" => true } unless recording && recording["id"] == id
 
@@ -80,13 +90,12 @@ module RecordingResolution
           raise CanonicalCatalog::Store::Unverified unless includes?(appearance, id)
         end
         history["original_groups"] << group
-        history["edition_coverage"] ||= {}
-        history["edition_coverage"][group] = compare_editions(group, references, checked, editions, compilation:)
+        comparisons[group] ||= { group:, references:, originals: checked, compilation: }
       rescue ProviderError => error
         raise if error.deferred
 
         history["pending_groups"] << group
-        (history["group_errors"] ||= {})[group] = { "http_status" => error.http_status, "reason" => (error.message.include?("request limit reached") ? "Provider lookup budget exhausted" : "Provider unavailable") }.compact
+        (history["group_errors"] ||= {})[group] = { "http_status" => error.http_status, "reason" => (error.is_a?(ProviderError::BudgetExhausted) ? "Provider lookup budget exhausted" : "Provider unavailable") }.compact
       rescue CanonicalCatalog::Store::Unverified => error
         history["pending_groups"] << group
         (history["group_errors"] ||= {})[group] = { "reason" => error.message.delete_suffix(".") }
@@ -115,13 +124,15 @@ module RecordingResolution
       end
     end
 
-    def compare_editions(group, references, originals, editions, compilation:)
+    def compare_editions(group:, references:, originals:, editions:, compilation:)
       original_ids = originals.pluck("id")
       official = references.select { |row| row["status"] == "Official" && publication_date?(row["date"]) }
       remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by { |row| row.values_at("date", "id") }
       budget = [ EditionDiscovery::MAX_ORIGINAL_LOOKUPS - original_ids.size, 0 ].max
       remaining.first(budget).each do |row|
         verified_edition(row.fetch("id"), group, editions, compilation:)
+      rescue ProviderError::BudgetExhausted
+        break
       rescue ProviderError => error
         raise if error.deferred
       rescue CanonicalCatalog::Store::Unverified

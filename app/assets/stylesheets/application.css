@@ -361,6 +361,7 @@ a.utility-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3p
 /* Keep remote image sizing in the fingerprinted application stylesheet. */
 body > .stone-environment {
   --stone-position: center bottom;
+  background-image: none;
   background-position: var(--stone-position);
 }
 
