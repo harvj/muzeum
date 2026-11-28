@@ -187,6 +187,19 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
             await page.getByText('Retried release verification for 1 recording.', { exact: false }).waitFor();
           }
           await page.getByText('Admit 1 new release', { exact: false }).first().waitFor();
+          const releaseTitle = page.locator('.resolution-release-title').first();
+          const expectedTitle = title === 'Crash' ? 'CRASH · Charli xcx' : 'Jeopardy · The Sound';
+          assert.equal(await releaseTitle.textContent(), expectedTitle);
+          const recordingFont = await page.locator('.review-heading h1').evaluate(el => getComputedStyle(el).fontFamily);
+          assert.equal(await releaseTitle.evaluate(el => getComputedStyle(el).fontFamily), recordingFont);
+          if (title === 'Heartland') {
+            for (const colorScheme of ['light', 'dark']) {
+              await page.emulateMedia({ colorScheme });
+              await releaseTitle.scrollIntoViewIfNeeded();
+              await screenshot(name + '-heartland-heading-' + colorScheme, [trigger]);
+            }
+            await page.emulateMedia({ colorScheme: 'light' });
+          }
           assert.equal(await page.locator('input[type="radio"][name="construct_release"]').count(), 0);
           const sources = page.locator('.release-configuration-sources').first();
           const expectedSources = title === 'Crash' ? 16 : 2;

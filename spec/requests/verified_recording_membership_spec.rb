@@ -9,6 +9,37 @@ RSpec.describe "Release-backed recording resolution", type: :request do
   before { prepare_oidc }
   after { restore_oidc }
 
+  it "records a throttled publication lookup as incomplete and retains evidence for a subsequent refresh" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "release-backed")
+    example = ReleaseMembershipFixture::CASES.find { |item| item[:track] == "Heartland" }
+    plays, previous, edition, studio, provider = seed_release_membership_case(user, example)
+    group = edition.dig("release-group", "id")
+    blocked = true
+    allow(provider).to receive(:get).and_wrap_original do |original, *args, **options, &projection|
+      if blocked && options.dig(:params, "release-group") == group
+        raise RecordingResolution::ProviderError.new("musicbrainz throttled (503)", http_status: 503)
+      end
+
+      original.call(*args, **options, &projection)
+    end
+
+    post investigate_resolution_surface_path(plays.first), params: { reassess: "1", assessment_id: previous.id }
+    first = CatalogImport.where(kind: RecordingResolution::Investigation::KIND).sole
+    CanonicalCatalog::Processor.new(first, session_factory: ->(*) { provider }).call
+    expect(first.reload).to have_attributes(state: "incomplete", failure: include("MusicBrainz HTTP 503"))
+    assessment = RecordingResolution::Assessment.where(group_id: previous.group_id).order(:id).last!
+    expect(assessment.evidence.dig("recording_publications", studio.fetch("id"), "pending_groups")).to eq([ group ])
+
+    blocked = false
+    post investigate_resolution_surface_path(plays.first), params: { reassess: "1", assessment_id: assessment.id }
+    second = CatalogImport.where(kind: RecordingResolution::Investigation::KIND).order(:id).last!
+    expect { CanonicalCatalog::Processor.new(second, session_factory: ->(*) { provider }).call }
+      .not_to change { [ Recording.count, Release.count, RecordingResolution::Decision.count ] }
+    expect(second.reload.state).to eq("imported")
+  end
+
   ReleaseMembershipFixture::CASES.each do |example|
     it "refreshes and resolves #{example[:track]} only with checked release membership" do
       finish_oidc
@@ -34,7 +65,7 @@ RSpec.describe "Release-backed recording resolution", type: :request do
       end
       request = CatalogImport.where(kind: RecordingResolution::Investigation::KIND).sole
       CanonicalCatalog::Processor.new(request, session_factory: ->(*) { provider }).call
-      expect(request.reload.state).to eq("imported")
+      expect(request.reload.state).to eq(example[:track] == "Crash" ? "incomplete" : "imported")
       assessment = RecordingResolution::Assessment.where(group_id: previous.group_id).order(:id).last!
       expect(assessment.evidence.dig("recording_publications", mbid, "original_groups")).to include(group_mbid)
       expect(assessment.evidence.fetch("candidates").pluck("id")).to include(example[:competing])
@@ -48,6 +79,8 @@ RSpec.describe "Release-backed recording resolution", type: :request do
       get resolution_surface_path(target, candidate: mbid)
       expect(response.body).to include("Admit 1 new release", "Resolve all #{example[:observations]}")
       document = Nokogiri::HTML(response.body)
+      expect(document.at_css(".resolution-release-title").text).to eq("#{edition.fetch('title')} · #{example[:artist]}")
+      expect(document.at_css(".resolution-release-title + .compact-meta").text).to include("#{example[:tracks]}-track album")
       expect(document.css('input[type="radio"][name="construct_release"]')).to be_empty
       source_ids = document.css('.release-configuration-sources a').map { |link| link["href"].split("/").last }
       expect(source_ids).to include(edition.fetch("id"))

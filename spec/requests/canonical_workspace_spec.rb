@@ -606,7 +606,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect { get resolution_surface_path(second) }.not_to change(CatalogImport, :count)
     request = CatalogImport.where(kind: RecordingResolution::Investigation::KIND).sole
     CanonicalCatalog::Processor.new(request, session_factory: ->(*) { CatalogFixtures::Session.new }).call
-    expect(request.reload.state).to eq("imported")
+    expect(request.reload.state).to eq("incomplete")
     get resolution_surface_path(second, section: "evidence")
     expect(response.body).to include("Muzeum’s recommendation", "A checked MusicBrainz edition contains this track slot", "2 matching observations")
 

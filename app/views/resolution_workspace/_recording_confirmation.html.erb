@@ -42,8 +42,9 @@ end %>
         <% base = choice.construction.base %>
         <% release = base.data %>
         <%= tag.div hidden: choosing_release && selected_edition != release["id"], data: (choosing_release ? { release_proposal_target: "proposal", edition: release["id"] } : {}) do %>
-          <h3 class="resolution-release-title"><%= resolution_configuration_label(base, standard: !choosing_release && choices.one?) %></h3>
-          <p><%= resolution_release_date(release.fetch("date")) %><%= " · #{release['country']}" if choices.many? && release["country"].present? %></p>
+          <h3 class="resolution-release-title"><%= [release.fetch("title"), resolution_candidate_credit(release).presence].compact.join(" · ") %></h3>
+          <p class="compact-meta"><%= [release.fetch("date"), "#{base.slots.size}-track #{release.dig('release-group', 'primary-type').to_s.downcase.presence || 'release'}",
+            (release["country"] if choices.many?)].compact.join(" · ") %></p>
           <% tracks = base.slots.map do |slot|
             { "title" => slot[:title], "recording_mbid" => slot.dig(:recording, "id"),
               "length" => slot[:duration_ms] || slot.dig(:recording, "length") }
@@ -60,7 +61,12 @@ end %>
   <% elsif catalog_releases.any? %>
     <p class="muted">Verified catalog appearances are listed above. Original release evidence is unavailable here.</p>
   <% else %>
-    <p>The available evidence does not verify an original release and its tracklist. Refresh the investigation to check missing release evidence.</p>
+    <% publication = @assessment.evidence.dig("recording_publications", mbid) %>
+    <% if publication && publication["verified_recording"].present? && !publication["appearance_browse_incomplete"] && Array(publication["pending_groups"]).empty? %>
+      <p>No qualifying original release was found for this recording in the sources checked.</p>
+    <% else %>
+      <p>The available evidence does not verify an original release and its tracklist. Refresh the investigation to check missing release evidence.</p>
+    <% end %>
   <% end %>
 </section>
   <%= render "release_provenance", provenance:, mbid:, recording_ids: plan.identity.source_ids || [mbid] %>
