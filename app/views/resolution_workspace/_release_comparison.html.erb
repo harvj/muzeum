@@ -1,38 +1,4 @@
-<section class="resolution-context release-comparison" aria-label="Original release comparison">
-  <h2 class="section-heading">Original release comparison</h2>
-  <% if comparison.shared.any? %>
-    <details>
-      <summary><%= pluralize(comparison.shared.size, "shared opening track") %></summary>
-      <ol><% comparison.shared.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
-    </details>
-  <% end %>
-  <% comparison.comparisons.each do |left, right, rows| %>
-    <% next if rows.empty? %>
-    <table class="release-comparison-diff">
-      <thead><tr>
-        <% [left, right].each do |group| %>
-          <% base = group.first.construction.base %>
-          <th scope="col"><%= base.data.fetch("title") %> · <%= pluralize(base.slots.size, "track") %></th>
-        <% end %>
-      </tr></thead>
-      <tbody>
-        <% rows.each do |first, second, label| %>
-          <tr data-change="<%= label %>">
-            <% [[first, left], [second, right]].each do |slot, group| %>
-              <% if slot %>
-                <% number = group.first.construction.base.slots.index(slot) + 1 %>
-                <td><span class="release-diff-position"><%= number %></span> <%= slot.fetch(:title) %>
-                  <small class="muted"><%= [label, slot.dig(:recording, "disambiguation").presence].compact.join(" · ") %></small></td>
-              <% else %>
-                <td><span class="muted" aria-label="<%= label %>">—</span></td>
-              <% end %>
-            <% end %>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  <% end %>
-
+<section class="resolution-context release-comparison" aria-label="Original release configurations">
   <fieldset class="release-edition-choices">
     <legend>Release configuration to confirm</legend>
     <% comparison.representatives.each do |proposal| %>
@@ -47,9 +13,6 @@
               action: "change->release-proposal#choose" } %>
           <span>
             <%= resolution_configuration_label(base, standard: base.slots.size == comparison.representatives.first.construction.base.slots.size) %> · <%= resolution_release_date(release.fetch("date")) %>
-            <% if comparison.groups.many? %>
-              <% if (slot = base.slots[comparison.shared.size]) %> · Track <%= comparison.shared.size + 1 %> · <%= slot[:title] %><% end %>
-            <% end %>
           </span>
         </label>
         <%= render "configuration_sources", proposal: %>

@@ -172,23 +172,45 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.locator('summary').filter({ hasText: 'GB · 1991-08-27' }).filter({ hasText: '(preferred)' }).waitFor();
       await page.locator('summary').filter({ hasText: 'US · 1991-09-24' }).waitFor();
     });
-    await step('media-agnostic-midwest-princess', async () => {
+    async function verifyTracklist(list, title, position, count) {
+      await list.locator('li').first().waitFor();
+      assert.deepEqual(await list.locator('li > span:first-child').allTextContents(),
+        Array.from({ length: count }, (_, index) => String(index + 1)));
+      const highlighted = list.locator('li.review-track-match');
+      assert.equal(await highlighted.count(), 1);
+      assert.match(await highlighted.innerText(), new RegExp(title));
+      assert.equal(await highlighted.locator('span').first().textContent(), String(position));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+
+    await step('complete-midwest-princess-tracklists', async () => {
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
-        await page.goto(origin + '/resolution/293212?candidate=e619cd9d-ee35-4e37-8ee1-51b992ab95d7&edition=157d40e0-3d03-452f-9c91-e0f7ec1ee952');
-        const comparison = page.locator('.release-comparison');
-        await comparison.waitFor();
-        assert.equal(await comparison.locator('input[name="construct_release"]').count(), 2);
-        const standard = comparison.locator('.release-edition-group').filter({ hasText: '2 verified MusicBrainz sources' });
+        await page.goto(origin + '/resolution/293212');
+        const choices = page.locator('.release-comparison');
+        const tracklist = page.locator('[aria-label="Original release"] .release-proposal-tracklist:visible .review-tracks');
+        await choices.waitFor();
+        assert.equal(await choices.locator('input[name="construct_release"]').count(), 2);
+        assert.equal(await choices.locator('input:checked').count(), 0);
+        await verifyTracklist(tracklist, 'HOT TO GO!', 7, 14);
+        const variants = tracklist.locator('.release-track-difference');
+        assert.deepEqual(await variants.allTextContents(), Array(4).fill('explicit'));
+        assert.equal(await tracklist.locator('li').filter({ hasText: 'Pink Pony Club' }).locator('span').first().textContent(), '11');
+
+        await tracklist.locator('.review-track-match').scrollIntoViewIfNeeded();
+        await screenshot(name + '-midwest-princess-standard', [trigger]);
+
+        const standard = choices.locator('.release-edition-group').filter({ hasText: '14-track standard album' });
         await standard.getByText('2 verified MusicBrainz sources').click();
         assert.equal(await standard.getByRole('link', { name: /^MusicBrainz release / }).count(), 2);
-        const track = page.locator('[data-release-proposal-target="proposal"]:visible li').filter({ hasText: 'Pink Pony Club' });
-        assert.equal(await track.locator('span').first().textContent(), '11');
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        await comparison.scrollIntoViewIfNeeded();
-        await screenshot(name + '-midwest-princess-configurations', [trigger]);
-        await track.scrollIntoViewIfNeeded();
-        await screenshot(name + '-midwest-princess-track-11', [trigger]);
+        await standard.getByText('2 verified MusicBrainz sources').click();
+        await choices.getByRole('radio', { name: /14-track clean album/ }).check();
+        await verifyTracklist(tracklist, 'HOT TO GO!', 7, 14);
+        assert.deepEqual(await variants.allTextContents(), Array(4).fill('clean'));
+        await tracklist.locator('.review-track-match').scrollIntoViewIfNeeded();
+        await screenshot(name + '-midwest-princess-clean', [trigger]);
+        await standard.getByRole('radio').check();
+        await verifyTracklist(tracklist, 'HOT TO GO!', 7, 14);
       }
     });
     for (const [id, title, recordingId, count] of [
@@ -202,6 +224,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           await page.setViewportSize({ width, height });
           await page.goto(origin + path + '?candidate=' + recordingId);
           await action.waitFor();
+          await verifyTracklist(page.locator('[aria-label="Original release"] .review-tracks'), title,
+            title === 'Crash' ? 1 : 2, title === 'Crash' ? 12 : 11);
           if (title === 'Heartland') {
             await page.getByText('Retried release verification for 1 recording.', { exact: false }).waitFor();
           }

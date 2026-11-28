@@ -28,6 +28,23 @@ module CanonicalCatalog
       group&.first
     end
 
+    def default_for(recording_mbid)
+      supported = representatives.select { |proposal| slots(proposal).any? { |slot| slot[:source_recording_mbid] == recording_mbid } }
+      supported.find do |proposal|
+        data = proposal.construction.base.data
+        ConfigurationEvidence.mix(data).nil? && !data["disambiguation"].to_s.match?(/\b(?:clean|edited|deluxe|expanded)\b/i)
+      end || supported.first || representatives.first
+    end
+
+    def changes_for(proposal)
+      (@changes ||= comparisons.each_with_object({}) do |(left, right, rows), changes|
+        rows.each do |first, second, label|
+          changes[[ left.first, first[:track_mbid] ]] ||= label if first
+          changes[[ right.first, second[:track_mbid] ]] ||= label if second
+        end
+      end).select { |(choice, _), _| choice == proposal }.transform_keys(&:last)
+    end
+
     def sources(proposal)
       proposal.construction.appearances.select { |edition| edition["supports_base_configuration"] }
     end

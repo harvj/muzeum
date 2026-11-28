@@ -1,0 +1,16 @@
+<% base = choice.construction.base %>
+<% release = base.data %>
+<% changes = comparison.changes_for(choice) if choosing_release %>
+<%= tag.div class: "release-proposal-tracklist", hidden: choosing_release && shown_edition != release["id"],
+    data: (choosing_release ? { release_proposal_target: "proposal", edition: release["id"] } : {}) do %>
+  <h3 class="resolution-release-title"><%= [release.fetch("title"), resolution_candidate_credit(release).presence].compact.join(" · ") %></h3>
+  <p class="compact-meta"><%= [release.fetch("date"), "#{base.slots.size}-track #{release.dig('release-group', 'primary-type').to_s.downcase.presence || 'release'}"].join(" · ") %></p>
+  <% tracks = base.slots.map do |slot|
+    difference = changes&.fetch(slot[:track_mbid], nil)
+    note = slot.dig(:recording, "disambiguation").presence || "Differs across configurations" if difference
+    { "title" => slot[:title], "recording_mbid" => slot.dig(:recording, "id"),
+      "length" => slot[:duration_ms] || slot.dig(:recording, "length"), "configuration_difference" => note }
+  end %>
+  <%= render "ordered_tracks", tracks:, mbid: %>
+  <%= render "configuration_sources", proposal: choice unless choosing_release %>
+<% end %>
