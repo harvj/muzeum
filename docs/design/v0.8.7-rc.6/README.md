@@ -23,3 +23,12 @@ Production had two saved configuration snapshots and one listener preference dec
 - Pink Pony Club at track 11 [desktop](desktop-midwest-princess-track-11.png) and [mobile](mobile-midwest-princess-track-11.png)
 
 The full local Rails and Chromium suite passed all 427 examples. Shared Chromium passed all 13 checks against the sealed disposable build using disposable native Auth.
+
+## Production review
+
+Guarded deployment 8136044297 succeeded and the footer reports v0.8.7-rc.6. The exact source SHA is an ancestor of protected main `6718a50862a193fe0c7f7852c98a494679080e0a`. Both hosted retries passed on the same SHA after intermittent ChromeDriver stale-node errors. Signed Shell v2.0.0 preflight passed.
+
+Web, Solid Queue, Auth discovery and private-route protection passed. No migrations were required. Neighboring service identities, catalog, observations, and preference fingerprints matched. All 65 HOT TO GO! observations remained unresolved, and the existing 19 Crash and four Heartland assignments remained intact. The retained rc.5 seal verified. Production checks were read-only. Authenticated visual verification used the disposable catalog and native Auth.
+
+- [Production artifact](production-artifact.json)
+- [Live owner review](https://muzeum.fm/resolution/293212)
