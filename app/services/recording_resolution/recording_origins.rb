@@ -3,7 +3,7 @@ module RecordingResolution
   # the edition that contributed recording-match evidence are never inputs.
   class RecordingOrigins
     BROWSE_PAGE = 25
-    OPTIONAL_EDITIONS_PER_GROUP = 4
+    OPTIONAL_EDITIONS_PER_GROUP = 5
 
     def initialize(musicbrainz, session)
       @musicbrainz = musicbrainz

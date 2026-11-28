@@ -149,10 +149,12 @@ RSpec.describe "Site Art appearance", type: :system do
     expect(overlay_property("backgroundColor", sign_in)).to eq("rgb(241, 242, 237)")
     expect(overlay_property("textDecorationLine", sign_in)).to eq("none")
     find("main h2", text: "Import your Last.fm history").hover
-    browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "forced-colors", value: "active" } ])
+    scheme = { name: "prefers-color-scheme", value: "light" }
+    browser.execute_cdp("Emulation.setEmulatedMedia", features: [ scheme, { name: "forced-colors", value: "active" } ])
     expect(overlay_property("backgroundImage")).to eq("none")
     expect(overlay_property("color")).not_to eq("rgb(245, 239, 227)")
-    browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    browser.execute_cdp("Emulation.setEmulatedMedia", features: [ scheme ])
+    expect(page).to have_css("img.site-art-background[src='#{dark}']", visible: :all)
     browser.execute_script("document.querySelector('.site-art-background').dispatchEvent(new Event('error'))")
     expect(page).to have_no_css("[data-art-treatment]")
     expect(page).to have_no_css("img.site-art-background", visible: :all)
