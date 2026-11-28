@@ -695,7 +695,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser&.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end
 
-  it "shows only the chosen release sequence and submits that one plan" do
+  it "previews a complete release sequence and submits only the explicitly chosen plan" do
     user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "competing-sequences", lastfm_username: "competing-sequences")
     observation, assessment = narrow_stairs_assessment(user)
     original = narrow_stairs_editions.find { |edition| edition["id"] == NarrowStairsFixture::ORIGINAL }
@@ -711,7 +711,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     visit resolution_surface_path(observation)
-    expect(page).to have_no_css(".resolution-context .review-tracks")
+    expect(page).to have_css(".resolution-context .review-tracks li", count: 11)
+    expect(page).to have_no_css('.release-edition-choices input:checked')
     choose "construct_release_#{original["id"]}"
     expect(page).to have_css(".resolution-context .review-tracks", count: 1)
     choose "construct_release_#{other["id"]}"
@@ -746,8 +747,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(page).to have_css(".review-state", exact_text: "Unresolved")
     expect(page).to have_css(".release-edition-group", count: 2)
     expect(page).to have_css('[aria-label="Original release"] .resolution-release-title', text: "Lady Wood")
-    expect(page).to have_css('.release-comparison summary', text: "1 shared opening track")
-    expect(page).to have_css('[aria-label="Original release"] li', count: 11)
+    expect(page).to have_css('[aria-label="Original release"] .review-tracks li', count: 12)
     expect(page).to have_css('[aria-label="Resolution preview"]', text: "1 equivalent source ID will be linked")
     page.execute_script("window.scrollTo(0, 0)")
     capture_resolution("lady-wood-identity-and-original", full: true)
@@ -961,13 +961,10 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       [ canadian, overseas, worldwide ].each do |id|
         expect(page).to have_css(".release-configuration-sources a[href='https://musicbrainz.org/release/#{id}']", visible: :all)
       end
-      find("summary", text: "15 shared opening tracks").click
-      expect(page).to have_css("details[open] li", count: 15)
-      find("summary", text: "15 shared opening tracks").click
-      expect(page).to have_no_css('.release-comparison-diff td', text: /Hippie Sabotage/i)
     end
 
     choose "construct_release_#{canadian}"
+    expect(page).to have_css('.release-proposal-tracklist:not([hidden]) .review-tracks li', count: 16)
     preview = '[aria-label="Resolution preview"]'
     find("#{preview} summary", text: "7 additional edition tracks").click
     [ "Love Ballad", "Over", "Out Of Mind - Bonus Track", "Paradise" ].each do |title|
@@ -980,6 +977,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     expanded = find(".release-edition-group", text: /20-track.*album/).find("input[type='radio']")[:value]
     choose "construct_release_#{expanded}"
+    expect(page).to have_css('.release-proposal-tracklist:not([hidden]) .review-tracks li', count: 20)
     expect(page).to have_css("#{preview} summary", text: "3 additional edition tracks")
     within(preview) do
       find("summary", text: "3 additional edition tracks").click

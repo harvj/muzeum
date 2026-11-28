@@ -1015,11 +1015,7 @@ h3.resolution-release-title { margin: 0; }
 
 .library-card .edition-track-choice { display: flex; align-items: center; margin: 0; --checkbox-size: 1rem; }
 
-.release-comparison-diff { width: 100%; table-layout: fixed; border-collapse: collapse; margin-block: .75rem; }
-.release-comparison-diff :is(th, td) { padding: .4rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
-.release-comparison-diff td { border-top: 1px solid var(--line); }
-.release-comparison-diff small { display: block; }
-.release-diff-position { font-variant-numeric: tabular-nums; color: var(--muted); }
+.release-track-difference { display: block; overflow-wrap: anywhere; }
 .release-edition-choices { border: 0; padding: 0; margin: .75rem 0; }
 .release-edition-choices legend { font-weight: 700; }
 .release-edition-group { padding-block: .35rem; }

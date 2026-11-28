@@ -14,10 +14,11 @@ end %>
 <% requested_edition = params[:edition].presence %>
 <% requested_configuration = comparison.representative_for(requested_edition) if requested_edition %>
 <% selected_edition = plan.edition_id(requested_configuration) if requested_configuration && params[:review_edition].blank? %>
+<% default_edition = comparison.default_for(mbid)&.then { |choice| plan.edition_id(choice) } %>
 <% invalid_edition = requested_edition.present? && selected_edition.nil? %>
 <% can_confirm = @may_manage_observation && @assessment_matches_claims %>
 <% choosing_release = can_confirm && (proposals.many? || (invalid_edition && proposals.one?)) %>
-<%= tag.div data: ((choosing_release || invalid_edition) ? { controller: "release-proposal", action: "turbo:morph@document->release-proposal#restoreSelection" } : {}) do %>
+<%= tag.div data: ((choosing_release || invalid_edition) ? { controller: "release-proposal", release_proposal_default_edition_value: default_edition, action: "turbo:morph@document->release-proposal#restoreSelection" } : {}) do %>
 <% if invalid_edition %>
   <p role="alert" data-release-proposal-target="warning">The selected edition is no longer in this review. Choose a current edition before confirming.</p>
 <% end %>
@@ -26,6 +27,9 @@ end %>
   <% if established %>
     <details><summary>Review a correction to the selected base edition</summary>
       <%= render "release_comparison", comparison:, selected_edition: %>
+      <% proposals.each do |choice| %>
+        <%= render "release_proposal_tracklist", choice:, mbid:, comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
+      <% end %>
     </details>
   <% else %>
     <%= render "release_comparison", comparison:, selected_edition: %>
@@ -39,20 +43,7 @@ end %>
     <% shown_groups = proposals.any? ? [proposals] : groups.map { |choices| CanonicalCatalog::ReleaseComparison.new(choices).representatives } %>
     <% shown_groups.each do |choices| %>
       <% choices.each do |choice| %>
-        <% base = choice.construction.base %>
-        <% release = base.data %>
-        <%= tag.div hidden: choosing_release && selected_edition != release["id"], data: (choosing_release ? { release_proposal_target: "proposal", edition: release["id"] } : {}) do %>
-          <h3 class="resolution-release-title"><%= [release.fetch("title"), resolution_candidate_credit(release).presence].compact.join(" · ") %></h3>
-          <p class="compact-meta"><%= [release.fetch("date"), "#{base.slots.size}-track #{release.dig('release-group', 'primary-type').to_s.downcase.presence || 'release'}",
-            (release["country"] if choices.many?)].compact.join(" · ") %></p>
-          <% tracks = base.slots.map do |slot|
-            { "title" => slot[:title], "recording_mbid" => slot.dig(:recording, "id"),
-              "length" => slot[:duration_ms] || slot.dig(:recording, "length") }
-          end %>
-          <% shared_count = choosing_release ? comparison.shared.size : 0 %>
-          <%= render "ordered_tracks", tracks: tracks.drop(shared_count), mbid:, start: shared_count + 1 %>
-          <%= render "configuration_sources", proposal: choice unless choosing_release %>
-        <% end %>
+        <%= render "release_proposal_tracklist", choice:, mbid:, comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
       <% end %>
     <% end %>
     <% if earliest && groups.none? { |choices| choices.any? { |item| item.construction.base.data["date"] == earliest && item.construction.base.data.dig("release-group", "primary-type") == "Album" } } %>

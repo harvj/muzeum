@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+  static values = { defaultEdition: String }
   static targets = ["choice", "proposal", "warning"]
 
   connect() { this.restoreSelection() }
@@ -33,7 +34,8 @@ export default class extends Controller {
   showSelection() {
     const edition = this.choiceTargets.find(choice => choice.checked)?.value
     this.proposalTargets.forEach(proposal => {
-      proposal.hidden = proposal.dataset.edition !== edition
+      const preview = proposal.classList.contains("release-proposal-tracklist") ? edition || this.defaultEditionValue : edition
+      proposal.hidden = proposal.dataset.edition !== preview
     })
   }
 }

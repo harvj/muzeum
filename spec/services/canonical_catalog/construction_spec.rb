@@ -257,7 +257,13 @@ RSpec.describe CanonicalCatalog::Construction do
     end
     comparison = CanonicalCatalog::ReleaseComparison.new(proposals)
     expect(comparison.groups.size).to eq(2)
-    expect(comparison.sources(comparison.representative_for(split.data.fetch("id"))).pluck("id"))
+    standard = comparison.representative_for(split.data.fetch("id"))
+    clean_proposal = comparison.representative_for(clean.data.fetch("id"))
+    expect(comparison.default_for(split.slots.fetch(6).fetch(:source_recording_mbid))).to eq(standard)
+    expect(comparison.default_for(clean.slots.first.fetch(:source_recording_mbid))).to eq(clean_proposal)
+    expect(comparison.changes_for(standard).size).to eq(4)
+    expect(comparison.changes_for(clean_proposal).size).to eq(4)
+    expect(comparison.sources(standard).pluck("id"))
       .to contain_exactly(split.data.fetch("id"), continuous.data.fetch("id"))
     expect(comparison.comparisons.sole.last.map { |left, _, _| split.slots.index(left) + 1 }).to eq([ 1, 2, 5, 12 ])
   end
