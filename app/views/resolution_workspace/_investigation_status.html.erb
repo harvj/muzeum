@@ -56,7 +56,7 @@
         <%= button_to "Retry search", investigate_resolution_surface_path(@observation) %>
       <% end %>
     </div>
-  <% elsif @assessment_request&.state == "incomplete" %>
+  <% elsif @assessment_request&.state == "incomplete" && params[:assessment].blank? %>
     <%= badge.call("Investigation incomplete", :review) %>
     <p class="muted"><%= @assessment_request.failure %></p>
   <% elsif @assessment %>

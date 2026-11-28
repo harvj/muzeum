@@ -482,7 +482,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       expect(page).to have_css(".review-catalog-context", text: /canonical in muzeum/i)
     end
     expect(page).to have_text("6 matching observations")
-    expect(page).to have_css(".resolution-context", text: /Narrow Stairs.*May 13, 2008/m)
+    expect(page).to have_css(".resolution-context", text: /Narrow Stairs.*2008-05-13 · 11-track album/m)
     expect(page).to have_css(".resolution-choice", count: 3)
     expect(page).to have_link("5dffd281", href: "https://musicbrainz.org/recording/5dffd281-d913-4256-8816-7035d077183f")
     expect(page).to have_link("e77221ef", href: "https://musicbrainz.org/recording/#{NarrowStairsFixture::RECORDING}")
@@ -580,7 +580,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       visit resolution_surface_path(observation, candidate: first_recording["id"])
       expect(page).to have_css(".resolution-choice[aria-current]", text: "Charli · 2019 · Track 1")
       within(".resolution-context") do
-        expect(page).to have_text("September 13, 2019")
+        expect(page).to have_text("2019-09-13 · 15-track album")
         expect(page.evaluate_script(<<~JS)).to be(true)
           (() => {
             const section = document.querySelector(".resolution-context")
@@ -1342,11 +1342,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       page.execute_script("window.investigationConsumer = document.querySelector(arguments[0]).subscription.consumer; window.investigationConsumer.disconnect()", stream)
       expect(page).to have_no_css("#{stream}[connected]", visible: :all)
     end
-    expect(request.reload.state).to eq("imported")
+    expect(request.reload.state).to eq("incomplete")
     expect(page).to have_css(state, exact_text: "Investigating")
     page.execute_script("window.investigationConsumer.connect()")
     expect(page).to have_css(".resolution-choice", text: "Signals")
-    expect(page).to have_no_css(".investigation-badge", exact_text: "Investigation complete")
+    expect(page).to have_css(".investigation-badge", exact_text: "Investigation incomplete")
     expect(page).to have_css('[aria-label="Original release"]', text: "Refresh the investigation to check missing release evidence.")
     expect(page).to have_no_button("Resolve recording only")
     expect(page).to have_no_css(".investigation-progress")

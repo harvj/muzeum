@@ -202,7 +202,7 @@ RSpec.describe CanonicalCatalog::Processor do
     request = CatalogImport.request!("assessment", surface.id, "observation_id" => observation.id, "requester_id" => listener.id)
 
     expect { process(request) }.not_to change(RecordingResolution::Decision, :count)
-    expect(request.state).to eq("imported")
+    expect(request.state).to eq("incomplete")
     evidence = RecordingResolution::Ledger.assessments(listener).sole.evidence
     expect(evidence).to include("review_mbid" => CatalogFixtures::IDS[:studio])
     expect(evidence).not_to have_key("discogs")
@@ -245,7 +245,7 @@ RSpec.describe CanonicalCatalog::Processor do
     allow(session).to receive(:get).and_call_original
     expect(session).not_to receive(:get).with(:discogs, any_args)
 
-    expect { expect(process(request).state).to eq("imported") }.not_to change(RecordingResolution::Decision, :count)
+    expect { expect(process(request).state).to eq("incomplete") }.not_to change(RecordingResolution::Decision, :count)
     evidence = RecordingResolution::Ledger.assessments(listener).sole.evidence
     expect(evidence.fetch("ranking").first).to include("recording_mbid" => CatalogFixtures::IDS[:studio], "version" => RecordingResolution::Ranking::SOURCE_HINTS_VERSION)
     expect(session.provenance.pluck("provider").uniq).to eq([ "musicbrainz" ])
