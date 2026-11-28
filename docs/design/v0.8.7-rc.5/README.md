@@ -21,3 +21,15 @@ The production Site Art manifest and both theme asset hashes agreed across reque
 - Heartland [desktop](desktop-release-backed-heartland.png) and [mobile](mobile-release-backed-heartland.png)
 
 The sealed disposable digest in `disposable-artifact.json` identifies the extracted release. The browser report records the SHA-256 of that release's input transport archive.
+
+## Production review
+
+Guarded deployment 8134036042 succeeded. Protected main `9839decc977dd4dd44c6ccef8bdd41ecb65b9791` contains the exact candidate through PR #54. The live footer reports v0.8.7-rc.5. The deployment required no migrations. The retained rc.4 artifact seal and backup readiness verified.
+
+Web, Solid Queue, Auth discovery, private-route protection, and the light and dark asset hashes passed. Neighboring services, catalog decisions, listener preferences, and observation fingerprints matched. All 65 HOT TO GO! observations remained unresolved. All 19 Crash and four Heartland observations retained their assignments.
+
+Production verification was read-only. The live HOT TO GO! investigation remains available for owner refresh and review. The source-evidence replay verified the release proposals in disposable tests. Final v0.8.7 remains unpublished.
+
+- [Production artifact](production-artifact.json)
+- [HOT TO GO! live review](https://muzeum.fm/resolution/293212)
+- [Crash](https://muzeum.fm/resolution/293209) and [Heartland](https://muzeum.fm/resolution/293210)
