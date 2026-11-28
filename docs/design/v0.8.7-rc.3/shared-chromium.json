@@ -1,0 +1,166 @@
+{
+  "format_version": 1,
+  "application": "muzeum",
+  "revision": "739846f8217f16000c85d58ed87fdd7c5a819966",
+  "tree": "e3ae0add9216c75e597b2a0d13b3e3b4826ec8e7",
+  "artifact_sha256": "b4406edfae35c8455d9bd3b9f800cf71944a9749d9a33669bf971e3e719ce4e2",
+  "environment_sha256": "256e9896933b2af2e92b7d431415a92630f829a2fc621fe4946cac7dcbc45617",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "started_at": "2026-11-28T16:02:39.964Z",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 99
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 748
+    },
+    {
+      "name": "desktop-archive-shell",
+      "result": "pass",
+      "milliseconds": 626
+    },
+    {
+      "name": "mobile-archive-shell",
+      "result": "pass",
+      "milliseconds": 214
+    },
+    {
+      "name": "desktop-birthday-evidence-route",
+      "result": "pass",
+      "milliseconds": 1513
+    },
+    {
+      "name": "mobile-birthday-evidence-route",
+      "result": "pass",
+      "milliseconds": 708
+    },
+    {
+      "name": "admit-album-with-configurations-and-singles",
+      "result": "pass",
+      "milliseconds": 1783
+    },
+    {
+      "name": "resolve-release-backed-crash",
+      "result": "pass",
+      "milliseconds": 2708
+    },
+    {
+      "name": "resolve-release-backed-heartland",
+      "result": "pass",
+      "milliseconds": 1533
+    },
+    {
+      "name": "same-title-observation-remains-ambiguous",
+      "result": "pass",
+      "milliseconds": 286
+    },
+    {
+      "name": "logout-and-private-boundary",
+      "result": "pass",
+      "milliseconds": 420
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop",
+      "sha256": "117247a261c037e1e2ccdc25edf239edb6817b248e64944a597ee62318b65d94"
+    },
+    {
+      "name": "mobile",
+      "sha256": "65fe16b301522a9f8c494c1c229c72b412cb640160e71574c986e2d6c907dd61"
+    },
+    {
+      "name": "desktop-recording-unselected",
+      "sha256": "187489886267b8163a36958e228e386cf02bad8478b58f0b19914416c45ff548"
+    },
+    {
+      "name": "desktop-recording-selected",
+      "sha256": "9fc6616840d794f94ce15ad68ae7ecc76dc978445eb74c116a3495f31869cda8"
+    },
+    {
+      "name": "desktop-confirmation-preview",
+      "sha256": "9fc6616840d794f94ce15ad68ae7ecc76dc978445eb74c116a3495f31869cda8"
+    },
+    {
+      "name": "desktop-release-evidence-expanded",
+      "sha256": "b0b857ab9ac7f81f962b354ce3a42c39967203906e48b389807a3af4c9da9188"
+    },
+    {
+      "name": "mobile-recording-unselected",
+      "sha256": "d48c298115063d1b884fe71e263742ba62ebd1e09c9e8803e6fe2571dc4f5845"
+    },
+    {
+      "name": "mobile-recording-selected",
+      "sha256": "4cba924e3ec1f64aa7b574d79672f607781304f1dbc5d8e7d95660b775f2a091"
+    },
+    {
+      "name": "mobile-confirmation-preview",
+      "sha256": "2f9909d95564f5a206b1dce3e3434d81fa8a05a97b7c57ecfdf9d21054a140bc"
+    },
+    {
+      "name": "mobile-release-evidence-expanded",
+      "sha256": "e7493a79f38e7e0ccfd973f2218fec270103f110ce42be9c4ca0dbb98f6953a2"
+    },
+    {
+      "name": "desktop-artist-ranked-leisure",
+      "sha256": "29f0ceb3830bc7d2b9aba3f86c6e43992dba1540824754c8c6530f37f226669c"
+    },
+    {
+      "name": "mobile-artist-ranked-leisure",
+      "sha256": "e8b0e58a29a73f2bebd5b438510b613b9b350d4c66f5418373976a4586b1fadf"
+    },
+    {
+      "name": "desktop-release-backed-crash",
+      "sha256": "977afea3afdc184f34cdbb977160e60410dcd415effdfa557af50cd24c495a05"
+    },
+    {
+      "name": "mobile-release-backed-crash",
+      "sha256": "019812b27fea6cc636708b002f9fcb3b6a1a692df4b27bed693dd3fd2242f995"
+    },
+    {
+      "name": "desktop-heartland-heading-light",
+      "sha256": "94eb589bffff1b6de98c4373d7e0548d1f93b83ce6d912fe1f0dba68e1a1a639"
+    },
+    {
+      "name": "desktop-heartland-heading-dark",
+      "sha256": "5bd88527c777411a9578e350425303118054cac85ab3f878b965f63b905e32c4"
+    },
+    {
+      "name": "desktop-release-backed-heartland",
+      "sha256": "bc9d8fe18dde8ba9384a80f87f067145759f7c627071d03f693189e2451c6c10"
+    },
+    {
+      "name": "mobile-heartland-heading-light",
+      "sha256": "f2670616f8af294bd8c9afc576cd150fb60bf7450cba228db943aec47abc15e7"
+    },
+    {
+      "name": "mobile-heartland-heading-dark",
+      "sha256": "28cb8192b4e54507620fa4977bdfbbb225e4a5c5a1ef04657d0b6f7902de8394"
+    },
+    {
+      "name": "mobile-release-backed-heartland",
+      "sha256": "a2ca4716ac724cb9dc69518420ba3989057487e384bfca48a963177d76ad1ca2"
+    },
+    {
+      "name": "mobile-ambiguous-recordings",
+      "sha256": "23f6f1668d1eff7c014c7c83b69d045857d17917b313133e9f70ee69a6b8f597"
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-11-28T16:02:50.923Z"
+}
