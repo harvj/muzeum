@@ -19,3 +19,12 @@ Both HOT TO GO! sequences start at 1, end at 14, and show Pink Pony Club at 11. 
 - [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46194317228)
 - [Disposable Linux deployment and recovery](https://github.com/harvj/muzeum/actions/runs/46194319952)
 - [Shared Chromium results](shared-chromium.json)
+
+## Production review
+
+Guarded deployment 8136365263 succeeded. The production footer displays v0.8.7-rc.7. Protected main `4bd855f5f23a61d66a3a0cfc73eb850fd748001c` contains the exact candidate. All 427 local examples passed, exact-SHA hosted CI passed, and signed Shell v2.0.0 preflight passed.
+
+Production verification was read-only. Web, Solid Queue, Auth discovery, private-route protection, and neighboring-service checks passed. No migrations were required. Catalog, preferences, and observation fingerprints matched. All 65 HOT TO GO! observations remain unresolved, and the existing 19 Crash and four Heartland assignments remain in place. The rc.6 rollback seal verified. Final v0.8.7 remains unpublished.
+
+- [Live HOT TO GO! review](https://muzeum.fm/resolution/293212)
+- [Production artifact](production-artifact.json)
