@@ -63,6 +63,32 @@ RSpec.describe RecordingResolution::RecordingOrigins do
       .to contain_exactly("2008-04", "2008-05-13")
   end
 
+  it "keeps the checked HOT TO GO! audio single and album when the later DJ-mix lookup exhausts the budget" do
+    editions = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/construction/hot_to_go_editions.json").read)
+    studio = "e619cd9d-ee35-4e37-8ee1-51b992ab95d7"
+    mix = "57e19623-8924-4a49-9ede-9454df5acb89"
+    album, single = editions
+    [ album, single ].each do |edition|
+      group = edition.dig("release-group", "id")
+      allow(client).to receive(:collection_editions).with(provider, group, limit: 25).and_return([ edition ])
+      allow(client).to receive(:edition).with(provider, edition.fetch("id"), catalog: true).and_return(edition)
+    end
+    allow(client).to receive(:verify_recording).with(provider, studio, catalog: true)
+      .and_return("data" => { "id" => studio, "video" => false })
+    allow(client).to receive(:recording_releases).with(provider, studio, limit: 25).and_return(editions)
+    allow(client).to receive(:verify_recording).with(provider, mix, catalog: true)
+      .and_raise(RecordingResolution::ProviderError::BudgetExhausted.new("Catalog import request limit reached", terminal: true))
+
+    evidence = described_class.new(client, provider).call([ studio, mix ], retained: [ album ])
+
+    expect(evidence.dig("recording_publications", mix)).to include("pending" => true,
+      "error" => { "reason" => "Provider lookup budget exhausted" })
+    expect(evidence.dig("recording_publications", studio, "earliest_publication", "date")).to eq("2023-08-11")
+    proposals = CanonicalCatalog::ReviewedConstruction.for(double(evidence:), studio)
+    expect(proposals.map { |proposal| [ proposal.construction.base.data["title"], proposal.construction.base.slots.size ] })
+      .to contain_exactly([ "The Rise and Fall of a Midwest Princess", 14 ], [ "HOT TO GO!", 1 ])
+  end
+
   it "keeps Guilt Show at 13 base tracks and admits the Japanese addition only when that recording is selected" do
     us, jp, = guilt_show_editions
     original = us.dig("media", 0, "tracks", 0, "recording", "id")

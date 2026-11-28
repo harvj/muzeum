@@ -255,7 +255,7 @@ module CanonicalCatalog
     def complete_assessment(evidence)
       incomplete = evidence.fetch("recording_publications", {}).values.select { |history| publication_incomplete?(history) }
       message = if incomplete.any?
-        errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values }
+        errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values + [ history["error"] ].compact }
         status = errors.filter_map { |error| error["http_status"] }.uniq
         detail = errors.filter_map { |error| error["reason"] }.uniq
         [ "Original release verification is incomplete.", *detail.map { |reason| "#{reason}." },
@@ -333,10 +333,8 @@ module CanonicalCatalog
         history["checked_at"].to_s < 1.day.ago.utc.iso8601 || !history.key?("verified_recording") || publication_incomplete?(history) ||
           (Array(history["original_groups"]).any? && !history.key?("edition_coverage"))
       end
-      # Only reuse completed, recent histories and their checked source editions.
-      groups = saved.values.flat_map { |history| Array(history["original_groups"]) }
-      previous_editions = Array(previous["construction_editions"]).select { |edition| groups.include?(edition.dig("release-group", "id")) }
-      retained = (previous_editions + Array(evidence["construction_editions"])).uniq { |edition| edition["id"] }
+      # Reuse checked tracklists even if another lookup left the history incomplete.
+      retained = (Array(previous["construction_editions"]) + Array(evidence["construction_editions"])).uniq { |edition| edition["id"] }
       evidence["recording_publications"] = saved
       evidence["construction_editions"] = retained
       evidence["reused_publication_requests"] = (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq if saved.any?
@@ -362,12 +360,15 @@ module CanonicalCatalog
     def write_assessment(evidence)
       local_contexts = Array(@local_candidates).index_by { |candidate| candidate["id"] }
       provider_candidates = Array(evidence["candidates"]).map do |candidate|
-        candidate.merge(local_contexts.fetch(candidate["id"], {}).slice("local_release_context"))
+        verified = evidence.dig("recording_publications", candidate["id"], "verified_recording") || {}
+        candidate.merge(local_contexts.fetch(candidate["id"], {}).slice("local_release_context")).merge(verified.slice("video"))
       end
       verified = evidence["verified_recording"]
       evidence = evidence.merge("candidates" => [ *provider_candidates, *@local_candidates ].uniq { |candidate| candidate["id"] })
-      if verified && (local = local_contexts[verified["id"]])
-        evidence["verified_recording"] = verified.merge(local.slice("local_release_context"))
+      if verified
+        local = local_contexts.fetch(verified["id"], {})
+        publication = evidence.dig("recording_publications", verified["id"], "verified_recording") || {}
+        evidence["verified_recording"] = verified.merge(local.slice("local_release_context")).merge(publication.slice("video"))
       end
       evidence["ranking"] = RecordingResolution::Ranking.call(@surface, evidence, source_hints: true)
       evidence["ranking_version"] = evidence["ranking"].first&.fetch("version") || RecordingResolution::Ranking::VERSION

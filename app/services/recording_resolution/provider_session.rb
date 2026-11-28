@@ -130,7 +130,7 @@ module RecordingResolution
       @work.with_lock do
         self.class.assert_lease!(@work, @token, state: "refreshing")
         if @work.request_count >= 32
-          raise ProviderError.new("Catalog import request limit reached", terminal: true)
+          raise ProviderError::BudgetExhausted.new("Catalog import request limit reached", terminal: true)
         end
 
         reserve_provider!(provider)

@@ -14,8 +14,8 @@
     <%= javascript_importmap_tags %>
   </head>
   <body data-controller="guide" data-action="hashchange@window->guide#openFromLocation">
-    <%= tag.div class: "stone-environment", aria: { hidden: true },
-                data: { controller: "site-art", site_art_urls_value: SiteArt.snapshot } %>
+    <%= tag.div id: "site-art-environment", class: "stone-environment", aria: { hidden: true },
+                data: { controller: "site-art", turbo_permanent: true, site_art_urls_value: SiteArt.snapshot } %>
     <a class="shell-skip-link" href="#main-content">Skip to content</a>
     <header data-controller="shell-header"
             data-action="scroll@window->shell-header#schedule resize@window->shell-header#schedule focusin@document->shell-header#clearFocus">

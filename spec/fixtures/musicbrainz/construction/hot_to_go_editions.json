@@ -1,0 +1,679 @@
+[
+  {
+    "id": "d6b7b32f-0717-4e9a-aa98-129316eb28e3",
+    "title": "The Rise and Fall of a Midwest Princess",
+    "status": "Official",
+    "country": "US",
+    "date": "2023-09-22",
+    "disambiguation": "",
+    "packaging": "Gatefold Cover",
+    "barcode": "602458321340",
+    "release-group": {
+      "id": "eda0f5d3-44eb-42cf-bcfd-5c9f93e05c7a",
+      "title": "The Rise and Fall of a Midwest Princess",
+      "primary-type": "Album",
+      "secondary-types": [],
+      "first-release-date": "2023-09-22"
+    },
+    "artist-credit": [
+      {
+        "name": "Chappell Roan",
+        "joinphrase": "",
+        "artist": {
+          "id": "56a55378-f155-48de-80a5-d80104221267",
+          "name": "Chappell Roan",
+          "country": "US"
+        }
+      }
+    ],
+    "media": [
+      {
+        "position": 1,
+        "track-count": 14,
+        "format": "CD",
+        "tracks": [
+          {
+            "id": "3589e90a-58bf-4dd4-b7db-d6b796043450",
+            "position": 1,
+            "number": "1",
+            "title": "Femininomenon",
+            "length": 219706,
+            "recording": {
+              "id": "b06ef6d8-7f09-42d4-b759-a2eb7e61c287",
+              "title": "Femininomenon",
+              "length": 219710,
+              "video": false,
+              "disambiguation": "explicit",
+              "first-release-date": "2022-08-12",
+              "isrcs": [
+                "QM24S2203520",
+                "USUG12302738"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "eb3d35d3-ab60-4748-baab-e39e7de99aeb",
+            "position": 2,
+            "number": "2",
+            "title": "Red Wine Supernova",
+            "length": 192720,
+            "recording": {
+              "id": "199994ba-4ca2-49b4-bd06-be7fe384cab0",
+              "title": "Red Wine Supernova",
+              "length": 192720,
+              "video": false,
+              "disambiguation": "explicit",
+              "first-release-date": "2023-05-18",
+              "isrcs": [
+                "USUG12301845",
+                "USUG12302736"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "f281cc88-903c-4fe3-90f9-2d65707d6f31",
+            "position": 3,
+            "number": "3",
+            "title": "After Midnight",
+            "length": 204853,
+            "recording": {
+              "id": "19956060-ece6-485d-be82-2b9417cc975f",
+              "title": "After Midnight",
+              "length": 204857,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-09-22",
+              "isrcs": [
+                "USUG12302739"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "8d590c27-0e48-4059-bc52-f5eb6f85d89f",
+            "position": 4,
+            "number": "4",
+            "title": "Coffee",
+            "length": 205520,
+            "recording": {
+              "id": "cbc6a30d-c2b1-47ee-927a-f7e0bccad81d",
+              "title": "Coffee",
+              "length": 205520,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-09-22",
+              "isrcs": [
+                "USUG12305909"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "16774413-c181-45f9-8d8d-82d18251276b",
+            "position": 5,
+            "number": "5",
+            "title": "Casual",
+            "length": 232800,
+            "recording": {
+              "id": "e175a025-2131-44ca-ace1-e18674d516f1",
+              "title": "Casual",
+              "length": 232796,
+              "video": false,
+              "disambiguation": "explicit",
+              "first-release-date": "2022-10-28",
+              "isrcs": [
+                "QM24S2205365"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "3329958c-cdee-46be-a9fc-91e139fe24db",
+            "position": 6,
+            "number": "6",
+            "title": "Super Graphic Ultra Modern Girl",
+            "length": 183893,
+            "recording": {
+              "id": "cb8188cc-aa48-4290-97e8-a1897de34c20",
+              "title": "Super Graphic Ultra Modern Girl",
+              "length": 183888,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-09-22",
+              "isrcs": [
+                "USUG12305910"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "d9a29828-527f-4f65-a786-97e39cb45ff5",
+            "position": 7,
+            "number": "7",
+            "title": "HOT TO GO!",
+            "length": 184840,
+            "recording": {
+              "id": "e619cd9d-ee35-4e37-8ee1-51b992ab95d7",
+              "title": "HOT TO GO!",
+              "length": 184841,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-08-11",
+              "isrcs": [
+                "USUG12305911"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "61767413-e4de-4142-af35-68b132a984c6",
+            "position": 8,
+            "number": "8",
+            "title": "My Kink Is Karma",
+            "length": 222573,
+            "recording": {
+              "id": "add0fcc3-89cf-4ef6-89f8-ef9db56a3496",
+              "title": "My Kink Is Karma",
+              "length": 222578,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2022-05-06",
+              "isrcs": [
+                "QM24S2201660",
+                "USUG12302737"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "57320f0b-19b6-4579-bab4-dab7b87d672a",
+            "position": 9,
+            "number": "9",
+            "title": "Picture You",
+            "length": 187133,
+            "recording": {
+              "id": "f8f36e93-3612-4c87-afa9-94e8fc858768",
+              "title": "Picture You",
+              "length": 187130,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-09-22",
+              "isrcs": [
+                "USUG12305912"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "e956ac45-0775-48bc-9099-1a983588de98",
+            "position": 10,
+            "number": "10",
+            "title": "Kaleidoscope",
+            "length": 222653,
+            "recording": {
+              "id": "8dadfd1c-2e9b-4478-9ca9-5cbcca9677ca",
+              "title": "Kaleidoscope",
+              "length": 222650,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-03-31",
+              "isrcs": [
+                "USUG12301844"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "66042763-744e-4cab-90b7-001c50d96f9a",
+            "position": 11,
+            "number": "11",
+            "title": "Pink Pony Club",
+            "length": 258026,
+            "recording": {
+              "id": "1f79a002-85d2-424a-9b4d-a1407c8504c5",
+              "title": "Pink Pony Club",
+              "length": 258034,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2020-04-03",
+              "isrcs": [
+                "USAT22001300"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "15b31ae3-9737-43a6-a498-c1be8c743c98",
+            "position": 12,
+            "number": "12",
+            "title": "Naked in Manhattan",
+            "length": 211053,
+            "recording": {
+              "id": "5372a62a-012f-47d2-b663-ebfb3bd76c56",
+              "title": "Naked in Manhattan",
+              "length": 211053,
+              "video": false,
+              "disambiguation": "explicit",
+              "first-release-date": "2022-02-18",
+              "isrcs": [
+                "QM24S2200264"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "91aa3dd7-227a-4953-bd58-d4ab32d6ef42",
+            "position": 13,
+            "number": "13",
+            "title": "California",
+            "length": 198093,
+            "recording": {
+              "id": "db083464-d041-42a9-8ea1-080c5f0f9df3",
+              "title": "California",
+              "length": 198089,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2020-05-29",
+              "isrcs": [
+                "USAT22002977"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          },
+          {
+            "id": "0dd11695-058a-451e-ac6e-60478a60bfde",
+            "position": 14,
+            "number": "14",
+            "title": "Guilty Pleasure",
+            "length": 224640,
+            "recording": {
+              "id": "b7ff1d8c-6474-4f67-8dd6-76d99fbce165",
+              "title": "Guilty Pleasure",
+              "length": 224584,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-09-22",
+              "isrcs": [
+                "USUG12305913"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "7b3dbb40-8e7a-4598-aec3-2c958903ef29",
+    "title": "HOT TO GO!",
+    "status": "Official",
+    "country": "XW",
+    "date": "2023-08-11",
+    "disambiguation": "",
+    "packaging": "None",
+    "barcode": "00602458341935",
+    "release-group": {
+      "id": "e9aca295-5f4a-4200-81c3-2cd0bafd3ad1",
+      "title": "HOT TO GO!",
+      "primary-type": "Single",
+      "secondary-types": [],
+      "first-release-date": "2023-08-11"
+    },
+    "artist-credit": [
+      {
+        "name": "Chappell Roan",
+        "joinphrase": "",
+        "artist": {
+          "id": "56a55378-f155-48de-80a5-d80104221267",
+          "name": "Chappell Roan",
+          "country": "US"
+        }
+      }
+    ],
+    "media": [
+      {
+        "position": 1,
+        "track-count": 1,
+        "format": "Digital Media",
+        "tracks": [
+          {
+            "id": "31f87d18-83c5-4cbb-890e-f67cd36cf151",
+            "position": 1,
+            "number": "1",
+            "title": "HOT TO GO!",
+            "length": 184000,
+            "recording": {
+              "id": "e619cd9d-ee35-4e37-8ee1-51b992ab95d7",
+              "title": "HOT TO GO!",
+              "length": 184841,
+              "video": false,
+              "disambiguation": "",
+              "first-release-date": "2023-08-11",
+              "isrcs": [
+                "USUG12305911"
+              ],
+              "artist-credit": [
+                {
+                  "name": "Chappell Roan",
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "56a55378-f155-48de-80a5-d80104221267",
+                    "name": "Chappell Roan",
+                    "country": "US"
+                  }
+                }
+              ]
+            },
+            "artist-credit": [
+              {
+                "name": "Chappell Roan",
+                "joinphrase": "",
+                "artist": {
+                  "id": "56a55378-f155-48de-80a5-d80104221267",
+                  "name": "Chappell Roan",
+                  "country": "US"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

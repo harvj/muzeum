@@ -104,6 +104,11 @@ RSpec.describe "Site Art appearance", type: :system do
     expect(page.evaluate_script("document.querySelector('.site-art-background') === window.originalArtwork")).to be(true)
     expect(overlay_property("textShadow")).to eq("none")
 
+    browser.execute_script("Turbo.visit('/?art_navigation=1')")
+    expect(page).to have_current_path("/?art_navigation=1")
+    expect(page).to have_css("header[style*='#202020']")
+    expect(page.evaluate_script("document.querySelector('.site-art-background') === window.originalArtwork")).to be(true)
+
     snapshot = original
     browser.execute_script("window.refreshArtwork()")
     expect(page).to have_css("header[style*='#222222']")
@@ -251,7 +256,7 @@ RSpec.describe "Site Art appearance", type: :system do
     expect(page).to have_css("link[rel=icon][href*='muzeum-favicon']", count: 1, visible: :all)
     expect(page).to have_no_css("img.site-art-background", visible: :all)
     expect(page).to have_no_css("[data-art-treatment]")
-    expect(page.evaluate_script("getComputedStyle(document.querySelector('.stone-environment')).backgroundImage")).to include("limestone.jpg")
+    expect(page.evaluate_script("getComputedStyle(document.querySelector('.stone-environment')).backgroundImage")).to eq("none")
   end
 
   def select_appearance(mode)
