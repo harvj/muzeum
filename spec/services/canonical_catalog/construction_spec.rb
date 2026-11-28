@@ -231,10 +231,35 @@ RSpec.describe CanonicalCatalog::Construction do
     expect(key.call(regional)).to eq(comparison.key(source))
 
     expect(key.call(regional.merge("disambiguation" => "Dolby Atmos mix"))).not_to eq(comparison.key(source))
-    regional.dig("media", 0)["position"] = 2
+    tracks = regional.fetch("media").sole.fetch("tracks")
+    regional["media"] = [ tracks.take(6), tracks.drop(6) ].each_with_index.map do |slots, medium|
+      { "position" => medium + 1, "track-count" => slots.size,
+        "tracks" => slots.each_with_index.map { |track, index| track.merge("position" => index + 1) } }
+    end
     split = CanonicalCatalog::Edition.new(regional, regional.fetch("id"))
-    expect(comparison.key(split)).not_to eq(comparison.key(source))
-    expect(CanonicalCatalog::TrackComparison.equivalent_sequence?(source.slots, split.slots)).to be(false)
+    expect(comparison.key(split)).to eq(comparison.key(source))
+    expect(described_class.originals([ source, split ]).size).to eq(1)
+    expect(described_class.new([ source, split ]).appearances.pluck("supports_base_configuration")).to eq([ true, true ])
+    expect(split.slots[6]).to include(medium: 2, position: 1)
+  end
+
+  it "treats the 10+4 and 14-track Midwest Princess releases as sources of the same sequence" do
+    raw = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/construction/midwest_princess_configurations.json").read)
+    split, continuous, clean = raw.map { |data| CanonicalCatalog::Edition.new(data, data.fetch("id")) }
+    key = CanonicalCatalog::ConfigurationEvidence
+    expect(key.key(split)).to eq(key.key(continuous))
+    expect(key.key(split)).not_to eq(key.key(clean))
+    expect([ split, continuous, clean ].map { |edition| edition.slots.fetch(10).fetch(:title) }).to all(eq("Pink Pony Club"))
+    expect(split.slots[10]).to include(medium: 2, position: 1)
+    editions = [ split, continuous, clean ]
+    proposals = described_class.selectable_bases(editions).map do |base|
+      CanonicalCatalog::ReviewedConstruction::Proposal.new(described_class.new(editions, base:), nil)
+    end
+    comparison = CanonicalCatalog::ReleaseComparison.new(proposals)
+    expect(comparison.groups.size).to eq(2)
+    expect(comparison.sources(comparison.representative_for(split.data.fetch("id"))).pluck("id"))
+      .to contain_exactly(split.data.fetch("id"), continuous.data.fetch("id"))
+    expect(comparison.comparisons.sole.last.map { |left, _, _| split.slots.index(left) + 1 }).to eq([ 1, 2, 5, 12 ])
   end
 
   it "presents material original tracklist conflicts without merging the unselected sequence" do

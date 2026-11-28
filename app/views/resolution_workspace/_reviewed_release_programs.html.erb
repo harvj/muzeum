@@ -18,7 +18,7 @@
         { "title" => slot[:title], "recording_mbid" => slot[:source_recording_mbid], "track_mbid" => slot[:track_mbid], "length" => slot[:duration_ms] }
       end %>
       <% if edition.slots != baseline %>
-        <% different = edition.slots.zip(baseline).count { |slot, base| slot.values_at(:medium, :position, :source_recording_mbid) != base&.values_at(:medium, :position, :source_recording_mbid) } %>
+        <% different = edition.slots.zip(baseline).count { |slot, base| slot[:source_recording_mbid] != base&.fetch(:source_recording_mbid) } %>
         <p><%= pluralize(different, "position") %> differ from the first configuration by source recording ID or track order. Different IDs leave audio equivalence uncertain.</p>
       <% end %>
       <%= render "ordered_tracks", tracks: slots, mbid: nil, recording_ids: [] %>

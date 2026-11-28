@@ -116,7 +116,7 @@ module CanonicalCatalog
 
     def equivalent_sequence?(left, right)
       left.size == right.size && left.zip(right).all? do |first, second|
-        first.values_at(:medium, :position) == second.values_at(:medium, :position) && compare(first, second) == :equivalent
+        !clean_explicit?(first.fetch(:recording), second.fetch(:recording)) && compare(first, second) == :equivalent
       end
     end
 

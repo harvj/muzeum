@@ -52,7 +52,8 @@ module ResolutionWorkspaceHelper
 
   def resolution_configuration_label(base, standard: false)
     data = base.data
-    adjective = CanonicalCatalog::ConfigurationEvidence.mix(base)
+    adjective = CanonicalCatalog::ConfigurationEvidence.mix(data)
+    adjective ||= "clean" if data["disambiguation"].to_s.match?(/\Aclean\z/i)
     adjective ||= "standard" if standard && data.dig("release-group", "primary-type") == "Album"
     kind = data.dig("release-group", "primary-type").to_s.downcase
     [ data.dig("release-group", "title").presence || data.fetch("title"),

@@ -825,7 +825,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
         expect(disclosure.find(:xpath, "..")).to match_css("details:not([open])")
         disclosure.click
         expect(page).to have_css('a[href="https://musicbrainz.org/release/12625b09-8ea4-46d8-b4e3-b916e819e039"]', text: /Modern Life Is Rubbish.*mispressing/)
-        expect(page).to have_text("Medium 1, track 14")
+        expect(page).to have_text("Track 14")
         capture_resolution("wear-me-down-desktop", full: true)
       else
         page.driver.browser.manage.window.resize_to(390, 844)

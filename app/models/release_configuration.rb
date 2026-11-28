@@ -1,7 +1,7 @@
 class ReleaseConfiguration < ApplicationRecord
   belongs_to :release
 
-  Track = Data.define(:medium, :position, :title, :duration_ms, :source_recording_mbid, :recording) do
+  Track = Data.define(:number, :medium, :position, :title, :duration_ms, :source_recording_mbid, :recording) do
     def recording_id
       recording&.id
     end
@@ -34,12 +34,16 @@ class ReleaseConfiguration < ApplicationRecord
     end
   end
 
+  def musical_key
+    [ CanonicalCatalog::ConfigurationEvidence.mix(provenance), tracks.pluck("source_recording_mbid") ]
+  end
+
   def ordered_tracks
     ids = tracks.pluck("source_recording_mbid")
     recordings = self.class.recordings_by_source(ids)
-    tracks.map do |track|
+    tracks.map.with_index(1) do |track, number|
       source = track.fetch("source_recording_mbid")
-      Track.new(*track.values_at("medium", "position", "title", "duration_ms"), source, recordings[source])
+      Track.new(number, *track.values_at("medium", "position", "title", "duration_ms"), source, recordings[source])
     end
   end
 

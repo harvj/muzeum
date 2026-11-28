@@ -14,10 +14,11 @@ module CanonicalCatalog
 
       groups = originals.sort_by { |edition| edition.data.fetch("id") }.each_with_object([]) do |edition, grouped|
         equivalent = grouped.find do |group|
-          group.all? { |other| ConfigurationEvidence.mix(edition) == ConfigurationEvidence.mix(other) && TrackComparison.equivalent_sequence?(edition.slots, other.slots) }
+          group.all? { |other| ConfigurationEvidence.mix(edition.data) == ConfigurationEvidence.mix(other.data) && TrackComparison.equivalent_sequence?(edition.slots, other.slots) }
         end
         equivalent ? equivalent << edition : grouped << [ edition ]
       end
+
       # An independently verified launch sequence can identify an appended program.
       # An uncertain MBID match does not establish that prefix.
       bases = groups.reject do |group|
@@ -25,7 +26,7 @@ module CanonicalCatalog
         groups.any? do |other|
           shorter = other.first.slots
           shorter.size < tracks.size && group.all? do |edition|
-            other.all? { |base| ConfigurationEvidence.mix(edition) == ConfigurationEvidence.mix(base) && TrackComparison.equivalent_sequence?(edition.slots.take(shorter.size), base.slots) }
+            other.all? { |base| ConfigurationEvidence.mix(edition.data) == ConfigurationEvidence.mix(base.data) && TrackComparison.equivalent_sequence?(edition.slots.take(shorter.size), base.slots) }
           end
         end
       end
@@ -47,7 +48,7 @@ module CanonicalCatalog
       return originals unless originals.many?
 
       originals | editions.select do |edition|
-        originals.any? { |original| TrackComparison.equivalent_sequence?(original.slots, edition.slots) }
+        originals.any? { |original| ConfigurationEvidence.key(original) == ConfigurationEvidence.key(edition) }
       end
     end
 

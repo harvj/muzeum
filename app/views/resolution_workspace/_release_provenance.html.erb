@@ -70,10 +70,9 @@
           <li><%= resolution_source_edition(source) %> ·
             <%= link_to "Inspect tracklist", resolution_surface_path(@observation, navigation.merge(source_edition: source["id"], anchor: "release-provenance")) %>
             <% if params[:source_edition] == source["id"] %>
-              <% RecordingResolution::ReviewRelease.project(source).fetch("media").each do |medium| %>
-                <p class="compact-meta">Medium <%= medium["position"] %> · <%= medium["format"] %></p>
-                <%= render "ordered_tracks", tracks: medium.fetch("tracks"), mbid:, recording_ids: %>
-              <% end %>
+              <% media = RecordingResolution::ReviewRelease.project(source).fetch("media") %>
+              <% tracks = media.sort_by { |medium| medium.fetch("position") }.flat_map { |medium| medium.fetch("tracks").sort_by { |track| track.fetch("position") } } %>
+              <%= render "ordered_tracks", tracks:, mbid:, recording_ids: %>
             <% end %>
           </li>
         <% end %>

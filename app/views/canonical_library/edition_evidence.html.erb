@@ -31,12 +31,9 @@
         <summary><%= [configuration.provenance["title"], configuration.source_country, configuration.source_date,
           pluralize(configuration.tracks.size, "track")].compact.join(" · ") %></summary>
         <p><%= link_to "MusicBrainz source edition", "https://musicbrainz.org/release/#{configuration.edition_mbid}" %></p>
-        <% configuration.tracks.group_by { |track| track.fetch("medium") }.each do |medium, tracks| %>
-          <p>Medium <%= medium %></p>
-          <ol>
-            <% tracks.each do |track| %><li value="<%= track.fetch("position") %>"><%= track.fetch("title") %></li><% end %>
-          </ol>
-        <% end %>
+        <ol>
+          <% configuration.tracks.each do |track| %><li><%= track.fetch("title") %></li><% end %>
+        </ol>
       </details>
     <% end %>
   <% end %>

@@ -12,7 +12,7 @@ module CanonicalCatalog
       end.group_by { |proposal| ConfigurationEvidence.key(proposal.construction.base) }.values
       @shared = groups.empty? ? [] : slots(groups.first.first).each_with_index.take_while do |_, index|
         groups.map { |group| slots(group.first)[index] }.combination(2).all? do |left, right|
-          left && right && left.values_at(:medium, :position) == right.values_at(:medium, :position) && TrackComparison.compare(left, right) == :equivalent
+          left && right && left[:source_recording_mbid] == right[:source_recording_mbid]
         end
       end.map(&:first)
     end
@@ -44,7 +44,7 @@ module CanonicalCatalog
     end
 
     def align(left, right)
-      matches = left.map { |first| right.map { |second| TrackComparison.compare(first, second) == :equivalent } }
+      matches = left.map { |first| right.map { |second| first[:source_recording_mbid] == second[:source_recording_mbid] } }
       scores = Array.new(left.size + 1) { Array.new(right.size + 1, 0) }
       (left.size - 1).downto(0) do |i|
         (right.size - 1).downto(0) do |j|
@@ -71,8 +71,8 @@ module CanonicalCatalog
         left_gap, right_gap = left[start_left...next_left], right[start_right...next_right]
         changes = Array.new([ left_gap.size, right_gap.size ].max) do |offset|
           first, second = left_gap[offset], right_gap[offset]
-          moved = (first && right.any? { |track| TrackComparison.compare(first, track) == :equivalent }) ||
-            (second && left.any? { |track| TrackComparison.compare(second, track) == :equivalent })
+          moved = (first && right.any? { |track| first[:source_recording_mbid] == track[:source_recording_mbid] }) ||
+            (second && left.any? { |track| second[:source_recording_mbid] == track[:source_recording_mbid] })
           label = if first && second && TrackComparison.compare(first, second) == :uncertain
             "Identity uncertain"
           elsif moved
@@ -85,7 +85,6 @@ module CanonicalCatalog
           [ first, second, label ]
         end
         start_left, start_right = next_left + 1, next_right + 1
-        changes << [ left[next_left], right[next_right], "Shared recording" ] if next_left < left.size
         changes
       end
     end

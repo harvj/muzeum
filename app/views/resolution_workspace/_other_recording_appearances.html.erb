@@ -3,7 +3,7 @@
     <summary>Other verified appearances of this recording</summary>
     <ul>
       <% provenance.other_recording_appearances.each do |source, slots| %>
-        <li><%= resolution_source_edition(source) %> · <%= slots.map { |slot| "Medium #{slot[:medium]}, track #{slot[:position]}" }.join(" · ") %></li>
+        <li><%= resolution_source_edition(source) %> · <%= slots.map { |slot| "Track #{slot[:sequence_number]}" }.join(" · ") %></li>
       <% end %>
     </ul>
   </details>

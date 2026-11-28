@@ -66,7 +66,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await summaryLink.click();
         await page.waitForURL(origin + '/archive/summary');
         await page.getByRole('heading', { name: 'Archive summary', exact: true }).waitFor();
-        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), '34');
+        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), '99');
         await trigger.getByText(identity.username, { exact: true }).waitFor();
         const geometry = await page.evaluate(() => {
           const wordmark = document.querySelector('.harvj-wordmark').getBoundingClientRect();
@@ -171,6 +171,23 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.locator('summary').filter({ hasText: 'Compare release configurations' }).click();
       await page.locator('summary').filter({ hasText: 'GB · 1991-08-27' }).filter({ hasText: '(preferred)' }).waitFor();
       await page.locator('summary').filter({ hasText: 'US · 1991-09-24' }).waitFor();
+    });
+    await step('media-agnostic-midwest-princess', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/resolution/293212?candidate=e619cd9d-ee35-4e37-8ee1-51b992ab95d7&edition=157d40e0-3d03-452f-9c91-e0f7ec1ee952');
+        const comparison = page.locator('.release-comparison');
+        await comparison.waitFor();
+        assert.equal(await comparison.locator('input[name="construct_release"]').count(), 2);
+        const standard = comparison.locator('.release-edition-group').filter({ hasText: '2 verified MusicBrainz sources' });
+        await standard.getByText('2 verified MusicBrainz sources').click();
+        assert.equal(await standard.getByRole('link', { name: /^MusicBrainz release / }).count(), 2);
+        const track = page.locator('[data-release-proposal-target="proposal"]:visible li').filter({ hasText: 'Pink Pony Club' });
+        assert.equal(await track.locator('span').first().textContent(), '11');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await comparison.scrollIntoViewIfNeeded();
+        await screenshot(name + '-midwest-princess-configurations', [trigger]);
+      }
     });
     for (const [id, title, recordingId, count] of [
       [293209, 'Crash', '5639cdb3-7f91-4a04-bf16-b536ff7c040e', 19],

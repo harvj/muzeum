@@ -119,14 +119,13 @@
             <p>Investigation incomplete. <%= Array(history["limitations"]).join(" ") %></p>
           <% end %>
           <p><%= link_to "MusicBrainz source release", "https://musicbrainz.org/release/#{edition.fetch("id")}" %></p>
-          <% edition.fetch("media").sort_by { |medium| medium.fetch("position") }.each do |medium| %>
-            <p>Medium <%= medium.fetch("position") %></p>
-            <ol>
+          <ol>
+            <% edition.fetch("media").sort_by { |medium| medium.fetch("position") }.each do |medium| %>
               <% medium.fetch("tracks").sort_by { |track| track.fetch("position") }.each do |track| %>
-                <li value="<%= track.fetch("position") %>"><%= track.fetch("title") %></li>
+                <li><%= track.fetch("title") %></li>
               <% end %>
-            </ol>
-          <% end %>
+            <% end %>
+          </ol>
           <%= button_to "Admit this release", admit_adjacent_release_resolution_surface_path(@observation),
             params: { assessment_id: @assessment.id, recording_mbid: mbid, edition_mbid: edition.fetch("id") } %>
         </details>

@@ -37,7 +37,9 @@ module RecordingResolution
       end.filter_map do |edition|
         next unless recording_mbid
 
-        slots = edition.slots.select { |slot| slot[:source_recording_mbid] == recording_mbid }
+        slots = edition.slots.each.with_index(1).filter_map do |slot, number|
+          slot.merge(sequence_number: number) if slot[:source_recording_mbid] == recording_mbid
+        end
         [ edition.data, slots ] if slots.any?
       end
       @editions = evidence_editions.select { |edition| groups.include?(edition.data.dig("release-group", "id")) && !CanonicalCatalog::Edition.mispressing?(edition.data) }
