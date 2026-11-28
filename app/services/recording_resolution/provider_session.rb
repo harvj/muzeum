@@ -57,14 +57,14 @@ module RecordingResolution
         fetch_and_cache(provider, path, params, query, headers, key, project)
       end
     rescue ProviderError => error
-      count(error.deferred ? "deferred" : "errors")
-      count("http_#{error.http_status}") if error.http_status
+      increment_diagnostic(error.deferred ? "deferred" : "errors")
+      increment_diagnostic("http_#{error.http_status}") if error.http_status
       raise
     rescue HTTP::Error, JSON::ParserError, URI::InvalidURIError
-      count("errors")
+      increment_diagnostic("errors")
       raise ProviderError, "#{provider} response unavailable"
     rescue KeyError, TypeError, NoMethodError, ArgumentError
-      count("errors")
+      increment_diagnostic("errors")
       raise ProviderError, "#{provider} response contract mismatch"
     end
 
@@ -76,7 +76,7 @@ module RecordingResolution
 
     private
 
-    def count(key, amount = 1)
+    def increment_diagnostic(key, amount = 1)
       phase = (@diagnostics[@phase] ||= {})
       phase[key] = phase.fetch(key, 0) + amount
     end
@@ -85,7 +85,7 @@ module RecordingResolution
       cached = RequestCache.find_by(request_key: key, expires_at: Time.current..)
       return unless cached
 
-      count("reused")
+      increment_diagnostic("reused")
       remember(provider, path, query, cached.document)
     end
 
@@ -94,7 +94,7 @@ module RecordingResolution
     def with_request_lock(key)
       id = [ key.first(16) ].pack("H*").unpack1("q>")
       RequestCache.with_connection do |connection|
-        unless connection.select_value("SELECT pg_try_advisory_lock(#{id})")
+        unless connection.select_value(RequestCache.sanitize_sql_array([ "SELECT pg_try_advisory_lock(?)", id ]))
           raise ProviderError.new("MusicBrainz request already in progress", deferred: true,
             retry_at: (1.25 + rand * 0.75).seconds.from_now)
         end
@@ -102,14 +102,14 @@ module RecordingResolution
         begin
           yield
         ensure
-          connection.select_value("SELECT pg_advisory_unlock(#{id})")
+          connection.select_value(RequestCache.sanitize_sql_array([ "SELECT pg_advisory_unlock(?)", id ]))
         end
       end
     end
 
     def fetch_and_cache(provider, path, params, query, headers, key, project)
       reserve!(provider)
-      count("made")
+      increment_diagnostic("made")
       status, response_headers, body = fetch(provider, path, live? ? query : params, headers)
       document = interpret(provider, status, response_headers, body, project)
       document["retrieved_at"] = Time.current.iso8601(6)
@@ -173,7 +173,7 @@ module RecordingResolution
       raise unless @work.kind == Investigation::KIND && error.deferred &&
         delay&.positive? && delay <= SPACING.fetch(provider) && Time.current + delay < @work.lease_until
 
-      count("wait_ms", (delay * 1000).round)
+      increment_diagnostic("wait_ms", (delay * 1000).round)
       sleep(delay)
       reserve_catalog_slot!(provider)
     end
