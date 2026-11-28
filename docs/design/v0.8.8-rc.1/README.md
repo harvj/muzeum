@@ -63,3 +63,18 @@ The pending screenshot uses a held disposable browser request to verify keyboard
 - [Pending Resolve](resolve-pending.png)
 - [Confirmed completion](completed-resolve-65.png)
 - [Shared Chromium report](shared-chromium.json)
+
+## Production activation
+
+GitHub deployment 8137438933 succeeded. Production is running
+`d87a39a7e1459f399300fe7eccbf90dfdc336dc8` with artifact SHA-256
+`2d7717083659bef2513c95d89232a2fac004c5d067e91aa067c542815223b403`.
+Protected main at `627d5f306c59fe695a2856585756d44d65b3d5aa` contains that SHA.
+
+Post-activation checks verified the v0.8.8-rc.1 footer, HTTP 200 from
+`/up`, Auth discovery, private-route protection, web and Solid Queue
+health, neighboring services, unchanged production data fingerprints,
+and the retained v0.8.7 rollback seal. Crash, Heartland, and HOT TO GO!
+kept their existing recording assignments. Authenticated browser acceptance
+and Resolve timing used sealed disposable catalogs. Production browser
+checks were read-only and anonymous.
