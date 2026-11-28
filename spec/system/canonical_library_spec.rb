@@ -179,7 +179,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
           if name == "interpol"
             expect(page).to have_text("Unclassified additional material")
             find(".release-provenance a", text: /Pace Is the Trick.*instrumental/i).click
-            expect(page).to have_text("Medium 2 (CD-R) · Track 7")
+            expect(page).to have_text("Source medium 2 (CD-R) · Source track 7")
           else
             expect(page).to have_no_text("Distinct program for separate review")
             within(".release-provenance") { click_link "Greenbrier" }

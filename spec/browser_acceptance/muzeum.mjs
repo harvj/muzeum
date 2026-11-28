@@ -187,6 +187,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         await comparison.scrollIntoViewIfNeeded();
         await screenshot(name + '-midwest-princess-configurations', [trigger]);
+        await track.scrollIntoViewIfNeeded();
+        await screenshot(name + '-midwest-princess-track-11', [trigger]);
       }
     });
     for (const [id, title, recordingId, count] of [

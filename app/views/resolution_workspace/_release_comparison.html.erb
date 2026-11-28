@@ -46,7 +46,7 @@
             data: { release_proposal_target: "choice", source_editions: comparison.sources(proposal).pluck("id").join(","),
               action: "change->release-proposal#choose" } %>
           <span>
-            <%= resolution_configuration_label(base, standard: true) %> · <%= resolution_release_date(release.fetch("date")) %>
+            <%= resolution_configuration_label(base, standard: base.slots.size == comparison.representatives.first.construction.base.slots.size) %> · <%= resolution_release_date(release.fetch("date")) %>
             <% if comparison.groups.many? %>
               <% if (slot = base.slots[comparison.shared.size]) %> · Track <%= comparison.shared.size + 1 %> · <%= slot[:title] %><% end %>
             <% end %>
