@@ -465,7 +465,7 @@ main .review-candidate.recommended { border-color: #378c48; }
 .review-score { min-width: 6rem; align-self: center; }
 .review-score > strong { font: bold 1.65rem Georgia, serif; }
 .review-score-explanation { margin-block-start: .65rem; }
-.review-heading h1, .resolution-review h3.resolution-release-title { font-family: inherit; line-height: 1.3; font-size: clamp(1.55rem, 3vw, 2.25rem); font-weight: 750; letter-spacing: normal; overflow-wrap: anywhere; }
+.review-heading h1, .resolution-review h3.resolution-release-title:not(.section-heading) { font-family: inherit; line-height: 1.3; font-size: clamp(1.55rem, 3vw, 2.25rem); font-weight: 750; letter-spacing: normal; overflow-wrap: anywhere; }
 .resolution-review .review-back { margin: 0 0 .5rem; font-size: .875rem; }
 .review-primary-section { font-weight: 700; }
 .investigation-outcome { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .25rem .8rem; }
@@ -1002,9 +1002,7 @@ html { scroll-padding-block-start: calc(var(--shell-header-height, 84px) + env(s
   text-transform: uppercase;
 }
 .entity-details > .section-heading { margin-block-start: 1rem; }
-h3.resolution-release-title {
-  margin: 0;
-}
+h3.resolution-release-title { margin: 0; }
 
 .library-card .additional-edition-tracks { margin-block-start: 0; }
 .additional-edition-tracks summary .muted { margin-inline-start: .4rem; }
