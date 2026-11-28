@@ -5,7 +5,7 @@
     <%= button_to "Use admitted base", configuration_release_path(@entry), method: :patch,
       disabled: @preferred_configuration.nil? %>
   <% end %>
-  <% @configurations.group_by(&:musical_key).each_value do |sources| %>
+  <% ReleaseConfiguration.musical_groups(@configurations).each do |sources| %>
     <% configuration = sources.find { |snapshot| snapshot == @preferred_configuration } || sources.first %>
     <details>
       <summary><%= [configuration.provenance["title"], configuration.source_country, configuration.source_date.presence || "Date unknown", pluralize(configuration.tracks.size, "track")].compact.join(" · ") %>

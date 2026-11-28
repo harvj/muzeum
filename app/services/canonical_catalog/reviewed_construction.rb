@@ -53,13 +53,24 @@ module CanonicalCatalog
 
       base = proposal.construction.base
       date = [ release.release_year, release.release_month, release.release_day ].compact.map { |part| part.to_s.rjust(2, "0") }.join("-")
-      return true if date != base.data["date"] || current_edition(release) != base.data["id"]
+      return true if date != base.data["date"]
 
+      edition = current_edition(release)
       expected = base.slots.map { |slot| [ slot[:medium], slot[:position], slot.dig(:recording, "id") ] }
       actual = release.catalog_track_slots.base_sequence.order(:medium, :position).includes(:recording).map do |slot|
         [ slot.medium, slot.position, slot.evidence_recording_mbid ]
       end
-      return true if actual != expected
+      if edition == base.data["id"]
+        return true if actual != expected
+      else
+        source = proposal.construction.appearances.find { |appearance| appearance["id"] == edition && appearance["supports_base_configuration"] }
+        variants = Array(source&.fetch("source_variants"))
+        return true if variants.empty?
+
+        source_sequence = expected.map(&:last)
+        variants.each { |track| source_sequence[track.fetch("sequence_position") - 1] = track.fetch("recording_mbid") }
+        return true if actual.map(&:last) != source_sequence
+      end
 
       edition_ids = proposal.construction.appearances.pluck("id")
       expected_additions = proposal.construction.additional_slots.map do |slot|

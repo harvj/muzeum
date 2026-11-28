@@ -243,29 +243,54 @@ RSpec.describe CanonicalCatalog::Construction do
     expect(split.slots[6]).to include(medium: 2, position: 1)
   end
 
-  it "treats the 10+4 and 14-track Midwest Princess releases as sources of the same sequence" do
+  it "groups all 17 Midwest Princess sources and retains different recording IDs without admitting them" do
     raw = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/construction/midwest_princess_configurations.json").read)
-    split, continuous, clean = raw.map { |data| CanonicalCatalog::Edition.new(data, data.fetch("id")) }
-    key = CanonicalCatalog::ConfigurationEvidence
-    expect(key.key(split)).to eq(key.key(continuous))
-    expect(key.key(split)).not_to eq(key.key(clean))
-    expect([ split, continuous, clean ].map { |edition| edition.slots.fetch(10).fetch(:title) }).to all(eq("Pink Pony Club"))
-    expect(split.slots[10]).to include(medium: 2, position: 1)
-    editions = [ split, continuous, clean ]
-    proposals = described_class.selectable_bases(editions).map do |base|
-      CanonicalCatalog::ReviewedConstruction::Proposal.new(described_class.new(editions, base:), nil)
-    end
-    comparison = CanonicalCatalog::ReleaseComparison.new(proposals)
-    expect(comparison.groups.size).to eq(2)
-    standard = comparison.representative_for(split.data.fetch("id"))
-    clean_proposal = comparison.representative_for(clean.data.fetch("id"))
-    expect(comparison.default_for(split.slots.fetch(6).fetch(:source_recording_mbid))).to eq(standard)
-    expect(comparison.default_for(clean.slots.first.fetch(:source_recording_mbid))).to eq(clean_proposal)
-    expect(comparison.changes_for(standard).size).to eq(4)
-    expect(comparison.changes_for(clean_proposal).size).to eq(4)
-    expect(comparison.sources(standard).pluck("id"))
-      .to contain_exactly(split.data.fetch("id"), continuous.data.fetch("id"))
-    expect(comparison.comparisons.sole.last.map { |left, _, _| split.slots.index(left) + 1 }).to eq([ 1, 2, 5, 12 ])
+    editions = raw.map { |data| CanonicalCatalog::Edition.new(data, data.fetch("id")) }
+    split, continuous, clean = editions
+    evidence = CanonicalCatalog::ConfigurationEvidence
+    expect(evidence.key(split)).to eq(evidence.key(continuous))
+    expect(evidence.key(split)).not_to eq(evidence.key(clean))
+    expect(evidence.same_program?(split, clean)).to be(true)
+    expect(split.slots[10]).to include(medium: 2, position: 1, title: "Pink Pony Club")
+    expect(CanonicalCatalog::TrackComparison.compare(split.slots.first, clean.slots.first)).to eq(:uncertain)
+
+    construction = described_class.new(editions)
+    comparison = CanonicalCatalog::ReleaseComparison.new([ CanonicalCatalog::ReviewedConstruction::Proposal.new(construction, nil) ])
+    proposal = comparison.representatives.sole
+    expect(comparison.representative_for(clean.data.fetch("id"))).to eq(proposal)
+    expect(comparison.sources(proposal).pluck("id")).to match_array(raw.pluck("id"))
+    clean_source = comparison.sources(proposal).find { |source| source["id"] == clean.data["id"] }
+    expect(clean_source.fetch("source_variants").pluck("sequence_position")).to eq([ 1, 2, 5, 12 ])
+    expect(construction.additional_slots).to be_empty
+    expect(RecordingSourceDecision.count).to eq(0)
+
+    assessment = double(id: 293212, evidence: { "construction_editions" => raw })
+    request = CatalogImport.create!(kind: "release_construction", state: "imported", entity_id: 1, due_at: Time.current)
+    release = CanonicalCatalog::ReviewedConstruction.apply!(proposal, request, assessment)
+    expect(release.catalog_track_slots.count).to eq(14)
+    expect(Recording.count).to eq(14)
+    expect(RecordingSourceDecision.count).to eq(0)
+
+    snapshots = [ split, clean ].map { |edition| ReleaseConfiguration.retain!(release, edition.data, provenance: {}) }
+    expect(ReleaseConfiguration.musical_groups(snapshots)).to eq([ snapshots ])
+    expect(snapshots.map(&:edition_mbid)).to eq([ split.data["id"], clean.data["id"] ])
+
+    correction = CatalogImport.create!(kind: "release_construction", state: "imported", entity_id: 1, due_at: Time.current)
+    canonical_clean = CanonicalCatalog::Store.new(correction, Struct.new(:provenance).new([])).release(
+      clean.data, clean.slots, corrected_release: release)
+    unchanged = CanonicalCatalog::ReviewedConstruction::Proposal.new(construction, canonical_clean)
+    hot = canonical_clean.catalog_track_slots.base_sequence.order(:medium, :position).offset(6).first.recording
+    expect(CanonicalCatalog::ReviewedConstruction.needs_review?(unchanged, hot)).to be(false)
+  end
+
+  it "keeps an alternate take under the same title and an Atmos program separate" do
+    raw = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/construction/midwest_princess_configurations.json").read)
+    album = raw.first
+    different = raw.third.deep_dup.merge("id" => SecureRandom.uuid)
+    different.dig("media", 0, "tracks", 0, "recording")["disambiguation"] = "alternate take"
+    atmos = album.deep_dup.merge("id" => SecureRandom.uuid, "disambiguation" => "Dolby Atmos mix, explicit")
+    sources = [ album, different, atmos ].map { |source| CanonicalCatalog::Edition.new(source, source.fetch("id")) }
+    expect(described_class.originals(sources)).to match_array(sources)
   end
 
   it "presents material original tracklist conflicts without merging the unselected sequence" do

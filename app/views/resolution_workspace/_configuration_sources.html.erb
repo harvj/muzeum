@@ -11,6 +11,17 @@
         <span class="muted">· <%= [resolution_release_date(source["date"]), countries.join(", ").presence || "Country unknown",
           Array(source["media"]).pluck("format").compact.uniq.join(" / ").presence, source["packaging"].presence, source["disambiguation"].presence,
           ("Barcode #{source['barcode']}" if source["barcode"].present?)].compact.join(" · ") %></span>
+        <% if source.fetch("source_variants").any? %>
+          <details>
+            <summary>Different source recording IDs</summary>
+            <ul>
+              <% source.fetch("source_variants").each do |track| %>
+                <li>Track <%= track.fetch("sequence_position") %> · <%= track.fetch("title") %> ·
+                  <%= link_to track.fetch("recording_mbid"), "https://musicbrainz.org/recording/#{track.fetch('recording_mbid')}" %></li>
+              <% end %>
+            </ul>
+          </details>
+        <% end %>
       </li>
     <% end %>
   </ul>

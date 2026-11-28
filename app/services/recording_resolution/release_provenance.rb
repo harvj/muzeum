@@ -31,7 +31,7 @@ module RecordingResolution
       end
       groups = (established.map { |tracklist| tracklist.release.release_group_mbid } +
         contexts.map { |proposal| proposal.construction.base.data.dig("release-group", "id") }).compact.uniq
-      evidence_editions = self.class.editions(evidence)
+      evidence_editions = CanonicalCatalog::TrackComparison.corroborate_companion_editions(self.class.editions(evidence))
       @other_recording_appearances = evidence_editions.reject do |edition|
         groups.include?(edition.data.dig("release-group", "id")) && !CanonicalCatalog::Edition.mispressing?(edition.data)
       end.filter_map do |edition|

@@ -745,7 +745,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     sign_in(user)
     visit resolution_surface_path(observation, candidate: clean, edition: LadyWoodFixture::OFFICIAL)
     expect(page).to have_css(".review-state", exact_text: "Unresolved")
-    expect(page).to have_css(".release-edition-group", count: 2)
+    expect(page).to have_no_css(".release-edition-group")
     expect(page).to have_css('[aria-label="Original release"] .resolution-release-title', text: "Lady Wood")
     expect(page).to have_css('[aria-label="Original release"] .review-tracks li', count: 12)
     expect(page).to have_css('[aria-label="Resolution preview"]', text: "1 equivalent source ID will be linked")
