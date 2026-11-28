@@ -7,6 +7,7 @@
     </details>
   <% end %>
   <% comparison.comparisons.each do |left, right, rows| %>
+    <% next if rows.empty? %>
     <table class="release-comparison-diff">
       <thead><tr>
         <% [left, right].each do |group| %>
@@ -21,7 +22,7 @@
               <% if slot %>
                 <% number = group.first.construction.base.slots.index(slot) + 1 %>
                 <td><span class="release-diff-position"><%= number %></span> <%= slot.fetch(:title) %>
-                  <small class="muted"><%= label %></small></td>
+                  <small class="muted"><%= [label, slot.dig(:recording, "disambiguation").presence].compact.join(" · ") %></small></td>
               <% else %>
                 <td><span class="muted" aria-label="<%= label %>">—</span></td>
               <% end %>
@@ -45,10 +46,9 @@
             data: { release_proposal_target: "choice", source_editions: comparison.sources(proposal).pluck("id").join(","),
               action: "change->release-proposal#choose" } %>
           <span>
-            <%= resolution_configuration_label(base) %> · <%= resolution_release_date(release.fetch("date")) %>
+            <%= resolution_configuration_label(base, standard: base.slots.size == comparison.representatives.first.construction.base.slots.size) %> · <%= resolution_release_date(release.fetch("date")) %>
             <% if comparison.groups.many? %>
-              · <%= pluralize(base.slots.pluck(:medium).uniq.size, "medium", plural: "media") %>
-              <% if (slot = base.slots[comparison.shared.size]) %> · Track <%= slot[:position] %> · <%= slot[:title] %><% end %>
+              <% if (slot = base.slots[comparison.shared.size]) %> · Track <%= comparison.shared.size + 1 %> · <%= slot[:title] %><% end %>
             <% end %>
           </span>
         </label>

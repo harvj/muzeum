@@ -179,7 +179,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
           if name == "interpol"
             expect(page).to have_text("Unclassified additional material")
             find(".release-provenance a", text: /Pace Is the Trick.*instrumental/i).click
-            expect(page).to have_text("Medium 2 (CD-R) · Track 7")
+            expect(page).to have_text("Source medium 2 (CD-R) · Source track 7")
           else
             expect(page).to have_no_text("Distinct program for separate review")
             within(".release-provenance") { click_link "Greenbrier" }
@@ -742,11 +742,12 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     RecordingResolution::Assessment.create!(group_id: group.id, version: "retained-provider", actor: "fixture",
       digest: SecureRandom.hex(32), evidence:)
     sign_in(user)
-    visit resolution_surface_path(observation, candidate: clean)
+    visit resolution_surface_path(observation, candidate: clean, edition: LadyWoodFixture::OFFICIAL)
     expect(page).to have_css(".review-state", exact_text: "Unresolved")
-    expect(page).to have_no_css(".investigation-badge", exact_text: "Needs review")
+    expect(page).to have_css(".release-edition-group", count: 2)
     expect(page).to have_css('[aria-label="Original release"] .resolution-release-title', text: "Lady Wood")
-    expect(page).to have_css('[aria-label="Original release"] li', count: 12)
+    expect(page).to have_css('.release-comparison summary', text: "1 shared opening track")
+    expect(page).to have_css('[aria-label="Original release"] li', count: 11)
     expect(page).to have_css('[aria-label="Resolution preview"]', text: "1 equivalent source ID will be linked")
     page.execute_script("window.scrollTo(0, 0)")
     capture_resolution("lady-wood-identity-and-original", full: true)
@@ -825,7 +826,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
         expect(disclosure.find(:xpath, "..")).to match_css("details:not([open])")
         disclosure.click
         expect(page).to have_css('a[href="https://musicbrainz.org/release/12625b09-8ea4-46d8-b4e3-b916e819e039"]', text: /Modern Life Is Rubbish.*mispressing/)
-        expect(page).to have_text("Medium 1, track 14")
+        expect(page).to have_text("Track 14")
         capture_resolution("wear-me-down-desktop", full: true)
       else
         page.driver.browser.manage.window.resize_to(390, 844)
@@ -875,8 +876,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(page).to have_text("1 result returned")
     visit resolution_surface_path(play)
     within(".resolution-choices") { expect(page).to have_text("Charli xcx, Sky Ferreira") }
-    expect(page).to have_css(".release-edition-group", count: 2)
-    within(find(".release-edition-group", text: /1 medium/)) { find("input[type='radio']").click }
+    expect(page).to have_no_css(".release-edition-group")
+    expect(page).to have_css(".release-configuration-sources", text: "2 verified MusicBrainz sources")
     within('[aria-label="Resolution preview"]') do
       expect(page).to have_text("Recording · Cross You Out · Charli xcx, Sky Ferreira")
       expect(page).to have_text("Release · Charli · 15 tracks")
@@ -963,7 +964,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       find("summary", text: "15 shared opening tracks").click
       expect(page).to have_css("details[open] li", count: 15)
       find("summary", text: "15 shared opening tracks").click
-      expect(page).to have_css('tr[data-change="Shared recording"] td', text: /1[67].*Hippie Sabotage/i, count: 2)
+      expect(page).to have_no_css('.release-comparison-diff td', text: /Hippie Sabotage/i)
     end
 
     choose "construct_release_#{canadian}"
@@ -977,7 +978,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
 
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
-    expanded = find(".release-edition-group", text: "20-track album").find("input[type='radio']")[:value]
+    expanded = find(".release-edition-group", text: /20-track.*album/).find("input[type='radio']")[:value]
     choose "construct_release_#{expanded}"
     expect(page).to have_css("#{preview} summary", text: "3 additional edition tracks")
     within(preview) do

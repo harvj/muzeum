@@ -15,7 +15,7 @@
       <thead><tr><th scope="col" class="track-number" aria-label="Track number">#</th><th scope="col">Recording</th><th scope="col" class="table-number">Length</th><th scope="col" class="track-play-count">Resolved plays</th></tr></thead>
       <tbody>
         <% tracks.each.with_index(@configuration_tracks ? 1 : @track_offset.to_i + 1) do |slot, number| %>
-          <tr><td class="track-number"><%= number %></td>
+          <tr><td class="track-number"><%= @configuration_tracks ? slot.number : number %></td>
             <th scope="row"><span class="play-name" data-overflow-name><%= slot.recording ? catalog_link(slot.recording, title: slot.title) : safe_join([slot.title, recording_variant_label(slot.source_recording_mbid)]) %></span></th>
             <td class="table-number"><%= recording_duration(slot.duration_ms || slot.recording&.duration_ms) %></td>
             <td class="track-play-count">

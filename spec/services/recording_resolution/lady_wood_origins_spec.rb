@@ -29,7 +29,10 @@ RSpec.describe "Lady Wood recording-first replay" do
       assessment = double(id: observation_id, evidence: evidence.merge("candidates" => [ fixture.dig("recordings", clean), fixture.dig("recordings", explicit) ]))
       plan = CanonicalCatalog::ResolutionPlan.new(assessment, clean, 1)
       expect(plan.identity.source_ids).to contain_exactly(clean, explicit)
-      construction = plan.proposals.sole.construction
+      choices = CanonicalCatalog::ReleaseComparison.new(plan.proposals).representatives
+      expect(choices.size).to eq(2)
+      proposal = choices.find { |item| item.construction.base.slots.pluck(:source_recording_mbid).include?(explicit) }
+      construction = proposal.construction
       expect(construction.base.slots.size).to eq(12)
       expect(construction.base.slots.pluck(:source_recording_mbid)).to include(explicit)
       expect(construction.additional_slots).to be_empty
@@ -38,7 +41,7 @@ RSpec.describe "Lady Wood recording-first replay" do
       expect(canonical.mbid).to eq(explicit)
       expect(RecordingSourceDecision.resolve(clean)).to eq(canonical)
       request = CatalogImport.create!(kind: "release_construction", state: "imported", entity_id: canonical.id, due_at: Time.current)
-      release = CanonicalCatalog::ReviewedConstruction.apply!(plan.proposals.sole, request, assessment)
+      release = CanonicalCatalog::ReviewedConstruction.apply!(proposal, request, assessment)
       slot = release.catalog_track_slots.find_by!(source_recording_mbid: explicit)
       expect(slot.recording).to eq(canonical)
       expect(slot.track_mbid).to eq(construction.base.slots.find { |track| track[:source_recording_mbid] == explicit }.fetch(:track_mbid))

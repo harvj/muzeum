@@ -49,3 +49,21 @@ require Rails.root.join("spec/support/additional_recording_fixture")
 release, edition, = Object.new.extend(AdditionalRecordingFixture).seed_additional_recording_release
 snapshot = ReleaseConfiguration.retain!(release, edition, provenance: {})
 ReleaseConfigurationDecision.select!(owner, release, snapshot)
+
+midwest_editions = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/construction/midwest_princess_configurations.json").read)
+midwest_album = midwest_editions.first
+midwest_recording = midwest_album.fetch("media").first.fetch("tracks").fetch(6).fetch("recording")
+65.times do |index|
+  id = index.zero? ? 293212 : 294000 + index
+  play = Scrobble.create!(id:, user: owner, lastfm_account: owner.source_account,
+    played_at: Time.utc(2026, 11, 25) - index.hours,
+    payload: { "artist_name" => "Chappell Roan", "track_name" => "HOT TO GO!", "album_name" => midwest_album.fetch("title") })
+  surface = RecordingResolution::Ledger.attach!(play)
+  next unless index.zero?
+  claims = play.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
+  group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims:)
+  evidence = { "candidates" => [ midwest_recording ], "construction_editions" => midwest_editions, "source_claims" => claims,
+    "recording_publications" => { midwest_recording.fetch("id") => { "original_groups" => [ midwest_album.dig("release-group", "id") ] } } }
+  RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+    digest: Digest::SHA256.hexdigest(evidence.to_json), actor: "fixture", evidence:)
+end

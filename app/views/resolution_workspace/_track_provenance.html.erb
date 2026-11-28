@@ -90,8 +90,8 @@
               <% if source["slots"].present? %>
                 <% source["slots"].each do |slot| %>
                   <% format = Array(source["media"]).find { |medium| medium["position"] == slot["medium"] }&.fetch("format", nil) %>
-                  · Medium <%= slot["medium"] %> <%= "(#{format})" if format.present? %>
-                  · Track <%= slot["number"].presence || slot["position"] %>
+                  · Source medium <%= slot["medium"] %> <%= "(#{format})" if format.present? %>
+                  · Source track <%= slot["number"].presence || slot["position"] %>
                 <% end %>
               <% else %>
                 · Exact track position unverified
@@ -107,8 +107,8 @@
   <ul>
     <% appearances.each do |appearance| %>
       <li><%= resolution_source_edition(appearance.edition) %>
-        · Medium <%= appearance.medium["position"] %> (<%= appearance.medium["format"].presence || "Format unavailable" %>)
-        · Track <%= appearance.track[:position] %></li>
+        · Source medium <%= appearance.medium["position"] %> (<%= appearance.medium["format"].presence || "Format unavailable" %>)
+        · Source track <%= appearance.track[:position] %></li>
     <% end %>
   </ul>
 <% end %>
