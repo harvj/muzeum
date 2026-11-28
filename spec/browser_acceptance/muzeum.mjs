@@ -187,30 +187,25 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
         await page.goto(origin + '/resolution/293212');
-        const choices = page.locator('.release-comparison');
-        const tracklist = page.locator('[aria-label="Original release"] .release-proposal-tracklist:visible .review-tracks');
-        await choices.waitFor();
-        assert.equal(await choices.locator('input[name="construct_release"]').count(), 2);
-        assert.equal(await choices.locator('input:checked').count(), 0);
+        const original = page.getByRole('region', { name: 'Original release', exact: true });
+        const tracklist = original.locator('.release-proposal-tracklist:visible .review-tracks');
         await verifyTracklist(tracklist, 'HOT TO GO!', 7, 14);
-        const variants = tracklist.locator('.release-track-difference');
-        assert.deepEqual(await variants.allTextContents(), Array(4).fill('explicit'));
+        assert.equal(await original.locator('.release-proposal-tracklist:visible').count(), 1);
+        assert.equal(await page.locator('input[type="radio"][name="construct_release"]').count(), 0);
+        assert.doesNotMatch(await tracklist.innerText(), /\b(?:clean|explicit)\b/i);
         assert.equal(await tracklist.locator('li').filter({ hasText: 'Pink Pony Club' }).locator('span').first().textContent(), '11');
-
         await tracklist.locator('.review-track-match').scrollIntoViewIfNeeded();
-        await screenshot(name + '-midwest-princess-standard', [trigger]);
+        await screenshot(name + '-midwest-princess-tracklist', [trigger]);
 
-        const standard = choices.locator('.release-edition-group').filter({ hasText: '14-track standard album' });
-        await standard.getByText('2 verified MusicBrainz sources').click();
-        assert.equal(await standard.getByRole('link', { name: /^MusicBrainz release / }).count(), 2);
-        await standard.getByText('2 verified MusicBrainz sources').click();
-        await choices.getByRole('radio', { name: /14-track clean album/ }).check();
-        await verifyTracklist(tracklist, 'HOT TO GO!', 7, 14);
-        assert.deepEqual(await variants.allTextContents(), Array(4).fill('clean'));
-        await tracklist.locator('.review-track-match').scrollIntoViewIfNeeded();
-        await screenshot(name + '-midwest-princess-clean', [trigger]);
-        await standard.getByRole('radio').check();
-        await verifyTracklist(tracklist, 'HOT TO GO!', 7, 14);
+        const sources = original.locator('.release-configuration-sources');
+        await sources.getByText('17 verified MusicBrainz sources').click();
+        assert.equal(await sources.getByRole('link', { name: /^MusicBrainz release / }).count(), 17);
+        const variants = sources.getByText('Different source recording IDs');
+        assert.equal(await variants.count(), 2);
+        await variants.first().click();
+        assert.equal(await sources.locator('details[open] a[href*="/recording/"]').count(), 4);
+        await variants.first().scrollIntoViewIfNeeded();
+        await screenshot(name + '-midwest-princess-source-ids', [trigger]);
       }
     });
     for (const [id, title, recordingId, count] of [

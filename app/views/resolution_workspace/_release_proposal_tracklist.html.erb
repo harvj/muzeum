@@ -7,10 +7,13 @@
   <p class="compact-meta"><%= [release.fetch("date"), "#{base.slots.size}-track #{release.dig('release-group', 'primary-type').to_s.downcase.presence || 'release'}"].join(" · ") %></p>
   <% tracks = base.slots.map do |slot|
     difference = changes&.fetch(slot[:track_mbid], nil)
-    note = slot.dig(:recording, "disambiguation").presence || "Differs across configurations" if difference
+    annotation = slot.dig(:recording, "disambiguation").presence
+    annotation = nil if CanonicalCatalog::ConfigurationEvidence.content_rating(annotation)
+    note = annotation || "Differs across configurations" if difference
     { "title" => slot[:title], "recording_mbid" => slot.dig(:recording, "id"),
       "length" => slot[:duration_ms] || slot.dig(:recording, "length"), "configuration_difference" => note }
   end %>
-  <%= render "ordered_tracks", tracks:, mbid: %>
+  <% matches = tracks.any? { |track| track["recording_mbid"] == mbid } ? [mbid] : recording_ids %>
+  <%= render "ordered_tracks", tracks:, mbid:, recording_ids: matches %>
   <%= render "configuration_sources", proposal: choice unless choosing_release %>
 <% end %>

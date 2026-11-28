@@ -30,8 +30,7 @@ RSpec.describe "Lady Wood recording-first replay" do
       plan = CanonicalCatalog::ResolutionPlan.new(assessment, clean, 1)
       expect(plan.identity.source_ids).to contain_exactly(clean, explicit)
       choices = CanonicalCatalog::ReleaseComparison.new(plan.proposals).representatives
-      expect(choices.size).to eq(2)
-      proposal = choices.find { |item| item.construction.base.slots.pluck(:source_recording_mbid).include?(explicit) }
+      proposal = choices.sole
       construction = proposal.construction
       expect(construction.base.slots.size).to eq(12)
       expect(construction.base.slots.pluck(:source_recording_mbid)).to include(explicit)

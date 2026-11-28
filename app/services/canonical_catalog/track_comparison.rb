@@ -101,6 +101,7 @@ module CanonicalCatalog
     def companion_slots?(left, right)
       first, second = left.fetch(:recording), right.fetch(:recording)
       clean_explicit?(first, second) && compatible_edit_lengths?(first, second) &&
+        (first["video"] == true) == (second["video"] == true) &&
         (titles(left) & titles(right)).any? && credits(left).present? && credits(left) == credits(right)
     end
 

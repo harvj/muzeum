@@ -28,7 +28,7 @@ end %>
     <details><summary>Review a correction to the selected base edition</summary>
       <%= render "release_comparison", comparison:, selected_edition: %>
       <% proposals.each do |choice| %>
-        <%= render "release_proposal_tracklist", choice:, mbid:, comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
+        <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids: plan.identity.source_ids || [mbid], comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
       <% end %>
     </details>
   <% else %>
@@ -43,7 +43,7 @@ end %>
     <% shown_groups = proposals.any? ? [proposals] : groups.map { |choices| CanonicalCatalog::ReleaseComparison.new(choices).representatives } %>
     <% shown_groups.each do |choices| %>
       <% choices.each do |choice| %>
-        <%= render "release_proposal_tracklist", choice:, mbid:, comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
+        <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids: plan.identity.source_ids || [mbid], comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
       <% end %>
     <% end %>
     <% if earliest && groups.none? { |choices| choices.any? { |item| item.construction.base.data["date"] == earliest && item.construction.base.data.dig("release-group", "primary-type") == "Album" } } %>

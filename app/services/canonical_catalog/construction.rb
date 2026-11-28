@@ -12,11 +12,9 @@ module CanonicalCatalog
         Edition.original_context?(data, compilation:) && !title_variant && !data["disambiguation"].to_s.match?(EDITION_VARIANT)
       end
 
-      groups = originals.sort_by { |edition| edition.data.fetch("id") }.each_with_object([]) do |edition, grouped|
-        equivalent = grouped.find do |group|
-          group.all? { |other| ConfigurationEvidence.mix(edition.data) == ConfigurationEvidence.mix(other.data) && TrackComparison.equivalent_sequence?(edition.slots, other.slots) }
-        end
-        equivalent ? equivalent << edition : grouped << [ edition ]
+      groups = ConfigurationEvidence.group(originals.sort_by { |edition| edition.data.fetch("id") }) do |edition, other|
+        ConfigurationEvidence.same_program?(edition, other) ||
+          (ConfigurationEvidence.mix(edition.data) == ConfigurationEvidence.mix(other.data) && TrackComparison.equivalent_sequence?(edition.slots, other.slots))
       end
 
       # An independently verified launch sequence can identify an appended program.
@@ -26,7 +24,11 @@ module CanonicalCatalog
         groups.any? do |other|
           shorter = other.first.slots
           shorter.size < tracks.size && group.all? do |edition|
-            other.all? { |base| ConfigurationEvidence.mix(edition.data) == ConfigurationEvidence.mix(base.data) && TrackComparison.equivalent_sequence?(edition.slots.take(shorter.size), base.slots) }
+            other.all? do |base|
+              prefix = edition.slots.take(shorter.size)
+              ConfigurationEvidence.same_sequence?(edition.data, prefix, base.data, base.slots) ||
+                (ConfigurationEvidence.mix(edition.data) == ConfigurationEvidence.mix(base.data) && TrackComparison.equivalent_sequence?(prefix, base.slots))
+            end
           end
         end
       end
@@ -34,7 +36,8 @@ module CanonicalCatalog
         equivalent.min_by do |edition|
           data = edition.data
           origin = Array(data["artist-credit"]).filter_map { |credit| credit.dig("artist", "country").presence }.uniq
-          [ origin.one? && data["country"] == origin.first ? 0 : 1,
+          [ ConfigurationEvidence.content_rating(data["disambiguation"]) == :clean ? 1 : 0,
+            origin.one? && data["country"] == origin.first ? 0 : 1,
             data["country"].blank? || data["country"] == "XW" ? 1 : 0,
             Array(data["media"]).any? { |medium| medium["format"].present? } ? 0 : 1,
             data["packaging"].presence.in?([ nil, "None", "Unknown" ]) ? 1 : 0,
@@ -48,7 +51,7 @@ module CanonicalCatalog
       return originals unless originals.many?
 
       originals | editions.select do |edition|
-        originals.any? { |original| ConfigurationEvidence.key(original) == ConfigurationEvidence.key(edition) }
+        originals.any? { |original| ConfigurationEvidence.same_program?(original, edition) }
       end
     end
 
@@ -69,11 +72,16 @@ module CanonicalCatalog
       @additional_slots = []
       groups = []
       base_recordings = self.class.sequence(@base).to_set
-      configuration = ConfigurationEvidence.key(@base)
       @appearances = editions.filter_map do |edition|
         date = edition.data["date"]
         additions, uncertain = [], []
-        edition.slots.each do |slot|
+        supports_configuration = ConfigurationEvidence.same_program?(@base, edition)
+        changed_sources = []
+        edition.slots.each_with_index do |slot, index|
+          if supports_configuration && slot[:source_recording_mbid] != @base.slots[index][:source_recording_mbid]
+            changed_sources << slot_evidence(slot, date).merge("sequence_position" => index + 1)
+            next
+          end
           next if base_recordings.include?(slot.dig(:recording, "id"))
 
           comparisons = @base.slots.map { |base_slot| TrackComparison.compare(slot, base_slot) }
@@ -99,7 +107,8 @@ module CanonicalCatalog
         edition.data.slice("id", "title", "date", "country", "status", "packaging", "barcode", "label-info", "release-events",
           "disambiguation", "edition_relationships", "genres", "tags").merge(
           "media" => Array(edition.data["media"]).map { |medium| medium.slice("position", "format", "track-count") },
-          "supports_base_configuration" => ConfigurationEvidence.key(edition) == configuration,
+          "supports_base_configuration" => supports_configuration,
+          "source_variants" => changed_sources,
           "track_count" => edition.slots.size,
           "uncertain_tracks" => uncertain.map { |slot| slot_evidence(slot, date) },
           "additional_tracks" => entries

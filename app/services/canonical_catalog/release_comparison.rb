@@ -3,13 +3,17 @@ module CanonicalCatalog
     attr_reader :groups, :shared
 
     def initialize(proposals)
-      @groups = proposals.sort_by do |proposal|
+      ordered = proposals.sort_by do |proposal|
         base = proposal.construction.base
         data = base.data
         [ slots(proposal).size, data.fetch("date"),
           proposal.existing && ReviewedConstruction.current_edition(proposal.existing) == data["id"] ? 0 : 1,
+          ConfigurationEvidence.content_rating(data["disambiguation"]) == :clean ? 1 : 0,
           data["country"].present? ? 0 : 1, data.fetch("id") ]
-      end.group_by { |proposal| ConfigurationEvidence.key(proposal.construction.base) }.values
+      end
+      @groups = ConfigurationEvidence.group(ordered) do |proposal, other|
+        ConfigurationEvidence.same_program?(proposal.construction.base, other.construction.base)
+      end
       @shared = groups.empty? ? [] : slots(groups.first.first).each_with_index.take_while do |_, index|
         groups.map { |group| slots(group.first)[index] }.combination(2).all? do |left, right|
           left && right && left[:source_recording_mbid] == right[:source_recording_mbid]

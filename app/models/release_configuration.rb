@@ -30,12 +30,28 @@ class ReleaseConfiguration < ApplicationRecord
     source_country = data["country"].presence
     digest = Digest::SHA256.hexdigest([ tracks, source_date, source_country, evidence ].to_json)
     find_or_create_by!(release:, edition_mbid: mbid, digest:) do |snapshot|
+      source_variants = edition.slots.map do |slot|
+        source = slot.fetch(:recording)
+        source.slice("id", "title", "length", "video", "disambiguation") if CanonicalCatalog::ConfigurationEvidence.content_rating(source["disambiguation"])
+      end
+      evidence["recording_variants"] = source_variants if source_variants.any?
       snapshot.assign_attributes(tracks:, provenance: evidence, source_date:, source_country:)
     end
   end
 
-  def musical_key
-    [ CanonicalCatalog::ConfigurationEvidence.mix(provenance), tracks.pluck("source_recording_mbid") ]
+  def self.musical_groups(configurations)
+    evidence = configurations.to_h { |configuration| [ configuration, configuration.program_slots ] }
+    CanonicalCatalog::ConfigurationEvidence.group(configurations) do |left, right|
+      CanonicalCatalog::ConfigurationEvidence.same_sequence?(left.provenance, evidence.fetch(left), right.provenance, evidence.fetch(right))
+    end
+  end
+
+  def program_slots
+    variants = Array(provenance["recording_variants"])
+    tracks.map.with_index do |track, index|
+      { source_recording_mbid: track.fetch("source_recording_mbid"), title: track.fetch("title"),
+        source_artist_credit: track["source_artist_credit"], recording: variants[index] || {} }
+    end
   end
 
   def ordered_tracks
