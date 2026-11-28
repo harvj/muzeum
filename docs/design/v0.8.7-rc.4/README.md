@@ -25,3 +25,13 @@ The exact sealed candidate passed all 12 authenticated browser steps with dispos
 - Before admission [desktop](desktop-songs-ohia-before-admission.png) and [mobile](mobile-songs-ohia-before-admission.png)
 - After explicit disposable admission [desktop](desktop-greenbrier-membership.png) and [mobile](mobile-greenbrier-membership.png)
 - [Shared Chromium report](shared-chromium.json)
+
+## Production review
+
+Protected PR #53 merged after its rerun passed on the exact SHA. Its first run hit an intermittent ChromeDriver stale-node error in the existing Charli case. The guarded deployment completed as `8133589402`, and the public footer reports v0.8.7-rc.4.
+
+Web, Solid Queue, Auth discovery, and private-route denial passed. Neighboring services, schema, catalog, preferences, and observation and decision fingerprints matched before and after activation. Crash retained all 19 resolved observations. Heartland retained the four observations the owner resolved before staging. Songs: Ohia still has 13 admitted base slots and zero Greenbrier admissions. The rc.3 rollback seal verified. Authenticated content is covered by the disposable browser run and remains available for owner review on production.
+
+- [Production artifact identity](production-artifact.json)
+- [Live Songs: Ohia release](https://muzeum.fm/releases/11)
+- [Live Resolution evidence](https://muzeum.fm/resolution/releases/11/edition-evidence)
