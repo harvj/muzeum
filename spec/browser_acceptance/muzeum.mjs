@@ -29,7 +29,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293298/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,

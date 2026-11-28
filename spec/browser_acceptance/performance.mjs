@@ -44,7 +44,7 @@ export async function measure({ page, origin, viewports, screenshot, trigger, lo
     ['recording', recordingPath, 'main h1'], ['hot-to-go', '/resolution/293212', '.release-proposal-tracklist'],
     ['heartland', '/resolution/293210?candidate=a79f2c69-4372-4ac3-a357-8b52764a3373', '.release-proposal-tracklist'],
     ['crash', '/resolution/293209?candidate=5639cdb3-7f91-4a04-bf16-b536ff7c040e', '.release-proposal-tracklist'],
-    ['incomplete', '/resolution/293299', '.review-heading']
+    ['incomplete', '/resolution/294699', '.review-heading']
   ];
   for (const { name, width, height } of viewports) {
     await page.setViewportSize({ width, height });
@@ -71,7 +71,7 @@ export async function measure({ page, origin, viewports, screenshot, trigger, lo
     }
   }
 
-  for (const [size, path] of [[19, surfaces[6][1]], [65, '/resolution/293212'], [1, '/resolution/293298']]) {
+  for (const [size, path] of [[19, surfaces[6][1]], [65, '/resolution/293212'], [1, '/resolution/294698']]) {
     await page.goto(origin + path);
     const action = page.locator('#recording-resolution-confirmation .resolution-primary');
     const request = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith('/decide'));
