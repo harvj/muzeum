@@ -3,6 +3,7 @@ module RecordingResolution
   # the edition that contributed recording-match evidence are never inputs.
   class RecordingOrigins
     BROWSE_PAGE = 25
+    OPTIONAL_EDITIONS_PER_GROUP = 4
 
     def initialize(musicbrainz, session)
       @musicbrainz = musicbrainz
@@ -12,17 +13,24 @@ module RecordingResolution
     def call(recording_ids, retained:)
       editions = retained.index_by { |edition| edition["id"] }
       comparisons = {}
-      histories = recording_ids.index_with do |id|
-        investigate(id, editions, comparisons)
-      rescue ProviderError::BudgetExhausted
-        { "pending" => true, "error" => { "reason" => "Provider lookup budget exhausted" } }
+      histories = {}
+      @session.phase = "original_publication" if @session.respond_to?(:phase=)
+      recording_ids.each do |id|
+        histories[id] = investigate(id, editions, comparisons)
+      rescue ProviderError => error
+        raise unless error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
+
+        histories[id] = { "pending" => true, "error" => research_error(error) }
       end
+      @session.phase = "optional_editions" if @session.respond_to?(:phase=)
       coverage = comparisons.transform_values do |options|
         compare_editions(**options, editions:)
       end
       histories.each_value do |history|
         groups = Array(history["original_groups"])
         history["edition_coverage"] = coverage.slice(*groups) if groups.any?
+        optional_error = coverage.values_at(*groups).compact.filter_map { |row| row["error"] }.first
+        history["optional_error"] = optional_error if optional_error
       end
       { "recording_publications" => histories, "construction_editions" => editions.values }
     end
@@ -92,10 +100,10 @@ module RecordingResolution
         history["original_groups"] << group
         comparisons[group] ||= { group:, references:, originals: checked, compilation: }
       rescue ProviderError => error
-        raise if error.deferred
+        raise if error.deferred && comparisons.empty? && editions.empty?
 
         history["pending_groups"] << group
-        (history["group_errors"] ||= {})[group] = { "http_status" => error.http_status, "reason" => (error.is_a?(ProviderError::BudgetExhausted) ? "Provider lookup budget exhausted" : "Provider unavailable") }.compact
+        (history["group_errors"] ||= {})[group] = research_error(error)
       rescue CanonicalCatalog::Store::Unverified => error
         history["pending_groups"] << group
         (history["group_errors"] ||= {})[group] = { "reason" => error.message.delete_suffix(".") }
@@ -128,18 +136,29 @@ module RecordingResolution
       original_ids = originals.pluck("id")
       official = references.select { |row| row["status"] == "Official" && publication_date?(row["date"]) }
       remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by { |row| row.values_at("date", "id") }
-      budget = [ EditionDiscovery::MAX_ORIGINAL_LOOKUPS - original_ids.size, 0 ].max
-      remaining.first(budget).each do |row|
+      missing = remaining.reject { |row| editions.key?(row["id"]) }
+      failure = nil
+      missing.first(OPTIONAL_EDITIONS_PER_GROUP).each do |row|
         verified_edition(row.fetch("id"), group, editions, compilation:)
-      rescue ProviderError::BudgetExhausted
-        break
       rescue ProviderError => error
-        raise if error.deferred
+        failure = research_error(error)
+        break
       rescue CanonicalCatalog::Store::Unverified
         next
       end
       verified, unchecked = official.pluck("id").partition { |id| editions.key?(id) }
-      { "verified" => verified.sort, "unchecked" => unchecked.sort }
+      { "verified" => verified.sort, "unchecked" => unchecked.sort, "error" => failure }.compact
+    end
+
+    def research_error(error)
+      reason = if error.is_a?(ProviderError::BudgetExhausted)
+        "Provider lookup budget exhausted"
+      elsif error.deferred
+        error.message
+      else
+        "Provider unavailable"
+      end
+      { "reason" => reason, "http_status" => error.http_status, "retry_at" => error.retry_at&.utc&.iso8601 }.compact
     end
 
     def verified_edition(id, group, editions, compilation:)

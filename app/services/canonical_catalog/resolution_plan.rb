@@ -2,16 +2,16 @@ module CanonicalCatalog
   class ResolutionPlan
     attr_reader :recording, :proposals, :observation_count, :identity
 
-    def initialize(assessment, mbid, observation_count)
+    def initialize(assessment, mbid, observation_count, identity: nil, contexts: nil)
       @assessment = assessment
       @mbid = mbid
-      @identity = RecordingIdentity.new(assessment, mbid)
-      @recording = identity.recording
+      @identity = identity || RecordingIdentity.new(assessment, mbid)
+      @recording = @identity.recording
       @observation_count = observation_count
       @proposals = []
       return if RecordingResolution::ReleaseReview.new(assessment.evidence).policy
 
-      @proposals = ReviewedConstruction.resolution_choices(assessment, mbid, recording, source_ids: identity.source_ids || [ mbid ]).sort_by do |choices|
+      @proposals = ReviewedConstruction.resolution_choices(assessment, mbid, recording, source_ids: @identity.source_ids || [ mbid ], contexts:).sort_by do |choices|
         data = choices.first.construction.base.data
         [ data.dig("release-group", "primary-type") == "Album" ? 0 : 1, data.fetch("date"), data.fetch("id") ]
       end.first || []

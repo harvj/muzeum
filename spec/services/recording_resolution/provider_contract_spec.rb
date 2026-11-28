@@ -44,11 +44,11 @@ RSpec.describe "Recording resolution HTTP contracts" do
       work = RecordingResolution::Work.find_by!(pilot_id: pilot.id)
       processor = RecordingResolution::Processor.new(work)
       processor.call
-      expect(work.reload).to have_attributes(state: "pending", attempts: 0, due_at: 1.second.from_now)
-      travel 1.second
+      expect(work.reload).to have_attributes(state: "pending", attempts: 0, due_at: a_value_within(0.001).of(RecordingResolution::ProviderSession::SPACING.fetch(:musicbrainz).from_now))
+      travel RecordingResolution::ProviderSession::SPACING.fetch(:musicbrainz), with_usec: true
       processor.call
-      expect(work.reload.due_at).to eq(1.second.from_now)
-      travel 1.second
+      expect(work.reload.due_at).to be_within(0.001).of(RecordingResolution::ProviderSession::SPACING.fetch(:musicbrainz).from_now)
+      travel RecordingResolution::ProviderSession::SPACING.fetch(:musicbrainz), with_usec: true
       processor.call
       expect(work.reload.state).to eq("done")
       [ search, lookup, edition ].each { |request| expect(request).to have_been_requested.once }

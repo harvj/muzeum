@@ -55,3 +55,16 @@
 <% if discogs["status"] && discogs["status"] != "unavailable" %>
   <p>Historical Discogs provenance retained with the original assessment.</p>
 <% end %>
+
+
+<% if (diagnostics = assessment.evidence["research_diagnostics"]).present? %>
+  <details>
+    <summary>Provider research diagnostics</summary>
+    <dl>
+      <% diagnostics.each do |phase, counts| %>
+        <dt><%= phase.humanize %></dt>
+        <dd><%= counts.map { |metric, value| "#{metric.humanize}: #{value}" }.join(" · ") %></dd>
+      <% end %>
+    </dl>
+  </details>
+<% end %>

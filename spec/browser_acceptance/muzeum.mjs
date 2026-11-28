@@ -254,7 +254,27 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           await action.scrollIntoViewIfNeeded();
           await screenshot(name + '-release-backed-' + title.toLowerCase(), [trigger]);
         }
-        await action.click();
+        if (title === 'Crash') {
+          let send;
+          const gate = new Promise(resolve => { send = resolve; });
+          await page.route(origin + path + '/decide', async route => {
+            await gate;
+            await route.continue();
+          }, { times: 1 });
+          await action.focus();
+          await page.keyboard.press('Enter');
+          try {
+            const pending = page.locator('#recording-resolution-confirmation .resolution-primary:disabled');
+            await pending.waitFor();
+            assert.match(await pending.innerText(), /Saving…/);
+            assert.equal(await page.getByText('Recording decision saved.', { exact: true }).count(), 0);
+            await screenshot('resolve-pending', [trigger]);
+          } finally {
+            send();
+          }
+        } else {
+          await action.click();
+        }
         await page.getByText('Recording decision saved.', { exact: true }).waitFor();
         await page.goto(origin + path + '?section=observations');
         const table = page.getByRole('table', { name: 'Matching observations' });

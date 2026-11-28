@@ -17,7 +17,7 @@ RSpec.describe RecordingResolution::ProviderSession do
 
   def stub_json(path, query, body)
     stub_request(:get, "#{base_url}#{path}").with(query:).to_return do
-      travel 1.second
+      travel described_class::SPACING.fetch(:musicbrainz), with_usec: true
       { status: 200, body: body.to_json }
     end
   end
@@ -148,7 +148,7 @@ RSpec.describe RecordingResolution::ProviderSession do
       expect(session.get(:musicbrainz, "/ws/2/release", params: { tag: %w[jazz funk], "fmt" => "json" })["data"]).to eq("value" => 1)
       expect(session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json", "tag" => %w[jazz funk] })["data"]).to eq("value" => 1)
       expect(request).to have_been_requested.once
-      travel 1.second
+      travel described_class::SPACING.fetch(:musicbrainz), with_usec: true
       expect(session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json", tag: %w[funk jazz] })["data"]).to eq("value" => 2)
       expect(request).to have_been_requested.twice
       travel 2.days
@@ -176,15 +176,39 @@ RSpec.describe RecordingResolution::ProviderSession do
     second = stub_request(:get, "#{base_url}/release?fmt=json&limit=25").to_return(body: "{}")
 
     freeze_time do
-      allow(session).to receive(:sleep) { |seconds| travel seconds.seconds }
+      allow(session).to receive(:sleep) { |seconds| travel seconds.seconds, with_usec: true }
       session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json" })
       session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json", limit: 25 })
-      expect(session).to have_received(:sleep).with(1.0).once
+      expect(session).to have_received(:sleep).with(a_value_within(0.001).of(1.1)).once
       expect(work.reload.request_count).to eq(2)
       expect(work.lease_token).to eq(token)
     end
     expect(first).to have_been_requested.once
     expect(second).to have_been_requested.once
+  end
+
+  it "shares a public cache entry and the provider pacing window between jobs" do
+    second_token = SecureRandom.uuid
+    second_work = CatalogImport.create!(kind: "recording_investigation", entity_id: 2, state: "refreshing", due_at: Time.current,
+      lease_token: second_token, lease_until: 2.minutes.from_now)
+    second = described_class.new(second_work, second_token, catalog: true)
+    request = stub_request(:get, "#{base_url}/release-group/123?fmt=json").to_return(body: '{"title":"Release"}')
+    expect(session.get(:musicbrainz, "/ws/2/release-group/123", params: { fmt: "json" }))
+      .to eq(second.get(:musicbrainz, "/ws/2/release-group/123", params: { fmt: "json" }))
+    expect(request).to have_been_requested.once
+    expect(second_work.reload.request_count).to eq(0)
+    expect(second.diagnostics).to include("discovery" => { "reused" => 1 })
+  end
+
+  it "defers an identical in-flight request on a different connection" do
+    key = Digest::SHA256.hexdigest("provider-flight")
+    id = [ key.first(16) ].pack("H*").unpack1("q>")
+    PG.connect(ActiveRecord::Base.connection.raw_connection.conninfo_hash.compact_blank) do |other|
+      other.exec_params("SELECT pg_advisory_lock($1)", [ id ])
+      expect { session.send(:with_request_lock, key) { :unexpected } }
+        .to raise_error(RecordingResolution::ProviderError) { |error| expect(error.deferred).to be(true) }
+    end
+    expect(session.send(:with_request_lock, key) { :released }).to eq(:released)
   end
 
   it "honors Retry-After on the mixed-key browse and caches only the successful response" do
