@@ -66,7 +66,7 @@ module CanonicalCatalog
         attempts = @request.attempts + (error.deferred ? 0 : 1)
         stopped = error.terminal || attempts >= MAX_ATTEMPTS || (%w[recording_investigation artist_geography].include?(@request.kind) && @request.created_at <= 1.day.ago)
         persist_assessment_failure(error, stopped) if @surface && !error.deferred
-        @request.update!(state: stopped ? "failed" : "pending", attempts:, failure: error.deferred ? nil : error.message,
+        @request.update!(state: stopped ? "failed" : "pending", attempts:, failure: error.message,
           due_at: retry_due_at(error, attempts), lease_token: nil, lease_until: nil)
       end
     end
@@ -212,7 +212,7 @@ module CanonicalCatalog
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
           evidence["reused_publication_requests"] = (Array(evidence["reused_publication_requests"]) + Array(evidence["requests"])).uniq
           retry_pending_publications(evidence) unless review.policy
-          return complete { write_assessment(evidence) }
+          return complete_assessment(evidence)
         end
       end
 
@@ -249,7 +249,19 @@ module CanonicalCatalog
           edition_slots.any? { |slot| slot["recording_mbid"] == candidate["id"] && slot["title"] == surface.track }
       end
       evidence["review_mbid"] = supported.first["id"] if supported.one? && evidence.dig("edition", "title") == surface.album
-      complete { write_assessment(evidence) }
+      complete_assessment(evidence)
+    end
+
+    def complete_assessment(evidence)
+      incomplete = evidence.fetch("recording_publications", {}).values.select { |history| publication_incomplete?(history) }
+      message = if incomplete.any?
+        errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values }
+        status = errors.filter_map { |error| error["http_status"] }.uniq
+        detail = errors.filter_map { |error| error["reason"] }.uniq
+        [ "Original release verification is incomplete.", *detail.map { |reason| "#{reason}." },
+          ("MusicBrainz HTTP #{status.join(', ')}." if status.any?) ].compact.join(" ")
+      end
+      complete(message ? "incomplete" : "imported", message) { write_assessment(evidence) }
     end
 
     def assess_track_provenance

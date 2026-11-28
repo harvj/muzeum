@@ -95,6 +95,25 @@ RSpec.describe RecordingResolution::RecordingProvenance do
     expect(result).to include("browse_complete" => false, "incomplete" => true, "classification" => "unclassified")
   end
 
+  it "requires the exact vinyl recording before proposing the original Live Instinct program" do
+    ep = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/release_membership/live-instinct.json").read)
+    original = ep.dig("media", 0, "tracks", 0, "recording", "id")
+    reissue = "516cdf62-e8af-4d44-9aa2-e6dc7575d546"
+    expect(original).not_to eq(reissue)
+
+    [ original, reissue ].each do |id|
+      allow(client).to receive(:provenance_recording).with(session, id).and_return("id" => id, "title" => "Heartland")
+      allow(client).to receive(:provenance_releases).with(session, id).and_return([ ep.except("media") ])
+    end
+    allow(client).to receive(:edition).with(session, ep.fetch("id"), catalog: true).and_return(ep)
+
+    mismatch = check.call(reissue, retained: [], counterparts: [])
+    expect(mismatch).to include("adjacent_programs" => [], "incomplete" => true, "classification" => "unclassified")
+    verified = check.call(original, retained: [], counterparts: [])
+    expect(verified.fetch("adjacent_programs")).to eq([ ep ])
+    expect(verified.dig("releases", 0, "slots", 0, "position")).to eq(1)
+  end
+
   it "paginates exact release results across groups and retains the accepted pages" do
     provider = Clients::Musicbrainz.new
     another = edition.merge("id" => "05116e23-1594-3c23-b050-01e7fea62e1f",

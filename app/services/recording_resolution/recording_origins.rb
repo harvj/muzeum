@@ -86,9 +86,10 @@ module RecordingResolution
         raise if error.deferred
 
         history["pending_groups"] << group
-        (history["group_errors"] ||= {})[group] = { "http_status" => error.http_status, "reason" => "Provider unavailable" }.compact
-      rescue CanonicalCatalog::Store::Unverified
+        (history["group_errors"] ||= {})[group] = { "http_status" => error.http_status, "reason" => (error.message.include?("request limit reached") ? "Provider lookup budget exhausted" : "Provider unavailable") }.compact
+      rescue CanonicalCatalog::Store::Unverified => error
         history["pending_groups"] << group
+        (history["group_errors"] ||= {})[group] = { "reason" => error.message.delete_suffix(".") }
       end
 
       history
@@ -101,7 +102,10 @@ module RecordingResolution
         row["status"] == "Official" && row["date"] == group["first-release-date"] &&
           (group["title"].blank? || DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), group["title"]))
       end
-      raise CanonicalCatalog::Store::Unverified if refs.empty? || refs.size > EditionDiscovery::MAX_ORIGINAL_LOOKUPS
+      raise CanonicalCatalog::Store::Unverified, "No qualifying original edition was found in the checked release group" if refs.empty?
+      if refs.size > EditionDiscovery::MAX_ORIGINAL_LOOKUPS
+        raise CanonicalCatalog::Store::Unverified, "Original editions exceeded the lookup budget"
+      end
 
       refs.map do |row|
         checked = verified_edition(row.fetch("id"), group.fetch("id"), editions, compilation:)

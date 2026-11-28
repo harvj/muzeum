@@ -106,7 +106,7 @@
   <%= render "investigation_status", contexts:, compact: section == "candidates" %>
   <%= render "investigation", selected:, review_state: %>
   <% if @adjacent_programs.present? && !@release_review&.policy %>
-    <details>
+    <details id="adjacent-programs" open>
       <summary>Review independently issued releases</summary>
       <p>These official programs contain an exact checked recording. Their earliest supported appearance may change as more evidence becomes available. Leave them here to retain them as evidence.</p>
       <% @adjacent_programs.each do |mbid, edition| %>

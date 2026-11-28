@@ -114,6 +114,19 @@ module RecordingResolution
     end
 
     def reserve_catalog!(provider)
+      reserve_catalog_slot!(provider)
+    rescue ProviderError => error
+      # Keep the investigation in one worker execution during ordinary request
+      # spacing. Longer cooldowns and a second contention use the queue.
+      delay = error.retry_at && error.retry_at - Time.current
+      raise unless @work.kind == Investigation::KIND && error.deferred &&
+        delay&.positive? && delay <= SPACING.fetch(provider) && Time.current + delay < @work.lease_until
+
+      sleep(delay)
+      reserve_catalog_slot!(provider)
+    end
+
+    def reserve_catalog_slot!(provider)
       @work.with_lock do
         self.class.assert_lease!(@work, @token, state: "refreshing")
         if @work.request_count >= 32

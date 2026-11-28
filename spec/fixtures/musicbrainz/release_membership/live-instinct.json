@@ -1,0 +1,219 @@
+{
+  "id": "6d5bf7ed-5bb8-46b6-854e-f25dc95051c5",
+  "title": "Live Instinct",
+  "status": "Official",
+  "country": "NL",
+  "date": "1981",
+  "disambiguation": "",
+  "packaging": null,
+  "barcode": null,
+  "genres": [],
+  "tags": [],
+  "release-events": [
+    {
+      "country_codes": [
+        "NL"
+      ]
+    }
+  ],
+  "release-group": {
+    "id": "dc5d3c52-9f46-452e-a94b-521424985387",
+    "title": "Live Instinct",
+    "primary-type": "Single",
+    "secondary-types": [],
+    "first-release-date": "1981"
+  },
+  "artist-credit": [
+    {
+      "name": "The Sound",
+      "joinphrase": "",
+      "artist": {
+        "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+        "name": "The Sound",
+        "country": "GB"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "url": {
+        "resource": "https://www.discogs.com/release/414201"
+      }
+    }
+  ],
+  "edition_relationships": [],
+  "media": [
+    {
+      "position": 1,
+      "track-count": 4,
+      "format": "12\" Vinyl",
+      "extra-track-layout": false,
+      "tracks": [
+        {
+          "id": "6b0009ac-8655-4055-b2a4-b91a23e00f23",
+          "position": 1,
+          "number": "A1",
+          "title": "Heartland",
+          "length": null,
+          "artist-credit": [
+            {
+              "name": "The Sound",
+              "joinphrase": "",
+              "artist": {
+                "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                "name": "The Sound",
+                "country": "GB"
+              }
+            }
+          ],
+          "recording": {
+            "id": "84cc71b4-b552-4755-8ecd-4f7a381dcd69",
+            "title": "Heartland",
+            "length": null,
+            "video": false,
+            "disambiguation": "",
+            "first-release-date": "1981",
+            "isrcs": [],
+            "genres": [],
+            "tags": [],
+            "artist-credit": [
+              {
+                "name": "The Sound",
+                "joinphrase": "",
+                "artist": {
+                  "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                  "name": "The Sound",
+                  "country": "GB"
+                }
+              }
+            ],
+            "edit_recording_mbids": []
+          }
+        },
+        {
+          "id": "529bb822-ce09-4e73-ae3e-5b06c37a427d",
+          "position": 2,
+          "number": "A2",
+          "title": "Brute Force",
+          "length": null,
+          "artist-credit": [
+            {
+              "name": "The Sound",
+              "joinphrase": "",
+              "artist": {
+                "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                "name": "The Sound",
+                "country": "GB"
+              }
+            }
+          ],
+          "recording": {
+            "id": "43222b8d-4eda-4b55-ac91-f3786f4a669e",
+            "title": "Brute Force",
+            "length": null,
+            "video": false,
+            "disambiguation": "",
+            "first-release-date": "1981",
+            "isrcs": [],
+            "genres": [],
+            "tags": [],
+            "artist-credit": [
+              {
+                "name": "The Sound",
+                "joinphrase": "",
+                "artist": {
+                  "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                  "name": "The Sound",
+                  "country": "GB"
+                }
+              }
+            ],
+            "edit_recording_mbids": []
+          }
+        },
+        {
+          "id": "91f33ea7-db8e-4d3c-aefd-447815dbc0aa",
+          "position": 3,
+          "number": "B1",
+          "title": "Jeopardy",
+          "length": null,
+          "artist-credit": [
+            {
+              "name": "The Sound",
+              "joinphrase": "",
+              "artist": {
+                "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                "name": "The Sound",
+                "country": "GB"
+              }
+            }
+          ],
+          "recording": {
+            "id": "f634b6c9-1741-43ac-9138-09021dd40732",
+            "title": "Jeopardy",
+            "length": null,
+            "video": false,
+            "disambiguation": "",
+            "first-release-date": "1981",
+            "isrcs": [],
+            "genres": [],
+            "tags": [],
+            "artist-credit": [
+              {
+                "name": "The Sound",
+                "joinphrase": "",
+                "artist": {
+                  "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                  "name": "The Sound",
+                  "country": "GB"
+                }
+              }
+            ],
+            "edit_recording_mbids": []
+          }
+        },
+        {
+          "id": "114d4f45-d060-4cc4-b477-4feef2444598",
+          "position": 4,
+          "number": "B2",
+          "title": "Coldbeat",
+          "length": null,
+          "artist-credit": [
+            {
+              "name": "The Sound",
+              "joinphrase": "",
+              "artist": {
+                "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                "name": "The Sound",
+                "country": "GB"
+              }
+            }
+          ],
+          "recording": {
+            "id": "e43ee9d4-9c43-4866-8b8c-de97e975874d",
+            "title": "Coldbeat",
+            "length": null,
+            "video": false,
+            "disambiguation": "",
+            "first-release-date": "1981",
+            "isrcs": [],
+            "genres": [],
+            "tags": [],
+            "artist-credit": [
+              {
+                "name": "The Sound",
+                "joinphrase": "",
+                "artist": {
+                  "id": "b2c36d47-e5e3-4ac8-a967-10e0265d3fff",
+                  "name": "The Sound",
+                  "country": "GB"
+                }
+              }
+            ],
+            "edit_recording_mbids": []
+          }
+        }
+      ]
+    }
+  ]
+}

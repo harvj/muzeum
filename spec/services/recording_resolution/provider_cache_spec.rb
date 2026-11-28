@@ -171,6 +171,22 @@ RSpec.describe RecordingResolution::ProviderSession do
     expect(request).to have_been_requested.once
   end
 
+  it "paces short catalog spacing in one lease without consuming extra requests" do
+    first = stub_request(:get, "#{base_url}/release?fmt=json").to_return(body: "{}")
+    second = stub_request(:get, "#{base_url}/release?fmt=json&limit=25").to_return(body: "{}")
+
+    freeze_time do
+      allow(session).to receive(:sleep) { |seconds| travel seconds.seconds }
+      session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json" })
+      session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json", limit: 25 })
+      expect(session).to have_received(:sleep).with(1.0).once
+      expect(work.reload.request_count).to eq(2)
+      expect(work.lease_token).to eq(token)
+    end
+    expect(first).to have_been_requested.once
+    expect(second).to have_been_requested.once
+  end
+
   it "honors Retry-After on the mixed-key browse and caches only the successful response" do
     request = stub_request(:get, "#{base_url}/release").with(query: group_query).to_return(
       { status: 503, headers: { "Retry-After" => "15" } },

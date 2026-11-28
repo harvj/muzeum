@@ -20,7 +20,26 @@
     <summary>Alternative editions and track provenance</summary>
     <p class="muted"><%= pluralize(provenance.editions.size, "checked edition") %> · The edition played is unverified.</p>
     <% histories = @assessment.evidence.fetch("additional_recording_publications", {}) %>
-    <% groups = provenance.appearances.group_by { |appearance| appearance.track[:source_recording_mbid] }.group_by do |source_id, _|
+    <% appearances_by_recording = provenance.appearances.group_by { |appearance| appearance.track[:source_recording_mbid] } %>
+    <% programs = Array(@adjacent_programs).filter_map do |_, edition|
+      tracks = appearances_by_recording.filter_map do |source_id, appearances|
+        history = histories.fetch(source_id, {})
+        appearances.first.track[:title] if history.dig("exact_recording", "id") == source_id &&
+          Array(history["releases"]).any? { |source| source["id"] == edition["id"] && source["slots"].present? }
+      end
+      [edition, tracks] if tracks.any?
+    end %>
+    <% if programs.any? %>
+      <h3>Verified original release programs</h3>
+      <ul>
+        <% programs.each do |edition, tracks| %>
+          <li><%= edition.fetch("title") %> · <%= edition.fetch("date") %> · <%= tracks.to_sentence %>
+            · <%= link_to "Review optional admission", resolution_surface_path(@observation, navigation.merge(section: "evidence", anchor: "adjacent-programs")) %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% groups = appearances_by_recording.group_by do |source_id, _|
       histories.dig(source_id, "classification") || "unclassified"
     end %>
     <% { "alternate" => "Verified alternate versions of base recordings",
@@ -28,6 +47,9 @@
          "unclassified" => "Unclassified additional material" }.each do |classification, heading| %>
       <% next if groups[classification].blank? %>
       <h3><%= heading %></h3>
+      <% if classification == "unclassified" %>
+        <p class="muted">These checked edition appearances need further evidence to establish their original release or relationship to the base recording.</p>
+      <% end %>
       <ul>
         <% groups.fetch(classification).each do |source_id, appearances| %>
           <li>
