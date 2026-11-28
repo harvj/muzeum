@@ -1,0 +1,65 @@
+# Muzeum v0.8.8-rc.1 performance and investigation evidence
+
+Candidate `985bf3e689858d109db8e1f564522fd2febae336`, measured against sealed v0.8.7 `d66c3730991436c560a52d4f65865b236d54a691`.
+
+## Production investigation audit
+
+| Case | Retained job | Provider calls | Queue executions | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| Crash | 227 | 32 | 32 | Imported |
+| Heartland | 213 | 13 | 14 | Imported after two counted retries |
+| HOT TO GO! | 246 | 32 | 2 | Request limit reached |
+| HOT TO GO! follow-up | 247 | 3 | 1 | Incomplete |
+
+Crash assessment 321 referenced 34 calls or reuses across 31 distinct request keys. HOT TO GO! assessment 338 referenced 33 across 31 keys. Those references include cache reuse, so they cannot establish duplicate HTTP calls. Retained data do not supply complete HTTP status denominators, request start times across workers, or historical phase budgets. Several retained assessments record provider unavailability. Queue executions include provider deferrals.
+
+The database already coordinated pacing through one provider row. The candidate spaces MusicBrainz starts by at least 1.1 seconds in that path, preserves global Retry-After cooldowns, and adds jitter to queued retries. Shared cache projections use a one-day lifetime for successful results and 15 minutes for 404s. Transient failures are retried or reported as incomplete and are never cached as absent. A per-key PostgreSQL advisory lock defers simultaneous fetches without holding a database transaction over network I/O. Research diagnostics retain requests made and reused, provider errors, deferrals, and pacing waits by phase.
+
+Complete original-release research precedes supplementary editions. Optional lookups stop after five uncached editions per group or the first provider interruption. Checked original editions and publication findings survive an interrupted optional phase, and a subsequent refresh can use those retained sources.
+
+| Cold publication replay | v0.8.7 calls | Candidate calls | Verified original groups |
+| --- | ---: | ---: | ---: |
+| Crash | 24 | 22 | 1 |
+| Heartland | 5 | 5 | 1 |
+| HOT TO GO! | 24 | 24 | 2 |
+
+Cold replays use the same checked source set for both versions. They exclude discovery, network throttling, and cache hits. A separate disposable test verified that two jobs requesting an identical public projection generate one outbound request. The second job reuses the checked projection and consumes zero requests. Concurrent same-key work is covered with two PostgreSQL connections.
+
+## Browser method
+
+Shared Chromium used the same production-derived disposable fixtures and native Auth for both sealed versions. Each surface was visited three times per viewport. The first visit and warmed revisits are recorded separately in each JSON file. Playwright routing disables the browser HTTP cache. These are local-network application measurements with disposable data. Chromium visited production in a GET/HEAD-only context and verified the public surface and private-route boundaries. Production authenticated timings and remote Site Art asset durations were outside the disposable run; no logged-in production session was used.
+
+- [Protected PR](https://github.com/harvj/muzeum/pull/58)
+- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46201945733)
+- [Disposable Linux deployment and recovery](https://github.com/harvj/muzeum/actions/runs/46201948483)
+
+## Measurements in milliseconds
+
+Each page cell gives median / slowest time to visible content. The raw records also contain the first observed enabled control, TTFB, DOM content loaded, LCP, resource durations and long tasks.
+
+| Surface | Desktop v0.8.7 | Desktop candidate | Mobile v0.8.7 | Mobile candidate |
+| --- | ---: | ---: | ---: | ---: |
+| home | 143 / 440 | 42 / 165 | 46 / 81 | 32 / 32 |
+| artist | 45 / 54 | 41 / 42 | 217 / 412 | 53 / 57 |
+| release | 60 / 74 | 56 / 57 | 298 / 369 | 61 / 66 |
+| recording | 47 / 50 | 45 / 48 | 289 / 445 | 51 / 51 |
+| hot-to-go | 101 / 120 | 70 / 75 | 202 / 290 | 66 / 70 |
+| heartland | 69 / 78 | 61 / 67 | 194 / 202 | 64 / 66 |
+| crash | 830 / 904 | 321 / 336 | 1096 / 1686 | 303 / 317 |
+| incomplete | 75 / 131 | 42 / 44 | 190 / 334 | 43 / 48 |
+
+Crash was the slowest surface in baseline samples. Its wait accumulated mostly before the first response byte. Review built and validated the same edition candidates repeatedly both within a single plan and while preparing the chosen plan for display. The candidate reuses the verified bases and the request-local review context while the POST still rebuilds its own authoritative plan. The primary views made no live MusicBrainz calls.
+
+Resolve samples include one interaction per group. Crash and HOT TO GO! admitted a release. The single-observation sample reused the HOT TO GO! recording admitted earlier in the same run.
+
+| Observations | Click to request before → after | Click to feedback before → after | POST before → after | DB transaction before → after | Click to confirmed completion before → after |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 15 → 3 | no pending label → 14 | 169 → 33 | 135 → 24 | 476 → 112 |
+| 19 | 18 → 3 | no pending label → 13 | 481 → 242 | 327 → 177 | 1291 → 526 |
+| 65 | 5 → 4 | no pending label → 14 | 1003 → 120 | 127 → 39 | 1829 → 201 |
+
+The pending screenshot uses a held disposable browser request to verify keyboard activation, pending state, and the disabled submission control. The measured timing samples send the request immediately. Runtime load and timing vary between runs. The production checks separately protect data, services and authenticated routing.
+
+- [Pending Resolve](resolve-pending.png)
+- [Confirmed completion](completed-resolve-65.png)
+- [Shared Chromium report](shared-chromium.json)

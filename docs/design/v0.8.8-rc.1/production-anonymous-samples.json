@@ -1,0 +1,72 @@
+[
+  {
+    "screen": "desktop",
+    "url": "/",
+    "landed": "/",
+    "domContentLoaded": 995.2000000476837,
+    "response": 501.9000000357628
+  },
+  {
+    "screen": "desktop",
+    "url": "/up",
+    "landed": "/up",
+    "domContentLoaded": 159.5,
+    "response": 153.80000001192093
+  },
+  {
+    "screen": "desktop",
+    "url": "/resolution/293212",
+    "landed": "/login",
+    "domContentLoaded": 1545,
+    "response": 1495.800000011921
+  },
+  {
+    "screen": "desktop",
+    "url": "/resolution/293210",
+    "landed": "/",
+    "domContentLoaded": 553.3000000119209,
+    "response": 282.89999997615814
+  },
+  {
+    "screen": "desktop",
+    "url": "/resolution/293209",
+    "landed": "/",
+    "domContentLoaded": 504.89999997615814,
+    "response": 302.89999997615814
+  },
+  {
+    "screen": "mobile",
+    "url": "/",
+    "landed": "/",
+    "domContentLoaded": 360.5,
+    "response": 155.5999999642372
+  },
+  {
+    "screen": "mobile",
+    "url": "/up",
+    "landed": "/up",
+    "domContentLoaded": 154.39999997615814,
+    "response": 149.5999999642372
+  },
+  {
+    "screen": "mobile",
+    "url": "/resolution/293212",
+    "landed": "/",
+    "domContentLoaded": 489.30000001192093,
+    "response": 291.69999998807907
+  },
+  {
+    "screen": "mobile",
+    "url": "/resolution/293210",
+    "landed": "/",
+    "domContentLoaded": 485,
+    "response": 286.89999997615814
+  },
+  {
+    "screen": "mobile",
+    "url": "/resolution/293209",
+    "landed": "/",
+    "domContentLoaded": 484.80000001192093,
+    "response": 290
+  }
+]

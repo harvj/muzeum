@@ -1,0 +1,1950 @@
+{
+  "runs": [
+    {
+      "viewport": "desktop",
+      "surface": "home",
+      "sample": 0,
+      "visible": 142.80000001192093,
+      "controlsEnabled": null,
+      "ttfb": 112.90000003576279,
+      "domContentLoaded": 140.20000004768372,
+      "load": 143.10000002384186,
+      "lcp": 140,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/muzeum-favicon-8a89fb46.svg",
+          "duration": 149.89999997615814,
+          "bytes": 1477
+        },
+        {
+          "path": "/site-art",
+          "duration": 149.80000001192093,
+          "bytes": 302
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 27.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 27.399999976158142,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 26.600000023841858,
+          "bytes": 1918
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "home",
+      "sample": 1,
+      "visible": 439.7999999523163,
+      "controlsEnabled": null,
+      "ttfb": 13,
+      "domContentLoaded": 468.69999998807907,
+      "load": 468.89999997615814,
+      "lcp": 436,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 460.0999999642372,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 457.60000002384186,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 457.4000000357628,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 456.10000002384186,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 455.80000001192093,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "home",
+      "sample": 2,
+      "visible": 30.400000035762787,
+      "controlsEnabled": null,
+      "ttfb": 10.300000011920929,
+      "domContentLoaded": 39.40000003576279,
+      "load": 42,
+      "lcp": 44,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 253.69999998807907,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 25.30000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 25.19999998807907,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 25.100000023841858,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 25.100000023841858,
+          "bytes": 1830
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "artist",
+      "sample": 0,
+      "visible": 44.30000001192093,
+      "controlsEnabled": 57.89999997615814,
+      "ttfb": 21.899999976158142,
+      "domContentLoaded": 47.80000001192093,
+      "load": 52.5,
+      "lcp": 44,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 219.69999998807907,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 22.30000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 22.200000047683716,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 22.200000047683716,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 22.100000023841858,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "artist",
+      "sample": 1,
+      "visible": 54.09999996423721,
+      "controlsEnabled": 62,
+      "ttfb": 24.5,
+      "domContentLoaded": 48.59999996423721,
+      "load": 49.39999997615814,
+      "lcp": 48,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 221.19999998807907,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 21.400000035762787,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 21.100000023841858,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 20.900000035762787,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 20.80000001192093,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "artist",
+      "sample": 2,
+      "visible": 45.40000003576279,
+      "controlsEnabled": 57.700000047683716,
+      "ttfb": 20.900000035762787,
+      "domContentLoaded": 45,
+      "load": 46,
+      "lcp": 68,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 215.89999997615814,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 18.80000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 18.80000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 18.399999976158142,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 17.899999976158142,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "release",
+      "sample": 0,
+      "visible": 73.69999998807907,
+      "controlsEnabled": 80.89999997615814,
+      "ttfb": 49.5,
+      "domContentLoaded": 99.5,
+      "load": 99.79999995231628,
+      "lcp": 112,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 258.89999997615814,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 86.79999995231628,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 86.79999995231628,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 78.5,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 76.89999997615814,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "release",
+      "sample": 1,
+      "visible": 60.200000047683716,
+      "controlsEnabled": 64.20000004768372,
+      "ttfb": 38,
+      "domContentLoaded": 71.5,
+      "load": 72,
+      "lcp": 72,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 214.19999998807907,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 24.19999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 24.099999964237213,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 23.899999976158142,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 23.799999952316284,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "release",
+      "sample": 2,
+      "visible": 58.59999996423721,
+      "controlsEnabled": 65.59999996423721,
+      "ttfb": 36.19999998807907,
+      "domContentLoaded": 69,
+      "load": 69.5,
+      "lcp": 80,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 230.5,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 22,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 21.69999998807907,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 21.69999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 21.600000023841858,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "recording",
+      "sample": 0,
+      "visible": 47.40000003576279,
+      "controlsEnabled": 66,
+      "ttfb": 25.19999998807907,
+      "domContentLoaded": 51,
+      "load": 60.69999998807907,
+      "lcp": 72,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 221.70000004768372,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 21.5,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 21.5,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 21.400000035762787,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 21.400000035762787,
+          "bytes": 1830
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "recording",
+      "sample": 1,
+      "visible": 49.90000003576279,
+      "controlsEnabled": 59,
+      "ttfb": 18.30000001192093,
+      "domContentLoaded": 45.200000047683716,
+      "load": 47,
+      "lcp": 68,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 212,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 21.400000035762787,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 21.100000023841858,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 20.900000035762787,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 20.600000023841858,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "recording",
+      "sample": 2,
+      "visible": 45,
+      "controlsEnabled": 52.30000001192093,
+      "ttfb": 17.19999998807907,
+      "domContentLoaded": 39.10000002384186,
+      "load": 40.89999997615814,
+      "lcp": 40,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 213.10000002384186,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 16,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 16,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 15.799999952316284,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 15.299999952316284,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "hot-to-go",
+      "sample": 0,
+      "visible": 120.39999997615814,
+      "controlsEnabled": 123.80000001192093,
+      "ttfb": 77.69999998807907,
+      "domContentLoaded": 109.89999997615814,
+      "load": 113.30000001192093,
+      "lcp": 136,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 210.9000000357628,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 16,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 16,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 15.899999976158142,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 15.800000011920929,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "hot-to-go",
+      "sample": 1,
+      "visible": 98.69999998807907,
+      "controlsEnabled": 109,
+      "ttfb": 72.10000002384186,
+      "domContentLoaded": 98.30000001192093,
+      "load": 99.10000002384186,
+      "lcp": 124,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 210.80000001192093,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 21.399999976158142,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 21.399999976158142,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 21.19999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 20.899999976158142,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "hot-to-go",
+      "sample": 2,
+      "visible": 100.60000002384186,
+      "controlsEnabled": 103.40000003576279,
+      "ttfb": 71.69999998807907,
+      "domContentLoaded": 93.19999998807907,
+      "load": 94.19999998807907,
+      "lcp": 96,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 210.5999999642372,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 17.100000023841858,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 16.900000035762787,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 16.80000001192093,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 16.700000047683716,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "heartland",
+      "sample": 0,
+      "visible": 63.30000001192093,
+      "controlsEnabled": 74.80000001192093,
+      "ttfb": 38.60000002384186,
+      "domContentLoaded": 62.200000047683716,
+      "load": 64.40000003576279,
+      "lcp": 88,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 213,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 19.600000023841858,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 19.600000023841858,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 18,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 18,
+          "bytes": 1830
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "heartland",
+      "sample": 1,
+      "visible": 69.09999996423721,
+      "controlsEnabled": 73.39999997615814,
+      "ttfb": 38.799999952316284,
+      "domContentLoaded": 62.09999996423721,
+      "load": 64.39999997615814,
+      "lcp": 76,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 212.4000000357628,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 19.100000023841858,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 18.899999976158142,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 18.899999976158142,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 17.5,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "heartland",
+      "sample": 2,
+      "visible": 77.60000002384186,
+      "controlsEnabled": 83.80000001192093,
+      "ttfb": 43.80000001192093,
+      "domContentLoaded": 69.20000004768372,
+      "load": 70.20000004768372,
+      "lcp": 68,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 214.80000001192093,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 18,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 17.69999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 17.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 17.30000001192093,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "crash",
+      "sample": 0,
+      "visible": 587.1999999880791,
+      "controlsEnabled": 592.5,
+      "ttfb": 532.5999999642372,
+      "domContentLoaded": 582.2999999523163,
+      "load": 582.6999999880791,
+      "lcp": 592,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 211.4000000357628,
+          "bytes": 361
+        },
+        {
+          "path": "/identity/v1/dm-sans.woff2",
+          "duration": 25.80000001192093,
+          "bytes": 67620
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 17.100000023841858,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 17.100000023841858,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 16.900000035762787,
+          "bytes": 1830
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "crash",
+      "sample": 1,
+      "visible": 904.1999999880791,
+      "controlsEnabled": 913.8999999761581,
+      "ttfb": 855.8000000119209,
+      "domContentLoaded": 954.3999999761581,
+      "load": 994.3999999761581,
+      "lcp": 916,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 264.5,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 120.10000002384186,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 119.10000002384186,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 118.90000003576279,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 114.39999997615814,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "crash",
+      "sample": 2,
+      "visible": 829.8000000119209,
+      "controlsEnabled": 838.6999999880791,
+      "ttfb": 793.4000000357628,
+      "domContentLoaded": 871.6000000238419,
+      "load": 872.1000000238419,
+      "lcp": 844,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 89.19999998807907,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 85.5,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 85.5,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 83.20000004768372,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 82.90000003576279,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "incomplete",
+      "sample": 0,
+      "visible": 74.69999998807907,
+      "controlsEnabled": 79.10000002384186,
+      "ttfb": 46.19999998807907,
+      "domContentLoaded": 98.80000001192093,
+      "load": 99.19999998807907,
+      "lcp": 96,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 83.19999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 81.30000001192093,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 81.30000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 74.90000003576279,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 73.60000002384186,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "incomplete",
+      "sample": 1,
+      "visible": 131.20000004768372,
+      "controlsEnabled": 139.9000000357628,
+      "ttfb": 101.10000002384186,
+      "domContentLoaded": 222.20000004768372,
+      "load": 222.4000000357628,
+      "lcp": 152,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 195.19999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 192.10000002384186,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 190.60000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 166.5,
+          "bytes": 2790
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 166.10000002384186,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "desktop",
+      "surface": "incomplete",
+      "sample": 2,
+      "visible": 70.80000001192093,
+      "controlsEnabled": 82.30000001192093,
+      "ttfb": 42.5,
+      "domContentLoaded": 97,
+      "load": 97.30000001192093,
+      "lcp": 100,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 260.7000000476837,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 55.5,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 55.39999997615814,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 55.299999952316284,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 54.799999952316284,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "home",
+      "sample": 0,
+      "visible": 46.19999998807907,
+      "controlsEnabled": null,
+      "ttfb": 13.800000011920929,
+      "domContentLoaded": 73.59999996423721,
+      "load": 73.80000001192093,
+      "lcp": 56,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 80.89999997615814,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 71.60000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 70.89999997615814,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 65.30000001192093,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 64.30000001192093,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "home",
+      "sample": 1,
+      "visible": 81.10000002384186,
+      "controlsEnabled": null,
+      "ttfb": 45.700000047683716,
+      "domContentLoaded": 120.90000003576279,
+      "load": 121.10000002384186,
+      "lcp": 96,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 270.5,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 100.10000002384186,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 97.60000002384186,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 95.39999997615814,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 90,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "home",
+      "sample": 2,
+      "visible": 37.90000003576279,
+      "controlsEnabled": null,
+      "ttfb": 12,
+      "domContentLoaded": 47,
+      "load": 47.60000002384186,
+      "lcp": 68,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 27.19999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 27.099999964237213,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 26.69999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 26,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 25.899999976158142,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "artist",
+      "sample": 0,
+      "visible": 216.60000002384186,
+      "controlsEnabled": 228.5,
+      "ttfb": 107.5,
+      "domContentLoaded": 307.19999998807907,
+      "load": 307.60000002384186,
+      "lcp": 248,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 305.30000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 286.5,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 276.30000001192093,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 266,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 255.9000000357628,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "artist",
+      "sample": 1,
+      "visible": 412.0999999642372,
+      "controlsEnabled": 423.0999999642372,
+      "ttfb": 307.89999997615814,
+      "domContentLoaded": 480.80000001192093,
+      "load": 482.80000001192093,
+      "lcp": 432,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 162.5999999642372,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 160,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 160,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 155.10000002384186,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 154.60000002384186,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "artist",
+      "sample": 2,
+      "visible": 185.60000002384186,
+      "controlsEnabled": 198.9000000357628,
+      "ttfb": 112.90000003576279,
+      "domContentLoaded": 326.9000000357628,
+      "load": 327.5,
+      "lcp": 224,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 258.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 256.39999997615814,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 247.89999997615814,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 237.80000001192093,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 233.19999998807907,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "release",
+      "sample": 0,
+      "visible": 298.2000000476837,
+      "controlsEnabled": 318.60000002384186,
+      "ttfb": 204.60000002384186,
+      "domContentLoaded": 529.5,
+      "load": 529.9000000357628,
+      "lcp": 348,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 420.80000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 415.10000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 415.0999999642372,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 378,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 372.5,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "release",
+      "sample": 1,
+      "visible": 369.0999999642372,
+      "controlsEnabled": 379.39999997615814,
+      "ttfb": 289.39999997615814,
+      "domContentLoaded": 428.7999999523163,
+      "load": 429.39999997615814,
+      "lcp": 384,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 174.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 174.30000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 161.5999999642372,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 158.30000001192093,
+          "bytes": 2229
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 157.0999999642372,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "release",
+      "sample": 2,
+      "visible": 174.5,
+      "controlsEnabled": 185.30000001192093,
+      "ttfb": 126.30000001192093,
+      "domContentLoaded": 195.60000002384186,
+      "load": 211.5,
+      "lcp": 192,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 69.10000002384186,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 66,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 65,
+          "bytes": 2229
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 63.60000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 63.19999998807907,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "recording",
+      "sample": 0,
+      "visible": 445.10000002384186,
+      "controlsEnabled": 538.4000000357628,
+      "ttfb": 185.30000001192093,
+      "domContentLoaded": 883.8000000119209,
+      "load": 885.6999999880791,
+      "lcp": 636,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 857.8000000119209,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 833.0999999642372,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 833,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 813.1999999880791,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 770.0999999642372,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "recording",
+      "sample": 1,
+      "visible": 288.69999998807907,
+      "controlsEnabled": 315.69999998807907,
+      "ttfb": 141.5,
+      "domContentLoaded": 484.5,
+      "load": 564.1999999880791,
+      "lcp": 376,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 402.4000000357628,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 398.5,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 385.60000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 381.19999998807907,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 377.4000000357628,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "recording",
+      "sample": 2,
+      "visible": 245.69999998807907,
+      "controlsEnabled": 257.2999999523163,
+      "ttfb": 100.29999995231628,
+      "domContentLoaded": 300.2999999523163,
+      "load": 302.0999999642372,
+      "lcp": 264,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 230,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 229.89999997615814,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 227.60000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 209.80000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 209,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "hot-to-go",
+      "sample": 0,
+      "visible": 290.5,
+      "controlsEnabled": 309,
+      "ttfb": 232.60000002384186,
+      "domContentLoaded": 333.60000002384186,
+      "load": 333.9000000357628,
+      "lcp": 308,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 279.5,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 116.89999997615814,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 116.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 116.69999998807907,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 111.80000001192093,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "hot-to-go",
+      "sample": 1,
+      "visible": 136.60000002384186,
+      "controlsEnabled": 145,
+      "ttfb": 106.19999998807907,
+      "domContentLoaded": 165.30000001192093,
+      "load": 165.9000000357628,
+      "lcp": 160,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 58.80000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 58.60000002384186,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 58,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 57,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 54.69999998807907,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "hot-to-go",
+      "sample": 2,
+      "visible": 201.60000002384186,
+      "controlsEnabled": 209.19999998807907,
+      "ttfb": 120.5,
+      "domContentLoaded": 192.5,
+      "load": 195.60000002384186,
+      "lcp": 204,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 52.89999997615814,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 52.89999997615814,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 52.69999998807907,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 52.19999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 51.799999952316284,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "heartland",
+      "sample": 0,
+      "visible": 193.70000004768372,
+      "controlsEnabled": 204.20000004768372,
+      "ttfb": 114.20000004768372,
+      "domContentLoaded": 304.5,
+      "load": 305,
+      "lcp": 224,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 263.89999997615814,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 261.60000002384186,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 251.69999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 246.60000002384186,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 240.19999998807907,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "heartland",
+      "sample": 1,
+      "visible": 169.0999999642372,
+      "controlsEnabled": 186.69999998807907,
+      "ttfb": 99.59999996423721,
+      "domContentLoaded": 249,
+      "load": 269.5,
+      "lcp": 208,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 157.5999999642372,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 156.39999997615814,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 156.30000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 156,
+          "bytes": 2790
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 155.69999998807907,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "heartland",
+      "sample": 2,
+      "visible": 201.60000002384186,
+      "controlsEnabled": 212.9000000357628,
+      "ttfb": 126.19999998807907,
+      "domContentLoaded": 250,
+      "load": 283.9000000357628,
+      "lcp": 220,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 310,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 141.80000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 141.70000004768372,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 141.70000004768372,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 136,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "crash",
+      "sample": 0,
+      "visible": 1685.6000000238419,
+      "controlsEnabled": 1701.6000000238419,
+      "ttfb": 1548.300000011921,
+      "domContentLoaded": 1658.300000011921,
+      "load": 1673.6000000238419,
+      "lcp": 1656,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 45.09999996423721,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 45.09999996423721,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 44.19999998807907,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 43.69999998807907,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 43.59999996423721,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "crash",
+      "sample": 1,
+      "visible": 871.3999999761581,
+      "controlsEnabled": 883.8999999761581,
+      "ttfb": 835.8999999761581,
+      "domContentLoaded": 883.5999999642372,
+      "load": 890.8000000119209,
+      "lcp": 884,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 256.5,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 47.30000001192093,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 47.200000047683716,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 45.40000003576279,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 45.30000001192093,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "crash",
+      "sample": 2,
+      "visible": 1096.4000000357628,
+      "controlsEnabled": 1162.9000000357628,
+      "ttfb": 964,
+      "domContentLoaded": 1251.1000000238419,
+      "load": 1251.4000000357628,
+      "lcp": 1152,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 323.5,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 321.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 321.5,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 310.10000002384186,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 309.4000000357628,
+          "bytes": 2790
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "incomplete",
+      "sample": 0,
+      "visible": 189.80000001192093,
+      "controlsEnabled": 197.4000000357628,
+      "ttfb": 114.69999998807907,
+      "domContentLoaded": 240.4000000357628,
+      "load": 241,
+      "lcp": 216,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 142.69999998807907,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 137.30000001192093,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 132.30000001192093,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 128.10000002384186,
+          "bytes": 444
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 126,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "incomplete",
+      "sample": 1,
+      "visible": 334,
+      "controlsEnabled": 341.39999997615814,
+      "ttfb": 231.5,
+      "domContentLoaded": 453.39999997615814,
+      "load": 453.5999999642372,
+      "lcp": 364,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/application-shell.json",
+          "duration": 294.4000000357628,
+          "bytes": 361
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 244.60000002384186,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 241.5,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 241,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/recording_choice_controller-8e9a8c79.js",
+          "duration": 234.9000000357628,
+          "bytes": 444
+        }
+      ],
+      "background": false
+    },
+    {
+      "viewport": "mobile",
+      "surface": "incomplete",
+      "sample": 2,
+      "visible": 73.89999997615814,
+      "controlsEnabled": 82.69999998807907,
+      "ttfb": 27.69999998807907,
+      "domContentLoaded": 119.59999996423721,
+      "load": 168,
+      "lcp": 96,
+      "longTasks": [],
+      "slowRequests": [
+        {
+          "path": "/assets/controllers/site_art_controller-7dee6303.js",
+          "duration": 112.59999996423721,
+          "bytes": 7551
+        },
+        {
+          "path": "/assets/controllers/shell_header_controller-1aa401d6.js",
+          "duration": 112.5,
+          "bytes": 1918
+        },
+        {
+          "path": "/assets/controllers/release_proposal_controller-21d23d09.js",
+          "duration": 107.59999996423721,
+          "bytes": 1830
+        },
+        {
+          "path": "/assets/controllers/pending_release_review_controller-45af6f34.js",
+          "duration": 101,
+          "bytes": 2790
+        },
+        {
+          "path": "/assets/controllers/play_titles_controller-bd077dd0.js",
+          "duration": 92.09999996423721,
+          "bytes": 2229
+        }
+      ],
+      "background": false
+    }
+  ],
+  "resolves": [
+    {
+      "size": 19,
+      "clickToFeedback": null,
+      "clickEpoch": 1795908107203.4,
+      "postDuration": 481.2740000197664,
+      "clickToRequest": 18.01708984375,
+      "clickToCompletion": 1290.89990234375
+    },
+    {
+      "size": 65,
+      "clickToFeedback": null,
+      "clickEpoch": 1795908108855.5999,
+      "postDuration": 1002.686999971047,
+      "clickToRequest": 4.6572265625,
+      "clickToCompletion": 1829.300048828125
+    },
+    {
+      "size": 1,
+      "clickToFeedback": null,
+      "clickEpoch": 1795908111371.2,
+      "postDuration": 168.69699995731935,
+      "clickToRequest": 14.955322265625,
+      "clickToCompletion": 476
+    }
+  ]
+}
