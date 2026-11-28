@@ -1,0 +1,23 @@
+{
+  "application": "muzeum",
+  "revision": "739846f8217f16000c85d58ed87fdd7c5a819966",
+  "exception": {
+    "application": "muzeum",
+    "id": "muzeum-public-profiles",
+    "scope": "Additional public Archive and catalog links on public profiles"
+  },
+  "exception_policy_sha256": "40b654b708b48da0e1eb36735e15b32f883b0bac4b8e06757748b4721d5a6cad",
+  "isolation": "https://github.com/harvj/muzeum/actions/runs/45709546534",
+  "recovery": "https://github.com/harvj/muzeum/issues/36#issuecomment-7176090204",
+  "release_ci": "https://github.com/harvj/muzeum/actions/runs/46162703619",
+  "artifact": {
+    "application": "muzeum",
+    "artifact_sha256": "d1b3f82054e80fef0bd9476fe477c1ab2f0ee01a0d4b2432fedfbf72509ce03a",
+    "candidate_number": 2,
+    "kind": "candidate",
+    "schema_version": 1,
+    "source_sha": "739846f8217f16000c85d58ed87fdd7c5a819966",
+    "target_version": "0.8.7"
+  },
+  "disposable_runtime_sha256": "695c555a87e86c111f04a5d4e48fab08e5c1f42a19817304112c3f4cfe0c3b98"
+}
