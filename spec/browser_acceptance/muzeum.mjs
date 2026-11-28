@@ -231,12 +231,17 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
     await step('additional-recording-admission-and-preference', async () => {
       await page.goto(origin + '/releases?q=Songs%3A+Ohia');
       await page.getByRole('link', { name: 'Songs: Ohia', exact: true }).first().click();
+      await page.waitForURL(/\/releases\/\d+$/);
+      const reviewLink = page.getByRole('link', { name: 'Review edition evidence in Resolution' });
+      await reviewLink.waitFor();
       assert.equal(await page.getByText('Greenbrier', { exact: true }).count(), 0);
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
+        await reviewLink.scrollIntoViewIfNeeded();
         await screenshot(name + '-songs-ohia-before-admission', [trigger]);
       }
-      await page.getByRole('link', { name: 'Review edition evidence in Resolution' }).click();
+      await reviewLink.click();
+      await page.waitForURL(/\/resolution\/releases\/\d+\/edition-evidence$/);
       await page.locator('summary').filter({ hasText: /^Greenbrier$/ }).click();
       await page.getByRole('button', { name: 'Admit additional recording' }).click();
       const checkbox = page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals' });
