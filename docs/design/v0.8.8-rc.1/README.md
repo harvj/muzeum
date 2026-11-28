@@ -1,6 +1,6 @@
 # Muzeum v0.8.8-rc.1 performance and investigation evidence
 
-Candidate `985bf3e689858d109db8e1f564522fd2febae336`, measured against sealed v0.8.7 `d66c3730991436c560a52d4f65865b236d54a691`.
+Candidate `d87a39a7e1459f399300fe7eccbf90dfdc336dc8`, measured against sealed v0.8.7 `d66c3730991436c560a52d4f65865b236d54a691`.
 
 ## Production investigation audit
 
@@ -30,8 +30,8 @@ Cold replays use the same checked source set for both versions. They exclude dis
 Shared Chromium used the same production-derived disposable fixtures and native Auth for both sealed versions. Each surface was visited three times per viewport. The first visit and warmed revisits are recorded separately in each JSON file. Playwright routing disables the browser HTTP cache. These are local-network application measurements with disposable data. Chromium visited production in a GET/HEAD-only context and verified the public surface and private-route boundaries. Production authenticated timings and remote Site Art asset durations were outside the disposable run; no logged-in production session was used.
 
 - [Protected PR](https://github.com/harvj/muzeum/pull/58)
-- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46201945733)
-- [Disposable Linux deployment and recovery](https://github.com/harvj/muzeum/actions/runs/46201948483)
+- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46202566455)
+- [Disposable Linux deployment and recovery](https://github.com/harvj/muzeum/actions/runs/46202568854)
 
 ## Measurements in milliseconds
 
@@ -39,14 +39,14 @@ Each page cell gives median / slowest time to visible content. The raw records a
 
 | Surface | Desktop v0.8.7 | Desktop candidate | Mobile v0.8.7 | Mobile candidate |
 | --- | ---: | ---: | ---: | ---: |
-| home | 143 / 440 | 42 / 165 | 46 / 81 | 32 / 32 |
-| artist | 45 / 54 | 41 / 42 | 217 / 412 | 53 / 57 |
-| release | 60 / 74 | 56 / 57 | 298 / 369 | 61 / 66 |
-| recording | 47 / 50 | 45 / 48 | 289 / 445 | 51 / 51 |
-| hot-to-go | 101 / 120 | 70 / 75 | 202 / 290 | 66 / 70 |
-| heartland | 69 / 78 | 61 / 67 | 194 / 202 | 64 / 66 |
-| crash | 830 / 904 | 321 / 336 | 1096 / 1686 | 303 / 317 |
-| incomplete | 75 / 131 | 42 / 44 | 190 / 334 | 43 / 48 |
+| home | 143 / 440 | 30 / 136 | 46 / 81 | 39 / 42 |
+| artist | 45 / 54 | 49 / 51 | 217 / 412 | 52 / 57 |
+| release | 60 / 74 | 58 / 62 | 298 / 369 | 65 / 74 |
+| recording | 47 / 50 | 50 / 54 | 289 / 445 | 51 / 53 |
+| hot-to-go | 101 / 120 | 65 / 71 | 202 / 290 | 73 / 85 |
+| heartland | 69 / 78 | 62 / 69 | 194 / 202 | 64 / 68 |
+| crash | 830 / 904 | 287 / 288 | 1096 / 1686 | 296 / 313 |
+| incomplete | 75 / 131 | 42 / 43 | 190 / 334 | 45 / 48 |
 
 Crash was the slowest surface in baseline samples. Its wait accumulated mostly before the first response byte. Review built and validated the same edition candidates repeatedly both within a single plan and while preparing the chosen plan for display. The candidate reuses the verified bases and the request-local review context while the POST still rebuilds its own authoritative plan. The primary views made no live MusicBrainz calls.
 
@@ -54,9 +54,9 @@ Resolve samples include one interaction per group. Crash and HOT TO GO! admitted
 
 | Observations | Click to request before → after | Click to feedback before → after | POST before → after | DB transaction before → after | Click to confirmed completion before → after |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 15 → 3 | no pending label → 14 | 169 → 33 | 135 → 24 | 476 → 112 |
-| 19 | 18 → 3 | no pending label → 13 | 481 → 242 | 327 → 177 | 1291 → 526 |
-| 65 | 5 → 4 | no pending label → 14 | 1003 → 120 | 127 → 39 | 1829 → 201 |
+| 1 | 15 → 3 | no pending label → 14 | 169 → 30 | 135 → 23 | 476 → 107 |
+| 19 | 18 → 4 | no pending label → 15 | 481 → 238 | 327 → 175 | 1291 → 522 |
+| 65 | 5 → 3 | no pending label → 15 | 1003 → 101 | 127 → 37 | 1829 → 182 |
 
 The pending screenshot uses a held disposable browser request to verify keyboard activation, pending state, and the disabled submission control. The measured timing samples send the request immediately. Runtime load and timing vary between runs. The production checks separately protect data, services and authenticated routing.
 

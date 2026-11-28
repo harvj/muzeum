@@ -1,10 +1,10 @@
 {
   "format_version": 1,
   "application": "muzeum",
-  "revision": "985bf3e689858d109db8e1f564522fd2febae336",
-  "tree": "4a8cbc154e27bf608f4ef7167194b5be9d4dcb87",
-  "artifact_sha256": "aabe5428ea8426d42adfed1647b51cf6b77b35f5f0c2c62366d45d7b5c3d1e5f",
-  "environment_sha256": "e8ff4b7713225fed270ea16c0d488041c414c54994975059a36ef1764aee56fa",
+  "revision": "d87a39a7e1459f399300fe7eccbf90dfdc336dc8",
+  "tree": "e610933a47f60ad17b5b0eedfd50ed3afba64cf5",
+  "artifact_sha256": "bfd5524f1e402fb9da2cceddaf64465ca084216fee3270d68ea6d6a7f4d4f6cc",
+  "environment_sha256": "9edc58ca22c6f063f45eb0ded9085b1eb61a880fa946e3df2dacfa8ca82ac7f6",
   "viewports": [
     {
       "name": "desktop",
@@ -17,22 +17,22 @@
       "height": 844
     }
   ],
-  "started_at": "2026-11-28T23:35:27.709Z",
+  "started_at": "2026-11-28T23:41:00.878Z",
   "steps": [
     {
       "name": "anonymous-landing",
       "result": "pass",
-      "milliseconds": 153
+      "milliseconds": 113
     },
     {
       "name": "native-password-totp-oidc",
       "result": "pass",
-      "milliseconds": 757
+      "milliseconds": 746
     },
     {
       "name": "desktop-archive-shell",
       "result": "pass",
-      "milliseconds": 999
+      "milliseconds": 462
     },
     {
       "name": "mobile-archive-shell",
@@ -42,47 +42,47 @@
     {
       "name": "desktop-birthday-evidence-route",
       "result": "pass",
-      "milliseconds": 777
+      "milliseconds": 880
     },
     {
       "name": "mobile-birthday-evidence-route",
       "result": "pass",
-      "milliseconds": 506
+      "milliseconds": 490
     },
     {
       "name": "admit-album-with-configurations-and-singles",
       "result": "pass",
-      "milliseconds": 1707
+      "milliseconds": 1738
     },
     {
       "name": "complete-midwest-princess-tracklists",
       "result": "pass",
-      "milliseconds": 592
+      "milliseconds": 625
     },
     {
       "name": "resolve-release-backed-crash",
       "result": "pass",
-      "milliseconds": 1983
+      "milliseconds": 1986
     },
     {
       "name": "resolve-release-backed-heartland",
       "result": "pass",
-      "milliseconds": 997
+      "milliseconds": 1032
     },
     {
       "name": "same-title-observation-remains-ambiguous",
       "result": "pass",
-      "milliseconds": 243
+      "milliseconds": 264
     },
     {
       "name": "additional-recording-admission-and-preference",
       "result": "pass",
-      "milliseconds": 1469
+      "milliseconds": 1420
     },
     {
       "name": "logout-and-private-boundary",
       "result": "pass",
-      "milliseconds": 591
+      "milliseconds": 582
     }
   ],
   "screenshots": [
@@ -96,31 +96,31 @@
     },
     {
       "name": "desktop-recording-unselected",
-      "sha256": "3833e1831c22e40e38f082a98de6e4e827ccbad5a287449ea1896c051602e989"
+      "sha256": "e021f2bd49ca202c66f39784fe96131409599ab81c7e59e819652a0cbb627a54"
     },
     {
       "name": "desktop-recording-selected",
-      "sha256": "87b1f2edaad6bc0accd010740a37eb5e6c1831396353987151dd8ce2c0274324"
+      "sha256": "a2b126eb934cf7da2eda0468f0e684b8576462f4fec40bc663e8a9b227a7af10"
     },
     {
       "name": "desktop-confirmation-preview",
-      "sha256": "87b1f2edaad6bc0accd010740a37eb5e6c1831396353987151dd8ce2c0274324"
+      "sha256": "a2b126eb934cf7da2eda0468f0e684b8576462f4fec40bc663e8a9b227a7af10"
     },
     {
       "name": "desktop-release-evidence-expanded",
-      "sha256": "3a24f1cb2fea2b41108a519f44e03ca93ff0ada569204c05e23b42ea0182f1a1"
+      "sha256": "1a24a87043a1611ab7ffe49392865ed5b17c2f77d523a408a030e6917189d570"
     },
     {
       "name": "mobile-recording-unselected",
-      "sha256": "efc665a5ee17a39ef8ecbfd0da8fadaab038065f1ae9065df2792f3fa3308fac"
+      "sha256": "c481284310f23cbfbca8b4ee1a0e0d2b0f4bd8b48dccea3e6952dce641ff0a87"
     },
     {
       "name": "mobile-recording-selected",
-      "sha256": "28adc530ef25072879a3c4105a7eb4a735f2d3f871b2fbd730eba3af336f977d"
+      "sha256": "feb554d5adfec0c102f2c803e062d90d592783b4e87e17bc84b16cb7883d394c"
     },
     {
       "name": "mobile-confirmation-preview",
-      "sha256": "85bc62e5a72e2bc9e35bebfc2b749afa0a232b7ed710a48dc3065780693feff9"
+      "sha256": "27c0b4d93e799d3af3448baee6796f5580956e6e71d75bb217fd4db4f997bf72"
     },
     {
       "name": "mobile-release-evidence-expanded",
@@ -136,7 +136,7 @@
     },
     {
       "name": "desktop-midwest-princess-tracklist",
-      "sha256": "4742960eb16297458d8341003a12fbdff64b61adbfc96693624a616c2d951d3b"
+      "sha256": "49bd448e3a95f3a22f18c62d0e6b860a2b1789cd9ec8fc5a9a1d0d9e9c4fb64c"
     },
     {
       "name": "desktop-midwest-princess-source-ids",
@@ -160,15 +160,15 @@
     },
     {
       "name": "resolve-pending",
-      "sha256": "a35e9c3c886e9c0a32db7dcf880e52834cb3274332740b55558656a76ed220eb"
+      "sha256": "897b23d57a8405074ca15c47e481beea73306beaedfa01592eb504085936be08"
     },
     {
       "name": "desktop-heartland-heading-light",
-      "sha256": "704aa1d32214915450138eac8d1362516eb0a82716378884a5983d76312ba580"
+      "sha256": "1bb35224632258a8beaad6db8eca33d05dc37de9d89c165a5fe031fd3739010c"
     },
     {
       "name": "desktop-heartland-heading-dark",
-      "sha256": "b494c18356171fde67f90bb321b0d7751538f915e4e0aca21a5639766bc441c6"
+      "sha256": "ccc2eeb7c03103ba6a87382e50acd54ce6affd5e6a4a0f10b98489b0d5485980"
     },
     {
       "name": "desktop-release-backed-heartland",
@@ -188,7 +188,7 @@
     },
     {
       "name": "mobile-ambiguous-recordings",
-      "sha256": "79e6dd0d1b416e2420d376bce1d8afb8cd759366d4d963d86f411193f02b1d1f"
+      "sha256": "15996571082dad1cc394fabda100383cbd15e0ba492360eff2fbffb97219fa7c"
     },
     {
       "name": "desktop-songs-ohia-before-admission",
@@ -208,5 +208,5 @@
     }
   ],
   "result": "pass",
-  "finished_at": "2026-11-28T23:35:38.972Z"
+  "finished_at": "2026-11-28T23:41:11.806Z"
 }
