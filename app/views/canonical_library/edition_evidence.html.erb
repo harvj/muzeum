@@ -1,0 +1,43 @@
+<section class="card resolution-review">
+  <p><%= link_to "Resolution", resolution_surfaces_path %> / <%= link_to @entry.title, release_path(@entry) %></p>
+  <h1>Edition evidence for <%= @entry.title %></h1>
+  <p class="muted">Source appearances remain in this investigation until you explicitly admit a recording.</p>
+
+  <% @additional_edition_evidence.group_by { |track| track.fetch("comparison_group") }.each do |_, entries| %>
+    <details>
+      <summary><%= entries.first.fetch("title") %></summary>
+      <ul>
+        <% entries.each do |source| %>
+          <li>
+            <%= [source["edition_name"], source["edition_country"], source["edition_appearance_date"]].compact.join(" · ") %>
+            · <%= render "edition_source_link", source: %> · Medium <%= source["medium"] %> · Track <%= source["position"] %>
+            <% if @admitted_recordings.include?(source.fetch("recording_mbid")) %>
+              · Admitted
+            <% elsif @may_import && source["source_track"].present? %>
+              <%= button_to "Admit additional recording", admit_edition_track_release_path(@entry),
+                params: { source_recording_mbid: source.fetch("recording_mbid"), edition_mbid: source.fetch("edition_mbid"),
+                  release_revision_id: @edition_evidence_revision_id } %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+
+  <% if @configurations.any? %>
+    <h2>Verified source configurations</h2>
+    <% @configurations.each do |configuration| %>
+      <details>
+        <summary><%= [configuration.provenance["title"], configuration.source_country, configuration.source_date,
+          pluralize(configuration.tracks.size, "track")].compact.join(" · ") %></summary>
+        <p><%= link_to "MusicBrainz source edition", "https://musicbrainz.org/release/#{configuration.edition_mbid}" %></p>
+        <% configuration.tracks.group_by { |track| track.fetch("medium") }.each do |medium, tracks| %>
+          <p>Medium <%= medium %></p>
+          <ol>
+            <% tracks.each do |track| %><li value="<%= track.fetch("position") %>"><%= track.fetch("title") %></li><% end %>
+          </ol>
+        <% end %>
+      </details>
+    <% end %>
+  <% end %>
+</section>

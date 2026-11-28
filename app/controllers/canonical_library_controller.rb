@@ -59,7 +59,7 @@ class CanonicalLibraryController < ApplicationController
       @release_selection = ReleaseConfigurationSelection.new(listening_user, [ @entry.id ])
       @preferred_configuration = @release_selection.configuration(@entry)
       @configurations = @entry.release_configurations.order(:source_date, :edition_mbid, id: :desc).to_a
-      @configuration_tracks = @preferred_configuration&.ordered_tracks
+      @configuration_tracks = @preferred_configuration&.admitted_tracks
       base_slots = @entry.catalog_track_slots.base_sequence
       slots = base_slots.order(:medium, :position)
       cursor = slots.find_by(id: params[:after_track]) if params[:after_track].present?
@@ -72,15 +72,6 @@ class CanonicalLibraryController < ApplicationController
         .order(:appearance_date, :edition_mbid, :medium, :position).includes(:recording).limit(200)
       @additional_edition_evidence = additional_edition_evidence
       @next_track = @slots.pop && @slots.last.id if @slots.size > 100
-      if @slots.empty? && !@public_profile && !cursor
-        legacy_slots = @entry.release_recordings.order(:position, :id)
-        legacy_cursor = legacy_slots.find_by(id: params[:after_legacy_track]) if params[:after_legacy_track].present?
-        if legacy_cursor
-          legacy_slots = legacy_slots.where("(position, id) > (?, ?)", legacy_cursor.position, legacy_cursor.id)
-        end
-        @legacy_slots = legacy_slots.includes(recording: { recording_artists: :artist }).limit(101).to_a
-        @next_legacy_track = @legacy_slots.pop && @legacy_slots.last.id if @legacy_slots.size > 100
-      end
       if @may_import
         @original_release_targets = original_release_targets(@entry, @additional_appearances.map(&:recording_id).uniq)
       end
@@ -192,6 +183,14 @@ class CanonicalLibraryController < ApplicationController
     redirect_to release_path(release, anchor: "edition-track-#{updated_recording.id}"), status: :see_other
   rescue CanonicalCatalog::Store::Unverified
     redirect_to release_path(release), alert: "Edition evidence changed. Review the release before including the track.", status: :see_other
+  end
+
+  def edition_evidence
+    @entry = catalog_scope.find(params[:id])
+    @may_import = current_user.managed_archive_grants.exists?
+    @configurations = @entry.release_configurations.order(:source_date, :edition_mbid, id: :desc)
+    @additional_edition_evidence = additional_edition_evidence
+    @admitted_recordings = @entry.catalog_track_slots.includes(:recording).map(&:evidence_recording_mbid).to_set
   end
 
   def admit_edition_track

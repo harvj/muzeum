@@ -43,6 +43,11 @@ class ReleaseConfiguration < ApplicationRecord
     end
   end
 
+  def admitted_tracks
+    admitted = release.catalog_track_slots.distinct.pluck(:recording_id).to_set
+    ordered_tracks.select { |track| admitted.include?(track.recording_id) }
+  end
+
   def self.recordings_by_source(ids)
     exact = Recording.where(mbid: ids).index_by(&:mbid)
     aliases = RecordingSourceDecision.heads(ids)

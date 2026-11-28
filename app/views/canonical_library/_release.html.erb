@@ -5,6 +5,9 @@
   <p><%= catalog_release_date(@entry) %>
     · <%= render "shared/geographic_place", country: @preferred_configuration ? @preferred_configuration.source_country : @entry.catalog_country %></p>
   <%= render "release_configurations" if @configurations.any? %>
+  <% if !@public_profile && (@configurations.any? || @additional_edition_evidence.any?) %>
+    <p><%= link_to "Review edition evidence in Resolution", release_edition_evidence_path(@entry) %></p>
+  <% end %>
   <% tracks = @configuration_tracks || @slots %>
   <% if tracks.any? %>
     <% colors = musical_identity_attributes(@entry) %>
@@ -31,14 +34,8 @@
       </tbody>
     <% end %>
     <% if @next_track && !@configuration_tracks %><p><%= link_to "More tracks", catalog_entry_path(@entry, after_track: @next_track) %></p><% end %>
-  <% elsif @legacy_slots.present? %>
-    <p>Earlier catalog listing. Verify the full edition with Import.</p>
-    <% first = @legacy_slots.first %>
-    <% start = @entry.release_recordings.where("(position, id) < (?, ?)", first.position, first.id).count + 1 %>
-    <ol class="catalog-list" start="<%= start %>">
-      <% @legacy_slots.each do |slot| %><li><%= catalog_link(slot.recording) %></li><% end %>
-    </ol>
-    <% if @next_legacy_track %><p><%= link_to "More earlier tracks", catalog_entry_path(@entry, after_legacy_track: @next_legacy_track) %></p><% end %>
+  <% elsif @preferred_configuration %>
+    <p>No admitted recordings in this configuration.</p>
   <% else %>
     <p>No verified track listing is available.</p>
   <% end %>
@@ -99,38 +96,6 @@
           </tr>
         <% end %>
       </tbody>
-    <% end %>
-  </section>
-<% end %>
-
-<% pending_evidence = evidence.except(*@additional_appearances.filter_map { |slot| groups_by_mbid[slot.evidence_recording_mbid] }) %>
-<% if pending_evidence.any? %>
-  <section class="card library-card">
-    <%= tag.details open: params[:edition_evidence].present? do %>
-      <summary>Alternative edition evidence · <%= pluralize(pending_evidence.size, "recording") %></summary>
-      <p class="muted">Source appearances are evidence. Admitting a recording requires choosing its verified source below.</p>
-      <ul>
-        <% pending_evidence.each do |mbid, entries| %>
-          <li>
-            <%= link_to entries.first.fetch("title"), catalog_entry_path(@entry, edition_evidence: mbid, anchor: "edition-evidence") %>
-            <% if params[:edition_evidence] == mbid %>
-              <ul id="edition-evidence">
-                <% entries.each do |source| %>
-                  <li>
-                    <%= [source["edition_name"], source["edition_country"], source["edition_appearance_date"]].compact.join(" · ") %>
-                    · <%= render "edition_source_link", source: %> · Medium <%= source["medium"] %> · Track <%= source["position"] %>
-                    <% if @may_import && @archive_available && source["source_track"].present? %>
-                      <%= button_to "Admit additional recording", admit_edition_track_release_path(@entry),
-                        params: { source_recording_mbid: source.fetch("recording_mbid"), edition_mbid: source.fetch("edition_mbid"),
-                          release_revision_id: @edition_evidence_revision_id } %>
-                    <% end %>
-                  </li>
-                <% end %>
-              </ul>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
     <% end %>
   </section>
 <% end %>

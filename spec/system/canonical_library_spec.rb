@@ -116,7 +116,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       expect(page).to have_css(".release-tracks:not(.additional-track-table) tbody tr", count: 11)
       expect(page).to have_css(".additional-track-table tbody tr", text: "Mind Over Time", count: 1)
       expect(page).to have_css(".additional-track-table input[type=checkbox]", count: 1)
-      expect(page).to have_css("details:not([open]) > summary", text: "Alternative edition evidence")
+      expect(page).to have_link("Review edition evidence in Resolution")
+      expect(page).to have_no_text("Pace Is the Trick (instrumental)")
       expect(page).to have_no_button("Admit additional recording")
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
       capture_resolution("interpol-membership-#{width == 390 ? 'mobile' : 'desktop'}", full: true)
@@ -1009,10 +1010,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(RecordingResolution::ReleaseTracklist.new(release).evidence.fetch("tracklist_digest"))
       .to eq(Digest::SHA256.hexdigest(source_signature.to_json))
     visit release_path(release)
-    find("summary", text: /Alternative edition evidence.*7 recordings/).click
     expect(page).to have_no_css(".additional-track-table")
+    expect(page).to have_no_text("Love Ballad")
     expect(release.catalog_track_slots.additional_appearances).to be_empty
-    click_link "Love Ballad"
+    click_link "Review edition evidence in Resolution"
+    find("summary", text: "Love Ballad", exact: true).click
     first(:button, "Admit additional recording").click
     expect(page).to have_text("Additional recording admitted.")
     expect(ReleaseTrackListeningDecision.count).to eq(0)

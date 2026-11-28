@@ -16,8 +16,15 @@ RSpec.describe "Additional recording membership", type: :request do
     base = ReleaseConfiguration.retain!(release, original, provenance: {})
     ReleaseConfigurationDecision.select!(user, release, base)
     get release_path(release)
-    expect(response.body).to include("Greenbrier")
+    expect(response.body).not_to include("Greenbrier")
     expect(Nokogiri::HTML(response.body).css(".additional-track-table")).to be_empty
+    expanded = ReleaseConfiguration.retain!(release, vinyl, provenance: {})
+    ReleaseConfigurationDecision.select!(user, release, expanded)
+    get release_path(release, edition_evidence: mbid)
+    expect(response.body).not_to include("Greenbrier")
+    get release_edition_evidence_path(release)
+    expect(response.body).to include("Greenbrier", "Admit additional recording")
+    ReleaseConfigurationDecision.select!(user, release, base)
 
     revision = RecordingResolution::ReleaseTracklist.new(release).revision
     choice = { source_recording_mbid: mbid, edition_mbid: vinyl.fetch("id"), release_revision_id: revision.id }
@@ -41,11 +48,10 @@ RSpec.describe "Additional recording membership", type: :request do
       expect(response).to have_http_status(:see_other)
       expect(counts.call).to eq(expected)
       get release_path(release)
-      expect(response.body).to include("#{expected} distinct resolved observation")
+      expect(response.body).to include("Greenbrier", "#{expected} distinct resolved observation")
     end
     other = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "other-provisional-listener")
     expect(ReleaseConfigurationSelection.new(other, [ release.id ]).memberships.map(&:last)).not_to include(recording.id)
-    expanded = ReleaseConfiguration.retain!(release, vinyl, provenance: {})
     ReleaseConfigurationDecision.select!(user, release, expanded)
     expect(counts.call).to eq(1)
     get release_path(release)
@@ -79,7 +85,11 @@ RSpec.describe "Additional recording membership", type: :request do
     expect(response.body).to include("1 distinct resolved observation")
     get recording_path(recording)
     expect(response.body).to include("1 resolved listening observation")
+    ReleaseConfigurationDecision.select!(user, release, expanded)
     get release_path(release)
-    expect(response.body).to include("Greenbrier", "0 distinct resolved observations")
+    expect(response.body).to include("0 distinct resolved observations")
+    expect(response.body).not_to include("Greenbrier")
+    get release_edition_evidence_path(release)
+    expect(response.body).to include("Greenbrier")
   end
 end

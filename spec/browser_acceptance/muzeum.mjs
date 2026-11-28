@@ -28,7 +28,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide'].includes(url.pathname) || /^\/releases\/\d+\/(admit_edition_track|track_listening)$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
@@ -231,8 +231,13 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
     await step('additional-recording-admission-and-preference', async () => {
       await page.goto(origin + '/releases?q=Songs%3A+Ohia');
       await page.getByRole('link', { name: 'Songs: Ohia', exact: true }).first().click();
-      await page.locator('summary').filter({ hasText: 'Alternative edition evidence' }).click();
-      await page.getByRole('link', { name: 'Greenbrier', exact: true }).click();
+      assert.equal(await page.getByText('Greenbrier', { exact: true }).count(), 0);
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await screenshot(name + '-songs-ohia-before-admission', [trigger]);
+      }
+      await page.getByRole('link', { name: 'Review edition evidence in Resolution' }).click();
+      await page.locator('summary').filter({ hasText: /^Greenbrier$/ }).click();
       await page.getByRole('button', { name: 'Admit additional recording' }).click();
       const checkbox = page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals' });
       await checkbox.waitFor();

@@ -26,15 +26,18 @@ class ReleaseConfigurationSelection
   end
 
   def memberships(release_ids: @release_ids)
-    selected = @configurations.slice(*release_ids).transform_values(&:release_configuration).compact
+    ids = release_ids.is_a?(ActiveRecord::Relation) ? release_ids.ids : release_ids
+    selected = @configurations.slice(*ids).transform_values(&:release_configuration).compact
     fallback = ReleaseTrackListeningDecision.included_memberships(@listener, release_ids)
       .where.not(release_id: selected.keys).distinct.pluck(:release_id, :recording_id)
     additions = ReleaseTrackListeningDecision.included_memberships(@listener, selected.keys)
       .additional_appearances.distinct.pluck(:release_id, :recording_id)
     recordings = ReleaseConfiguration.recordings_by_source(selected.values.flat_map { |snapshot| snapshot.tracks.pluck("source_recording_mbid") }.uniq)
+    admitted = CatalogTrackSlot.where(release_id: selected.keys).distinct.pluck(:release_id, :recording_id)
+      .group_by(&:first).transform_values { |pairs| pairs.map(&:last).to_set }
     selected.each do |release_id, snapshot|
       ids = snapshot.tracks.filter_map { |track| recordings[track.fetch("source_recording_mbid")]&.id }.uniq
-      ids.each { |recording_id| fallback << [ release_id, recording_id ] }
+      ids.each { |recording_id| fallback << [ release_id, recording_id ] if admitted.fetch(release_id, []).include?(recording_id) }
     end
     fallback | additions
   end

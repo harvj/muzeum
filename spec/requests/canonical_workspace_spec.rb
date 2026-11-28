@@ -37,7 +37,8 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(document.css(".additional-track-table tbody tr").size).to eq(1)
     expect(document.css(".additional-track-table tbody").text).to include("Mind Over Time")
     expect(document.css(".additional-track-table tbody").text).not_to match(/instrumental|Astoria/i)
-    expect(document.css("details").map(&:text).join).to include("Alternative edition evidence", "Pace Is the Trick (instrumental)")
+    expect(response.body).not_to include("Pace Is the Trick (instrumental)")
+    expect(response.body).to include("Review edition evidence in Resolution")
     expect(response.body).to include("0 distinct resolved observations")
 
     patch track_listening_release_path(release), params: { decision: "include", recording_id: slots.first.recording_id }
