@@ -25,11 +25,15 @@ Rails.application.routes.draw do
         post :short_track_inference, on: :member
         patch :ranking, on: :member
         patch :track_listening, on: :member
-        post :admit_edition_track, on: :member
+        post :reclassify_edition_track, on: :member
       end
       patch :chronology, on: :member if section == :recordings
     end
   end
+  get "resolution/releases/:id/edition-evidence", to: "canonical_library#edition_evidence",
+    as: :release_edition_evidence, defaults: { section: :releases }
+  post "resolution/releases/:id/admit-edition-track", to: "canonical_library#admit_edition_track",
+    as: :admit_edition_track_release, defaults: { section: :releases }
   resources :resolution_surfaces, path: "resolution", controller: "resolution_workspace", only: %i[index show] do
     post :investigate, on: :member
     post :retain_configuration, on: :member

@@ -63,12 +63,24 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     release = Release.create!(title: "Leisure", release_group_mbid: editions.fetch("1991-08-27").fetch("release_group"),
       release_year: 1991, release_month: 8, release_day: 27, catalog_verified_at: Time.current)
     %w[1991-08-27 1991-09-24 1991-09-20].each do |date|
-      ReleaseConfiguration.retain!(release, source_edition(editions.fetch(date)), provenance: { "fixture" => "Leisure" })
+      source = source_edition(editions.fetch(date))
+      ReleaseConfiguration.retain!(release, source, provenance: { "fixture" => "Leisure" })
+      CanonicalCatalog::Edition.new(source, source.fetch("id")).slots.each do |slot|
+        data = slot.fetch(:recording)
+        recording = Recording.find_or_create_by!(mbid: data.fetch("id")) do |row|
+          row.title = data.fetch("title")
+          row.duration_ms = slot[:duration_ms]
+        end
+        next if release.catalog_track_slots.exists?(recording:)
+
+        edition_mbid = source.fetch("id") unless date == "1991-08-27"
+        release.catalog_track_slots.create!(slot.except(:recording).merge(recording:, edition_mbid:))
+      end
     end
     us_track = editions.fetch("1991-09-24").dig("media", 0, "tracks", 3)
     artist = Artist.create!(name: "Blur", mbid: "ba853904-ae25-4ebb-89d6-c44cfbd71bd2")
     release.artists << artist
-    recording = Recording.create!(title: us_track.fetch("title"), mbid: us_track.fetch("recording_mbid"), duration_ms: us_track.fetch("length"))
+    recording = Recording.find_by!(mbid: us_track.fetch("recording_mbid"))
     observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: 2.days.ago,
       payload: { artist_name: "Blur", track_name: recording.title, album_name: "Leisure" })
     RecordingResolution::Ledger.record!(listener: user, scrobble: observation, scope: :surface, mode: "resolved",
@@ -83,7 +95,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       find("summary", text: date).click
       within(find("summary", text: date).find(:xpath, "..")) { click_button "Prefer this configuration" }
       expect(page).to have_css("h1 time", text: label)
-      expect(page).to have_css(".release-tracks tbody tr", count: editions.fetch(date).dig("media", 0, "tracks").size)
+      expect(page).to have_css(".release-tracks:not(.additional-track-table) tbody tr", count: editions.fetch(date).dig("media", 0, "tracks").size)
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
       if ENV["LEISURE_CAPTURES"]
         page.save_screenshot(File.join(ENV.fetch("LEISURE_CAPTURES"), "leisure-#{size}.png"))
@@ -116,7 +128,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       expect(page).to have_css(".release-tracks:not(.additional-track-table) tbody tr", count: 11)
       expect(page).to have_css(".additional-track-table tbody tr", text: "Mind Over Time", count: 1)
       expect(page).to have_css(".additional-track-table input[type=checkbox]", count: 1)
-      expect(page).to have_css("details:not([open]) > summary", text: "Alternative edition evidence")
+      expect(page).to have_link("Review edition evidence in Resolution")
+      expect(page).to have_no_text("Pace Is the Trick (instrumental)")
       expect(page).to have_no_button("Admit additional recording")
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
       capture_resolution("interpol-membership-#{width == 390 ? 'mobile' : 'desktop'}", full: true)
@@ -1009,10 +1022,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(RecordingResolution::ReleaseTracklist.new(release).evidence.fetch("tracklist_digest"))
       .to eq(Digest::SHA256.hexdigest(source_signature.to_json))
     visit release_path(release)
-    find("summary", text: /Alternative edition evidence.*7 recordings/).click
     expect(page).to have_no_css(".additional-track-table")
+    expect(page).to have_no_text("Love Ballad")
     expect(release.catalog_track_slots.additional_appearances).to be_empty
-    click_link "Love Ballad"
+    click_link "Review edition evidence in Resolution"
+    find("summary", text: "Love Ballad", exact: true).click
     first(:button, "Admit additional recording").click
     expect(page).to have_text("Additional recording admitted.")
     expect(ReleaseTrackListeningDecision.count).to eq(0)
@@ -1060,14 +1074,14 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     click_button "Resolve all 3"
     expect(page).to have_text("Recording decision saved.")
     within(".review-catalog-context") { click_link "Guilt Show" }
-    expect(page).to have_css("details.additional-edition-tracks:not([open])", text: "Additional edition tracks")
-    within(".additional-edition-tracks") { expect(page).to have_no_link("Like a Man Possessed") }
-    find("summary", text: "Additional edition tracks").send_keys(:enter)
+    expect(page).to have_css("section.additional-edition-tracks", text: /Additional recordings/i)
     within(".additional-track-table tbody tr") do
       expect(page).to have_link("Like a Man Possessed")
       edition = guilt_show_editions.second.fetch("id")
+      find("summary", text: "edition evidence").click
       expect(page).to have_css("a[href='https://musicbrainz.org/release/#{edition}']", exact_text: edition.first(8))
       expect(page).to have_text("Guilt Show")
+      find("summary", text: "edition evidence").click
       expect(page).to have_text("4:08")
       expect(page).to have_css("td:last-child", exact_text: "3")
     end
@@ -1085,12 +1099,12 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
           const rect = row.getBoundingClientRect()
           const checkbox = row.cells[0].querySelector("input[type=checkbox]").getBoundingClientRect()
           return [Math.abs((checkbox.top + checkbox.height / 2) - (rect.top + rect.height / 2)), baseHeight, rect.height,
-            Array.from(row.cells).map(cell => getComputedStyle(cell).whiteSpace)]
+            row.cells.length]
         })()
       JS
       expect(geometry[0]).to be < 1
-      expect((geometry[1] - geometry[2]).abs).to be < 2
-      expect(geometry[3]).to eq(Array.new(6, "nowrap"))
+      expect(geometry[2]).to be >= geometry[1]
+      expect(geometry[3]).to eq(4)
     end
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1280, height: 800, deviceScaleFactor: 1, mobile: false)
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
@@ -1121,10 +1135,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       (() => {
         const row = document.querySelector(".additional-track-table tbody tr")
         const scroller = row.closest(".table-scroll")
-        scroller.scrollLeft = scroller.scrollWidth
-        const visible = scroller.scrollLeft > 0 && row.lastElementChild.textContent.trim() === "3"
-        scroller.scrollLeft = 0
-        return visible && document.documentElement.scrollWidth <= innerWidth
+        return row.lastElementChild.textContent.trim() === "3" &&
+          scroller.scrollWidth <= scroller.clientWidth && document.documentElement.scrollWidth <= innerWidth
       })()
     JS
     capture_resolution("guilt-show-track-preferences", full: true)

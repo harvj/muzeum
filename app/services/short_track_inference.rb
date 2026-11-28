@@ -90,10 +90,13 @@ class ShortTrackInference
 
   def slots
     if @configuration
-      recordings = ReleaseConfiguration.recordings_by_source(@configuration.tracks.pluck("source_recording_mbid"))
-      @configuration.tracks.map do |track|
-        track.slice("medium", "position", "title", "duration_ms", "source_recording_mbid", "track_mbid")
-          .merge("recording_id" => recordings[track.fetch("source_recording_mbid")]&.id)
+      recordings = @configuration.admitted_tracks.index_by(&:source_recording_mbid)
+      @configuration.tracks.filter_map do |track|
+        recording = recordings[track.fetch("source_recording_mbid")]
+        if recording
+          track.slice("medium", "position", "title", "duration_ms", "source_recording_mbid", "track_mbid")
+            .merge("recording_id" => recording.recording_id)
+        end
       end
     else
       @release.catalog_track_slots.base_sequence.order(:medium, :position).map do |slot|

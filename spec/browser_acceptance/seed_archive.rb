@@ -44,3 +44,8 @@ ReleaseMembershipFixture::CASES.each do |entry|
   latest = RecordingResolution::Assessment.where(group_id: previous.group_id).order(:id).last!
   abort "Expected verified release proposal" if CanonicalCatalog::ReviewedConstruction.for(latest, studio.fetch("id")).empty?
 end
+
+require Rails.root.join("spec/support/additional_recording_fixture")
+release, edition, = Object.new.extend(AdditionalRecordingFixture).seed_additional_recording_release
+snapshot = ReleaseConfiguration.retain!(release, edition, provenance: {})
+ReleaseConfigurationDecision.select!(owner, release, snapshot)

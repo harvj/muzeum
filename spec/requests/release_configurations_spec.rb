@@ -27,6 +27,9 @@ RSpec.describe "Release configurations", type: :request do
     extra = (us_config.tracks.pluck("source_recording_mbid") - uk_config.tracks.pluck("source_recording_mbid")).first
     source_track = us_config.tracks.find { |track| track["source_recording_mbid"] == extra }
     recording = Recording.create!(title: source_track.fetch("title"), mbid: extra, duration_ms: 180_000)
+    verified_source = CanonicalCatalog::Edition.new(source_edition(us), us.fetch("id"))
+    slot = verified_source.slots.find { |track| track[:source_recording_mbid] == extra }
+    release.catalog_track_slots.create!(slot.except(:recording).merge(recording:, edition_mbid: us.fetch("id")))
     observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: 2.days.ago,
       payload: { artist_name: "Blur", track_name: recording.title, album_name: "Leisure" })
     RecordingResolution::Ledger.record!(listener: user, scrobble: observation, scope: :surface, mode: "resolved",
