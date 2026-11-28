@@ -63,12 +63,24 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     release = Release.create!(title: "Leisure", release_group_mbid: editions.fetch("1991-08-27").fetch("release_group"),
       release_year: 1991, release_month: 8, release_day: 27, catalog_verified_at: Time.current)
     %w[1991-08-27 1991-09-24 1991-09-20].each do |date|
-      ReleaseConfiguration.retain!(release, source_edition(editions.fetch(date)), provenance: { "fixture" => "Leisure" })
+      source = source_edition(editions.fetch(date))
+      ReleaseConfiguration.retain!(release, source, provenance: { "fixture" => "Leisure" })
+      CanonicalCatalog::Edition.new(source, source.fetch("id")).slots.each do |slot|
+        data = slot.fetch(:recording)
+        recording = Recording.find_or_create_by!(mbid: data.fetch("id")) do |row|
+          row.title = data.fetch("title")
+          row.duration_ms = slot[:duration_ms]
+        end
+        next if release.catalog_track_slots.exists?(recording:)
+
+        edition_mbid = source.fetch("id") unless date == "1991-08-27"
+        release.catalog_track_slots.create!(slot.except(:recording).merge(recording:, edition_mbid:))
+      end
     end
     us_track = editions.fetch("1991-09-24").dig("media", 0, "tracks", 3)
     artist = Artist.create!(name: "Blur", mbid: "ba853904-ae25-4ebb-89d6-c44cfbd71bd2")
     release.artists << artist
-    recording = Recording.create!(title: us_track.fetch("title"), mbid: us_track.fetch("recording_mbid"), duration_ms: us_track.fetch("length"))
+    recording = Recording.find_by!(mbid: us_track.fetch("recording_mbid"))
     observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: 2.days.ago,
       payload: { artist_name: "Blur", track_name: recording.title, album_name: "Leisure" })
     RecordingResolution::Ledger.record!(listener: user, scrobble: observation, scope: :surface, mode: "resolved",
@@ -83,7 +95,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       find("summary", text: date).click
       within(find("summary", text: date).find(:xpath, "..")) { click_button "Prefer this configuration" }
       expect(page).to have_css("h1 time", text: label)
-      expect(page).to have_css(".release-tracks tbody tr", count: editions.fetch(date).dig("media", 0, "tracks").size)
+      expect(page).to have_css(".release-tracks:not(.additional-track-table) tbody tr", count: editions.fetch(date).dig("media", 0, "tracks").size)
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
       if ENV["LEISURE_CAPTURES"]
         page.save_screenshot(File.join(ENV.fetch("LEISURE_CAPTURES"), "leisure-#{size}.png"))
