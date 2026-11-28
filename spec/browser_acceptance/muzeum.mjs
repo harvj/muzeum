@@ -237,8 +237,9 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       const checkbox = page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals' });
       await checkbox.waitFor();
       assert.equal(await checkbox.isChecked(), false);
+      const savedPreference = response => new URL(response.url()).pathname.endsWith('/track_listening') && response.status() === 303;
       await checkbox.focus();
-      await page.keyboard.press('Space');
+      await Promise.all([page.waitForResponse(savedPreference), page.keyboard.press('Space')]);
       await page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals', checked: true }).waitFor();
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
@@ -250,8 +251,9 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         await screenshot(name + '-greenbrier-membership', [trigger]);
       }
-      await checkbox.click();
-      await page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals', checked: false }).waitFor();
+      await Promise.all([page.waitForResponse(savedPreference), checkbox.click()]);
+      await page.goto(origin + '/archive');
+      await summaryLink.waitFor();
     });
     await step('logout-and-private-boundary', async () => {
       const disclosure = page.locator('.harvj-session');
