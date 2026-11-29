@@ -1073,7 +1073,7 @@ h3.resolution-release-title { margin: 0; }
 .additional-track-table tbody td.additional-track-check { vertical-align: middle; }
 .additional-track-table th[scope="row"] { overflow-wrap: anywhere; }
 .additional-track-table .additional-track-sources { margin: 0; font-size: .8rem; font-weight: normal; }
-.additional-track-table :is(.table-number, .track-play-count) { white-space: nowrap; }
+.additional-track-table .table-number { white-space: nowrap; }
 .listening-bar[data-listening-excluded] {
   --excluded-overlay: color-mix(in srgb, var(--card) 68%, transparent);
   background: linear-gradient(var(--excluded-overlay), var(--excluded-overlay)), var(--identity-fill, var(--ink));
