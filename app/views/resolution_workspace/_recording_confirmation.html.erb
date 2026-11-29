@@ -53,7 +53,7 @@ end %>
     <p class="muted">Verified catalog appearances are listed above. Original release evidence is unavailable here.</p>
   <% else %>
     <% publication = @assessment.evidence.dig("recording_publications", mbid) %>
-    <% if publication && publication["verified_recording"].present? && !publication["appearance_browse_incomplete"] && Array(publication["pending_groups"]).empty? %>
+    <% if publication && publication["verified_recording"].present? && !publication["pending"] && !publication["optional_error"] && !publication["appearance_browse_incomplete"] && Array(publication["pending_groups"]).empty? %>
       <p>No qualifying original release was found for this recording in the sources checked.</p>
     <% else %>
       <p>The available evidence does not verify an original release and its tracklist. Refresh the investigation to check missing release evidence.</p>
@@ -65,6 +65,14 @@ end %>
 <% confirmable = can_confirm && (has_membership || proposals.any? || @release_review&.policy) && (!invalid_edition || proposals.any?) %>
 <% if can_confirm && !has_membership && proposals.empty? && !@release_review&.policy %>
   <p role="status">Resolution requires a verified canonical release containing this recording.</p>
+  <% supported = @candidates.reject { |candidate| candidate["id"] == mbid }.first(5).find do |candidate|
+    origins = @assessment.evidence.dig("recording_publications", candidate.fetch("id"), "original_groups")
+    origins.present? && CanonicalCatalog::ReviewedConstruction.for(@assessment, candidate.fetch("id")).any?
+  end %>
+  <% if supported %>
+    <p><%= link_to "Review another recording with a verified release", resolution_surface_path(@observation,
+      **navigation.merge(candidate: supported.fetch("id"), edition: nil, review_edition: nil)) %></p>
+  <% end %>
   <%= link_to "Review evidence", resolution_surface_path(@observation, **navigation.merge(section: "evidence")) %>
 <% end %>
 <% if confirmable %>

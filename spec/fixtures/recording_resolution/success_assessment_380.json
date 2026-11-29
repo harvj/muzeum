@@ -1,0 +1,673 @@
+{
+  "candidates": [
+    {
+      "id": "8720aa42-b2aa-4ade-9b58-8e52d6308a4d",
+      "isrcs": [
+        "GBUM71025503"
+      ],
+      "title": "Success",
+      "video": false,
+      "length": 208000,
+      "artist-credit": [
+        {
+          "name": "Interpol",
+          "artist": {
+            "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+            "name": "Interpol"
+          }
+        }
+      ],
+      "release_discovery": {
+        "id": "087dcea4-a721-4a1b-bc03-7304ead2e622",
+        "date": "2010-09-08",
+        "title": "Interpol",
+        "medium": 1,
+        "country": "JP",
+        "position": 1,
+        "track_mbid": "adcbe098-7649-3975-a75d-8c4f041a3eaa",
+        "track_title": "Success",
+        "relationship": "matching_catalog_caption",
+        "track_length": 206653,
+        "release-group": {
+          "id": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a",
+          "title": "Interpol",
+          "primary-type": "Album",
+          "secondary-types": [],
+          "first-release-date": "2010-09-06"
+        },
+        "disambiguation": "made in Japan"
+      },
+      "first-release-date": "2010-09-07"
+    },
+    {
+      "id": "c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+      "title": "Success",
+      "video": false,
+      "length": 206000,
+      "artist-credit": [
+        {
+          "name": "Interpol",
+          "artist": {
+            "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+            "name": "Interpol"
+          }
+        }
+      ],
+      "first-release-date": "2010-09-06"
+    }
+  ],
+  "recording_publications": {
+    "8720aa42-b2aa-4ade-9b58-8e52d6308a4d": {
+      "verified_recording": {
+        "id": "8720aa42-b2aa-4ade-9b58-8e52d6308a4d",
+        "tags": [
+          {
+            "name": "alternative rock",
+            "count": 1
+          },
+          {
+            "name": "indie",
+            "count": 1
+          },
+          {
+            "name": "indie rock",
+            "count": 2
+          },
+          {
+            "name": "rock",
+            "count": 3
+          }
+        ],
+        "isrcs": [
+          "GBUM71025503"
+        ],
+        "title": "Success",
+        "video": false,
+        "genres": [
+          {
+            "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+            "name": "alternative rock",
+            "count": 1,
+            "disambiguation": ""
+          },
+          {
+            "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+            "name": "indie rock",
+            "count": 2,
+            "disambiguation": ""
+          },
+          {
+            "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+            "name": "rock",
+            "count": 3,
+            "disambiguation": ""
+          }
+        ],
+        "length": 208000,
+        "artist-credit": [
+          {
+            "name": "Interpol",
+            "artist": {
+              "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+              "name": "Interpol",
+              "country": "US"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "disambiguation": "",
+        "first-release-date": "2010-09-07",
+        "edit_recording_mbids": []
+      },
+      "original_groups": [
+        "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+      ],
+      "earliest_publication": {
+        "id": "3052294c-969f-48cc-9ad1-cb10a18565b3",
+        "date": "2010-09-07",
+        "title": "Interpol"
+      }
+    },
+    "c30a1f91-eba5-4672-8a4e-cd97ab7b7753": {
+      "verified_recording": {
+        "id": "c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+        "tags": [],
+        "isrcs": [],
+        "title": "Success",
+        "video": false,
+        "genres": [],
+        "length": 206000,
+        "artist-credit": [
+          {
+            "name": "Interpol",
+            "artist": {
+              "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+              "name": "Interpol",
+              "country": "US"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "disambiguation": "",
+        "first-release-date": "2010-09-06",
+        "edit_recording_mbids": []
+      },
+      "original_groups": [
+        "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+      ],
+      "earliest_publication": {
+        "id": "8de9709c-9370-42de-81f5-44ac7ecd6f9e",
+        "date": "2010-09-06",
+        "title": "Interpol"
+      }
+    }
+  },
+  "construction_editions": [
+    {
+      "id": "8de9709c-9370-42de-81f5-44ac7ecd6f9e",
+      "date": "2010-09-06",
+      "tags": [],
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "id": "8141c182-3b2c-48b5-898b-5df43fffcbf3",
+              "title": "Success",
+              "length": 206000,
+              "number": "1",
+              "position": 1,
+              "recording": {
+                "id": "c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+                "tags": [],
+                "isrcs": [],
+                "title": "Success",
+                "video": false,
+                "genres": [],
+                "length": 206000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "6191001c-a4f0-42bc-bde9-a1e335d25d98",
+              "title": "Memory Serves",
+              "length": 301000,
+              "number": "2",
+              "position": 2,
+              "recording": {
+                "id": "cc4c2aec-06d2-471b-9861-f604ee1dba46",
+                "tags": [],
+                "isrcs": [],
+                "title": "Memory Serves",
+                "video": false,
+                "genres": [],
+                "length": 301000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "e1a1b552-6d45-4158-a9df-0487705ad96b",
+              "title": "Summer Well",
+              "length": 243000,
+              "number": "3",
+              "position": 3,
+              "recording": {
+                "id": "bcb5d384-1e04-451d-a7cb-8bbd9fd7586b",
+                "tags": [],
+                "isrcs": [],
+                "title": "Summer Well",
+                "video": false,
+                "genres": [],
+                "length": 243000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "9db84a62-b616-4152-af6a-2d2573eaba0c",
+              "title": "Lights",
+              "length": 337000,
+              "number": "4",
+              "position": 4,
+              "recording": {
+                "id": "27ba016b-72a6-4d51-97de-209f6567647e",
+                "tags": [],
+                "isrcs": [],
+                "title": "Lights",
+                "video": false,
+                "genres": [],
+                "length": 337000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "0655a447-dc69-4b0e-a05d-6a1a3a159df2",
+              "title": "Barricade",
+              "length": 249000,
+              "number": "5",
+              "position": 5,
+              "recording": {
+                "id": "52676ae0-65ba-4fdc-8bf7-c91457e4ec7f",
+                "tags": [],
+                "isrcs": [],
+                "title": "Barricade",
+                "video": false,
+                "genres": [],
+                "length": 249000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "2af5db6a-34c3-4bcd-a644-7f73a4b3e3a0",
+              "title": "Always Malaise (The Man I Am)",
+              "length": 253000,
+              "number": "6",
+              "position": 6,
+              "recording": {
+                "id": "42a2f2b4-cb47-42b2-98c4-c4f58ada873e",
+                "tags": [],
+                "isrcs": [],
+                "title": "Always Malaise (The Man I Am)",
+                "video": false,
+                "genres": [],
+                "length": 253000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "d89c5107-0cb2-4c8d-86a4-02f7d1d5af4a",
+              "title": "Safe Without",
+              "length": 279000,
+              "number": "7",
+              "position": 7,
+              "recording": {
+                "id": "3b8b66dc-d58b-4307-b039-5de4406fb8d6",
+                "tags": [],
+                "isrcs": [],
+                "title": "Safe Without",
+                "video": false,
+                "genres": [],
+                "length": 279000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "e7a80398-ac9d-47db-b7b2-1b0d89219df5",
+              "title": "Try It On",
+              "length": 220000,
+              "number": "8",
+              "position": 8,
+              "recording": {
+                "id": "90caefa9-fd3e-4804-82f2-6b67d5f68ced",
+                "tags": [],
+                "isrcs": [],
+                "title": "Try It On",
+                "video": false,
+                "genres": [],
+                "length": 220000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "7dd6b7da-59c8-4c2c-8d59-7dfb8dc424b9",
+              "title": "All of the Ways",
+              "length": 316000,
+              "number": "9",
+              "position": 9,
+              "recording": {
+                "id": "637d6368-e4ce-4392-8ac1-b7205420b901",
+                "tags": [],
+                "isrcs": [],
+                "title": "All of the Ways",
+                "video": false,
+                "genres": [],
+                "length": 316000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "b5732f2b-b4fd-4d52-9ea2-32631a8456e9",
+              "title": "The Undoing",
+              "length": 311000,
+              "number": "10",
+              "position": 10,
+              "recording": {
+                "id": "b953f127-74c9-4f74-a9fe-99ef1c2068e9",
+                "tags": [],
+                "isrcs": [],
+                "title": "The Undoing",
+                "video": false,
+                "genres": [],
+                "length": 311000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "2e70ae03-e500-45ed-8db5-e7fd2cc7b0aa",
+              "title": "Crimewaves",
+              "length": 206000,
+              "number": "11",
+              "position": 11,
+              "recording": {
+                "id": "953280fb-3dae-4e93-84a2-be5820274bbf",
+                "tags": [],
+                "isrcs": [],
+                "title": "Crimewaves",
+                "video": false,
+                "genres": [],
+                "length": 206000,
+                "artist-credit": [
+                  {
+                    "name": "Interpol",
+                    "artist": {
+                      "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                      "name": "Interpol",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2010-09-06",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Interpol",
+                  "artist": {
+                    "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+                    "name": "Interpol",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          ],
+          "position": 1,
+          "track-count": 11,
+          "extra-track-layout": false
+        }
+      ],
+      "title": "Interpol",
+      "genres": [],
+      "status": "Official",
+      "barcode": null,
+      "country": "GB",
+      "packaging": null,
+      "relations": [
+        {
+          "url": {
+            "resource": "https://www.discogs.com/release/8394761"
+          }
+        }
+      ],
+      "artist-credit": [
+        {
+          "name": "Interpol",
+          "artist": {
+            "id": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+            "name": "Interpol",
+            "country": "US"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "release-group": {
+        "id": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a",
+        "title": "Interpol",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "2010-09-06"
+      },
+      "disambiguation": "",
+      "release-events": [
+        {
+          "country_codes": [
+            "GB"
+          ]
+        }
+      ],
+      "edition_relationships": []
+    }
+  ]
+}

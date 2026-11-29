@@ -1,0 +1,60 @@
+require "rails_helper"
+
+RSpec.describe RecordingResolution::Evaluator do
+  let(:provider) { instance_double(Clients::Musicbrainz) }
+  let(:session) { double(provenance: [], current_request: { "parameters" => { "query" => "retained recording search" } }) }
+
+  before { allow(Clients::Musicbrainz).to receive(:new).and_return(provider) }
+
+  def surface(artist, album, track)
+    RecordingResolution::RealCorpusEvaluation::Observation.new(artist:, album:, track:)
+  end
+
+  def page(*recordings)
+    { "recordings" => recordings, "count" => recordings.size, "offset" => 0 }
+  end
+
+  it "checks the precise studio recording for the double-delimited Iron Man remaster caption" do
+    mbid = "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9"
+    recording = { "id" => mbid, "title" => "Iron Man", "length" => 355293,
+      "disambiguation" => "original stereo studio mix", "artist-credit" => [ { "name" => "Black Sabbath" } ] }
+    expect(provider).to receive(:verify_recording).with(session, mbid, catalog: true).and_return("data" => recording)
+    expect(provider).not_to receive(:candidate_page)
+    result = described_class.new(session, discogs: nil, workspace: true, discover: false)
+      .call(surface("Black Sabbath", "Paranoid (Remaster)", "Iron Man - 2012 - Remaster"), "track_mbid" => mbid)
+    expect(result.dig("title_interpretation", "base_title")).to eq("Iron Man")
+    expect(result.fetch("candidates").pluck("id")).to eq([ mbid ])
+  end
+
+  it "uses the checked album slot after the Paula Deen credited search returns a 503" do
+    mbid = "02ae34ec-cac2-42d9-af01-84a4c9ecb096"
+    edition_id = "bdfac734-b024-4556-a216-5ad0fa3ce9e8"
+    track = "Paula Deen (feat. Westside Gunn)"
+    credits = [ { "name" => "Armani Caesar" }, { "name" => "Westside Gunn" } ]
+    recording = { "id" => mbid, "title" => "Paula Deen", "artist-credit" => credits }
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/the_liz_2_assessment_59.json").read)
+    evidence.fetch("media").sole.fetch("tracks").fetch(1)["recording"] = recording
+    allow(provider).to receive(:candidate_page).with(session, artist: "Armani Caesar", title: track, catalog: true).and_return(page)
+    allow(provider).to receive(:candidate_page).with(session, artist: "Armani Caesar", title: "Paula Deen",
+      catalog: true, featured_artist: "Westside Gunn").and_raise(RecordingResolution::ProviderError.new("musicbrainz throttled (503)", http_status: 503))
+    expect(provider).to receive(:edition).with(session, edition_id, catalog: true).and_return(evidence)
+
+    result = described_class.new(session, discogs: nil, workspace: true, origins: false)
+      .call(surface("Armani Caesar", "THE LIZ 2", track), "album_mbid" => edition_id)
+    expect(result.fetch("recording_search_failures").pluck("http_status")).to eq([ 503 ])
+    expect(result.fetch("candidates").sole).to include("id" => mbid, "release_discovery" => hash_including("position" => 2))
+  end
+
+  it "searches the MusicBrainz title with the credited guest for the des fleurs collaboration" do
+    track = "des fleurs x stromae"
+    credits = [ { "name" => "Tove Lo" }, { "name" => "Stromae" } ]
+    recording = { "id" => "bdeafca9-940e-4bdc-8547-250c917f1091", "title" => "des fleurs", "artist-credit" => credits }
+    allow(provider).to receive(:candidate_page).with(session, artist: "Tove Lo", title: track, catalog: true).and_return(page)
+    expect(provider).to receive(:candidate_page).with(session, artist: "Tove Lo", title: "des fleurs",
+      catalog: true, featured_artist: "stromae").and_return(page(recording))
+    result = described_class.new(session, discogs: nil, workspace: true, discover: false).call(surface("Tove Lo", "ESTRUS", track), {})
+    expect(result.fetch("candidates").pluck("id")).to eq([ recording.fetch("id") ])
+    expect(RecordingResolution::DiscoveryTitle.recording_match?(track, "des fleurs", credits)).to be(true)
+    expect(RecordingResolution::DiscoveryTitle.recording_match?(track, "des fleurs", credits.first(1))).to be(false)
+  end
+end

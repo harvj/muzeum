@@ -1,0 +1,214 @@
+{
+  "id": "bdfac734-b024-4556-a216-5ad0fa3ce9e8",
+  "date": "2022-10-21",
+  "title": "THE LIZ 2",
+  "country": "XW",
+  "formats": [
+    "Digital Media"
+  ],
+  "countries": [
+    "XW"
+  ],
+  "release-group": {
+    "id": "cc3e60c6-db6b-40d9-809a-f135f1710a61",
+    "primary-type": "Album",
+    "secondary-types": [],
+    "first-release-date": "2022-10-21"
+  },
+  "complete_tracklist": true,
+  "media": [
+    {
+      "position": 1,
+      "track-count": 17,
+      "tracks": [
+        {
+          "id": "e22d8d99-9001-4763-af05-28c591eff714",
+          "position": 1,
+          "title": "Intro",
+          "length": 28124,
+          "recording": {
+            "id": "9f404e75-41bc-4b41-8f4b-90a6c4523f66",
+            "title": "Intro",
+            "length": 28124
+          }
+        },
+        {
+          "id": "acea0991-ee35-4795-b487-ba208e9aaaa7",
+          "position": 2,
+          "title": "Paula Deen",
+          "length": 120051,
+          "recording": {
+            "id": "02ae34ec-cac2-42d9-af01-84a4c9ecb096",
+            "title": "Paula Deen",
+            "length": 120051
+          }
+        },
+        {
+          "id": "b08b25f0-4631-4df8-a0bc-a10bbbba038b",
+          "position": 3,
+          "title": "Diana",
+          "length": 191290,
+          "recording": {
+            "id": "d7913d28-c32e-42bc-959c-6bee90f034fc",
+            "title": "Diana",
+            "length": 191290
+          }
+        },
+        {
+          "id": "15e6fa5d-0ace-4011-a0cc-bb7c2d4dd98a",
+          "position": 4,
+          "title": "Skit",
+          "length": 32624,
+          "recording": {
+            "id": "7745be6f-8d65-4a31-9959-c43a51286817",
+            "title": "Skit",
+            "length": 32624
+          }
+        },
+        {
+          "id": "24049d7b-1e84-481c-a68f-597021f5186f",
+          "position": 5,
+          "title": "Mel Gibson",
+          "length": 131593,
+          "recording": {
+            "id": "c3ae1e62-5a0a-444b-8e36-16450126f28f",
+            "title": "Mel Gibson",
+            "length": 131593
+          }
+        },
+        {
+          "id": "a2888ade-79dc-4ba0-b73c-dc546320a4bf",
+          "position": 6,
+          "title": "Hunnit Dolla Hiccup",
+          "length": 208874,
+          "recording": {
+            "id": "eecf39a5-e29c-4f83-aaa1-373b53e9ad85",
+            "title": "Hunnit Dolla Hiccup",
+            "length": 208874
+          }
+        },
+        {
+          "id": "e8808610-c2a1-4707-9370-5e5506ac543f",
+          "position": 7,
+          "title": "Survival of the Littest",
+          "length": 139360,
+          "recording": {
+            "id": "51056522-5a62-4393-a8cd-2d9ed7714cad",
+            "title": "Survival of the Littest",
+            "length": 139360
+          }
+        },
+        {
+          "id": "f5e66f73-5f3c-42b5-8753-b37e35ffa239",
+          "position": 8,
+          "title": "Queen City",
+          "length": 167984,
+          "recording": {
+            "id": "47fb4ddc-6c8e-4511-b8c2-3d76c28f4fe8",
+            "title": "Queen City",
+            "length": 167984
+          }
+        },
+        {
+          "id": "c04ce3b7-995f-419f-b11c-3e818f3421da",
+          "position": 9,
+          "title": "Liz Claiborne Jr 1 & 2",
+          "length": 166787,
+          "recording": {
+            "id": "1771e362-8234-498f-b309-961bb529dd42",
+            "title": "Liz Claiborne Jr 1 & 2",
+            "length": 166787
+          }
+        },
+        {
+          "id": "0a940f3b-0902-4323-89a8-5831bc8fe472",
+          "position": 10,
+          "title": "Meth & Mary",
+          "length": 122114,
+          "recording": {
+            "id": "8cfd2254-1588-482e-8d95-ed3b6460888e",
+            "title": "Meth & Mary",
+            "length": 122114
+          }
+        },
+        {
+          "id": "8189c765-c735-4e87-b8f7-de5749f0a2ed",
+          "position": 11,
+          "title": "Ice Age",
+          "length": 119040,
+          "recording": {
+            "id": "bf4d6884-16af-4648-abe5-a1bb644c9de6",
+            "title": "Ice Age",
+            "length": 119040
+          }
+        },
+        {
+          "id": "286278fa-bb71-4bd6-8965-41d8aa150718",
+          "position": 12,
+          "title": "First Wives Club",
+          "length": 181000,
+          "recording": {
+            "id": "f001659e-bbfb-44b7-90bd-74437443a43a",
+            "title": "First Wives Club",
+            "length": 181000
+          }
+        },
+        {
+          "id": "7221d886-c37d-4a25-8012-ec1f397d828d",
+          "position": 13,
+          "title": "Big Mood",
+          "length": 73856,
+          "recording": {
+            "id": "a5eb646d-f2a5-452d-9ba5-41964ce97f52",
+            "title": "Big Mood",
+            "length": 73856
+          }
+        },
+        {
+          "id": "09136c58-05e9-4011-9cb8-d16fc643b127",
+          "position": 14,
+          "title": "El Puro",
+          "length": 204125,
+          "recording": {
+            "id": "7e88add5-3984-42e6-a4bc-edb5d5d88b86",
+            "title": "El Puro",
+            "length": 204125
+          }
+        },
+        {
+          "id": "5ca907c3-1913-4925-9ee8-1f3fdf8dc5d5",
+          "position": 15,
+          "title": "That Money Maka",
+          "length": 105243,
+          "recording": {
+            "id": "460f14b0-b11b-4f06-8cef-742afcf93466",
+            "title": "That Money Maka",
+            "length": 105243
+          }
+        },
+        {
+          "id": "c80ccf61-dfe0-404e-8b23-fe840b72c083",
+          "position": 16,
+          "title": "Snowfall",
+          "length": 122282,
+          "recording": {
+            "id": "23a01508-c148-4cbd-a944-e02a749520a6",
+            "title": "Snowfall",
+            "length": 122282
+          }
+        },
+        {
+          "id": "3187cc60-7c07-4586-804e-088ddb96fe10",
+          "position": 17,
+          "title": "Sike",
+          "length": 173000,
+          "recording": {
+            "id": "07ee3c2b-fe96-4edc-adcf-970f26f1ca64",
+            "title": "Sike",
+            "length": 173000
+          }
+        }
+      ]
+    }
+  ]
+}

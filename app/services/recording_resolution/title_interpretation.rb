@@ -39,7 +39,8 @@ module RecordingResolution
     end
 
     def evidence
-      tokens = @title.scan(/\([^()]+\)|\[[^\[\]]+\]|[^()\[\]]+/).flat_map do |span|
+      parsing_title = @title.sub(/\s+[-–—]\s+((?:19|20)\d{2})\s+[-–—]\s+(remaster(?:ed)?)\z/i, ' - \1 \2')
+      tokens = parsing_title.scan(/\([^()]+\)|\[[^\[\]]+\]|[^()\[\]]+/).flat_map do |span|
         if span.start_with?("(", "[")
           [ span[1...-1].strip ]
         else
@@ -54,7 +55,7 @@ module RecordingResolution
       base = tokens.fetch(base_index)
       # Keep ambiguous title segments in the primary fallback. Only the explicit
       # qualifier spans are removed, preserving separators in the remaining text.
-      residual = @title.dup
+      residual = parsing_title.dup
       classified.compact.each do |item|
         part = Regexp.escape(item.fetch("text"))
         residual = residual.sub(/\s*\(#{part}\)|\s*\[#{part}\]|\A\s*#{part}\s*(?:[-–—:]\s*)?|\s+[-–—]\s+#{part}(?=\s|\z)|:\s+#{part}(?=\s|\z)/i, "")
