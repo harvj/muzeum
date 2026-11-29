@@ -1,0 +1,10 @@
+{"kind":"primary","theme":"light","viewport":"desktop","contrast":13.944152540275423,"bg":0.025300381071366312,"fg":1}
+{"kind":"secondary","theme":"light","viewport":"desktop","contrast":8.256511126047664,"bg":0.5717184341113649,"fg":0.025300381071366312}
+{"kind":"primary","theme":"dark","viewport":"desktop","contrast":13.569549398571988,"bg":0.883194582802547,"fg":0.0187712285347333}
+{"kind":"secondary","theme":"dark","viewport":"desktop","contrast":5.724457276162058,"bg":0.11301887459071126,"fg":0.883194582802547}
+{"kind":"primary","theme":"light","viewport":"mobile","contrast":13.944152540275423,"bg":0.025300381071366312,"fg":1}
+{"kind":"secondary","theme":"light","viewport":"mobile","contrast":8.256511126047664,"bg":0.5717184341113649,"fg":0.025300381071366312}
+{"kind":"primary","theme":"dark","viewport":"mobile","contrast":13.569549398571988,"bg":0.883194582802547,"fg":0.0187712285347333}
+{"kind":"secondary","theme":"dark","viewport":"mobile","contrast":5.724457276162058,"bg":0.11301887459071126,"fg":0.883194582802547}
+{"remainingSessions":0}
+{"stillHasSessionCookie":false,"protectedRequests":"denied"}

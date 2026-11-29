@@ -1,0 +1,15 @@
+https://github.com/harvj/muzeum/releases/tag/v0.8.9
+/up HTTP 200
+/archive denies anonymous access
+/archive/summary denies anonymous access
+/resolution denies anonymous access
+Verified footer Muzeum v0.8.9
+Resolution 293207 preserves anonymous access boundary
+Resolution 293209 preserves anonymous access boundary
+Resolution 293210 preserves anonymous access boundary
+Resolution 293212 preserves anonymous access boundary
+Resolution 293224 preserves anonymous access boundary
+Resolution 293231 preserves anonymous access boundary
+Resolution 293232 preserves anonymous access boundary
+af31be16acb28a7877624540e8968c986e6569e5
+[false,false,"b96728f27349f6e71eb6b34edaa22b89acbdda03","https://github.com/harvj/muzeum/releases/tag/v0.8.9"]
