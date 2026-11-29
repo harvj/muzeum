@@ -76,7 +76,7 @@ The authoritative, living domain rules are [principles](domain/principles.md), [
      - **v0.8.0 — Release configurations and contextual listening.** Include the accepted configuration implementation, explicit adjacent-release admission, and private review of probable unscrobbled intros and interludes. Keep observed and inferred totals separate.
      - **v0.8.1 — Resolution review and chronological observations.** Surface reviewed album configurations and adjacent programs in Resolution, refresh older interpretation without changing assignments, and order individual histories by the original listening timestamp. [Birthday acceptance](design/v0.8.1/README.md).
 
-     - **v0.8.10 Plays and individual play exclusion.** Keep Archive links compatible and let owners remove one observation from their listening projections while retaining import evidence.
+     - **v0.8.10 Plays and individual play exclusion.** Keep Archive links compatible and let owners remove one observation from their listening projections while retaining import evidence. The Plays table uses page scrolling.
      - **v0.8.9 release investigation and Iron Man.** Review grouped release-history candidates in one atomic admission and reuse the corroborated eight-track Paranoid reference during provider outages. [Evidence](releases/v0.8.9-rc.6.md).
      - **v0.8.9 release history review.** Reuse verified edition evidence when proposing additions and let operators investigate a canonical release without reopening its recording decisions. Admission remains explicit.
      - **v0.8.9 reviewed recording equivalence.** Allow explicit, documented source equivalence at a verified track position while preserving one authoritative reference edition.
