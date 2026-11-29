@@ -61,3 +61,20 @@ recording observation. Earlier browser runs reached the logged-out landing
 page but timed out awaiting one particular intermediate response. The final
 evidence checks the logged-out page, session removal, revoked Auth grants,
 and private-route protection.
+
+## Production activation
+
+GitHub deployment 8138869886 activated exact source
+`92b3da820b7c299a991670a413117818161b862a`. Protected main at
+`79771949d8389ab51f12d96f1c9e548f278c2739` contains the deployed source. The independently verified production
+artifact SHA-256 is
+`7c00aa9073f44ead8a18e729b63bb5e77d429fd23905246b6ebab7bd5e386710`.
+
+The guarded production workflow verified fresh encrypted four-database restores
+before and after applying the additive parent reference. Production smoke
+checks verified the rc.3 footer, HTTP 200 from /up, private routes, web and
+Solid Queue, Auth discovery, neighboring services, the retained rc.2 rollback
+seal, and unchanged pre-existing catalog and observation fingerprints. Tithe
+kept nine unresolved observations. Production had zero admitted sibling
+releases at acceptance. The admission and reclassification tests ran in
+disposable catalogs.
