@@ -1,8 +1,8 @@
 class ListeningPage
   SIZE = 50
 
-  def self.fetch(observations, before:)
-    plays = chronological(observations, before:).limit(SIZE + 1).select(:id, :lastfm_account_id, :played_at, :payload).to_a
+  def self.fetch(observations, before:, cursor_scope: observations)
+    plays = chronological(observations, before:, cursor_scope:).limit(SIZE + 1).select(:id, :lastfm_account_id, :played_at, :payload).to_a
     if plays.size > SIZE
       plays.pop
       next_page = plays.last.id
@@ -10,11 +10,11 @@ class ListeningPage
     [ plays, next_page ]
   end
 
-  def self.chronological(observations, before:)
+  def self.chronological(observations, before:, cursor_scope: observations)
     if before.present?
       raise ActiveRecord::RecordNotFound unless before.is_a?(String) || before.is_a?(Integer)
 
-      cursor = observations.reselect(:id, :played_at).find(before)
+      cursor = cursor_scope.reselect(:id, :played_at).find(before)
       observations = observations.where("(scrobbles.played_at, scrobbles.id) < (?, ?)", cursor.played_at, cursor.id)
     end
     observations.reorder(played_at: :desc, id: :desc)

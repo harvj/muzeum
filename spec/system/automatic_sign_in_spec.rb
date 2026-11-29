@@ -82,12 +82,12 @@ RSpec.describe "Shared Auth browser navigation", type: :system do
 
   it "reaches the dashboard from another application with an existing Auth SSO session" do
     navigate_from_ce(:sso)
-    expect(page).to have_link("Archive summary")
+    expect(page).to have_link("Plays summary")
     expect(page).to have_current_path(archive_path)
     expect(@authorizations).to eq(1)
     expect(User.sole.oidc_subject).to eq(@subject)
     page.refresh
-    expect(page).to have_link("Archive summary")
+    expect(page).to have_link("Plays summary")
     expect(@authorizations).to eq(1)
   end
 
@@ -127,7 +127,7 @@ RSpec.describe "Shared Auth browser navigation", type: :system do
     navigate_from_ce(:fresh)
     expect(page).to have_content("Test Auth login")
     click_link "Sign in to test Auth"
-    expect(page).to have_link("Archive summary")
+    expect(page).to have_link("Plays summary")
     expect(@authorizations).to eq(1)
   end
 
@@ -164,7 +164,7 @@ RSpec.describe "Shared Auth browser navigation", type: :system do
 
   it "logs out without immediately starting a new provider session" do
     navigate_from_ce(:sso)
-    expect(page).to have_link("Archive summary")
+    expect(page).to have_link("Plays summary")
     find(".harvj-session > summary").click
     click_button "Log Out"
     expect(page).to have_link("Log In", href: login_path)

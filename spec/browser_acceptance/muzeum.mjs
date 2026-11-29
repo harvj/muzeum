@@ -29,13 +29,13 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293200/investigate', '/resolution/293232/decide', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/(?:admit-edition-track|investigate-history)$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293200/investigate', '/resolution/293232/decide', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/archive\/plays\/\d+$/.test(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/(?:admit-edition-track|investigate-history)$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
   scenario: async ({ context, page, step, screenshot, viewports }) => {
     const login = page.getByRole('link', { name: /^log in$/i });
-    const summaryLink = page.getByRole('link', { name: 'Archive summary', exact: true });
+    const summaryLink = page.getByRole('link', { name: 'Plays summary', exact: true });
     const trigger = page.locator('.harvj-session > summary');
     const logout = page.getByRole('button', { name: 'Log Out', exact: true });
     await step('anonymous-landing', async () => {
@@ -66,8 +66,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await page.goto(origin + '/archive');
         await summaryLink.click();
         await page.waitForURL(origin + '/archive/summary');
-        await page.getByRole('heading', { name: 'Archive summary', exact: true }).waitFor();
-        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '167' : '165');
+        await page.getByRole('heading', { name: 'Plays summary', exact: true }).waitFor();
+        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Included plays' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '169' : '167');
         await trigger.getByText(identity.username, { exact: true }).waitFor();
         const geometry = await page.evaluate(() => {
           const wordmark = document.querySelector('.harvj-wordmark').getBoundingClientRect();
@@ -537,6 +537,45 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           await screenshot(name + '-interpol-edition-evidence-' + theme, [trigger]);
         }
       }
+    });
+    await step('exclude-one-play-with-cancel-and-filter-preservation', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.emulateMedia({ colorScheme: name === 'desktop' ? 'light' : 'dark' });
+        await page.goto(origin + '/archive?q=Disposable+play+removal');
+        await page.getByRole('heading', { name: 'Plays', exact: true }).waitFor();
+        const rows = page.locator('.play-row');
+        assert.equal(await rows.count(), 2);
+        const trash = rows.first().getByRole('button', { name: 'Remove play of Disposable play removal' });
+        if (name === 'desktop') {
+          assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '0');
+          await rows.first().hover();
+          assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
+          await page.locator('.plays-heading').hover();
+          await trash.focus();
+          assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
+          await trash.press('Enter');
+        } else {
+          assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
+          await trash.click();
+        }
+        const dialog = page.getByRole('dialog', { name: 'Remove this play?' });
+        await dialog.waitFor();
+        assert.ok((await dialog.innerText()).includes('Disposable artist'));
+        assert.ok(await dialog.locator('time').getAttribute('datetime'));
+        await screenshot(name + '-remove-play-confirmation', [trigger]);
+        await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+        assert.equal(await rows.count(), 2);
+        await screenshot(name + '-play-trash', [trigger]);
+      }
+      await page.getByRole('button', { name: 'Remove play of Disposable play removal' }).first().click();
+      await page.getByRole('button', { name: 'Remove play', exact: true }).click();
+      await page.getByText('One play removed from your listening history.', { exact: true }).waitFor();
+      assert.equal(await page.locator('.play-row').count(), 1);
+      assert.equal(new URL(page.url()).searchParams.get('q'), 'Disposable play removal');
+      await page.goto(origin + '/archive/summary');
+      assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Included plays' }).locator('strong').textContent(),
+        env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '168' : '166');
     });
     await step('logout-and-private-boundary', async () => {
       await page.goto(origin + '/releases');

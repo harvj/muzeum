@@ -4026,7 +4026,75 @@ ALTER TABLE ONLY public.short_track_inference_decisions
 ALTER TABLE ONLY public.releases
     ADD CONSTRAINT fk_rails_cdc225a7a5 FOREIGN KEY (parent_release_id) REFERENCES public.releases(id);
 
+--
+-- Name: play_exclusions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.play_exclusions (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    scrobble_id bigint NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+--
+-- Name: play_exclusions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.play_exclusions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+--
+-- Name: play_exclusions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.play_exclusions_id_seq OWNED BY public.play_exclusions.id;
+
+--
+-- Name: play_exclusions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.play_exclusions ALTER COLUMN id SET DEFAULT nextval('public.play_exclusions_id_seq'::regclass);
+
+--
+-- Name: play_exclusions play_exclusions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.play_exclusions
+    ADD CONSTRAINT play_exclusions_pkey PRIMARY KEY (id);
+
+--
+-- Name: index_play_exclusions_on_scrobble_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_play_exclusions_on_scrobble_id ON public.play_exclusions USING btree (scrobble_id);
+
+--
+-- Name: index_play_exclusions_on_user_id_and_scrobble_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_play_exclusions_on_user_id_and_scrobble_id ON public.play_exclusions USING btree (user_id, scrobble_id);
+
+--
+-- Name: play_exclusions fk_rails_c5cbe84454; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.play_exclusions
+    ADD CONSTRAINT fk_rails_c5cbe84454 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+--
+-- Name: play_exclusions fk_rails_dc0493a809; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.play_exclusions
+    ADD CONSTRAINT fk_rails_dc0493a809 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
+
 INSERT INTO "schema_migrations" (version) VALUES
+('20261129204000'),
 ('20261129122000'),
 ('20261126173000'),
 ('20261126170000'),

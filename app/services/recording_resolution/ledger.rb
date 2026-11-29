@@ -102,7 +102,7 @@ module RecordingResolution
             (scrobbles.payload->>'artist_name', scrobbles.payload->>'album_name', scrobbles.payload->>'track_name')
         #{effective_decision_join(":listener", "scrobbles.id")}
       SQL
-      Scrobble.joins(join).select("scrobbles.*, effective_resolution.recording_id AS effective_recording_id, " \
+      Scrobble.visible_to(listener).joins(join).select("scrobbles.*, effective_resolution.recording_id AS effective_recording_id, " \
         "effective_resolution.id AS effective_recording_decision_id, effective_resolution.mode AS effective_recording_mode")
     end
 
