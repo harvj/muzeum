@@ -120,30 +120,36 @@ end %>
               <% publication = CanonicalCatalog::ReviewedPublication.new(proposal.construction, @assessment.evidence) %>
               <% disabled = choosing_release && selected_edition != base.data["id"] %>
               <% if (related = publication.related) %>
-                <fieldset>
+                <fieldset class="publication-admission">
                   <legend>Related original release</legend>
                   <% input_id = "related-#{base.data.fetch('id')}" %>
-                  <%= check_box_tag :related_publication, related.data.fetch("id"), false, id: input_id,
-                    disabled:, data: { optional_recording: true } %>
-                  <%= label_tag input_id, "#{related.data.fetch('title')} · #{resolution_release_date(related.data.fetch('date'))}" %>
-                  <ol><% related.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
+                  <% release_type = related.data.dig("release-group", "primary-type") %>
+                  <% release_type = release_type.downcase if release_type.present? && release_type != "EP" %>
+                  <div class="publication-admission-row">
+                    <%= check_box_tag :related_publication, related.data.fetch("id"), false, id: input_id,
+                      disabled:, data: { optional_recording: true }, aria: { describedby: "#{input_id}-details" } %>
+                    <%= label_tag input_id, [related.data.fetch("title"), resolution_candidate_credit(related.data)].compact_blank.join(" · ") %>
+                    <span class="compact-meta" id="<%= input_id %>-details"><%= [
+                      resolution_release_date(related.data.fetch("date")),
+                      ["#{related.slots.size}-track", release_type].compact.join(" ")
+                    ].compact.join(" · ") %></span>
+                  </div>
+                  <ol class="publication-admission-tracklist"><% related.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
                 </fieldset>
               <% end %>
               <% if publication.additions.any? %>
-                <fieldset>
+                <fieldset class="publication-admission">
                   <legend>Additional recordings</legend>
-                  <p class="muted">Outside the original <%= base.slots.size %>-track sequence</p>
-                  <ul class="catalog-list">
-                    <% publication.additions.each do |slot| %>
-                      <% input_id = "publication-#{base.data.fetch('id')}-#{slot.fetch(:source_recording_mbid)}" %>
-                      <li>
-                        <%= check_box_tag "publication_recordings[]", slot.fetch(:source_recording_mbid), false, id: input_id,
-                          disabled:, data: { optional_recording: true } %>
-                        <%= label_tag input_id, slot.fetch(:title) %>
-                        <div class="muted"><%= slot.fetch(:label) %> · <%= resolution_release_date(slot.fetch(:appearance_date)) %></div>
-                      </li>
-                    <% end %>
-                  </ul>
+                  <p class="compact-meta publication-admission-note">Outside the original <%= base.slots.size %>-track sequence</p>
+                  <% publication.additions.each do |slot| %>
+                    <% input_id = "publication-#{base.data.fetch('id')}-#{slot.fetch(:source_recording_mbid)}" %>
+                    <div class="publication-admission-row">
+                      <%= check_box_tag "publication_recordings[]", slot.fetch(:source_recording_mbid), false, id: input_id,
+                        disabled:, data: { optional_recording: true }, aria: { describedby: "#{input_id}-details" } %>
+                      <%= label_tag input_id, slot.fetch(:title) %>
+                      <span class="compact-meta" id="<%= input_id %>-details"><%= slot.fetch(:label) %> · <%= resolution_release_date(slot.fetch(:appearance_date)) %></span>
+                    </div>
+                  <% end %>
                 </fieldset>
               <% end %>
               <% uncertain = proposal.construction.appearances.select { |edition| edition["uncertain_tracks"].present? } %>
