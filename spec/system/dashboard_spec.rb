@@ -55,7 +55,7 @@ RSpec.describe "Dashboard appearance", type: :system do
     click_link "Plays summary"
     within(".stat", text: "Included plays") { expect(page).to have_content("4") }
     expect(page).to have_content("Observed artists")
-    click_link "Back to Archive"
+    click_link "Back to Plays"
     expect(page).to have_current_path(archive_path)
     expect(page).to have_link("New completion")
     find(".harvj-session > summary").send_keys(:enter) unless page.has_css?(".harvj-session[open]", wait: 0)

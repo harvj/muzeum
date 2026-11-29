@@ -1164,7 +1164,7 @@ main .release-history-review .resolution-primary { background: var(--ink); color
 
 .plays-heading { margin-block-end: .8rem; }
 .play-action-column { width: 2rem; }
-.plays-table .play-action { text-align: end; }
+.plays-table .play-action { text-align: end; position: relative; }
 main .play-trash {
   display: inline-grid;
   place-items: center;
@@ -1176,6 +1176,14 @@ main .play-trash {
   color: var(--muted);
 }
 main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent); color: var(--ink); }
+@media (min-width: 701px) {
+  main .play-trash {
+    position: absolute;
+    inset-inline-end: 2px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+  }
+}
 @media (min-width: 701px) and (hover: hover) and (pointer: fine) {
   .play-trash { opacity: 0; }
   .play-row:is(:hover, :focus-within) .play-trash { opacity: 1; }
@@ -1185,7 +1193,7 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
     grid-template-columns: 3.7rem 1.6rem minmax(0, 1fr) auto 2rem;
     grid-template-areas: "time artist artist length action" "time badge recording recording action" "time release release year action";
   }
-  .play-action { grid-area: action; align-self: center; }
+  .music-sheet .plays-table td.play-action { grid-area: action; align-self: center; padding-inline: 0; }
   main .play-trash { inline-size: 2rem; min-block-size: 2rem; }
 }
 .play-removal-dialog {
