@@ -28,7 +28,7 @@ module RecordingResolution
 
       evidence["canonical_artist_mbid"] = @catalog_identity[:artist_mbid] if @catalog_identity[:artist_mbid]
       evidence["title_interpretation"] = TitleInterpretation.call(surface.track) if @workspace
-      page = recording_page(surface)
+      page = recording_page(surface, claims)
       candidates = page.fetch("recordings")
       evidence["search"] = page.slice("count", "offset").merge("returned" => candidates.size) unless evidence["recording_searches"]
       evidence["candidates"] = candidates.map { |candidate| recording_evidence(candidate) }
@@ -59,6 +59,9 @@ module RecordingResolution
       releases = Array(recording&.fetch("releases", nil))
       edition_id = (claims["album_mbid"].presence || releases.find { |release| release["title"] == surface.album }&.fetch("id", nil)) unless @workspace
       edition_id ||= @catalog_identity[:edition_mbid] if @workspace
+      if @workspace && edition_id.blank? && candidates.empty? && Clients::Musicbrainz::MBID.match?(claims["album_mbid"].to_s)
+        edition_id = claimed_edition_id = claims["album_mbid"]
+      end
       if @workspace && edition_id.blank? && surface.album.present?
         relevant = candidates.flat_map { |candidate| Array(candidate["releases"]) }.select { |release| release["title"] == surface.album }
         ids = relevant.pluck("id").compact.uniq
@@ -66,6 +69,10 @@ module RecordingResolution
       end
       if edition_id && surface.album.present?
         edition = @musicbrainz.edition(@session, edition_id, catalog: @workspace)
+      end
+      if claimed_edition_id && edition &&
+          (edition["id"] != claimed_edition_id || !DiscoveryTitle.release_context?(surface.album, edition))
+        edition = nil
       end
       if edition
         evidence["edition"] = edition.slice("id", "title", "release-group", "country", "date").merge(
@@ -77,7 +84,7 @@ module RecordingResolution
       if @discover
         related = !edition || evidence["slots"].none? { |slot| DiscoveryTitle.match?(slot["title"], surface.track) } ||
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
-        search = related
+        search = related && !(claimed_edition_id && credited_slot?(surface, edition))
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))
         merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained))
         evidence["review_tracklists"] = discovery.tracklists if discovery.tracklists.any?
@@ -108,12 +115,15 @@ module RecordingResolution
 
     private
 
-    def recording_page(surface)
+    def recording_page(surface, claims)
       feature = DiscoveryTitle.featured_credit(surface.track) if @workspace
       interpretation = evidence["title_interpretation"]
-      if !feature && !interpretation && (id = @catalog_identity[:recording_mbid])
+      claimed = claims["track_mbid"] if TitleInterpretation.mastering_only?(interpretation)
+      id = @catalog_identity[:recording_mbid] || claimed
+      if !feature && (!interpretation || claimed) && Clients::Musicbrainz::MBID.match?(id.to_s)
         data = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
-        if data&.fetch("id", nil) == id
+        if data&.fetch("id", nil) == id &&
+            (!interpretation || mastering_claim_matches?(surface, data))
           return { "count" => 1, "offset" => 0, "recordings" => [ data ] }
         end
       end
@@ -138,6 +148,27 @@ module RecordingResolution
       { "count" => recordings.size, "offset" => 0, "recordings" => recordings, "incomplete" => incomplete }
     end
 
+    def credited_slot?(surface, edition)
+      Array(edition&.fetch("media", nil)).any? do |medium|
+        tracks = Array(medium["tracks"])
+        tracks.size == medium["track-count"] && tracks.any? do |slot|
+          credits = slot["artist-credit"].presence || slot.dig("recording", "artist-credit")
+          DiscoveryTitle.recording_match?(surface.track, slot["title"], credits) &&
+            DiscoveryTitle.match?(surface.artist, Array(credits).first&.fetch("name", nil))
+        end
+      end
+    end
+
+    def mastering_claim_matches?(surface, recording)
+      credits = Array(recording["artist-credit"])
+      return false unless TitleInterpretation.recording_title_match?(evidence.fetch("title_interpretation"), recording["title"])
+      return false if [ recording["title"], recording["disambiguation"] ].compact.any? { |text| text.match?(VERSION_MARKER) }
+
+      credits.any? do |credit|
+        [ credit["name"], credit.dig("artist", "name") ].any? { |name| DiscoveryTitle.match?(surface.artist, name) }
+      end
+    end
+
     def search_surface(surface, title, scope, **interpretation)
       page = search_page(surface, title, **scope, **interpretation)
       return page if scope.empty? || page.fetch("recordings").any?
@@ -153,7 +184,7 @@ module RecordingResolution
       end
       page
     rescue ProviderError => error
-      raise unless @workspace && evidence["title_interpretation"] && !error.deferred && !error.terminal
+      raise unless @workspace && (evidence["title_interpretation"] || DiscoveryTitle.featured_credit(surface.track)) && !error.deferred && !error.terminal
 
       search = { "query" => @session.current_request&.dig("parameters", "query"),
         "message" => error.message, "http_status" => error.http_status }.compact

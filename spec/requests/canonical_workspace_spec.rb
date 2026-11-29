@@ -15,6 +15,30 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
   before { prepare_oidc }
   after { restore_oidc }
 
+  it "links to the original album recording for Success without changing the selected identity" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "interpol-success")
+    observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { artist_name: "Interpol", album_name: "Interpol", track_name: "Success" })
+    surface = RecordingResolution::Ledger.attach!(observation)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/success_assessment_380.json").read)
+    RecordingResolution::Assessment.create!(group_id: group.id, version: "success-fixture", actor: "fixture", digest: SecureRandom.hex(32), evidence:)
+
+    get resolution_surface_path(observation, candidate: "8720aa42-b2aa-4ade-9b58-8e52d6308a4d")
+    document = Nokogiri::HTML(response.body)
+    link = document.css("a").find { |anchor| anchor.text == "Review another recording with a verified release" }
+    expect(link&.[]("href")).to include("candidate=c30a1f91-eba5-4672-8a4e-cd97ab7b7753")
+    expect(document.at_css(".resolution-confirmation")).to be_nil
+
+    get link["href"]
+    document = Nokogiri::HTML(response.body)
+    expect(document.at_css(".resolution-context ol").css("li").first.text).to include("Success")
+    expect(document.at_css('input[name="construct_release"]')["value"]).to eq("8de9709c-9370-42de-81f5-44ac7ecd6f9e")
+    expect(RecordingResolution::Decision.count).to eq(0)
+  end
+
   it "admits only the reviewed Mind Over Time identity and keeps other Interpol editions out of totals" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)

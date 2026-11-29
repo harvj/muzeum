@@ -208,7 +208,8 @@ module CanonicalCatalog
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
         if review.policy || (!reassessment.evidence["partial"] && reassessment.version == RecordingResolution::Assessment::INTERPRETATION_VERSION &&
-            reassessment.evidence.key?("recording_publications"))
+            reassessment.evidence.key?("recording_publications") &&
+            Array(reassessment.evidence["recording_search_failures"]).empty? && Array(reassessment.evidence["candidates"]).any?)
           evidence = review.policy ? review.refresh(@musicbrainz, @session) : reassessment.evidence.dup
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
           evidence["reused_publication_requests"] = (Array(evidence["reused_publication_requests"]) + Array(evidence["requests"])).uniq
@@ -261,6 +262,9 @@ module CanonicalCatalog
         detail = errors.filter_map { |error| error["reason"] }.uniq
         [ "Original release verification is incomplete.", *detail.map { |reason| "#{reason}." },
           ("MusicBrainz HTTP #{status.join(', ')}." if status.any?) ].compact.join(" ")
+      end
+      if Array(evidence["recording_search_failures"]).any?
+        message = [ "Recording search was incomplete. Useful evidence was retained.", message ].compact.join(" ")
       end
       complete(message ? "incomplete" : "imported", message) { write_assessment(evidence) }
     end

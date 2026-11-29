@@ -1,6 +1,6 @@
 module RecordingResolution
   module DiscoveryTitle
-    EDITION_SUFFIX = /\s+\((deluxe(?: edition)?|expanded(?: edition)?|anniversary edition|bonus track edition)\)\z/i
+    EDITION_SUFFIX = /\s+\((deluxe(?: edition)?|expanded(?: edition)?|anniversary edition|bonus track edition|remaster(?:ed)?)\)\z/i
 
     def self.key(value)
       value.to_s.unicode_normalize.tr("‘’ʼ", "'''").downcase.squish
@@ -13,7 +13,7 @@ module RecordingResolution
     FEATURE_SUFFIX = /\s+(?:\((?:feat\.?|ft\.?|featuring)\s+([^()\[\]]+)\)|\[(?:feat\.?|ft\.?|featuring)\s+([^()\[\]]+)\]|(?:[-–—]\s+)?(?:feat\.?|ft\.?|featuring)\s+([^()\[\]]+))\s*\z/i
 
     def self.featured_credit(title)
-      suffix = FEATURE_SUFFIX.match(title.to_s)
+      suffix = FEATURE_SUFFIX.match(title.to_s) || /\s+[x×]\s+([^()\[\]]+)\z/i.match(title.to_s)
       return unless suffix && suffix.pre_match.strip.present?
 
       guest = suffix.captures.compact.first.strip
