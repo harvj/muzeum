@@ -41,6 +41,13 @@ The album and single each show 150 contributed observations. Their combined hist
 - Whether releases with identical song collections but different ordering should be merged for ranking.
 - Presentation of partial/incomplete listening sessions and confidence of release credit.
 
+### Sibling releases
+
+Each admitted sibling counts distinct observations for its own recording
+memberships. Its parent retains a separate listening history. Sibling admission
+excludes recordings already admitted within that release family. Reclassification
+removes sibling membership and keeps every observation assigned to its recording.
+
 ## Revision history
 
 - v0.5.0: Defined overlapping membership, verified featured credits, listening-time estimates, and duration coverage.

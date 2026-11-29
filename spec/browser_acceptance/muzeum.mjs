@@ -192,14 +192,13 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
         await page.goto(origin + '/resolution/293231');
-        const additions = page.getByRole('group', { name: 'Additional recordings to admit' });
+        const additions = page.getByRole('group', { name: 'Sibling release to admit' });
         const choices = additions.getByRole('checkbox');
-        assert.equal(await choices.count(), 4);
+        assert.equal(await choices.count(), 1);
         assert.equal(await additions.locator('input:checked').count(), 0);
         await choices.first().focus();
         await page.keyboard.press('Space');
         assert.equal(await choices.first().isChecked(), true);
-        assert.equal(await choices.last().isChecked(), false);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         await additions.scrollIntoViewIfNeeded();
         await screenshot(name + '-tithe-admission-preview', [trigger]);
@@ -208,13 +207,15 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.getByText('Recording decision saved.', { exact: true }).waitFor();
       await page.getByRole('link', { name: 'There Are Rules', exact: true }).first().click();
       await page.waitForURL(/\/releases\/\d+$/);
-      const rows = page.locator('.additional-track-table tbody tr');
+      await page.locator('summary').filter({ hasText: 'There Are Rules (Deluxe Edition)' }).click();
+      await page.getByRole('link', { name: 'View sibling release and listening history' }).click();
+      const rows = page.locator('.sibling-track-table tbody tr');
       await rows.first().waitFor();
       assert.equal(await rows.count(), 1);
-      assert.match(await rows.first().innerText(), /Your Petty Pretty Things/);
-      assert.equal(await rows.first().getByRole('checkbox').isChecked(), false);
+      assert.match(await rows.first().innerText(), /Neverending/);
+      assert.equal(await rows.first().getByRole('checkbox').count(), 0);
       await rows.first().scrollIntoViewIfNeeded();
-      await screenshot('tithe-admitted-recording-stat-control', [trigger]);
+      await screenshot('tithe-admitted-sibling', [trigger]);
     });
 
     await step('complete-midwest-princess-tracklists', async () => {
