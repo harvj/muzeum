@@ -1,6 +1,6 @@
 module CanonicalCatalog
   class RecordingIdentity
-    attr_reader :recording, :target, :aliases, :signature, :source_ids
+    attr_reader :recording, :target, :aliases, :signature, :source_ids, :reviewed_equivalence
 
     def initialize(assessment, mbid)
       evidence = assessment.evidence
@@ -48,6 +48,25 @@ module CanonicalCatalog
       @signature = [ @target["id"], current.map { |id, record| [ id, record&.id, heads[id]&.id ] }.sort ]
     end
 
+    def self.review(assessment, mbid, reference)
+      choice = ReviewedRecordingEquivalence.choices(assessment, mbid).find { |item| item.reference.data["id"] == reference }
+      raise Store::Unverified, "The selected recording equivalence is no longer supported." unless choice
+
+      identity = new(assessment, mbid)
+      identity.use_reviewed_equivalence(choice)
+      identity
+    end
+
+    def use_reviewed_equivalence(choice)
+      @reviewed_equivalence = choice
+      @target = choice.target
+      @recording = Recording.find_by(mbid: target.fetch("id"))
+      @aliases = [ choice.source ]
+      @source_ids = [ choice.source.fetch("id"), target.fetch("id") ]
+      @signature = [ "listener_review", signature, choice.reference.data.fetch("id"), choice.source_edition.data.fetch("id"),
+        target.fetch("id"), recording&.id, choice.position ]
+    end
+
     def fingerprint
       Digest::SHA256.hexdigest(signature.to_json)
     end
@@ -55,8 +74,15 @@ module CanonicalCatalog
     def apply!(assessment, user)
       record = recording || Store.recording!(target)
       aliases.each do |source|
+        provenance = if reviewed_equivalence
+          { reference_edition_mbid: reviewed_equivalence.reference.data.fetch("id"),
+            appearance_edition_mbid: reviewed_equivalence.source_edition.data.fetch("id"), sequence_position: reviewed_equivalence.position }
+        else
+          {}
+        end
         RecordingSourceDecision.revise!(source:, recording: record, expected_head: nil,
-          actor: "listener:#{user.id}", reason: "Corroborated recording identity", assessment_id: assessment.id, compared_with: target)
+          actor: "listener:#{user.id}", reason: (reviewed_equivalence ? "Explicit listener-reviewed equivalence" : "Corroborated recording identity"),
+          assessment_id: assessment.id, compared_with: target, **provenance)
       end
       record
     end

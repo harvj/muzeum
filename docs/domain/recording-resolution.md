@@ -36,7 +36,9 @@ Status: **Authoritative principles; candidate algorithms and thresholds are not 
 
 **REC-015 — Assessment is not authority.** New MusicBrainz, neighboring-listen, or cross-user evidence may generate a fresh assessment or suggestion, even contradicting an existing manual assignment. Record that disagreement without changing the protected effective choice. Changed evidence with unchanged choice need not create a new decision. Record actual changes and user confirmations/rejections as attributable, append-only events.
 
-### Example: one surface, different recordings
+#**REC-019 — Explicit equivalence for checked album appearances.** When complete official editions in the same release group place plausible matching recordings at the same continuous track position, an authorized listener may explicitly associate an otherwise unassigned source identity with that position’s recording on a designated verified original reference. Matching slot captions and credits must support the comparison, and evidence of a different version or performance excludes it from this path. Retain both identity records, edition references, the track position, and the assessment in the source decision. The decision applies only to the reviewed recording. It establishes neither whole-edition equivalence nor identical audio. Reject conflicting existing canonical mappings and commit the source decision, verified membership, and listening assignment together.
+
+## Example: one surface, different recordings
 
 The surface `Radiohead / The Bends / Fake Plastic Trees` is explicitly assigned by a listener to the studio recording. Friday's scrobble inherits that recording. The listener knows Sunday's identical surface was a live performance and explicitly assigns **Sunday's scrobble** to the live recording. When Muzeum later updates the surface assessment or the listener changes their surface default, Friday follows the current surface default while Sunday's manual live assignment remains untouched. The same surface for another listener receives independent interpretation; the first listener's choice is candidate evidence only.
 

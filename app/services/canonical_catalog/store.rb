@@ -52,7 +52,7 @@ module CanonicalCatalog
       artist
     end
 
-    def release(data, slots, comparison: {}, strict_collection: false, checked_editions: [], additional_slots: [], corrected_release: nil, first_publication_compilation: false)
+    def release(data, slots, comparison: {}, strict_collection: false, checked_editions: [], additional_slots: [], corrected_release: nil, first_publication_compilation: false, standard_program_review: nil)
       RecordingSourceDecision.lock!
       edition = self.class.mbid!(data["id"])
       title = self.class.name!(data.dig("release-group", "title").presence || data["title"])
@@ -60,7 +60,8 @@ module CanonicalCatalog
       signature = slots.map { |slot| [ slot.fetch(:medium), slot.fetch(:position), slot.fetch(:recording).fetch("id") ] }
       evidence = { "edition_mbid" => edition, "release_group_mbid" => group, "track_count" => slots.size,
         "tracklist_digest" => Digest::SHA256.hexdigest(signature.to_json), "discogs" => comparison }
-      evidence["original_context"] = Edition.original_context?(data, compilation: first_publication_compilation) if strict_collection
+      evidence["original_context"] = standard_program_review.present? || Edition.original_context?(data, compilation: first_publication_compilation) if strict_collection
+      evidence["reviewed_standard_program"] = standard_program_review if standard_program_review
       evidence.merge!(metadata_evidence(data))
       evidence["checked_recording_appearances"] = checked_editions if checked_editions.present?
       release = corrected_release || Release.find_by(ingested_from_release_mbid: edition)

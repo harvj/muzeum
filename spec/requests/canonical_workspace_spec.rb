@@ -26,13 +26,13 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/success_assessment_436.json").read)
     RecordingResolution::Assessment.create!(group_id: group.id, version: "success-fixture", actor: "fixture", digest: SecureRandom.hex(32), evidence:)
 
-    get resolution_surface_path(observation, candidate: "8720aa42-b2aa-4ade-9b58-8e52d6308a4d")
+    get resolution_surface_path(observation, candidate: "c30a1f91-eba5-4672-8a4e-cd97ab7b7753")
     document = Nokogiri::HTML(response.body)
-    expect(document.at_css(".resolution-choice[aria-current]")["href"]).to include("candidate=8720aa42")
-    expect(document.at_css(".resolution-context").text).to include("September 7, 2010", "September 6, 2010", "another source recording")
+    expect(document.at_css(".resolution-choice[aria-current]")["href"]).to include("candidate=c30a1f91")
+    expect(document.at_css(".resolution-context").text).to include("No qualifying original release was found")
     link = document.at_css(".resolution-choices .resolution-choice")
     expect(link.text).to include("Verified original", "Track 1")
-    expect(link&.[]("href")).to include("candidate=c30a1f91-eba5-4672-8a4e-cd97ab7b7753")
+    expect(link&.[]("href")).to include("candidate=8720aa42-b2aa-4ade-9b58-8e52d6308a4d")
     expect(document.at_css(".resolution-confirmation")).to be_nil
 
     CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: group.id, due_at: Time.current, state: "imported")
@@ -47,18 +47,58 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     get link["href"]
     document = Nokogiri::HTML(response.body)
     tracks = document.css(".resolution-context ol li")
-    expect(tracks.size).to eq(11)
+    expect(tracks.size).to eq(10)
     expect(tracks.first["class"]).to eq("review-track-match")
     expect(tracks.first.text).to include("Success")
-    expect(document.at_css('input[name="construct_release"]')["value"]).to eq("8de9709c-9370-42de-81f5-44ac7ecd6f9e")
+    expect(document.at_css('input[name="construct_release"]')["value"]).to eq("a4d1744d-b55a-4895-910c-135e3547fa79")
     expect(RecordingResolution::Decision.count).to eq(0)
 
-    candidate = "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+    candidate = "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
     refresh_form = document.css("form").find { |form| form.text.include?("Refresh investigation") }
     expect(refresh_form.at_css('input[name="candidate"]')["value"]).to eq(candidate)
     post investigate_resolution_surface_path(observation),
       params: { reassess: "1", assessment_id: refresh_form.at_css('input[name="assessment_id"]')["value"], candidate: }
     expect(response).to redirect_to(resolution_surface_path(observation, candidate:))
+  end
+
+  it "explicitly links the expanded-edition Success source while admitting the unchanged original program" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "interpol-reviewed-equivalence")
+    payload = { artist_name: "Interpol", album_name: "Interpol", track_name: "Success" }
+    plays = [ 2, 1 ].map do |hours|
+      Scrobble.create!(user:, lastfm_account: user.source_account, played_at: hours.hours.ago, payload:)
+    end
+    surface = RecordingResolution::Ledger.attach!(plays.first)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/success_assessment_436.json").read)
+    assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: "success-fixture", actor: "fixture",
+      digest: SecureRandom.hex(32), evidence:)
+    source = "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+    target = "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
+    reference = "a4d1744d-b55a-4895-910c-135e3547fa79"
+    expect(CanonicalCatalog::ReviewedRecordingEquivalence.choices(assessment, "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4")).to be_empty
+    get resolution_surface_path(plays.first, candidate: source)
+    review = Nokogiri::HTML(response.body).at_css('[aria-label="Review recording equivalence"]')
+    expect(review.css("ol").map { |tracks| tracks.css("li").size }).to eq([ 11, 10 ])
+    expect(review.css("li.review-track-match").size).to eq(2)
+    get resolution_surface_path(plays.first, candidate: source, equivalence_reference: reference)
+    form = Nokogiri::HTML(response.body).at_css(".resolution-confirmation")
+    expect(form.at_css('input[name="confirm_equivalence"]')).to be_present
+    expect(form.text).to include("Additional material", "Crimewaves", "Gavilan")
+    fields = Rack::Utils.parse_nested_query(Rack::Utils.build_query(form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }))
+    post decide_resolution_surface_path(plays.first), params: fields
+    expect(RecordingResolution::Decision.count).to eq(0)
+    expect(RecordingSourceDecision.count).to eq(0)
+    post decide_resolution_surface_path(plays.first), params: fields.merge(confirm_equivalence: "1")
+    expect(flash[:notice]).to eq("Recording decision saved.")
+    expect(Release.sole.ingested_from_release_mbid).to eq(reference)
+    slots = Release.sole.catalog_track_slots.base_sequence.order(:medium, :position)
+    original = evidence.fetch("construction_editions").find { |edition| edition["id"] == reference }
+    expect(slots.pluck(:source_recording_mbid)).to eq(original.fetch("media").flat_map { |medium| medium.fetch("tracks").map { |track| track.dig("recording", "id") } })
+    expect(RecordingSourceDecision.find_by!(source_mbid: source).recording.mbid).to eq(target)
+    expect(RecordingResolution::Ledger.effective(user).where(id: plays.map(&:id)).map(&:effective_recording_id).uniq).to eq([ slots.first.recording_id ])
+    expect(Scrobble.where(id: plays.map(&:id)).map(&:payload)).to eq(plays.map(&:payload))
   end
 
   it "admits only the reviewed Mind Over Time identity and keeps other Interpol editions out of totals" do

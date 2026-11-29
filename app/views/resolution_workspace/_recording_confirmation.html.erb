@@ -1,10 +1,17 @@
 <% mbid = selected.fetch("id") %>
+<% identity = resolution_recording_identity(@assessment, mbid) %>
+<% equivalences = CanonicalCatalog::ReviewedRecordingEquivalence.choices(@assessment, mbid) if contexts.empty? && @may_manage_observation && @assessment_matches_claims && !@release_review&.policy %>
+<% equivalence = equivalences&.find { |choice| choice.reference.data["id"] == params[:equivalence_reference] } %>
+<% if equivalence %>
+  <% identity = CanonicalCatalog::RecordingIdentity.review(@assessment, mbid, equivalence.reference.data.fetch("id")) %>
+  <% contexts = CanonicalCatalog::ReviewedConstruction.for(@assessment, mbid, source_ids: identity.source_ids) %>
+<% end %>
 <% catalog_releases = catalog_rows[2][1] %>
 <% groups = contexts.group_by { |item| item.construction.base.data.dig("release-group", "id") }.values.sort_by do |choices|
   release = choices.first.construction.base.data
   [release.dig("release-group", "primary-type") == "Album" ? 0 : 1, release.fetch("date"), release.fetch("id")]
 end %>
-<% plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity: resolution_recording_identity(@assessment, mbid), contexts:) %>
+<% plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity:, contexts:) %>
 <% catalog_recording = plan.recording || catalog_rows[1][1].first %>
 <% comparison = CanonicalCatalog::ReleaseComparison.new(plan.proposals) %>
 <% proposals = comparison.representatives %>
@@ -71,10 +78,38 @@ end %>
   <p role="status">Resolution requires a verified canonical release containing this recording.</p>
   <%= link_to "Review evidence", resolution_surface_path(@observation, **navigation.merge(section: "evidence")) %>
 <% end %>
+<% if equivalences.present? %>
+  <section aria-label="Review recording equivalence">
+    <h2 class="section-heading">Review recording equivalence</h2>
+    <p>These official editions place the recordings at the same position. Review their source identities before linking them.</p>
+    <% equivalences.each do |choice| %>
+      <% reference = choice.reference.data %>
+      <% source = choice.source_edition.data %>
+      <details open>
+        <summary><%= source["title"] %> · <%= resolution_release_date(source["date"]) %> · <%= choice.source_edition.slots.size %> tracks</summary>
+        <%= render "ordered_tracks", tracks: choice.source_edition.slots.map { |slot| { "title" => slot[:title], "recording_mbid" => slot[:source_recording_mbid], "length" => slot[:duration_ms] } }, mbid: %>
+        <p><%= link_to "Appearance source", "https://musicbrainz.org/release/#{source.fetch('id')}" %> · <%= link_to "Recording source", "https://musicbrainz.org/recording/#{mbid}" %></p>
+      </details>
+      <% unless equivalence == choice %>
+        <details open>
+          <summary><%= reference["title"] %> · <%= resolution_release_date(reference["date"]) %> · <%= choice.reference.slots.size %> tracks</summary>
+          <%= render "ordered_tracks", tracks: choice.reference.slots.map { |slot| { "title" => slot[:title], "recording_mbid" => slot[:source_recording_mbid], "length" => slot[:duration_ms] } }, mbid: choice.target.fetch("id") %>
+        </details>
+        <p><%= link_to "Review linking this recording to track #{choice.position} of #{reference.fetch('title')}",
+          resolution_surface_path(@observation, **navigation.merge(candidate: mbid, equivalence_reference: reference.fetch("id"), anchor: "review-candidates")) %></p>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
 <% if confirmable %>
   <%= form_with url: decide_resolution_surface_path(@observation), class: "resolution-confirmation", id: "recording-resolution-confirmation",
     data: { controller: "resolve-submission", action: "turbo:submit-start->resolve-submission#start turbo:submit-end->resolve-submission#finish turbo:before-cache@document->resolve-submission#finish" } do |form| %>
     <%= form.hidden_field :recording_mbid, value: mbid %>
+    <% if equivalence %>
+      <%= hidden_field_tag :equivalence_reference, equivalence.reference.data.fetch("id") %>
+      <p><label><%= check_box_tag :confirm_equivalence, "1", false, required: true %>
+        Link the selected source recording to track <%= equivalence.position %> of the designated edition. The full reference tracklist will be used as published.</label></p>
+    <% end %>
     <%= form.hidden_field :assessment_id, value: @assessment.id %>
     <%= hidden_field_tag :latest_release_review, "1" if @release_review&.policy || (proposals.any? && params[:assessment].blank?) %>
     <%= form.hidden_field :resolution_plan, value: plan.fingerprint %>
@@ -169,7 +204,27 @@ end %>
                   </ul>
                 </details>
               <% end %>
-              <% if additions.any? && (choosing_release || provenance.editions.empty? || admitted_ids.any?) %>
+              <% if base.reviewed_standard_program? && additions.any? %>
+                <% review = base.standard_program_review %>
+                <details open>
+                  <summary>Additional material</summary>
+                  <ul>
+                    <% additions.group_by { |appearances| appearances.first.fetch("title") }.each do |title, groups| %>
+                      <li><%= title %>
+                        <% groups.flatten.uniq { |row| row.fetch("edition_mbid") }.each do |row| %>
+                          · <%= link_to resolution_release_date(row.fetch("edition_appearance_date")), "https://musicbrainz.org/release/#{row.fetch('edition_mbid')}" %>
+                          <% if (separate = review.fetch("additional_publications", {})[row.fetch("recording_mbid")]) %>
+                            · <%= link_to separate.fetch("label"), separate.fetch("release") %>
+                          <% end %>
+                        <% end %>
+                      </li>
+                    <% end %>
+                  </ul>
+                  <p class="muted">Review original-publication evidence before admitting additional recordings.</p>
+                  <p><%= link_to "Wikidata", review.fetch("wikidata") %> · <%= link_to "Edition notes", review.fetch("editorial_source") %> ·
+                    <%= link_to "Publisher tracklist", review.fetch("publisher") %></p>
+                </details>
+              <% elsif additions.any? && (choosing_release || provenance.editions.empty? || admitted_ids.any?) %>
                 <details>
                   <summary><%= pluralize(choosing_release || provenance.editions.empty? ? additions.size : admitted_ids.size, "additional edition track") %></summary>
                   <ul>
