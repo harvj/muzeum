@@ -1,0 +1,54 @@
+{
+  "application": "muzeum",
+  "artifact": {
+    "application": "muzeum",
+    "artifact_sha256": "d49b5e7854b71d298aff003c0d6efa90dc59c27fe1b5453bd54e0ae3a71b9522",
+    "candidate_number": 1,
+    "kind": "candidate",
+    "schema_version": 1,
+    "source_sha": "0d2c6ba01f9558370c1432494565a21a1827b36c",
+    "target_version": "0.8.10"
+  },
+  "authenticated_routes": [
+    "/archive",
+    "/artists",
+    "/recordings",
+    "/releases",
+    "/resolution"
+  ],
+  "controls_source": "2c2ed7fd8ef413cffce3e444e1e81a4f6ff9e32c",
+  "disposable_runtime_sha256": "038caf5598b66db32780c6e5c1d5434c4a84200c91fb5563750aff7e63ac0fc7",
+  "exception": {
+    "application": "muzeum",
+    "id": "muzeum-public-profiles",
+    "scope": "Additional public Archive and catalog links on public profiles"
+  },
+  "exception_policy_sha256": "40b654b708b48da0e1eb36735e15b32f883b0bac4b8e06757748b4721d5a6cad",
+  "isolation": "https://github.com/harvj/muzeum/actions/runs/45709546534",
+  "operator_controls_baseline": "09b72e7",
+  "recovery": "https://github.com/harvj/muzeum/issues/36#issuecomment-7176090204",
+  "release_ci": "https://github.com/harvj/muzeum/actions/runs/46315376789",
+  "reviewed_additive_migrations": [
+    {
+      "database": "primary",
+      "path": "db/migrate/20261126170000_create_release_configurations.rb",
+      "sha256": "500080f5572e0682321403a3448e02038595239067e6c35fdd7a2be59979e5a9"
+    },
+    {
+      "database": "primary",
+      "path": "db/migrate/20261126173000_create_short_track_inference_decisions.rb",
+      "sha256": "fdc9236c176313c318bcf1a468b6998093f6a939f02d5e44d506b1b208c3557d"
+    },
+    {
+      "database": "primary",
+      "path": "db/migrate/20261129122000_add_parent_release_to_releases.rb",
+      "sha256": "80d2df32919e79b64eae2fae707f5cf4be8c2e6b2b9a7d86fc4a26cea8d0691c"
+    },
+    {
+      "database": "primary",
+      "path": "db/migrate/20261129204000_create_play_exclusions.rb",
+      "sha256": "dc754ebe2ebe6155fbfe63845c78183c7ee8cdbdfa121733522bb5076e2f0100"
+    }
+  ],
+  "revision": "0d2c6ba01f9558370c1432494565a21a1827b36c"
+}

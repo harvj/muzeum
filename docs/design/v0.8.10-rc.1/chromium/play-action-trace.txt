@@ -1,0 +1,29 @@
+2026-11-29T22:05:17.899Z pw:api waiting for locator('.archive-summary .stat').filter({ hasText: 'Included plays' }).locator('strong')
+2026-11-29T22:05:18.364Z pw:api waiting for locator('.archive-summary .stat').filter({ hasText: 'Included plays' }).locator('strong')
+2026-11-29T22:05:32.940Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:32.942Z pw:api   locator resolved to visible <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:32.991Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:32.992Z pw:api   locator resolved to visible <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.040Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:33.041Z pw:api   locator resolved to <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.042Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:33.042Z pw:api   locator resolved to visible <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.043Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:33.044Z pw:api   locator resolved to <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.048Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' }) to be visible
+2026-11-29T22:05:33.049Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' })
+2026-11-29T22:05:33.050Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' }).locator('time')
+2026-11-29T22:05:33.092Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' }).getByRole('button', { name: 'Cancel', exact: true })
+2026-11-29T22:05:33.235Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:33.236Z pw:api   locator resolved to visible <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.244Z pw:api waiting for locator('.play-row').first().getByRole('button', { name: 'Remove play of Disposable play removal' })
+2026-11-29T22:05:33.245Z pw:api   locator resolved to <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.277Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' }) to be visible
+2026-11-29T22:05:33.278Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' })
+2026-11-29T22:05:33.279Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' }).locator('time')
+2026-11-29T22:05:33.300Z pw:api waiting for getByRole('dialog', { name: 'Remove this play?' }).getByRole('button', { name: 'Cancel', exact: true })
+2026-11-29T22:05:33.350Z pw:api waiting for getByRole('button', { name: 'Remove play of Disposable play removal' }).first()
+2026-11-29T22:05:33.352Z pw:api   locator resolved to <button name="button" type="button" class="play-trash" data-action="play-removal#open" data-play-url="/archive/plays/3" data-play-artist="Disposable artist" data-play-time="2026-11-26T00:00:00Z" data-play-title="Disposable play removal" aria-label="Remove play of Disposable play removal">…</button>
+2026-11-29T22:05:33.409Z pw:api waiting for getByText('One play removed from your listening history.', { exact: true }) to be visible
+2026-11-29T22:05:33.484Z pw:api   locator resolved to visible <p role="status" class="card flash">One play removed from your listening history.</p>
+2026-11-29T22:05:33.520Z pw:api waiting for locator('.archive-summary .stat').filter({ hasText: 'Included plays' }).locator('strong')

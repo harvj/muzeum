@@ -1,0 +1,5 @@
+Run options: include {locations: {"./spec/system/music_table_fidelity_spec.rb" => [19], "./spec/system/automatic_sign_in_spec.rb" => [165], "./spec/system/dashboard_spec.rb" => [14]}}
+...
+
+Finished in 15.86 seconds (files took 0.70653 seconds to load)
+3 examples, 0 failures
