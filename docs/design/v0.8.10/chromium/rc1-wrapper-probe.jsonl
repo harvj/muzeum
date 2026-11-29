@@ -1,0 +1,5 @@
+{"probe":"before","name":"desktop","x":"auto","y":"auto","clientWidth":1303,"scrollWidth":1303,"clientHeight":1227,"scrollHeight":1229,"pageWidth":1440,"viewWidth":1440,"pageHeight":1922}
+{"probe":"after","name":"desktop","x":"visible","y":"visible","clientWidth":1303,"scrollWidth":1303,"clientHeight":1227,"scrollHeight":1229,"pageWidth":1440,"viewWidth":1440,"pageHeight":1922}
+{"probe":"before","name":"mobile","x":"auto","y":"auto","clientWidth":343,"scrollWidth":343,"clientHeight":3704,"scrollHeight":3704,"pageWidth":390,"viewWidth":390,"pageHeight":4700}
+{"probe":"after","name":"mobile","x":"visible","y":"visible","clientWidth":343,"scrollWidth":343,"clientHeight":3704,"scrollHeight":3704,"pageWidth":390,"viewWidth":390,"pageHeight":4700}
+{"probe":"position","before":2125,"after":2125}
