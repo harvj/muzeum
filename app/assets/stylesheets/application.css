@@ -133,6 +133,7 @@ body:has(.library-nav) main { margin-top: 14px; }
 .library-card input, .library-card button, .library-card select { min-height: 36px; padding: 6px 9px; }
 .library-card .muted, .compact-meta { color: var(--muted); font-size: .875rem; }
 .table-scroll { overflow-x: auto; }
+.table-scroll:has(> .archive-plays) { overflow: visible; }
 .catalog-table { border-collapse: collapse; width: 100%; margin-top: 8px; line-height: 1.3; }
 .catalog-table :is(th, td) {
   padding: 3px 10px 3px 4px;

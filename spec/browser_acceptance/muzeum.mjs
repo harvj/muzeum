@@ -577,6 +577,51 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Included plays' }).locator('strong').textContent(),
         env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '168' : '166');
     });
+    await step('plays-scrolls-with-the-page-and-preserves-position', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/archive?q=a');
+        const table = page.locator('.table-scroll').filter({ has: page.locator('.archive-plays') });
+        await table.locator('.play-row').nth(49).waitFor();
+        await table.locator('.listening-day').first().waitFor();
+        for (const theme of ['light', 'dark']) {
+          await page.evaluate(value => document.documentElement.setAttribute('data-appearance', value), theme);
+          const metrics = await table.evaluate(el => {
+            el.scrollTop = 10;
+            return {
+              x: getComputedStyle(el).overflowX, y: getComputedStyle(el).overflowY,
+              height: el.clientHeight, scrollTop: el.scrollTop, pageHeight: document.scrollingElement.scrollHeight,
+              width: el.clientWidth, scrollWidth: el.scrollWidth, pageWidth: document.documentElement.scrollWidth,
+            };
+          });
+          assert.deepEqual([metrics.x, metrics.y, metrics.scrollTop], ['visible', 'visible', 0]);
+          assert.ok(metrics.height > height && metrics.pageHeight >= metrics.height);
+          assert.ok(metrics.scrollWidth <= metrics.width && metrics.pageWidth <= width);
+          await table.locator('.play-row').nth(12).evaluate(el => el.scrollIntoView({ block: 'center' }));
+          assert.ok(await page.evaluate(() => window.scrollY > 0));
+          await screenshot(name + '-plays-page-scroll-' + theme, [trigger]);
+        }
+      }
+
+      await page.getByRole('link', { name: 'Older plays', exact: true }).click();
+      await page.waitForURL(url => url.searchParams.has('before'));
+      const beforeURL = new URL(page.url());
+      assert.equal(beforeURL.searchParams.get('q'), 'a');
+      const rows = page.locator('.play-row');
+      await rows.nth(12).waitFor();
+      const row = rows.nth(12);
+      const play = await row.locator('.table-time a').getAttribute('href');
+      await row.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await row.locator('.play-trash').click();
+      const position = await page.evaluate(() => window.scrollY);
+      assert.ok(position > 0);
+      await page.getByRole('button', { name: 'Remove play', exact: true }).click();
+      await page.getByText('One play removed from your listening history.', { exact: true }).waitFor();
+      assert.equal(page.url(), beforeURL.href);
+      assert.equal(await page.evaluate(() => window.scrollY), position);
+      assert.equal(await page.locator(`.play-row .table-time a[href="${play}"]`).count(), 0);
+      assert.ok(await page.locator('.listening-day').count() > 0);
+    });
     await step('logout-and-private-boundary', async () => {
       await page.goto(origin + '/releases');
       await page.waitForLoadState('networkidle');
