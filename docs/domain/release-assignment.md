@@ -99,19 +99,17 @@ possible interval falls within the requested range. Sorting uses the earliest
 supported bound, with unknown dates last. Shared publication history remains
 separate from these listener-scoped projections.
 
-### Deluxe sibling releases
+### Reviewed original publications
 
-An explicitly admitted sibling contains verified additional recordings first
-published in an expanded source edition. Keep the original program intact and
-admit the sibling through one decision in the Resolution transaction. Preserve
-the expanded edition's positions and recording identifiers in source evidence.
-An exact recording browse and an earlier counterpart check inform eligibility.
-Unresolved identities and earlier publications stay outside the sibling.
-Sibling recordings appear unnumbered and count in the sibling’s own listening
-history by membership. A recording already admitted to another member of the
-same release family cannot enter a new sibling. An explicit reclassification
-removes sibling membership after an earlier original release has been verified.
-Recording observations and identities remain intact.
+A later edition supplies evidence. It does not create a canonical release.
+Offer verified earlier programs separately with their complete original
+tracklists. An explicit resolution decision may also admit edition recordings
+under the parent release as unnumbered additional memberships. Retain source
+edition and date evidence and keep listening-stat preferences separate.
+Corroborated publication history, credits, durations and program evidence
+can support a reviewed source mapping. Title alone is insufficient. Preserve
+existing identities and require separate review if a source already resolves
+to a different canonical recording.
 
 ### Contextual short-track review
 

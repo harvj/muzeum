@@ -188,37 +188,48 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
 
-    await step('tithe-additional-recording-admission', async () => {
+    await step('tithe-original-publications', async () => {
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
-        await page.goto(origin + '/resolution/293231');
-        const additions = page.getByRole('group', { name: 'Sibling release to admit' });
-        const choices = additions.getByRole('checkbox');
-        assert.equal(await choices.count(), 1);
-        assert.equal(await additions.locator('input:checked').count(), 0);
-        await choices.first().focus();
-        await page.keyboard.press('Space');
-        assert.equal(await choices.first().isChecked(), true);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-        await additions.scrollIntoViewIfNeeded();
-        await screenshot(name + '-tithe-admission-preview', [trigger]);
+        for (const colorScheme of ['light', 'dark']) {
+          await page.emulateMedia({ colorScheme });
+          await page.goto(origin + '/resolution/293231');
+          const additions = page.getByRole('group', { name: 'Additional recordings', exact: true });
+          const related = page.getByRole('group', { name: 'Related original release' });
+          await verifyTracklist(page.locator('[aria-label="Original release"] .review-tracks'), 'Tithe', 1, 12);
+          assert.equal(await related.locator('ol li').count(), 4);
+          const choices = additions.getByRole('checkbox');
+          assert.equal(await choices.count(), 3);
+          assert.equal(await additions.locator('input:checked').count(), 0);
+          await choices.first().focus();
+          await page.keyboard.press('Space');
+          assert.equal(await choices.first().isChecked(), true);
+          await choices.nth(1).check();
+          await choices.nth(2).check();
+          await related.getByRole('checkbox').check();
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          await additions.scrollIntoViewIfNeeded();
+          await screenshot(name + '-tithe-admission-' + colorScheme, [trigger]);
+        }
       }
       await page.getByRole('button', { name: /Resolve this observation/ }).click();
       await page.getByText('Recording decision saved.', { exact: true }).waitFor();
       await page.getByRole('link', { name: 'There Are Rules', exact: true }).first().click();
       await page.waitForURL(/\/releases\/\d+$/);
-      await page.locator('summary').filter({ hasText: 'There Are Rules (Deluxe Edition)' }).click();
-      const siblingLink = page.getByRole('link', { name: 'View sibling release and listening history' });
-      const siblingPath = await siblingLink.getAttribute('href');
-      await siblingLink.click();
-      await page.waitForURL(origin + siblingPath);
-      const rows = page.locator('.sibling-track-table tbody tr');
+      const rows = page.locator('.additional-track-table tbody tr');
       await rows.first().waitFor();
-      assert.equal(await rows.count(), 1);
-      assert.match(await rows.first().innerText(), /Neverending/);
-      assert.equal(await rows.first().getByRole('checkbox').count(), 0);
-      await rows.first().scrollIntoViewIfNeeded();
-      await screenshot('tithe-admitted-sibling', [trigger]);
+      assert.equal(await rows.count(), 3);
+      assert.match(await rows.last().innerText(), /Neverending[\s\S]*January 21, 2021/);
+      assert.equal(await rows.locator('input:checked').count(), 0);
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        for (const colorScheme of ['light', 'dark']) {
+          await page.emulateMedia({ colorScheme });
+          await rows.first().scrollIntoViewIfNeeded();
+          await screenshot(name + '-tithe-canonical-' + colorScheme, [trigger]);
+        }
+      }
+      await page.emulateMedia({ colorScheme: 'light' });
     });
 
     await step('complete-midwest-princess-tracklists', async () => {

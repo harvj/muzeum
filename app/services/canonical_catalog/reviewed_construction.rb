@@ -47,7 +47,7 @@ module CanonicalCatalog
       choices.group_by { |proposal| proposal.construction.base.data.dig("release-group", "id") }.values
         .reject do |group|
           group.any? { |proposal| !needs_review?(proposal, recording) } &&
-            group.none? { |proposal| SiblingProposal.for(proposal.construction, assessment.evidence).any? { |sibling| sibling.slots.any? } }
+            group.none? { |proposal| ReviewedPublication.new(proposal.construction, assessment.evidence).available? }
         end
     end
 

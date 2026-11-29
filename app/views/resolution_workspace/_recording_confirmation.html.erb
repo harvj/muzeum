@@ -117,26 +117,33 @@ end %>
                   </ul>
                 </details>
               <% end %>
-              <% CanonicalCatalog::SiblingProposal.for(proposal.construction, @assessment.evidence).each do |sibling| %>
+              <% publication = CanonicalCatalog::ReviewedPublication.new(proposal.construction, @assessment.evidence) %>
+              <% disabled = choosing_release && selected_edition != base.data["id"] %>
+              <% if (related = publication.related) %>
                 <fieldset>
-                  <legend>Sibling release to admit</legend>
-                  <% if sibling.slots.any? %>
-                    <% input_id = "sibling-#{base.data.fetch('id')}-#{sibling.source.fetch('id')}" %>
-                    <%= check_box_tag "sibling_editions[]", sibling.source.fetch("id"), false, id: input_id,
-                      disabled: choosing_release && selected_edition != base.data["id"], data: { optional_recording: true } %>
-                    <%= label_tag input_id, sibling.title %>
-                    <p class="muted"><%= resolution_release_date(sibling.source.fetch("date")) %> · <%= pluralize(sibling.slots.size, "additional recording") %></p>
-                    <ul class="catalog-list"><% sibling.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ul>
-                  <% else %>
-                    <p>No bonus recordings have verified original publication for this sibling.</p>
-                  <% end %>
-                  <% if sibling.exclusions.any? %>
-                    <details>
-                      <summary><%= pluralize(sibling.exclusions.size, "excluded recording") %></summary>
-                      <ul><% sibling.exclusions.each do |track, reason| %><li><%= link_to(track.fetch("title"), resolution_surface_path(@observation,
-                        navigation.merge(source_recording: track.fetch("recording_mbid"), anchor: "release-provenance"))) %> · <%= reason %></li><% end %></ul>
-                    </details>
-                  <% end %>
+                  <legend>Related original release</legend>
+                  <% input_id = "related-#{base.data.fetch('id')}" %>
+                  <%= check_box_tag :related_publication, related.data.fetch("id"), false, id: input_id,
+                    disabled:, data: { optional_recording: true } %>
+                  <%= label_tag input_id, "#{related.data.fetch('title')} · #{resolution_release_date(related.data.fetch('date'))}" %>
+                  <ol><% related.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
+                </fieldset>
+              <% end %>
+              <% if publication.additions.any? %>
+                <fieldset>
+                  <legend>Additional recordings</legend>
+                  <p class="muted">Outside the original <%= base.slots.size %>-track sequence</p>
+                  <ul class="catalog-list">
+                    <% publication.additions.each do |slot| %>
+                      <% input_id = "publication-#{base.data.fetch('id')}-#{slot.fetch(:source_recording_mbid)}" %>
+                      <li>
+                        <%= check_box_tag "publication_recordings[]", slot.fetch(:source_recording_mbid), false, id: input_id,
+                          disabled:, data: { optional_recording: true } %>
+                        <%= label_tag input_id, slot.fetch(:title) %>
+                        <div class="muted"><%= slot.fetch(:label) %> · <%= resolution_release_date(slot.fetch(:appearance_date)) %></div>
+                      </li>
+                    <% end %>
+                  </ul>
                 </fieldset>
               <% end %>
               <% uncertain = proposal.construction.appearances.select { |edition| edition["uncertain_tracks"].present? } %>

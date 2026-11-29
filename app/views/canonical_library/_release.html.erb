@@ -66,6 +66,8 @@
           <% sources = slots.map { |item| { "edition_mbid" => item.edition_mbid, "edition_appearance_date" => item.appearance_date } } %>
           <% sources += slots.flat_map { |item| evidence.fetch(groups_by_mbid[item.evidence_recording_mbid], []) } %>
           <% sources = sources.reverse.uniq { |source| source.fetch("edition_mbid") } %>
+          <% edition_label = CanonicalCatalog::ReviewedPublication.edition_label(slot.edition_mbid, slot.evidence_recording_mbid) %>
+          <% edition_label ||= sources.find { |source| source["edition_mbid"] == slot.edition_mbid }&.fetch("edition_name", nil) %>
           <% title = slot.title %>
           <% recording = slot.recording %>
           <tr id="edition-track-<%= recording_id %>">
@@ -83,6 +85,7 @@
             </td>
             <th scope="row">
               <%= catalog_link(recording, title:) %>
+              <div class="compact-meta"><%= [edition_label || "Verified edition", resolution_release_date(slot.appearance_date)].compact.join(" · ") %></div>
               <details class="additional-track-sources">
                 <summary><%= [sources.first["edition_appearance_date"], "edition evidence"].compact.join(" ") %></summary>
                 <% sources.each do |source| %>
