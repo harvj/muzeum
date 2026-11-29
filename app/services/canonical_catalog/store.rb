@@ -120,6 +120,38 @@ module CanonicalCatalog
       release
     end
 
+    def sibling_release(parent, proposal)
+      parent.lock!
+      data = proposal.source
+      edition = self.class.mbid!(data["id"])
+      release = Release.find_by(ingested_from_release_mbid: edition)
+      if release
+        return release if release.parent_release_id == parent.id
+
+        raise Unverified, "The source edition already supports a different catalog release."
+      end
+
+      year, month, day = data.fetch("date").split("-").map(&:to_i)
+      release = parent.sibling_releases.create!(title: proposal.title, primary_type: parent.primary_type,
+        secondary_type: :reissue, ingested_from_release_mbid: edition, release_year: year, release_month: month, release_day: day,
+        catalog_verified_at: Time.current)
+      parent.release_artists.order(:position).each do |credit|
+        release.release_artists.create!(credit.attributes.except("id", "release_id", "created_at", "updated_at"))
+      end
+
+      proposal.slots.each do |slot|
+        track = track_slot(release, slot)
+        if parent.catalog_track_slots.exists?(recording_id: track.recording_id) ||
+            parent.sibling_releases.where.not(id: release.id).joins(:catalog_track_slots).exists?(catalog_track_slots: { recording_id: track.recording_id })
+          raise Unverified, "A selected sibling recording already belongs to this release family."
+        end
+      end
+      refresh(release, {}, { "parent_release_id" => parent.id, "edition_mbid" => edition,
+        "source_release" => data, "publication_sources" => proposal.publication_sources,
+        "admitted_recording_mbids" => proposal.slots.pluck(:source_recording_mbid) })
+      release
+    end
+
     def track_slot(release, slot)
       track = release.catalog_track_slots.find_or_initialize_by(
         edition_mbid: slot[:edition_mbid], medium: slot.fetch(:medium), position: slot.fetch(:position))

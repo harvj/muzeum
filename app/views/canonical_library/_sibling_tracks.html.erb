@@ -1,0 +1,21 @@
+<%= dense_table("Sibling recordings", classes: "release-tracks sibling-track-table") do %>
+  <thead><tr><th scope="col">Recording</th><th scope="col" class="table-number">Length</th><th scope="col" class="track-play-count">Resolved plays</th></tr></thead>
+  <tbody>
+    <% tracks.uniq(&:recording_id).each do |slot| %>
+      <tr>
+        <th scope="row">
+          <%= catalog_link(slot.recording, title: slot.title) %>
+          <% if reclassify %>
+            <% Array(@original_release_targets&.fetch(slot.recording_id, nil)).each do |target| %>
+              <%= button_to "Reclassify under #{target.title}", reclassify_edition_track_release_path(@entry),
+                params: { recording_id: slot.recording_id, original_release_id: target.id },
+                form: { data: { turbo_confirm: "Move this membership to #{target.title}? Listening history is preserved." } } %>
+            <% end %>
+          <% end %>
+        </th>
+        <td class="table-number"><%= recording_duration(slot.duration_ms || slot.recording.duration_ms) %></td>
+        <td class="track-play-count"><%= @archive_available ? number_with_delimiter(@track_counts.fetch(slot.recording_id, 0)) : "Unavailable" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+<% end %>

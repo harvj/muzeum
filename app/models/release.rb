@@ -1,4 +1,8 @@
 class Release < ApplicationRecord
+  belongs_to :parent_release, class_name: "Release", optional: true
+  has_many :sibling_releases, class_name: "Release", foreign_key: :parent_release_id, inverse_of: :parent_release,
+    dependent: :restrict_with_exception
+
   has_many :release_configurations, dependent: :restrict_with_exception
   has_many :catalog_track_slots, dependent: :restrict_with_exception
   has_many :release_artists, -> { order(:position, :id) }, dependent: :destroy

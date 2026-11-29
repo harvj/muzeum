@@ -1,0 +1,105 @@
+{
+  "96fdedfd-ba26-4ff4-a7bc-faf54879f158": {
+    "c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b": {
+      "exact_recording": {
+        "id": "c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b"
+      },
+      "browse_complete": true,
+      "incomplete": false,
+      "earliest_publication": {
+        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+        "title": "There Are Rules",
+        "date": "2021-01-21"
+      },
+      "publication_counterparts": {
+        "complete": true,
+        "matches": [
+          {
+            "id": "6e121d54-30c9-40c9-bef0-17e727a95233",
+            "title": "Your Petty Pretty Things",
+            "first-release-date": "2010-04-27"
+          }
+        ]
+      },
+      "review_sources": [
+        "https://musicbrainz.org/ws/2/release?recording=c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b&inc=release-groups&fmt=json",
+        "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
+        "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
+      ]
+    },
+    "01200f39-bb0f-4943-af3b-2157a26c59ac": {
+      "exact_recording": {
+        "id": "01200f39-bb0f-4943-af3b-2157a26c59ac"
+      },
+      "browse_complete": true,
+      "incomplete": false,
+      "earliest_publication": {
+        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+        "title": "There Are Rules",
+        "date": "2021-01-21"
+      },
+      "publication_counterparts": {
+        "complete": true,
+        "matches": [
+          {
+            "id": "5d18f681-547c-4d61-aacd-e5a4e082342f",
+            "title": "Tommy Gentle",
+            "first-release-date": "2010-04-27"
+          }
+        ]
+      },
+      "review_sources": [
+        "https://musicbrainz.org/ws/2/release?recording=01200f39-bb0f-4943-af3b-2157a26c59ac&inc=release-groups&fmt=json",
+        "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
+        "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
+      ]
+    },
+    "265aba89-6b63-4abf-85d5-8648b4eb498c": {
+      "exact_recording": {
+        "id": "265aba89-6b63-4abf-85d5-8648b4eb498c"
+      },
+      "browse_complete": true,
+      "incomplete": false,
+      "earliest_publication": {
+        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+        "title": "There Are Rules",
+        "date": "2021-01-21"
+      },
+      "publication_counterparts": {
+        "complete": true,
+        "matches": [
+          {
+            "id": "a810c23a-18a1-4bde-8b42-6d77f715abe3",
+            "title": "How You’re Bound",
+            "first-release-date": "2010-04-27"
+          }
+        ]
+      },
+      "review_sources": [
+        "https://musicbrainz.org/ws/2/release?recording=265aba89-6b63-4abf-85d5-8648b4eb498c&inc=release-groups&fmt=json",
+        "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
+        "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
+      ]
+    },
+    "65a4add9-beb2-44de-8cb6-60437b1ea0f9": {
+      "exact_recording": {
+        "id": "65a4add9-beb2-44de-8cb6-60437b1ea0f9"
+      },
+      "browse_complete": true,
+      "incomplete": false,
+      "earliest_publication": {
+        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+        "title": "There Are Rules",
+        "date": "2021-01-21"
+      },
+      "publication_counterparts": {
+        "complete": true,
+        "matches": []
+      },
+      "review_sources": [
+        "https://musicbrainz.org/ws/2/release?recording=65a4add9-beb2-44de-8cb6-60437b1ea0f9&inc=release-groups&fmt=json",
+        "https://musicbrainz.org/ws/2/recording?query=arid%3A1b54e90c-638e-4fdd-a20e-4ab09db9fdaf%20AND%20recording%3A%22Neverending%22&fmt=json&limit=25"
+      ]
+    }
+  }
+}

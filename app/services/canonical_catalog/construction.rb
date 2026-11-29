@@ -109,6 +109,7 @@ module CanonicalCatalog
           "supports_base_configuration" => supports_configuration,
           "source_variants" => changed_sources,
           "track_count" => edition.slots.size,
+          "bonus_program_track_mbids" => bonus_program_track_mbids(edition),
           "uncertain_tracks" => uncertain.map { |slot| slot_evidence(slot, date) },
           "additional_tracks" => entries
         )
@@ -136,6 +137,15 @@ module CanonicalCatalog
     end
 
     private
+
+    def bonus_program_track_mbids(edition)
+      return [] unless SiblingProposal.expanded?(edition.data) && edition.slots.size > base.slots.size
+
+      prefix = edition.slots.take(base.slots.size)
+      return [] unless prefix.zip(base.slots).all? { |source, original| TrackComparison.compare(source, original) != :different }
+
+      edition.slots.drop(base.slots.size).pluck(:track_mbid)
+    end
 
     def later_appearance?(track)
       base_date = base.data.fetch("date")

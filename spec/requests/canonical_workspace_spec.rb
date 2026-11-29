@@ -55,7 +55,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(Scrobble.count).to eq(1)
   end
 
-  it "admits only checked, verified Tithe additions together with the original record and release" do
+  it "admits the verified Tithe sibling atomically and keeps its membership separate" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)
     LastfmAccount.associate!(user, "tithe")
@@ -72,33 +72,64 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     get resolution_surface_path(observation)
     form = Nokogiri::HTML(response.body).at_css(".resolution-confirmation")
     inputs = form.css('input[data-optional-recording]')
-    expect(inputs.size).to eq(4)
+    expect(inputs.size).to eq(1)
+    expect(form.text).to include("Neverending", "5 excluded recordings", "earlier recording candidate")
     expect(inputs.none? { |input| input.key?("checked") }).to be(true)
     params = Rack::Utils.parse_nested_query(Rack::Utils.build_query(form.css("input[type=hidden]").to_h do |input|
       [ input["name"], input["value"] ]
     end))
-    key = original.fetch("id")
-    post decide_resolution_surface_path(observation), params: params.merge(
-      additional_recordings: { key => [ inputs.first["value"], SecureRandom.uuid ] })
+    post decide_resolution_surface_path(observation), params: params.merge(sibling_editions: [ SecureRandom.uuid ])
     expect(flash[:alert]).to include("no longer eligible")
     expect(Release.count).to eq(0)
     expect(Recording.count).to eq(0)
     expect(RecordingResolution::Decision.count).to eq(0)
 
-    post decide_resolution_surface_path(observation), params: params.merge(additional_recordings: { key => [ inputs.first["value"] ] })
+    post decide_resolution_surface_path(observation), params: params.merge(sibling_editions: [ inputs.first["value"] ])
     expect(flash[:notice]).to eq("Recording decision saved.")
-    release = Release.sole
+    release = Release.find_by!(title: "There Are Rules")
+    sibling = release.sibling_releases.sole
     expect(release.catalog_track_slots.base_sequence.count).to eq(12)
-    slot = release.catalog_track_slots.additional_appearances.sole
-    expect(slot.evidence_recording_mbid).to eq(inputs.first["value"])
+    expect(release.catalog_track_slots.additional_appearances).to be_empty
+    slot = sibling.catalog_track_slots.additional_appearances.sole
+    expect(slot.title).to eq("Neverending")
+    memberships = ReleaseConfigurationSelection.new(user, [ release.id, sibling.id ]).memberships
+    expect(memberships.select { |id, _| id == sibling.id }).to eq([ [ sibling.id, slot.recording_id ] ])
+    expect(memberships).not_to include([ release.id, slot.recording_id ])
     expect(RecordingResolution::Decision.count).to eq(1)
     expect(Scrobble.sole.payload).to eq(observation.payload)
 
     get release_path(release)
-    row = Nokogiri::HTML(response.body).at_css(".additional-track-table tbody tr")
+    expect(response.body).to include("There Are Rules (Deluxe Edition)")
+    get release_path(sibling)
+    row = Nokogiri::HTML(response.body).at_css(".sibling-track-table tbody tr")
     expect(row.at_css("a").text).to eq(slot.title)
-    expect(row.at_css('input[type="checkbox"]')["checked"]).to be_nil
+    expect(row.at_css('input[type="checkbox"]')).to be_nil
     expect(row.text).not_to include("Past Is Past")
+
+    earlier = editions.first.deep_dup
+    earlier["id"] = SecureRandom.uuid
+    earlier["title"] = "Earlier verified original"
+    earlier["date"] = "2020-01-01"
+    earlier["release-group"] = { "id" => SecureRandom.uuid, "title" => earlier.fetch("title"),
+      "primary-type" => "Single", "first-release-date" => earlier.fetch("date") }
+    track = earlier.fetch("media").flat_map { |medium| medium.fetch("tracks") }
+      .find { |item| item.dig("recording", "id") == slot.evidence_recording_mbid }
+    earlier["media"] = [ { "position" => 1, "track-count" => 1, "tracks" => [ track.merge("position" => 1, "number" => "1") ] } ]
+    edition = CanonicalCatalog::Edition.new(earlier, earlier.fetch("id"))
+    request = CatalogImport.create!(kind: "release", entity_id: slot.recording_id, due_at: Time.current, state: "imported")
+    target = CanonicalCatalog::Store.new(request, double(provenance: [])).release(earlier, edition.slots, strict_collection: true)
+    play = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: 1.day.ago,
+      payload: { artist_name: "The Get Up Kids", album_name: "There Are Rules (Deluxe Edition)", track_name: "Neverending" })
+    RecordingResolution::Ledger.record!(listener: user, scrobble: play, scope: :surface, mode: "resolved",
+      reason: "Verified studio recording", recording: slot.recording, assessment: nil, metadata: {})
+    expect(RecordingResolution::Ledger.for_recordings(user, [ slot.recording_id ]).count(:id)).to eq(1)
+
+    post reclassify_edition_track_release_path(sibling), params: { recording_id: slot.recording_id, original_release_id: target.id }
+    expect(flash[:notice]).to include("reclassified")
+    memberships = ReleaseConfigurationSelection.new(user, [ release.id, sibling.id, target.id ]).memberships
+    expect(memberships).to include([ target.id, slot.recording_id ])
+    expect(memberships).not_to include([ sibling.id, slot.recording_id ])
+    expect(RecordingResolution::Ledger.for_recordings(user, [ slot.recording_id ]).count(:id)).to eq(1)
   end
 
   it "investigates Greenbrier asynchronously without changing the selected recording or the catalog" do

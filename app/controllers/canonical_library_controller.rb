@@ -79,7 +79,10 @@ class CanonicalLibraryController < ApplicationController
         .pluck(:recording_id).to_set
       base_recording_ids = base_slots.distinct.pluck(:recording_id)
       @displayed_track_ids = @configuration_tracks ? @configuration_tracks.filter_map(&:recording_id).to_set : base_recording_ids.to_set
-      track_recording_ids = @displayed_track_ids.to_a | @additional_appearances.map(&:recording_id)
+      @sibling_tracks = CatalogTrackSlot.where(release_id: catalog_scope.where(parent_release_id: @entry.id))
+        .includes(:release, :recording).order(:release_id, :medium, :position).to_a.group_by(&:release)
+      track_recording_ids = @displayed_track_ids.to_a | @additional_appearances.map(&:recording_id) |
+        @sibling_tracks.values.flatten.map(&:recording_id)
       @track_counts = recording_plays(track_recording_ids)
         .group("effective_resolution.recording_id").count(:id)
       @base_track_max = @track_counts.values_at(*@displayed_track_ids).compact.max.to_i
@@ -167,6 +170,8 @@ class CanonicalLibraryController < ApplicationController
 
   def track_listening
     release = Release.find(params[:id])
+    return head :unprocessable_entity if release.parent_release_id
+
     included = { "include" => true, "exclude" => false }.fetch(params[:decision]) { return head :unprocessable_entity }
 
     updated_recording = current_user.with_lock do
@@ -290,6 +295,11 @@ class CanonicalLibraryController < ApplicationController
     slots.each do |target, tracks|
       verified = RecordingResolution::ReleaseTracklist.new(target)
       next unless verified.revision.evidence["original_context"] == true
+      if release.parent_release_id
+        earlier = EffectiveReleaseDate.for(target).last_day
+        later = EffectiveReleaseDate.for(release).first_day
+        next unless earlier && later && earlier < later
+      end
 
       tracks.map(&:recording_id).uniq.each { |id| targets[id] << target }
     rescue ArgumentError
@@ -319,7 +329,10 @@ class CanonicalLibraryController < ApplicationController
     slot = selected.fetch("source_track").symbolize_keys.merge(
       edition_mbid: selected.fetch("edition_mbid"), appearance_date: selected["edition_appearance_date"])
     track = CanonicalCatalog::Store.new(request, provenance).track_slot(release, slot)
-    raise CanonicalCatalog::Store::Unverified if release.catalog_track_slots.base_sequence.exists?(recording_id: track.recording_id)
+    if release.catalog_track_slots.base_sequence.exists?(recording_id: track.recording_id) ||
+        release.sibling_releases.joins(:catalog_track_slots).exists?(catalog_track_slots: { recording_id: track.recording_id })
+      raise CanonicalCatalog::Store::Unverified
+    end
 
     track.recording
   end

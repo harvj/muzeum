@@ -96,6 +96,12 @@
         "risk": "additive",
         "quiesce": true,
         "review": "Adds an empty short-track inference decision history with foreign keys, indexes, and a decision constraint. No writes to existing observations, catalog memberships, or recording decisions. Retain the journal during recovery."
+      },
+      "db/migrate/20261129122000_add_parent_release_to_releases.rb": {
+        "sha256": "80d2df32919e79b64eae2fae707f5cf4be8c2e6b2b9a7d86fc4a26cea8d0691c",
+        "risk": "additive",
+        "quiesce": true,
+        "review": "Adds a nullable parent release reference with a foreign key and index. No backfill or updates to existing releases, memberships, or listening history. Older code can run with the added column."
       }
   }
 }

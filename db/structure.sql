@@ -1149,7 +1149,8 @@ CREATE TABLE public.releases (
     primary_type integer DEFAULT 0 NOT NULL,
     secondary_type integer DEFAULT 0 NOT NULL,
     catalog_country character varying,
-    catalog_verified_at timestamp(6) without time zone
+    catalog_verified_at timestamp(6) without time zone,
+    parent_release_id bigint
 );
 
 
@@ -2718,6 +2719,13 @@ CREATE UNIQUE INDEX index_releases_on_ingested_from_release_mbid ON public.relea
 
 CREATE INDEX index_releases_on_release_group_mbid ON public.releases USING btree (release_group_mbid);
 
+--
+-- Name: index_releases_on_parent_release_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_releases_on_parent_release_id ON public.releases USING btree (parent_release_id);
+
+
 
 --
 -- Name: index_resolution_decisions_on_recording_and_listener; Type: INDEX; Schema: public; Owner: -
@@ -4015,7 +4023,11 @@ ALTER TABLE ONLY public.short_track_inference_decisions
     ADD CONSTRAINT fk_rails_a143154156 FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
+ALTER TABLE ONLY public.releases
+    ADD CONSTRAINT fk_rails_cdc225a7a5 FOREIGN KEY (parent_release_id) REFERENCES public.releases(id);
+
 INSERT INTO "schema_migrations" (version) VALUES
+('20261129122000'),
 ('20261126173000'),
 ('20261126170000'),
 ('20261124162000'),

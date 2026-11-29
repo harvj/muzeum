@@ -45,7 +45,10 @@ module CanonicalCatalog
         choices.select! { |proposal| proposal.existing && admitted.exists?(id: proposal.existing.id) }
       end
       choices.group_by { |proposal| proposal.construction.base.data.dig("release-group", "id") }.values
-        .reject { |group| group.any? { |proposal| !needs_review?(proposal, recording) } }
+        .reject do |group|
+          group.any? { |proposal| !needs_review?(proposal, recording) } &&
+            group.none? { |proposal| SiblingProposal.for(proposal.construction, assessment.evidence).any? { |sibling| sibling.slots.any? } }
+        end
     end
 
     def self.needs_review?(proposal, recording)
@@ -99,13 +102,13 @@ module CanonicalCatalog
       Digest::SHA256.hexdigest([ fields, slots ].to_json)
     end
 
-    def self.apply!(proposal, request, assessment, corrected_release: nil, selected_additions: [])
+    def self.apply!(proposal, request, assessment, corrected_release: nil)
       construction = proposal.construction
       requests = Array(assessment.evidence["requests"]) + Array(assessment.evidence["reused_publication_requests"])
       provenance = Struct.new(:provenance).new(requests.uniq)
       Store.new(request, provenance).release(construction.base.data, construction.base.slots,
         strict_collection: true, checked_editions: construction.appearances,
-        additional_slots: construction.additional_slots + selected_additions, corrected_release:, first_publication_compilation: construction.first_publication_compilation)
+        additional_slots: construction.additional_slots, corrected_release:, first_publication_compilation: construction.first_publication_compilation)
     end
   end
 end
