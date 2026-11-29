@@ -25,3 +25,9 @@ The supplemental replay retains the browser scenario, seed script, and the five 
 The running Muzeum backup/restore service held its application recovery lock during staging. The service finished successfully and the subsequent guarded preflight confirmed recovery readiness. GitHub automatically deleted the release branch after merging PR #64. It was restored at the same SHA and [the resulting CI run](https://github.com/harvj/muzeum/actions/runs/46232651147) is required by the existing deployment guard.
 
 The sanitized retained research export includes query parameters, returned counts where present, provider diagnostics, and original-publication state. It omits listener data and request credentials. Solid Queue retained 11/11 completed executions for Iron Man request 194 and 5/5 for 322, 2/2 for Paula Deen request 27 and 5/5 each for 304 and 305, 17/17 for Success request 178, 2/2 for 263, and 1/1 each for 264 and 284. Des fleurs had 5/5 for request 14 and 2/2 for 267. These are execution counts and include pacing deferrals.
+
+## Production verification
+
+The restored exact-SHA branch passed its required CI. Muzeum deployed the sealed production artifact in GitHub Deployment 8141229817, with no migrations. Protected main includes the release SHA through PR #64. The independently verified artifact digest matches the staged inventory.
+
+The footer shows v0.8.9-rc.1 and /up returned HTTP 200. The guarded preflight, Auth discovery, private-route access controls, web and Solid Queue health, and neighboring service snapshots passed. Pre/post catalog, observation, decision and preference fingerprints match. The four reported cases still have 2, 7, 20 and 5 unassigned observations. The verified final v0.8.8 artifact remains available for rollback. Final v0.8.9 publication is pending owner acceptance.
