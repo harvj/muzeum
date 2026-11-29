@@ -201,13 +201,32 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           const choices = additions.getByRole('checkbox');
           assert.equal(await choices.count(), 3);
           assert.equal(await additions.locator('input:checked').count(), 0);
+          for (const group of [related, additions]) {
+            assert.equal(await group.evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
+            for (const row of await group.locator('.publication-admission-row').all()) {
+              assert.equal(await row.evaluate(el => {
+                const [input, title, metadata] = el.children;
+                const mark = input.getBoundingClientRect();
+                const heading = title.getBoundingClientRect();
+                const details = metadata.getBoundingClientRect();
+                return mark.right < heading.left && mark.top >= heading.top &&
+                  mark.top < heading.top + 6 && Math.abs(details.left - heading.left) < 1 &&
+                  details.top >= heading.bottom - 1;
+              }), true);
+            }
+          }
           await choices.first().focus();
+          assert.equal(await choices.first().evaluate(el => el.matches(':focus-visible') &&
+            getComputedStyle(el).outlineStyle !== 'none'), true);
           await page.keyboard.press('Space');
           assert.equal(await choices.first().isChecked(), true);
+          assert.equal(await choices.first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(23, 24, 23)');
           await choices.nth(1).check();
           await choices.nth(2).check();
           await related.getByRole('checkbox').check();
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          await related.scrollIntoViewIfNeeded();
+          await screenshot(name + '-tithe-related-' + colorScheme, [trigger]);
           await additions.scrollIntoViewIfNeeded();
           await screenshot(name + '-tithe-admission-' + colorScheme, [trigger]);
         }

@@ -949,6 +949,45 @@ main .resolution-option .resolution-recording-mbid {
 .resolution-context { border-block-start: 1px solid var(--line); margin-block: .85rem .65rem; padding-block-start: .65rem; }
 .resolution-context > div + div { margin-block-start: .65rem; }
 .resolution-context p, .resolution-confirmation p { margin: .2rem 0; }
+.publication-admission {
+  --admission-checkbox-size: 1.25rem;
+  --admission-gap: .65rem;
+  min-inline-size: 0;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+.publication-admission > legend {
+  padding: 0;
+  margin-block-end: .3rem;
+  font-size: .95rem;
+  font-weight: 700;
+}
+.publication-admission .publication-admission-note { margin-block-end: .45rem; }
+.publication-admission-row {
+  display: grid;
+  grid-template-columns: var(--admission-checkbox-size) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--admission-gap);
+  padding-block: .25rem;
+}
+.publication-admission-row > input { --checkbox-size: var(--admission-checkbox-size); align-self: center; }
+.publication-admission-row > label {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.45;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.publication-admission-row > .compact-meta { grid-column: 2; overflow-wrap: anywhere; }
+.publication-admission-tracklist {
+  margin: .2rem 0 0 calc(var(--admission-checkbox-size) + var(--admission-gap));
+  padding-inline-start: 1.35rem;
+  font-size: .9rem;
+}
+.publication-admission-tracklist > li + li { margin-block-start: .15rem; }
+
 .resolution-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-block-start: .55rem; }
 .resolution-actions .resolution-primary {
   display: inline-flex;
