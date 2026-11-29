@@ -52,6 +52,13 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(tracks.first.text).to include("Success")
     expect(document.at_css('input[name="construct_release"]')["value"]).to eq("8de9709c-9370-42de-81f5-44ac7ecd6f9e")
     expect(RecordingResolution::Decision.count).to eq(0)
+
+    candidate = "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+    refresh_form = document.css("form").find { |form| form.text.include?("Refresh investigation") }
+    expect(refresh_form.at_css('input[name="candidate"]')["value"]).to eq(candidate)
+    post investigate_resolution_surface_path(observation),
+      params: { reassess: "1", assessment_id: refresh_form.at_css('input[name="assessment_id"]')["value"], candidate: }
+    expect(response).to redirect_to(resolution_surface_path(observation, candidate:))
   end
 
   it "admits only the reviewed Mind Over Time identity and keeps other Interpol editions out of totals" do

@@ -122,7 +122,7 @@ class ResolutionWorkspaceController < ApplicationController
 
       work = RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, reassessment: current)
       feedback = work ? { notice: "Investigation requested. Progress appears below." } : { alert: "Investigation is unavailable." }
-      return redirect_to resolution_surface_path(@observation), status: :see_other, **feedback
+      return redirect_to resolution_surface_path(@observation, candidate: params[:candidate].presence), status: :see_other, **feedback
     end
 
     manual = params[:manual_mbid].to_s.strip.presence
