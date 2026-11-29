@@ -1,0 +1,114 @@
+{
+  "format_version": 1,
+  "application": "muzeum",
+  "revision": "e9295ac5855629113ccc73692989aec087ef2390",
+  "tree": "0d05facbd84935a07f77a6194543caa798d32ce9",
+  "artifact_sha256": "62af8b8c289d50c04b6c39d084bb06ed90cfa0e3a6b0ef86fc352a5cda18a891",
+  "environment_sha256": "f9c19fc7c57587c8f4366df50269d928ead9086d2676b89d49d56725cfffa90e",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "started_at": "2026-11-29T06:12:36.630Z",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 128
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 759
+    },
+    {
+      "name": "desktop-success",
+      "result": "pass",
+      "milliseconds": 232
+    },
+    {
+      "name": "desktop-iron-man",
+      "result": "pass",
+      "milliseconds": 114
+    },
+    {
+      "name": "desktop-paula-deen",
+      "result": "pass",
+      "milliseconds": 116
+    },
+    {
+      "name": "desktop-des-fleurs",
+      "result": "pass",
+      "milliseconds": 200
+    },
+    {
+      "name": "mobile-success",
+      "result": "pass",
+      "milliseconds": 335
+    },
+    {
+      "name": "mobile-iron-man",
+      "result": "pass",
+      "milliseconds": 166
+    },
+    {
+      "name": "mobile-paula-deen",
+      "result": "pass",
+      "milliseconds": 216
+    },
+    {
+      "name": "mobile-des-fleurs",
+      "result": "pass",
+      "milliseconds": 149
+    },
+    {
+      "name": "logout-and-private-boundary",
+      "result": "pass",
+      "milliseconds": 651
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-success",
+      "sha256": "92c36518cbe526a0333d410012cce36ef936f496692362004c4885ba27e1e406"
+    },
+    {
+      "name": "desktop-iron-man",
+      "sha256": "0a260aaf9562e960cc45839666cc9a5fe707b487f7364ddce187e1c5994eb638"
+    },
+    {
+      "name": "desktop-paula-deen",
+      "sha256": "87251f423eb01fb14739cdb25b870b69f4a06006d5316b45570be5c9701ab602"
+    },
+    {
+      "name": "desktop-des-fleurs",
+      "sha256": "1a24a856015342fd94f7cb8f1d1bccf530f7d27d449d58a5c014873162f4c75d"
+    },
+    {
+      "name": "mobile-success",
+      "sha256": "72905915df40192c144a270f8ab5b23ff65879bf1d555d1340a26e6329ec45a3"
+    },
+    {
+      "name": "mobile-iron-man",
+      "sha256": "6b4712f1c65494948c61e172a30a284866f4eacbd3096058cc0958368f0d42f4"
+    },
+    {
+      "name": "mobile-paula-deen",
+      "sha256": "d87a2827db6cee5e6ebb29058c8ec6d1935f32d7f06e63197323eb87ef08d461"
+    },
+    {
+      "name": "mobile-des-fleurs",
+      "sha256": "303e4af6db927c301db9de7f420ef169090987e60910c95403338c63b6e2512d"
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-11-29T06:12:40.359Z"
+}
