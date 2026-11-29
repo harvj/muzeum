@@ -498,7 +498,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await screenshot(name + '-success-equivalence', [trigger]);
       }
       await page.getByRole('checkbox', { name: /Link the selected source recording/ }).check();
-      await page.getByRole('button', { name: 'Resolve all 2 observations', exact: true }).click();
+      await page.getByRole('button', { name: 'Resolve all 2', exact: true }).click();
       await page.getByText('Recording decision saved.', { exact: true }).waitFor();
       await page.goto(origin + '/resolution/293232?section=observations');
       assert.equal(await page.getByRole('table', { name: 'Matching observations' }).getByRole('link', { name: 'Success', exact: true }).count(), 2);
