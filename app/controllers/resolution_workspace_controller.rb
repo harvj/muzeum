@@ -116,8 +116,9 @@ class ResolutionWorkspaceController < ApplicationController
       current = @workspace.assessments(@workspace.surface(@observation)).find(params[:assessment_id])
       raise ActiveRecord::RecordNotFound unless assessment_matches_claims?(current, @observation)
 
-      RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, reassessment: current)
-      return redirect_to resolution_surface_path(@observation), status: :see_other
+      work = RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, reassessment: current)
+      feedback = work ? { notice: "Investigation requested. Progress appears below." } : { alert: "Investigation is unavailable." }
+      return redirect_to resolution_surface_path(@observation), status: :see_other, **feedback
     end
 
     manual = params[:manual_mbid].to_s.strip.presence

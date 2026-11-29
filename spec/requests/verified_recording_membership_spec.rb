@@ -40,6 +40,57 @@ RSpec.describe "Release-backed recording resolution", type: :request do
     expect(second.reload.state).to eq("imported")
   end
 
+  it "queues fresh discovery from a displayed complete assessment followed by a failed partial one" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "refresh-partial")
+    example = ReleaseMembershipFixture::CASES.find { |item| item[:track] == "Crash" }
+    plays, displayed, edition, studio, provider = seed_release_membership_case(user, example)
+    evidence = displayed.evidence
+    partial = RecordingResolution::Assessment.create!(group_id: displayed.group_id, version: displayed.version,
+      actor: displayed.actor, digest: SecureRandom.hex(32), evidence: evidence.merge("partial" => true))
+    CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: displayed.group_id,
+      context: {}, state: "failed", failure: "musicbrainz throttled (503)", due_at: Time.current)
+
+    get resolution_surface_path(plays.first)
+    expect(response.body).to include("Requesting investigation…")
+    form = Nokogiri::HTML(response.body).css("form").find { |node| node.text.include?("Refresh investigation") }
+    expect(form.at_css('input[name="assessment_id"]')["value"]).to eq(displayed.id.to_s)
+
+    expect do
+      2.times { post investigate_resolution_surface_path(plays.first), params: { reassess: "1", assessment_id: displayed.id } }
+    end.to change(CatalogImport, :count).by(1).and have_enqueued_job(CanonicalCatalogJob).once
+    request = CatalogImport.latest(RecordingResolution::Investigation::KIND, displayed.group_id)
+    expect(request.context).to include("reassessment_id" => partial.id, "retry_failed_investigation" => true)
+    expect(response).to have_http_status(:see_other)
+
+    CanonicalCatalog::Processor.new(request, session_factory: ->(*) { provider }).call
+    expect(provider.paths).to include("/ws/2/recording/#{studio.fetch('id')}")
+    fresh = RecordingResolution::Assessment.where(group_id: displayed.group_id).order(id: :desc).first!
+    expect(fresh.evidence).to include("discovery_version" => RecordingResolution::Evaluator::DISCOVERY_VERSION)
+    expect(fresh.evidence.dig("recording_publications", studio.fetch("id"), "original_groups")).to include(edition.dig("release-group", "id"))
+    expect(displayed.reload.evidence).to eq(evidence)
+    expect(RecordingResolution::Decision.count).to eq(0)
+  end
+
+  it "runs discovery for old retained evidence even when its interpretation version still matches" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "refresh-superseded")
+    example = ReleaseMembershipFixture::CASES.find { |item| item[:track] == "Heartland" }
+    plays, earlier, _, studio, provider = seed_release_membership_case(user, example)
+    prior = RecordingResolution::Assessment.create!(group_id: earlier.group_id, version: earlier.version, actor: earlier.actor,
+      digest: SecureRandom.hex(32), evidence: earlier.evidence.except("discovery_version"))
+
+    post investigate_resolution_surface_path(plays.first), params: { reassess: "1", assessment_id: prior.id }
+    request = CatalogImport.latest(RecordingResolution::Investigation::KIND, prior.group_id)
+    CanonicalCatalog::Processor.new(request, session_factory: ->(*) { provider }).call
+    expect(provider.paths).to include("/ws/2/recording", "/ws/2/recording/#{studio.fetch('id')}")
+    latest = RecordingResolution::Assessment.where(group_id: prior.group_id).order(id: :desc).first!
+    expect(latest.evidence).to include("discovery_version" => RecordingResolution::Evaluator::DISCOVERY_VERSION)
+    expect(latest.evidence).not_to have_key("reassessment")
+  end
+
   ReleaseMembershipFixture::CASES.each do |example|
     it "refreshes and resolves #{example[:track]} only with checked release membership" do
       finish_oidc
