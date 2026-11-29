@@ -1,0 +1,1328 @@
+[
+  {
+    "observation": 293207,
+    "assessment": 292,
+    "partial": false,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": [
+      {
+        "count": 153,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man\"",
+        "title": "Iron Man",
+        "returned": 25,
+        "strategy": "alternate_title",
+        "accepted_ids": [
+          "4b5ee2e8-3135-40f4-8837-64314baa640d",
+          "a23a0479-9bf4-4856-ac5b-f3c1a3af38f8",
+          "51b49f92-03d4-421c-9123-45220b5e93f2",
+          "6153c8d1-0888-4c4a-9172-1d67a28c8c1e",
+          "75ed58aa-c796-4b91-b20b-f025bcad1188",
+          "1550b111-4204-4d8f-94a9-113dd482250c",
+          "5dd51647-3ea9-4207-9865-7f06bdea8e92",
+          "e76d93f5-feb1-4871-913c-c487dfdb1f17",
+          "fe26b1f6-6ca2-45e6-9d79-2baec664505e",
+          "5eee2af7-0fb0-4fd0-a41c-573c91d26b65",
+          "52b77f47-75a7-47c1-b5fe-395920cbe8b8",
+          "cbe64a7f-0a33-4fac-9194-4ee87ebe1048",
+          "07dbafc5-4469-492d-af3c-c67a4fbee408",
+          "6f6a4950-a2a5-4bbc-87bb-b14fb425861c",
+          "462668ea-a47f-41d0-9d93-85a23aa5c76a",
+          "a2fea23c-56e8-4b23-aea9-8bf3aa2c99e7",
+          "e9108cde-de87-4530-b664-dab747c5b177",
+          "879409a3-4b11-48e0-bb3d-8f95d3c0a022",
+          "ff499460-bd55-403a-8a92-04ad686a01fc",
+          "dfb93a40-3005-492b-94b0-dd14517b9af9",
+          "af3be24c-b115-45e5-8b75-a53774ce2d26",
+          "bd6ac0c6-059d-4a5a-aedb-da6d386d9fff",
+          "1fb26121-e9fa-4f00-97d8-4b2615786529",
+          "a89f9eba-96ac-4923-93e0-25d90c0e34c8",
+          "7f42a769-db84-4f8f-96c2-7b729e00da33"
+        ]
+      },
+      {
+        "count": 0,
+        "query": "recording:\"Iron Man - 2012 - Remaster\" AND release:\"Paranoid (Remaster)\"",
+        "title": "Iron Man - 2012 - Remaster",
+        "returned": 0,
+        "strategy": "title_and_album",
+        "accepted_ids": []
+      }
+    ],
+    "diagnostics": null,
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-27T04:55:46.811964Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-27T04:56:00.751872Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND release:\"Paranoid (Remaster)\"",
+          "limit": 5
+        },
+        "retrieved_at": "2026-11-27T04:56:02.829952Z",
+        "projection_digest": "24a04c32edb5b477b38bca410f8d3e30e5fa2e19ebab3c21568fdbb3c3e078d0"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-27T04:56:04.826272Z",
+        "projection_digest": "5b608e3446205d1bbcfe796e18577de91a7c757b98bd4f3682aed22153321976"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "recording:\"Iron Man - 2012 - Remaster\" AND release:\"Paranoid (Remaster)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-27T04:56:06.743804Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293207,
+    "assessment": 421,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 3,
+        "errors": 2,
+        "wait_ms": 3015,
+        "http_503": 2
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:48.991851Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293207,
+    "assessment": 423,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 2,
+        "errors": 1,
+        "reused": 1,
+        "wait_ms": 1925,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:48.991851Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:58.926778Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293207,
+    "assessment": 424,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 1,
+        "errors": 1,
+        "reused": 2,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:48.991851Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:58.926778Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293207,
+    "assessment": 426,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 1,
+        "errors": 1,
+        "reused": 2,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012 - Remaster\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:48.991851Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Black Sabbath\" AND recording:\"Iron Man - 2012\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:43:58.926778Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293224,
+    "assessment": 59,
+    "partial": false,
+    "search": {
+      "count": 0,
+      "offset": 0,
+      "returned": 0
+    },
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-22T02:23:00.332202Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/release/bdfac734-b024-4556-a216-5ad0fa3ce9e8",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels"
+        },
+        "retrieved_at": "2026-11-22T02:23:01.684200Z",
+        "projection_digest": "195fc28b15cb5203411a2e5b8b90cbfc6ab2746259843b964a8096878a28c697"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293224,
+    "assessment": 393,
+    "partial": true,
+    "search": null,
+    "recording_searches": [],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 1,
+        "errors": 1,
+        "http_503": 1
+      }
+    },
+    "requests": [],
+    "publication_state": {}
+  },
+  {
+    "observation": 293224,
+    "assessment": 397,
+    "partial": true,
+    "search": null,
+    "recording_searches": [],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 1,
+        "errors": 1,
+        "http_503": 1
+      }
+    },
+    "requests": [],
+    "publication_state": {}
+  },
+  {
+    "observation": 293224,
+    "assessment": 399,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "arid:4c12fef0-1cf3-4ef4-8622-935faa48d496 AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 3,
+        "errors": 1,
+        "wait_ms": 2055,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:4c12fef0-1cf3-4ef4-8622-935faa48d496 AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:18:19.741546Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:18:20.836840Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293224,
+    "assessment": 400,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "arid:4c12fef0-1cf3-4ef4-8622-935faa48d496 AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 1,
+        "errors": 1,
+        "reused": 2,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:4c12fef0-1cf3-4ef4-8622-935faa48d496 AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:18:19.741546Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:18:20.836840Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293224,
+    "assessment": 402,
+    "partial": true,
+    "search": null,
+    "recording_searches": [
+      {
+        "count": 0,
+        "query": "arid:4c12fef0-1cf3-4ef4-8622-935faa48d496 AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+        "returned": 0
+      },
+      {
+        "count": 0,
+        "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+        "returned": 0
+      }
+    ],
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 1,
+        "errors": 1,
+        "reused": 2,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:4c12fef0-1cf3-4ef4-8622-935faa48d496 AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:18:19.741546Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Armani Caesar\" AND recording:\"Paula Deen (feat. Westside Gunn)\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T05:18:20.836840Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293232,
+    "assessment": 267,
+    "partial": true,
+    "search": null,
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [],
+    "publication_state": {}
+  },
+  {
+    "observation": 293232,
+    "assessment": 269,
+    "partial": false,
+    "search": {
+      "count": 7,
+      "offset": 0,
+      "returned": 7
+    },
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:b23e8a63-8f47-4882-b55b-df2c92ef400e AND recording:\"Success\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-26T17:08:23.075531Z",
+        "projection_digest": "9b1fa7ca69ca728e678a74935c60ac192352e53541b4421e08b23c59926b569d"
+      },
+      {
+        "endpoint": "/ws/2/release/087dcea4-a721-4a1b-bc03-7304ead2e622",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-26T16:06:36.912393Z",
+        "projection_digest": "9692a37f42c90116033fdbdd4f1c80f0099e6c31f663757c857260954c92e44f"
+      },
+      {
+        "endpoint": "/ws/2/release/26fbc081-fd04-3fd4-89c0-17ef5920fe09",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-26T16:06:38.958697Z",
+        "projection_digest": "2fc2bc3c1db8e6dbed4ac023790e09acb6c7a250a0cd241c81b62e8905454f56"
+      },
+      {
+        "endpoint": "/ws/2/recording/4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-26T17:08:25.009213Z",
+        "projection_digest": "8f6e83c006b32a3ea2983c6e0545c59b2891ebf7988935e75c819e12bc16178b"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4"
+        },
+        "retrieved_at": "2026-11-26T17:08:27.108790Z",
+        "projection_digest": "763f28c887f28ba4b584504035bae96c0684c4675c491d5c3f3f16a6a79f458a"
+      },
+      {
+        "endpoint": "/ws/2/recording/8720aa42-b2aa-4ade-9b58-8e52d6308a4d",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-26T17:08:29.040543Z",
+        "projection_digest": "6a51d117a5916ab17744adc72ae969f201ab79be2f0b986570c495533b5d9396"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
+        },
+        "retrieved_at": "2026-11-26T17:08:31.147560Z",
+        "projection_digest": "b2a363e26c92b39d8efbbae3b3b4b6cc22dfd68a26db0229ce91b95dd068b443"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-26T16:06:44.919157Z",
+        "projection_digest": "41515115706518c45464aeb8b761a0580fe0ca845e3270020a300b4cf591495c"
+      },
+      {
+        "endpoint": "/ws/2/release/8de9709c-9370-42de-81f5-44ac7ecd6f9e",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-26T16:07:15.181402Z",
+        "projection_digest": "d01ab354cd966406883b4ef10a7d46cbc8b24194fe4b81f4a8251200d9c41c2a"
+      },
+      {
+        "endpoint": "/ws/2/release/3052294c-969f-48cc-9ad1-cb10a18565b3",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-26T16:07:17.165266Z",
+        "projection_digest": "bb65fa9c535b88153b66b812617245445b110a95b5313fbd5d1b7b8aaf750c4b"
+      },
+      {
+        "endpoint": "/ws/2/release/7cfd7570-9c51-4787-bf36-17b7b3c73bd9",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-26T16:07:19.240456Z",
+        "projection_digest": "09277998f3662b5dfbcca9ba971b19a7c8a37df49e046f6581997c760340e95d"
+      },
+      {
+        "endpoint": "/ws/2/release/a4d1744d-b55a-4895-910c-135e3547fa79",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-26T16:07:21.239767Z",
+        "projection_digest": "d762b64efb4d718ab284e283571f8788f29f0553a1b5740b21db8e13f85bed9a"
+      },
+      {
+        "endpoint": "/ws/2/recording/c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-26T17:08:33.170534Z",
+        "projection_digest": "b56985927f8c42fc144ac2f31cb0d84c62584b3e19dc9a34ba400405c0889429"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+        },
+        "retrieved_at": "2026-11-26T17:08:36.160858Z",
+        "projection_digest": "1151535ab42d80a610caf8e4042cb180dbd4d5351441e9ca543bbb6ed3f8b19c"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-26T16:06:44.919157Z",
+        "projection_digest": "41515115706518c45464aeb8b761a0580fe0ca845e3270020a300b4cf591495c"
+      }
+    ],
+    "publication_state": {
+      "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4": {
+        "original_groups": [],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      },
+      "8720aa42-b2aa-4ade-9b58-8e52d6308a4d": {
+        "original_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      },
+      "c30a1f91-eba5-4672-8a4e-cd97ab7b7753": {
+        "original_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      }
+    }
+  },
+  {
+    "observation": 293232,
+    "assessment": 356,
+    "partial": true,
+    "search": {
+      "count": 7,
+      "offset": 0,
+      "returned": 7
+    },
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:b23e8a63-8f47-4882-b55b-df2c92ef400e AND recording:\"Success\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-28T23:00:35.307690Z",
+        "projection_digest": "a5214635a5c262395ab0d4e367ef677b5ae2e85c276217dac20157f7d9f84440"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293232,
+    "assessment": 357,
+    "partial": false,
+    "search": {
+      "count": 7,
+      "offset": 0,
+      "returned": 7
+    },
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:b23e8a63-8f47-4882-b55b-df2c92ef400e AND recording:\"Success\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-28T23:00:35.307690Z",
+        "projection_digest": "9c41db3a6a686a57ce21129e2193bc95cd93486afc9d24b108272b1ea85e6d33"
+      },
+      {
+        "endpoint": "/ws/2/release/087dcea4-a721-4a1b-bc03-7304ead2e622",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-28T23:00:39.100332Z",
+        "projection_digest": "fbaaea60245d2879e90c67ad8e8850aafe05d33226e90f4ff8f612ebc82fb9f5"
+      },
+      {
+        "endpoint": "/ws/2/release/26fbc081-fd04-3fd4-89c0-17ef5920fe09",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-28T23:00:40.116935Z",
+        "projection_digest": "d3093daef02b743060843c143f333f0b12eb2f7fb09d7057dbff42a57ef25e46"
+      },
+      {
+        "endpoint": "/ws/2/release/6507a9b5-70bf-4a5f-acdb-84b0ed0ecacc",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-28T23:00:41.174392Z",
+        "projection_digest": "92c19132d70b7721c9a14a316cf8423aa0bd343b43ce168225f39c459e321655"
+      },
+      {
+        "endpoint": "/ws/2/recording/8720aa42-b2aa-4ade-9b58-8e52d6308a4d",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:42.030151Z",
+        "projection_digest": "af86850c66bfdfff5c065a16d589e285c4d4fd9644c1b526f689f229e26ac2ba"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
+        },
+        "retrieved_at": "2026-11-28T23:00:43.035290Z",
+        "projection_digest": "91f20a1ba298ea66aa2c205273d089537e1248815f5e2c03201d08832f9da81e"
+      },
+      {
+        "endpoint": "/ws/2/recording/4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:45.853570Z",
+        "projection_digest": "d5b9ca9b2c43e33c7a79ee675849ca657798eb4d8b7c8e545b3d5869ebd34596"
+      },
+      {
+        "endpoint": "/ws/2/recording/c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:48.133794Z",
+        "projection_digest": "e0fb0b6229c732728029d6f5b25a170b1f9f57b42b072ecbd43bc5b241602578"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-28T23:00:50.042910Z",
+        "projection_digest": "e0616bb0970c7b7e840c334c9ac49ce357f33cd84814c655311b9a440c1a8a17"
+      }
+    ],
+    "publication_state": {
+      "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4": {
+        "original_groups": [],
+        "pending_groups": [],
+        "appearance_browse_incomplete": true,
+        "group_errors": null,
+        "optional_error": null
+      },
+      "8720aa42-b2aa-4ade-9b58-8e52d6308a4d": {
+        "original_groups": [],
+        "pending_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "appearance_browse_incomplete": false,
+        "group_errors": {
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a": {
+            "reason": "Provider unavailable",
+            "http_status": 503
+          }
+        },
+        "optional_error": null
+      },
+      "c30a1f91-eba5-4672-8a4e-cd97ab7b7753": {
+        "original_groups": [],
+        "pending_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "appearance_browse_incomplete": true,
+        "group_errors": {
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a": {
+            "reason": "Provider unavailable",
+            "http_status": 503
+          }
+        },
+        "optional_error": null
+      }
+    }
+  },
+  {
+    "observation": 293232,
+    "assessment": 358,
+    "partial": false,
+    "search": {
+      "count": 7,
+      "offset": 0,
+      "returned": 7
+    },
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording/4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:45.853570Z",
+        "projection_digest": "8f6e83c006b32a3ea2983c6e0545c59b2891ebf7988935e75c819e12bc16178b"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4"
+        },
+        "retrieved_at": "2026-11-28T23:01:05.280270Z",
+        "projection_digest": "4cc1de7c2fbc96bb5c1ef3f7bbe2358e9cbecd24c5e144a7907943a9ea77175f"
+      },
+      {
+        "endpoint": "/ws/2/recording/8720aa42-b2aa-4ade-9b58-8e52d6308a4d",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:42.030151Z",
+        "projection_digest": "6a51d117a5916ab17744adc72ae969f201ab79be2f0b986570c495533b5d9396"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
+        },
+        "retrieved_at": "2026-11-28T23:00:43.035290Z",
+        "projection_digest": "b2a363e26c92b39d8efbbae3b3b4b6cc22dfd68a26db0229ce91b95dd068b443"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-28T23:00:50.042910Z",
+        "projection_digest": "41515115706518c45464aeb8b761a0580fe0ca845e3270020a300b4cf591495c"
+      },
+      {
+        "endpoint": "/ws/2/recording/c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:48.133794Z",
+        "projection_digest": "b56985927f8c42fc144ac2f31cb0d84c62584b3e19dc9a34ba400405c0889429"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+        },
+        "retrieved_at": "2026-11-28T23:01:07.467180Z",
+        "projection_digest": "1151535ab42d80a610caf8e4042cb180dbd4d5351441e9ca543bbb6ed3f8b19c"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-28T23:00:50.042910Z",
+        "projection_digest": "41515115706518c45464aeb8b761a0580fe0ca845e3270020a300b4cf591495c"
+      }
+    ],
+    "publication_state": {
+      "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4": {
+        "original_groups": [],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      },
+      "8720aa42-b2aa-4ade-9b58-8e52d6308a4d": {
+        "original_groups": [],
+        "pending_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "appearance_browse_incomplete": false,
+        "group_errors": {
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a": {
+            "reason": "Provider unavailable",
+            "http_status": 503
+          }
+        },
+        "optional_error": null
+      },
+      "c30a1f91-eba5-4672-8a4e-cd97ab7b7753": {
+        "original_groups": [],
+        "pending_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "appearance_browse_incomplete": false,
+        "group_errors": {
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a": {
+            "reason": "Provider unavailable",
+            "http_status": 503
+          }
+        },
+        "optional_error": null
+      }
+    }
+  },
+  {
+    "observation": 293232,
+    "assessment": 380,
+    "partial": false,
+    "search": {
+      "count": 7,
+      "offset": 0,
+      "returned": 7
+    },
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": {
+      "optional_editions": {
+        "made": 3,
+        "wait_ms": 2715
+      },
+      "original_publication": {
+        "made": 1,
+        "reused": 6
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording/8720aa42-b2aa-4ade-9b58-8e52d6308a4d",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:42.030151Z",
+        "projection_digest": "6a51d117a5916ab17744adc72ae969f201ab79be2f0b986570c495533b5d9396"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
+        },
+        "retrieved_at": "2026-11-28T23:00:43.035290Z",
+        "projection_digest": "b2a363e26c92b39d8efbbae3b3b4b6cc22dfd68a26db0229ce91b95dd068b443"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-28T23:00:50.042910Z",
+        "projection_digest": "41515115706518c45464aeb8b761a0580fe0ca845e3270020a300b4cf591495c"
+      },
+      {
+        "endpoint": "/ws/2/release/8de9709c-9370-42de-81f5-44ac7ecd6f9e",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-29T04:36:27.253756Z",
+        "projection_digest": "d82eafba9d7562f8bb86670b362adfad2a168046fafd30d60baeadbe96a3bc4b"
+      },
+      {
+        "endpoint": "/ws/2/recording/c30a1f91-eba5-4672-8a4e-cd97ab7b7753",
+        "parameters": {
+          "fmt": "json",
+          "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+        },
+        "retrieved_at": "2026-11-28T23:00:48.133794Z",
+        "projection_digest": "b56985927f8c42fc144ac2f31cb0d84c62584b3e19dc9a34ba400405c0889429"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "inc": "release-groups+media",
+          "limit": 25,
+          "recording": "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+        },
+        "retrieved_at": "2026-11-28T23:01:07.467180Z",
+        "projection_digest": "50ff05bcea839ce7e43efefdd219c2dc09a6151dbf17e12f4e39fd25754c8cce"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "limit": 25,
+          "release-group": "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        },
+        "retrieved_at": "2026-11-28T23:00:50.042910Z",
+        "projection_digest": "41515115706518c45464aeb8b761a0580fe0ca845e3270020a300b4cf591495c"
+      },
+      {
+        "endpoint": "/ws/2/release/3052294c-969f-48cc-9ad1-cb10a18565b3",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-29T04:36:28.424620Z",
+        "projection_digest": "65b9e0da4f814a7492455ef0ef0438322299a238dd554c30b36556c8b81cc14d"
+      },
+      {
+        "endpoint": "/ws/2/release/7cfd7570-9c51-4787-bf36-17b7b3c73bd9",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-29T04:36:29.496913Z",
+        "projection_digest": "1845e24ec1ac69a490229226f32223aea47367ad49cca538059415d55c1a07a5"
+      },
+      {
+        "endpoint": "/ws/2/release/a4d1744d-b55a-4895-910c-135e3547fa79",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-29T04:36:30.787384Z",
+        "projection_digest": "909e59342be3dae011bcf2af11401f149fef4b3fdaa055067714012e4e7bfdab"
+      }
+    ],
+    "publication_state": {
+      "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4": {
+        "original_groups": [],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      },
+      "8720aa42-b2aa-4ade-9b58-8e52d6308a4d": {
+        "original_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      },
+      "c30a1f91-eba5-4672-8a4e-cd97ab7b7753": {
+        "original_groups": [
+          "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a"
+        ],
+        "pending_groups": [],
+        "appearance_browse_incomplete": false,
+        "group_errors": null,
+        "optional_error": null
+      }
+    }
+  },
+  {
+    "observation": 293247,
+    "assessment": 22,
+    "partial": true,
+    "search": null,
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [],
+    "publication_state": {}
+  },
+  {
+    "observation": 293247,
+    "assessment": 26,
+    "partial": true,
+    "search": null,
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": null,
+    "requests": [],
+    "publication_state": {}
+  },
+  {
+    "observation": 293247,
+    "assessment": 361,
+    "partial": true,
+    "search": null,
+    "recording_searches": null,
+    "adaptive_searches": null,
+    "diagnostics": {
+      "discovery": {
+        "made": 2,
+        "errors": 1,
+        "wait_ms": 1698,
+        "http_503": 1
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:56756959-1e78-429c-b897-e1d056cb0225 AND recording:\"des fleurs x stromae\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T01:26:02.178922Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  },
+  {
+    "observation": 293247,
+    "assessment": 363,
+    "partial": false,
+    "search": {
+      "count": 0,
+      "offset": 0,
+      "returned": 0
+    },
+    "recording_searches": null,
+    "adaptive_searches": [
+      {
+        "count": 0,
+        "query": "recording:\"des fleurs x stromae\" AND release:\"ESTRUS\"",
+        "title": "des fleurs x stromae",
+        "returned": 0,
+        "strategy": "title_and_album",
+        "accepted_ids": []
+      }
+    ],
+    "diagnostics": {
+      "discovery": {
+        "made": 6,
+        "errors": 1,
+        "reused": 1,
+        "wait_ms": 3757
+      }
+    },
+    "requests": [
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:56756959-1e78-429c-b897-e1d056cb0225 AND recording:\"des fleurs x stromae\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T01:26:02.178922Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "artist:\"Tove Lo\" AND recording:\"des fleurs x stromae\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T01:26:06.745167Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      },
+      {
+        "endpoint": "/ws/2/release/34964e9b-dbdb-4de3-b8dc-7611bc967e86",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-29T01:26:07.950248Z",
+        "projection_digest": "e7eee63918bf78eea534e2541671089e809292363aed4949c6bb960ebcc4a598"
+      },
+      {
+        "endpoint": "/ws/2/release",
+        "parameters": {
+          "fmt": "json",
+          "query": "arid:56756959-1e78-429c-b897-e1d056cb0225 AND release:\"ESTRUS\"",
+          "limit": 5
+        },
+        "retrieved_at": "2026-11-29T01:26:08.781086Z",
+        "projection_digest": "cde4ef194960a405acbbb36d8f7f9578609c6fe7965df7fcaadd8da2462ded52"
+      },
+      {
+        "endpoint": "/ws/2/release/3c500cd4-f78a-4c0a-b332-f590a595272f",
+        "parameters": {
+          "fmt": "json",
+          "inc": "recordings+artist-credits+release-groups+url-rels+release-rels+genres+tags+isrcs"
+        },
+        "retrieved_at": "2026-11-29T01:26:09.970325Z",
+        "projection_digest": "e7355cf3624d0b89f27df3c00a54c7fe141a7df1f2c24ad15755b26520781f18"
+      },
+      {
+        "endpoint": "/ws/2/recording",
+        "parameters": {
+          "fmt": "json",
+          "query": "recording:\"des fleurs x stromae\" AND release:\"ESTRUS\"",
+          "limit": 25,
+          "offset": 0
+        },
+        "retrieved_at": "2026-11-29T01:26:21.027035Z",
+        "projection_digest": "6bc6b091791d3ae3df57d63c7d6c1fa1036452eb365c899be9b440b3aa975333"
+      }
+    ],
+    "publication_state": {}
+  }
+]
