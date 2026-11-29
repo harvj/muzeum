@@ -14,3 +14,9 @@ Source-level bonus research verified e11a44a3 as the September 8 Japanese Gavila
 The 27 request examples include explicit transactional admission in a disposable catalog. They confirm both matching observations, verify the ten source MBIDs persisted in original order, and verify that the unrelated Stockholm source is ineligible. The full local application suite completed 440 examples before a browser waiting-condition adjustment.
 
 The disposable native Auth browser run used the exact sealed rc.4 artifact. Both viewport sizes showed the complete ten-track program, selected track highlighting, and explicit equivalence confirmation. The test confirmed both Success observations and checked their assignments. The initial run passed these case scenarios but encountered silent Auth reauthorization when entering a protected route after signing out directly from the Success observations page. A separate run retained the full case and private-route assertions and began the standard sign-out check from the releases index. That run passed. The browser inputs, evidence, screenshots and exact environment binding are retained here.
+
+## Production verification
+
+GitHub Deployment 8148874394 activated the exact rc.4 artifact with no migrations. The production footer shows rc.4. The web, worker, Auth discovery, private routes, and neighboring service comparison passed. The rc.3 rollback seal verified.
+
+The deployed proposal builder inspected production assessment 436 read-only. It confirmed one September 7 Interpol proposal from the designated US CD, numbered 1–10 with Success at track 1. Crimewaves and Gavilan are additional material. The two production observations remain unresolved. Observation, assignment, catalog, and preference fingerprints matched. Final v0.8.9 remains unpublished.
