@@ -14,7 +14,13 @@ module CanonicalCatalog
       @proposals = ReviewedConstruction.resolution_choices(assessment, mbid, recording, source_ids: @identity.source_ids || [ mbid ], contexts:).sort_by do |choices|
         data = choices.first.construction.base.data
         [ data.dig("release-group", "primary-type") == "Album" ? 0 : 1, data.fetch("date"), data.fetch("id") ]
-      end.first || []
+      end.flatten
+      if @identity.reviewed_equivalence
+        @proposals = @proposals.select { |proposal| edition_id(proposal) == @identity.reviewed_equivalence.reference.data.fetch("id") }
+      else
+        group = @proposals.first&.construction&.base&.data&.dig("release-group", "id")
+        @proposals = @proposals.select { |proposal| proposal.construction.base.data.dig("release-group", "id") == group }
+      end
     end
 
     def edition_id(proposal)

@@ -29,7 +29,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293200/investigate', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293200/investigate', '/resolution/293232/decide', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
@@ -483,6 +483,25 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
         await screenshot(name + '-success-original-tracklist', [trigger]);
       }
+    });
+    await step('explicit-success-equivalence-admits-one-original-reference', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/resolution/293232?candidate=8720aa42-b2aa-4ade-9b58-8e52d6308a4d');
+        const review = page.getByRole('region', { name: 'Review recording equivalence' });
+        await review.getByRole('link', { name: /Review linking this recording to track 1/ }).press('Enter');
+        const confirm = page.getByRole('checkbox', { name: /Link the selected source recording/ });
+        await confirm.waitFor();
+        assert.equal(await confirm.isChecked(), false);
+        assert.equal(await page.locator('.resolution-context ol li').count(), 11);
+        assert.equal(await page.locator('.resolution-context li.review-track-match').count(), 1);
+        await screenshot(name + '-success-equivalence', [trigger]);
+      }
+      await page.getByRole('checkbox', { name: /Link the selected source recording/ }).check();
+      await page.getByRole('button', { name: 'Resolve all 2 observations', exact: true }).click();
+      await page.getByText('Recording decision saved.', { exact: true }).waitFor();
+      await page.goto(origin + '/resolution/293232?section=observations');
+      assert.equal(await page.getByRole('table', { name: 'Matching observations' }).getByRole('link', { name: 'Success', exact: true }).count(), 2);
     });
     await step('logout-and-private-boundary', async () => {
       const disclosure = page.locator('.harvj-session');

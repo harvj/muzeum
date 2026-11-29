@@ -122,7 +122,8 @@ class ResolutionWorkspaceController < ApplicationController
 
       work = RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, reassessment: current)
       feedback = work ? { notice: "Investigation requested. Progress appears below." } : { alert: "Investigation is unavailable." }
-      return redirect_to resolution_surface_path(@observation, candidate: params[:candidate].presence), status: :see_other, **feedback
+      return redirect_to resolution_surface_path(@observation, candidate: params[:candidate].presence,
+        equivalence_reference: params[:equivalence_reference].presence), status: :see_other, **feedback
     end
 
     manual = params[:manual_mbid].to_s.strip.presence
@@ -151,7 +152,7 @@ class ResolutionWorkspaceController < ApplicationController
     end
     RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, manual_mbid: manual, release_mbid:, provenance_mbid:, provenance_assessment_id: assessment&.id)
     redirect_to resolution_surface_path(@observation, play: params[:play].presence, candidate: params[:candidate].presence,
-      source_recording: provenance_mbid, anchor: ("release-provenance" if provenance_mbid)), status: :see_other
+      equivalence_reference: params[:equivalence_reference].presence, source_recording: provenance_mbid, anchor: ("release-provenance" if provenance_mbid)), status: :see_other
   end
 
   def decide
@@ -179,6 +180,9 @@ class ResolutionWorkspaceController < ApplicationController
       current_user.managed_archive_grants.lock.find_by!(lastfm_account_id: target.lastfm_account_id)
       if mode == "resolved"
         RecordingSourceDecision.lock!
+        if params[:equivalence_reference].present? && params[:resolution_plan].blank?
+          raise CanonicalCatalog::Store::Unverified, "Review the recording and release before confirming equivalence."
+        end
         if params[:resolution_plan].present?
           if params[:latest_release_review] == "1"
             claims = target.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
@@ -187,7 +191,14 @@ class ResolutionWorkspaceController < ApplicationController
               .reorder(Arel.sql("(evidence->>'partial' IS NOT DISTINCT FROM 'true') ASC"), id: :desc).first
             raise ActiveRecord::StaleObjectError.new(target, "confirm current release evidence") unless latest == assessment
           end
-          plan = CanonicalCatalog::ResolutionPlan.new(assessment, params[:recording_mbid], affected_count(target, surface, scope))
+          reviewed_identity = if (reference = params[:equivalence_reference].presence)
+            unless scope == :surface && params[:confirm_equivalence] == "1"
+              raise CanonicalCatalog::Store::Unverified, "Confirm the recording equivalence explicitly."
+            end
+
+            CanonicalCatalog::RecordingIdentity.review(assessment, params[:recording_mbid], reference)
+          end
+          plan = CanonicalCatalog::ResolutionPlan.new(assessment, params[:recording_mbid], affected_count(target, surface, scope), identity: reviewed_identity)
           unless ActiveSupport::SecurityUtils.secure_compare(plan.fingerprint, params[:resolution_plan].to_s) &&
               (plan.proposals.empty? ? params[:construct_release].blank? : plan.proposals.any? { |proposal| plan.edition_id(proposal) == params[:construct_release] })
             raise ActiveRecord::StaleObjectError.new(target, "confirm resolution preview")

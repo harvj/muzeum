@@ -21,6 +21,8 @@ Use one authentic representative release and copy its complete ordered source se
 Compare ordered musical tracks using source recording identity, titles, credited artists, durations, versions, and available corroboration. Distinct recording MBIDs are insufficient evidence of different music. Compatible matching metadata plus a shared ISRC or identical source track MBID can corroborate an equivalent comparison. A look-alike with insufficient corroboration stays uncertain. Retain competing original programs and uncertain matches as evidence. Additional edition tracks require a meaningful difference from the selected base. Representative selection weighs chronology, edition status, artist origin, country, and edition evidence together and leaves conflicts for review.
 
 
+Each canonical release has one designated MusicBrainz reference edition supplying its authoritative tracklist. A verified configuration can explicitly change that reference with the previous reference retained in history. An alternative source or an explicit recording-equivalence decision retains provenance without replacing or mixing the reference edition’s source recording IDs.
+
 **REL-017 — Independent chronology.** Preserve recording date, canonical publication date, recording first publication, and specific edition appearances as distinct facts. Retain unknown dates and source precision, including ranges. A publication date cannot establish when a performance was captured.
 
 The sections below describe the deferred per-play credit proposal. It does not govern v0.5.0 release histories or combined totals.
