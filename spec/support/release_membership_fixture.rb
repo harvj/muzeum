@@ -12,6 +12,7 @@ module ReleaseMembershipFixture
     historical = JSON.parse(fixture.join("#{example[:assessment]}-assessment.json").read)
     if example[:assessment] == "heartland"
       historical.merge!(JSON.parse(fixture.join("heartland-refresh.json").read))
+      historical["discovery_version"] = RecordingResolution::Evaluator::DISCOVERY_VERSION
     end
     claims = historical.fetch("source_claims")
     payload = claims.merge("artist_name" => example[:artist], "album_name" => example[:album], "track_name" => example[:track])

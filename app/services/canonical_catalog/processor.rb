@@ -207,9 +207,7 @@ module CanonicalCatalog
 
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
-        if review.policy || (!reassessment.evidence["partial"] && reassessment.version == RecordingResolution::Assessment::INTERPRETATION_VERSION &&
-            reassessment.evidence.key?("recording_publications") &&
-            Array(reassessment.evidence["recording_search_failures"]).empty? && Array(reassessment.evidence["candidates"]).any?)
+        if review.policy || reusable_discovery?(reassessment)
           evidence = review.policy ? review.refresh(@musicbrainz, @session) : reassessment.evidence.dup
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
           evidence["reused_publication_requests"] = (Array(evidence["reused_publication_requests"]) + Array(evidence["requests"])).uniq
@@ -242,6 +240,7 @@ module CanonicalCatalog
           end
         end
       end
+      evidence["discovery_version"] = RecordingResolution::Evaluator::DISCOVERY_VERSION
       investigate_publication(surface, evidence)
       edition_slots = Array(evidence["slots"])
       candidates = RecordingResolution::Workspace.candidate_evidence(evidence)
@@ -252,6 +251,15 @@ module CanonicalCatalog
       end
       evidence["review_mbid"] = supported.first["id"] if supported.one? && evidence.dig("edition", "title") == surface.album
       complete_assessment(evidence)
+    end
+
+    def reusable_discovery?(assessment)
+      evidence = assessment.evidence
+      !@request.context["retry_failed_investigation"] && !evidence["partial"] &&
+        assessment.version == RecordingResolution::Assessment::INTERPRETATION_VERSION &&
+        evidence["discovery_version"] == RecordingResolution::Evaluator::DISCOVERY_VERSION &&
+        evidence.fetch("recording_publications", {}).values.any? { |history| publication_incomplete?(history) } &&
+        Array(evidence["recording_search_failures"]).empty? && Array(evidence["candidates"]).any?
     end
 
     def complete_assessment(evidence)

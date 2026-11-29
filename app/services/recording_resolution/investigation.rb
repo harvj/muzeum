@@ -30,7 +30,9 @@ module RecordingResolution
         if reassessment
           next unless reassessment.group_id == group.id
           latest = Assessment.where(group_id: group.id).order(id: :desc).first
-          next if latest != reassessment || (automatic && latest.version == Assessment::INTERPRETATION_VERSION)
+          next if automatic && (latest != reassessment || latest.version == Assessment::INTERPRETATION_VERSION)
+
+          reassessment = latest
         end
         previous = CatalogImport.latest(KIND, group.id)
         if previous
@@ -44,7 +46,7 @@ module RecordingResolution
             end
           end
           if previous.active?
-            created = previous unless previous.investigation_queue_state
+            created = previous unless reassessment || previous.investigation_queue_state
             next previous
           end
         end
@@ -52,6 +54,7 @@ module RecordingResolution
         context = { "observation_id" => @observation.id, "requester_id" => @listener.id, "refresh" => refresh,
           "manual_mbid" => manual_mbid, "release_mbid" => release_mbid }
         context["reassessment_id"] = reassessment.id if reassessment
+        context["retry_failed_investigation"] = true if refresh && previous&.state == "failed"
         if provenance_mbid
           context.merge!("provenance_mbid" => provenance_mbid, "provenance_assessment_id" => provenance_assessment_id)
         end

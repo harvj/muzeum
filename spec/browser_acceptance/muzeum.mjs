@@ -29,7 +29,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293200/investigate', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
@@ -402,6 +402,29 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await choices.scrollIntoViewIfNeeded();
       await screenshot('mobile-ambiguous-recordings', [trigger]);
       await page.goto(origin + '/archive');
+    });
+    await step('refresh-investigation-acknowledges-and-queues', async () => {
+      const endpoint = origin + '/resolution/293200/investigate';
+      let releaseRequest;
+      const pending = new Promise(resolve => { releaseRequest = resolve; });
+      const hold = async route => {
+        await pending;
+        await route.fallback();
+      };
+      await page.route(endpoint, hold);
+      try {
+        await page.goto(origin + '/resolution/293200');
+        await page.getByRole('button', { name: 'Refresh investigation', exact: true }).press('Enter');
+        const submitting = page.getByRole('button', { name: 'Requesting investigation…', exact: true });
+        await submitting.waitFor();
+        assert.ok(await submitting.isDisabled());
+        await screenshot('mobile-refresh-investigation-pending', [trigger]);
+      } finally {
+        releaseRequest();
+      }
+      await page.getByText('Investigation requested. Progress appears below.', { exact: true }).waitFor();
+      await page.locator('turbo-cable-stream-source').first().waitFor({ state: 'attached' });
+      await page.unroute(endpoint, hold);
     });
     await step('additional-recording-admission-and-preference', async () => {
       await page.goto(origin + '/releases?q=Songs%3A+Ohia');
