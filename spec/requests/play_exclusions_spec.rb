@@ -58,13 +58,13 @@ RSpec.describe "Individual play exclusion", type: :request do
     user = User.find_by!(oidc_subject: @subject)
     account = LastfmAccount.associate!(user, "play-form-owner")
     play = account.scrobbles.create!(user:, played_at: Time.current, payload: { track_name: "Filter match" })
-    original = HomeController.allow_forgery_protection
+    original = ActionController::Base.allow_forgery_protection
     begin
-      HomeController.allow_forgery_protection = true
+      ActionController::Base.allow_forgery_protection = true
       expect { delete archive_play_path(play) }.not_to change(PlayExclusion, :count)
       expect(response).to have_http_status(:unprocessable_content)
     ensure
-      HomeController.allow_forgery_protection = original
+      ActionController::Base.allow_forgery_protection = original
     end
 
     delete archive_play_path(play), params: { q: "Filter match" }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
