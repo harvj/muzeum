@@ -244,7 +244,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       const past = rows.filter({ hasText: 'Past Is Past' });
       const tithe = page.locator('.release-tracks').first().locator('tbody tr').filter({ hasText: 'Tithe' });
       const scale = row => row.locator('.listening-bar').getAttribute('data-listening-scale-percent-value').then(Number);
-      const chart = plays => page.getByText(new RegExp('· ' + plays + ' distinct resolved observations')).waitFor();
+      const chart = plays => page.getByText(new RegExp('·\\s+' + plays + ' distinct resolved observations')).waitFor();
       const preference = response => new URL(response.url()).pathname.endsWith('/track_listening') && response.status() === 303;
       const toggle = async (row, checked, plays) => {
         await Promise.all([page.waitForResponse(preference), row.getByRole('checkbox').click()]);
