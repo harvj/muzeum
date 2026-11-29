@@ -55,6 +55,52 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(Scrobble.count).to eq(1)
   end
 
+  it "admits only checked, verified Tithe additions together with the original record and release" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "tithe")
+    observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { artist_name: "The Get Up Kids", album_name: "There Are Rules", track_name: "Tithe" })
+    surface = RecordingResolution::Ledger.attach!(observation)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    editions = JSON.parse(Rails.root.join("spec/fixtures/release_provenance/there-are-rules.json").read)
+    original = editions.find { |edition| edition.fetch("id").start_with?("a6d2beb7") }
+    recording = original.dig("media", 0, "tracks", 0, "recording")
+    RecordingResolution::Assessment.create!(group_id: group.id, version: "tithe-fixture", actor: "fixture",
+      digest: SecureRandom.hex(32), evidence: { "candidates" => [ recording ], "construction_editions" => editions })
+
+    get resolution_surface_path(observation)
+    form = Nokogiri::HTML(response.body).at_css(".resolution-confirmation")
+    inputs = form.css('input[data-optional-recording]')
+    expect(inputs.size).to eq(4)
+    expect(inputs.none? { |input| input.key?("checked") }).to be(true)
+    params = Rack::Utils.parse_nested_query(Rack::Utils.build_query(form.css("input[type=hidden]").to_h do |input|
+      [ input["name"], input["value"] ]
+    end))
+    key = original.fetch("id")
+    post decide_resolution_surface_path(observation), params: params.merge(
+      additional_recordings: { key => [ inputs.first["value"], SecureRandom.uuid ] })
+    expect(flash[:alert]).to include("no longer eligible")
+    expect(Release.count).to eq(0)
+    expect(Recording.count).to eq(0)
+    expect(RecordingResolution::Decision.count).to eq(0)
+
+    post decide_resolution_surface_path(observation), params: params.merge(additional_recordings: { key => [ inputs.first["value"] ] })
+    expect(flash[:notice]).to eq("Recording decision saved.")
+    release = Release.sole
+    expect(release.catalog_track_slots.base_sequence.count).to eq(12)
+    slot = release.catalog_track_slots.additional_appearances.sole
+    expect(slot.evidence_recording_mbid).to eq(inputs.first["value"])
+    expect(RecordingResolution::Decision.count).to eq(1)
+    expect(Scrobble.sole.payload).to eq(observation.payload)
+
+    get release_path(release)
+    row = Nokogiri::HTML(response.body).at_css(".additional-track-table tbody tr")
+    expect(row.at_css("a").text).to eq(slot.title)
+    expect(row.at_css('input[type="checkbox"]')["checked"]).to be_nil
+    expect(row.text).not_to include("Past Is Past")
+  end
+
   it "investigates Greenbrier asynchronously without changing the selected recording or the catalog" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)

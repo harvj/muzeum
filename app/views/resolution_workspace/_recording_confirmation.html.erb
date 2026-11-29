@@ -117,6 +117,26 @@ end %>
                   </ul>
                 </details>
               <% end %>
+              <% optional = proposal.construction.optional_additions %>
+              <% if optional.any? %>
+                <fieldset>
+                  <legend>Additional recordings to admit</legend>
+                  <p class="muted">Checked recordings will be admitted with this decision. The original tracklist stays intact.</p>
+                  <ul class="catalog-list">
+                    <% optional.each do |slot| %>
+                      <% recording_id = slot.dig(:recording, "id") %>
+                      <% input_id = "additional-#{base.data.fetch('id')}-#{recording_id}" %>
+                      <li>
+                        <%= check_box_tag "additional_recordings[#{base.data.fetch('id')}][]", recording_id, false,
+                          id: input_id, disabled: choosing_release && selected_edition != base.data["id"],
+                          data: { optional_recording: true } %>
+                        <%= label_tag input_id, slot.fetch(:title) %>
+                        <span class="muted">· <%= resolution_release_date(slot.fetch(:appearance_date)) %></span>
+                      </li>
+                    <% end %>
+                  </ul>
+                </fieldset>
+              <% end %>
               <% uncertain = proposal.construction.appearances.select { |edition| edition["uncertain_tracks"].present? } %>
               <% if uncertain.any? && (choosing_release || provenance.editions.empty?) %>
                 <details>

@@ -29,7 +29,7 @@ function permits(method, raw) {
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
   if (url.search || url.hash || method !== 'POST') return false;
-  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
+  return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/admit-edition-track$/.test(url.pathname));
 }
 
 await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, output: 'evidence', permits,
@@ -187,6 +187,33 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await highlighted.locator('span').first().textContent(), String(position));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     }
+
+    await step('tithe-additional-recording-admission', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/resolution/293231');
+        const additions = page.getByRole('group', { name: 'Additional recordings to admit' });
+        const choices = additions.getByRole('checkbox');
+        assert.equal(await choices.count(), 4);
+        assert.equal(await additions.locator('input:checked').count(), 0);
+        await choices.first().focus();
+        await page.keyboard.press('Space');
+        assert.equal(await choices.first().isChecked(), true);
+        assert.equal(await choices.last().isChecked(), false);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await additions.scrollIntoViewIfNeeded();
+        await screenshot(name + '-tithe-admission-preview', [trigger]);
+      }
+      await page.getByRole('button', { name: /Resolve this observation/ }).click();
+      await page.getByText('Recording decision saved.', { exact: true }).waitFor();
+      await page.getByRole('link', { name: 'There Are Rules', exact: true }).first().click();
+      const rows = page.locator('.additional-track-table tbody tr');
+      assert.equal(await rows.count(), 1);
+      assert.match(await rows.first().innerText(), /Your Petty Pretty Things/);
+      assert.equal(await rows.first().getByRole('checkbox').isChecked(), false);
+      await rows.first().scrollIntoViewIfNeeded();
+      await screenshot('tithe-admitted-recording-stat-control', [trigger]);
+    });
 
     await step('complete-midwest-princess-tracklists', async () => {
       for (const { name, width, height } of viewports) {

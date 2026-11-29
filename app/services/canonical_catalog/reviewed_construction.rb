@@ -99,13 +99,13 @@ module CanonicalCatalog
       Digest::SHA256.hexdigest([ fields, slots ].to_json)
     end
 
-    def self.apply!(proposal, request, assessment, corrected_release: nil)
+    def self.apply!(proposal, request, assessment, corrected_release: nil, selected_additions: [])
       construction = proposal.construction
       requests = Array(assessment.evidence["requests"]) + Array(assessment.evidence["reused_publication_requests"])
       provenance = Struct.new(:provenance).new(requests.uniq)
       Store.new(request, provenance).release(construction.base.data, construction.base.slots,
         strict_collection: true, checked_editions: construction.appearances,
-        additional_slots: construction.additional_slots, corrected_release:, first_publication_compilation: construction.first_publication_compilation)
+        additional_slots: construction.additional_slots + selected_additions, corrected_release:, first_publication_compilation: construction.first_publication_compilation)
     end
   end
 end

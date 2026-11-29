@@ -33,6 +33,19 @@ RSpec.describe CanonicalCatalog::Construction do
     expect(construction.appearances.last.fetch("additional_tracks")).to contain_exactly(include("recording_mbid" => bonus))
   end
 
+  it "offers verified later Tithe edition additions without assuming the two bonus-track identities match" do
+    releases = JSON.parse(Rails.root.join("spec/fixtures/release_provenance/there-are-rules.json").read)
+    editions = releases.map { |edition| CanonicalCatalog::Edition.new(edition, edition.fetch("id")) }
+    construction = described_class.new(editions)
+
+    expect(construction.base.slots.size).to eq(12)
+    expect(construction.additional_slots).to be_empty
+    expect(construction.optional_additions.pluck(:title)).to contain_exactly(
+      "Your Petty Pretty Things", "Tommy Gentle", "How You’re Bound", "Neverending"
+    )
+    expect(construction.additional_tracks.flatten.pluck("title")).to include("Past Is Past", "Walk ’Em With Grace")
+  end
+
   it "recovers the original sequence when investigation first finds only the Japanese edition" do
     us, jp, web = guilt_show_editions
     musicbrainz = instance_double(Clients::Musicbrainz)

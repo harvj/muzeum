@@ -36,6 +36,7 @@ export default class extends Controller {
     this.proposalTargets.forEach(proposal => {
       const preview = proposal.classList.contains("release-proposal-tracklist") ? edition || this.defaultEditionValue : edition
       proposal.hidden = proposal.dataset.edition !== preview
+      proposal.querySelectorAll("[data-optional-recording]").forEach(input => { input.disabled = proposal.hidden })
     })
   }
 }
