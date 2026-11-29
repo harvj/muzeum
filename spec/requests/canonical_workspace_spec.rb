@@ -26,13 +26,13 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/success_assessment_436.json").read)
     RecordingResolution::Assessment.create!(group_id: group.id, version: "success-fixture", actor: "fixture", digest: SecureRandom.hex(32), evidence:)
 
-    get resolution_surface_path(observation, candidate: "8720aa42-b2aa-4ade-9b58-8e52d6308a4d")
+    get resolution_surface_path(observation, candidate: "c30a1f91-eba5-4672-8a4e-cd97ab7b7753")
     document = Nokogiri::HTML(response.body)
-    expect(document.at_css(".resolution-choice[aria-current]")["href"]).to include("candidate=8720aa42")
-    expect(document.at_css(".resolution-context").text).to include("September 7, 2010", "September 6, 2010", "another source recording")
+    expect(document.at_css(".resolution-choice[aria-current]")["href"]).to include("candidate=c30a1f91")
+    expect(document.at_css(".resolution-context").text).to include("No qualifying original release was found")
     link = document.at_css(".resolution-choices .resolution-choice")
     expect(link.text).to include("Verified original", "Track 1")
-    expect(link&.[]("href")).to include("candidate=c30a1f91-eba5-4672-8a4e-cd97ab7b7753")
+    expect(link&.[]("href")).to include("candidate=8720aa42-b2aa-4ade-9b58-8e52d6308a4d")
     expect(document.at_css(".resolution-confirmation")).to be_nil
 
     CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: group.id, due_at: Time.current, state: "imported")
@@ -47,13 +47,13 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     get link["href"]
     document = Nokogiri::HTML(response.body)
     tracks = document.css(".resolution-context ol li")
-    expect(tracks.size).to eq(11)
+    expect(tracks.size).to eq(10)
     expect(tracks.first["class"]).to eq("review-track-match")
     expect(tracks.first.text).to include("Success")
-    expect(document.at_css('input[name="construct_release"]')["value"]).to eq("8de9709c-9370-42de-81f5-44ac7ecd6f9e")
+    expect(document.at_css('input[name="construct_release"]')["value"]).to eq("a4d1744d-b55a-4895-910c-135e3547fa79")
     expect(RecordingResolution::Decision.count).to eq(0)
 
-    candidate = "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+    candidate = "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
     refresh_form = document.css("form").find { |form| form.text.include?("Refresh investigation") }
     expect(refresh_form.at_css('input[name="candidate"]')["value"]).to eq(candidate)
     post investigate_resolution_surface_path(observation),
@@ -61,7 +61,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(response).to redirect_to(resolution_surface_path(observation, candidate:))
   end
 
-  it "explicitly links the later Success source while admitting the unchanged original program" do
+  it "explicitly links the expanded-edition Success source while admitting the unchanged original program" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)
     LastfmAccount.associate!(user, "interpol-reviewed-equivalence")
@@ -74,17 +74,18 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/success_assessment_436.json").read)
     assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: "success-fixture", actor: "fixture",
       digest: SecureRandom.hex(32), evidence:)
-    source = "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
-    target = "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
-    reference = "8de9709c-9370-42de-81f5-44ac7ecd6f9e"
+    source = "c30a1f91-eba5-4672-8a4e-cd97ab7b7753"
+    target = "8720aa42-b2aa-4ade-9b58-8e52d6308a4d"
+    reference = "a4d1744d-b55a-4895-910c-135e3547fa79"
     expect(CanonicalCatalog::ReviewedRecordingEquivalence.choices(assessment, "4ac50bae-6bcd-4eb5-b2b4-9f1f6bf326a4")).to be_empty
     get resolution_surface_path(plays.first, candidate: source)
     review = Nokogiri::HTML(response.body).at_css('[aria-label="Review recording equivalence"]')
-    expect(review.css("ol").map { |tracks| tracks.css("li").size }).to eq([ 11, 11 ])
+    expect(review.css("ol").map { |tracks| tracks.css("li").size }).to eq([ 11, 10 ])
     expect(review.css("li.review-track-match").size).to eq(2)
     get resolution_surface_path(plays.first, candidate: source, equivalence_reference: reference)
     form = Nokogiri::HTML(response.body).at_css(".resolution-confirmation")
     expect(form.at_css('input[name="confirm_equivalence"]')).to be_present
+    expect(form.text).to include("Additional material", "Crimewaves", "Gavilan")
     fields = Rack::Utils.parse_nested_query(Rack::Utils.build_query(form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }))
     post decide_resolution_surface_path(plays.first), params: fields
     expect(RecordingResolution::Decision.count).to eq(0)

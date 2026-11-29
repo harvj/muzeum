@@ -1,6 +1,17 @@
 module CanonicalCatalog
   class Edition
     MAX_TRACKS = 200
+    STANDARD_PROGRAMS = JSON.parse(Rails.root.join("config/reviewed_standard_programs.json").read).freeze
+
+    def standard_program_review
+      STANDARD_PROGRAMS[data.dig("release-group", "id")]
+    end
+
+    def reviewed_standard_program?
+      review = standard_program_review
+      review && self.class.collection_context?(data) && !self.class.mispressing?(data) &&
+        data["id"] == review["reference"] && slots.pluck(:title) == review["ordered_titles"]
+    end
 
     attr_reader :data, :slots
 

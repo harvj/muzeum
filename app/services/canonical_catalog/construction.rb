@@ -7,6 +7,8 @@ module CanonicalCatalog
     def self.originals(editions, compilation: false)
       TrackComparison.corroborate_companion_editions(editions)
       originals = editions.select do |edition|
+        next edition.reviewed_standard_program? if edition.standard_program_review
+
         data = edition.data
         title_variant = data["title"].to_s != RecordingResolution::DiscoveryTitle.album_base(data["title"])
         Edition.original_context?(data, compilation:) && !title_variant && !data["disambiguation"].to_s.match?(EDITION_VARIANT)
