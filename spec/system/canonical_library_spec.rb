@@ -512,7 +512,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(page.evaluate_script("getComputedStyle(document.querySelector('.resolution-primary')).backgroundColor")).to be_in([ "rgb(41, 45, 44)", "rgb(35, 38, 37)" ])
     expect(page).to have_css('.resolution-primary .resolution-confirmation-mark[aria-hidden="true"]')
     expect(page).to have_no_text("Provider calls")
-    expect(page).to have_no_text("2015")
+    expect(find('section[aria-label="Original release"]')).to have_no_text("2015")
+    within find("fieldset", text: "Additional recordings to admit") do
+      expect(page).to have_text("February 24, 2015")
+      expect(page).to have_unchecked_field("I Will Possess Your Heart (radio edit)")
+    end
     expect(page).to have_css(".resolution-context .review-tracks li", count: 11)
 
     [ [ 1440, 960 ], [ 390, 844 ] ].each do |width, height|

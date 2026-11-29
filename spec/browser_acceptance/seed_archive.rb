@@ -68,6 +68,19 @@ midwest_recording = midwest_album.fetch("media").first.fetch("tracks").fetch(6).
     digest: Digest::SHA256.hexdigest(evidence.to_json), actor: "fixture", evidence:)
 end
 
+tithe_editions = JSON.parse(Rails.root.join("spec/fixtures/release_provenance/there-are-rules.json").read)
+original = tithe_editions.find { |edition| edition.fetch("id").start_with?("a6d2beb7") }
+tithe_recording = original.dig("media", 0, "tracks", 0, "recording")
+tithe = Scrobble.create!(id: 293231, user: owner, lastfm_account: owner.source_account, played_at: Time.utc(2026, 11, 25),
+  payload: { "artist_name" => "The Get Up Kids", "track_name" => "Tithe", "album_name" => "There Are Rules" })
+tithe_surface = RecordingResolution::Ledger.attach!(tithe)
+tithe_claims = tithe.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
+tithe_group = RecordingResolution::Group.create!(surface_id: tithe_surface.id, version: RecordingResolution::Ledger::VERSION, claims: tithe_claims)
+tithe_evidence = { "candidates" => [ tithe_recording ], "construction_editions" => tithe_editions, "source_claims" => tithe_claims,
+  "recording_publications" => { tithe_recording.fetch("id") => { "original_groups" => [ original.dig("release-group", "id") ] } } }
+RecordingResolution::Assessment.create!(group_id: tithe_group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+  digest: Digest::SHA256.hexdigest(tithe_evidence.to_json), actor: "fixture", evidence: tithe_evidence)
+
 if ENV["MUZEUM_BROWSER_PERFORMANCE"] == "1"
   hot = RecordingResolution::Investigation.new(owner, Scrobble.find(293212)).group(RecordingResolution::Ledger.attach!(Scrobble.find(293212)))
   { 294698 => "Reported album", 294699 => "Pending evidence" }.each do |id, album|

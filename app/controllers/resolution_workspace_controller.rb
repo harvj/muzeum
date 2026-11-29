@@ -164,6 +164,10 @@ class ResolutionWorkspaceController < ApplicationController
     surface = @workspace.surface(@observation)
     assessment = @workspace.assessments(surface).find(params[:assessment_id]) if params[:assessment_id].present?
     raise ArgumentError if assessment && !assessment_matches_claims?(assessment, target)
+    if params[:additional_recordings].present? &&
+        (scope != :surface || mode != "resolved" || params[:construct_release].blank? || params[:resolution_plan].blank?)
+      raise ArgumentError
+    end
     request = nil
     ActiveRecord::Base.transaction do
       current_user.lock!
@@ -489,11 +493,26 @@ class ResolutionWorkspaceController < ApplicationController
         raise ActiveRecord::StaleObjectError.new(existing, "correct release")
       end
     end
-    return unless CanonicalCatalog::ReviewedConstruction.needs_review?(proposal, recording)
+    additions = params[:additional_recordings]
+    selected_additions = []
+    if additions.present?
+      unless additions.is_a?(ActionController::Parameters) && additions.keys == [ proposal.construction.base.data.fetch("id") ]
+        raise ArgumentError
+      end
+
+      ids = additions.values.first
+      eligible = proposal.construction.optional_additions.index_by { |slot| slot.dig(:recording, "id") }
+      unless ids.is_a?(Array) && ids.uniq == ids && (ids - eligible.keys).empty?
+        raise CanonicalCatalog::Store::Unverified, "An additional recording is no longer eligible. Review the current preview."
+      end
+
+      selected_additions = eligible.values_at(*ids)
+    end
+    return if selected_additions.empty? && !CanonicalCatalog::ReviewedConstruction.needs_review?(proposal, recording)
 
     review = CatalogImport.create!(kind: "release_construction", entity_id: recording.id, due_at: Time.current,
       state: "imported", context: { "assessment_id" => assessment.id, "reviewer_id" => current_user.id })
-    CanonicalCatalog::ReviewedConstruction.apply!(proposal, review, assessment, corrected_release: existing)
+    CanonicalCatalog::ReviewedConstruction.apply!(proposal, review, assessment, corrected_release: existing, selected_additions:)
   end
 
   def selection(assessment, target, identity:)

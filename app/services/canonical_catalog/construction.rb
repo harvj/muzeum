@@ -117,7 +117,31 @@ module CanonicalCatalog
         .group_by { |track| track.fetch("comparison_group") }.values
     end
 
+    def optional_additions
+      @optional_additions ||= begin
+        required_ids = additional_slots.map { |slot| slot.dig(:recording, "id") }
+        candidates = additional_tracks.flatten.map { |track| track.fetch("source_track").symbolize_keys }
+        additional_tracks.filter_map do |appearances|
+          next if appearances.any? { |track| required_ids.include?(track.fetch("recording_mbid")) }
+
+          source = appearances.find { |track| later_appearance?(track) }
+          next unless source
+
+          slot = source.fetch("source_track").symbolize_keys
+          next if candidates.any? { |other| TrackComparison.compare(slot, other) == :uncertain }
+
+          slot.merge(edition_mbid: source.fetch("edition_mbid"), appearance_date: source.fetch("edition_appearance_date"))
+        end
+      end
+    end
+
     private
+
+    def later_appearance?(track)
+      base_date = base.data.fetch("date")
+      date = track.fetch("edition_appearance_date")
+      date > base_date && !date.start_with?("#{base_date}-")
+    end
 
     def slot_evidence(slot, date)
       { "recording_mbid" => slot.dig(:recording, "id"), "track_mbid" => slot.fetch(:track_mbid), "title" => slot.fetch(:title),
