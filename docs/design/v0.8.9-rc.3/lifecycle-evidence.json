@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "application": "muzeum",
+  "revision": "ac31cca478c6e8f30a930a320d0573187ec5e238",
+  "tree": "7d8e7c101151ad2515bd73e4bafaee946168f8cf",
+  "artifact_sha256": "60b7fdd847e0eaf8c786b954e1ab3b86bef8339817c8f041645a51b0a6d3f881",
+  "environment_sha256": "52d1498158fc909bdebc40621bc95103d31b7e664f17d482994886730d4ccdad",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "started_at": "2026-11-29T17:05:37.194Z",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 175
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 898
+    },
+    {
+      "name": "success-live-queue-retry-and-terminal-morph",
+      "result": "pass",
+      "milliseconds": 6067
+    },
+    {
+      "name": "logout-after-lifecycle",
+      "result": "pass",
+      "milliseconds": 325
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "mobile-success-refreshing",
+      "sha256": "823f36f336ba78d8422bcbeaf9a7200f233f0e5cb5c63a0dd7ed05b2c9a083b2"
+    },
+    {
+      "name": "mobile-success-retry",
+      "sha256": "823f36f336ba78d8422bcbeaf9a7200f233f0e5cb5c63a0dd7ed05b2c9a083b2"
+    },
+    {
+      "name": "mobile-success-incomplete",
+      "sha256": "1388db80d27aaa0d5c2b5632fa1d865b8de7f12e2224b0a5cd3bf22de55488c5"
+    },
+    {
+      "name": "mobile-success-completed-morph",
+      "sha256": "1388db80d27aaa0d5c2b5632fa1d865b8de7f12e2224b0a5cd3bf22de55488c5"
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-11-29T17:05:45.565Z"
+}
