@@ -1,7 +1,7 @@
 name: Issue 36 disposable staging
 on:
   push:
-    branches: [verify/v0.8.9-final-disposable]
+    branches: [verify/v0.8.10-rc1-disposable]
 permissions:
   contents: read
 jobs:
@@ -50,7 +50,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in 362a5d8f4252ab56ec4512eafcccf19aba86984f b96728f27349f6e71eb6b34edaa22b89acbdda03; do
+          for revision in b96728f27349f6e71eb6b34edaa22b89acbdda03 f24ec823244dc7894a4644c134da8c6cbc5a1f11; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -63,7 +63,7 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(basename "$(readlink -f /var/www/muzeum/current)")
-          test "$(cat "$releases/$candidate/REVISION")" = b96728f27349f6e71eb6b34edaa22b89acbdda03
+          test "$(cat "$releases/$candidate/REVISION")" = f24ec823244dc7894a4644c134da8c6cbc5a1f11
           test -L "$releases/$candidate/.env"
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-candidate.tar.gz" "$candidate"
       - uses: actions/upload-artifact@v4
