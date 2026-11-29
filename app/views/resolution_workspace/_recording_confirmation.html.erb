@@ -205,6 +205,7 @@ end %>
                 </details>
               <% end %>
               <% if base.reviewed_standard_program? && additions.any? %>
+                <% review = base.standard_program_review %>
                 <details open>
                   <summary>Additional material</summary>
                   <ul>
@@ -212,12 +213,14 @@ end %>
                       <li><%= title %>
                         <% groups.flatten.uniq { |row| row.fetch("edition_mbid") }.each do |row| %>
                           · <%= link_to resolution_release_date(row.fetch("edition_appearance_date")), "https://musicbrainz.org/release/#{row.fetch('edition_mbid')}" %>
+                          <% if (separate = review.fetch("additional_publications", {})[row.fetch("recording_mbid")]) %>
+                            · <%= link_to separate.fetch("label"), separate.fetch("release") %>
+                          <% end %>
                         <% end %>
                       </li>
                     <% end %>
                   </ul>
                   <p class="muted">Review original-publication evidence before admitting additional recordings.</p>
-                  <% review = base.standard_program_review %>
                   <p><%= link_to "Wikidata", review.fetch("wikidata") %> · <%= link_to "Edition notes", review.fetch("editorial_source") %> ·
                     <%= link_to "Publisher tracklist", review.fetch("publisher") %></p>
                 </details>

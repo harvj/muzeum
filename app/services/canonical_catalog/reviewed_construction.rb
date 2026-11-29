@@ -108,6 +108,7 @@ module CanonicalCatalog
       provenance = Struct.new(:provenance).new(requests.uniq)
       Store.new(request, provenance).release(construction.base.data, construction.base.slots,
         strict_collection: true, checked_editions: construction.appearances,
+        standard_program_review: (construction.base.standard_program_review if construction.base.reviewed_standard_program?),
         additional_slots: construction.additional_slots, corrected_release:, first_publication_compilation: construction.first_publication_compilation)
     end
   end

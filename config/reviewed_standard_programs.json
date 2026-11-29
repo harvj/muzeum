@@ -1,9 +1,26 @@
 {
   "7d6414a9-800d-4ad1-9f6a-5b4f643fd94a": {
     "reference": "a4d1744d-b55a-4895-910c-135e3547fa79",
-    "ordered_titles": ["Success", "Memory Serves", "Summer Well", "Lights", "Barricade", "Always Malaise (The Man I Am)", "Safe Without", "Try It On", "All of the Ways", "The Undoing"],
+    "ordered_titles": [
+      "Success",
+      "Memory Serves",
+      "Summer Well",
+      "Lights",
+      "Barricade",
+      "Always Malaise (The Man I Am)",
+      "Safe Without",
+      "Try It On",
+      "All of the Ways",
+      "The Undoing"
+    ],
     "wikidata": "https://www.wikidata.org/wiki/Q2577877",
     "editorial_source": "https://en.wikipedia.org/wiki/Interpol_(album)#Track_listing",
-    "publisher": "https://interpol.bandcamp.com/album/interpol"
+    "publisher": "https://interpol.bandcamp.com/album/interpol",
+    "additional_publications": {
+      "938ce5b0-188f-4077-a590-231337f0c844": {
+        "release": "https://musicbrainz.org/release/e93aa4cc-78e4-4330-a50a-82b80ce3adf2",
+        "label": "Verified same-day Crimewaves single"
+      }
+    }
   }
 }
