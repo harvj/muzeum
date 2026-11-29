@@ -29,8 +29,8 @@ an unchanged observation payload, and a separate unchecked listening-stat
 control.
 
 - [Protected PR](https://github.com/harvj/muzeum/pull/59)
-- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46208597982)
-- [Disposable Linux rehearsal](https://github.com/harvj/muzeum/actions/runs/46208599866)
+- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46209098549)
+- [Disposable Linux rehearsal](https://github.com/harvj/muzeum/actions/runs/46209100940)
 
 Shared Chromium with disposable native Auth passed all 14 steps on the sealed
 candidate. Desktop and mobile screenshots show the admission selection. The

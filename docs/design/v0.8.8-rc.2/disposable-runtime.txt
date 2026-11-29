@@ -1,5 +1,5 @@
-SolidQueue-1.7.2 Started Supervisor(fork) (5.5ms)  pid: 47527, hostname: "qalep26", process_id: 1, name: "supervisor(fork)-40e29cf
-SolidQueue-1.7.2 Started Worker (10.1ms)  pid: 47543, hostname: "qalep26", process_id: 3, name: "worker-ccbb40088e70dc09e396", pol
+SolidQueue-1.7.2 Started Supervisor(fork) (5.3ms)  pid: 51021, hostname: "qalep26", process_id: 1, name: "supervisor(fork)-4262c9b
+SolidQueue-1.7.2 Started Worker (8.8ms)  pid: 51029, hostname: "qalep26", process_id: 3, name: "worker-8a155394a7fafd112117", poll
 Muzeum v0.8.8-rc.2
 /archive 200
 /artists 200
