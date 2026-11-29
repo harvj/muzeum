@@ -208,7 +208,10 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.getByRole('link', { name: 'There Are Rules', exact: true }).first().click();
       await page.waitForURL(/\/releases\/\d+$/);
       await page.locator('summary').filter({ hasText: 'There Are Rules (Deluxe Edition)' }).click();
-      await page.getByRole('link', { name: 'View sibling release and listening history' }).click();
+      const siblingLink = page.getByRole('link', { name: 'View sibling release and listening history' });
+      const siblingPath = await siblingLink.getAttribute('href');
+      await siblingLink.click();
+      await page.waitForURL(origin + siblingPath);
       const rows = page.locator('.sibling-track-table tbody tr');
       await rows.first().waitFor();
       assert.equal(await rows.count(), 1);
