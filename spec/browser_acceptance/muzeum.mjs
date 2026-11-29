@@ -207,7 +207,9 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.getByRole('button', { name: /Resolve this observation/ }).click();
       await page.getByText('Recording decision saved.', { exact: true }).waitFor();
       await page.getByRole('link', { name: 'There Are Rules', exact: true }).first().click();
+      await page.waitForURL(/\/releases\/\d+$/);
       const rows = page.locator('.additional-track-table tbody tr');
+      await rows.first().waitFor();
       assert.equal(await rows.count(), 1);
       assert.match(await rows.first().innerText(), /Your Petty Pretty Things/);
       assert.equal(await rows.first().getByRole('checkbox').isChecked(), false);
