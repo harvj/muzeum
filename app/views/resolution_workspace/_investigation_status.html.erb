@@ -56,7 +56,7 @@ end %>
     <% end %>
   </div>
   <% if can_retry && (state == :failed || (state == :attention && !queue&.attention && queue&.state != :unavailable)) %>
-    <%= button_to "Retry search", investigate_resolution_surface_path(@observation),
+    <%= button_to "Retry search", investigate_resolution_surface_path(@observation), class: "secondary-action",
       params: { candidate: params[:candidate].presence, equivalence_reference: params[:equivalence_reference].presence }.compact, data: { turbo_submits_with: "Requesting investigation…" } %>
   <% end %>
 <% else %>

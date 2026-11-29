@@ -23,7 +23,7 @@ RSpec.describe "Additional recording membership", type: :request do
     get release_path(release, edition_evidence: mbid)
     expect(response.body).not_to include("Greenbrier")
     get release_edition_evidence_path(release)
-    expect(response.body).to include("Greenbrier", "Admit additional recording")
+    expect(response.body).to include("Greenbrier", "Admit selected")
     ReleaseConfigurationDecision.select!(user, release, base)
 
     revision = RecordingResolution::ReleaseTracklist.new(release).revision

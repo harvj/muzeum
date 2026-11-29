@@ -13,13 +13,6 @@
   <p><%= catalog_release_date(@entry) %>
     · <%= render "shared/geographic_place", country: @preferred_configuration ? @preferred_configuration.source_country : @entry.catalog_country %></p>
   <%= render "release_configurations" if @configurations.any? %>
-  <% if !@public_profile && @may_import && @edition_evidence_revision_id && CatalogImport.worker_enabled? %>
-    <%= button_to "Investigate release history", investigate_release_history_path(@entry),
-      data: { turbo_submits_with: "Requesting investigation…" } %>
-  <% end %>
-  <% if !@public_profile && (@configurations.any? || @additional_edition_evidence.any?) %>
-    <p><%= link_to "Review edition evidence in Resolution", release_edition_evidence_path(@entry) %></p>
-  <% end %>
   <% tracks = @configuration_tracks || @slots %>
   <% if tracks.any? %>
     <%= dense_table("Track listing", classes: "release-tracks") do %>

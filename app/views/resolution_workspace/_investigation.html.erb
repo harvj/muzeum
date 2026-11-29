@@ -29,10 +29,10 @@
   <% end %>
   <% if can_retry %>
     <% if request_failed && !throttled && @assessment_request.failure == "Investigation expired before completion." %>
-      <%= button_to "Retry search", investigate_resolution_surface_path(@observation) %>
+      <%= button_to "Retry search", investigate_resolution_surface_path(@observation), class: "secondary-action" %>
     <% end %>
     <% unless request_failed %>
-      <%= button_to "Refresh candidate evidence", investigate_resolution_surface_path(@observation) %>
+      <%= button_to "Refresh candidate evidence", investigate_resolution_surface_path(@observation), class: "secondary-action" %>
     <% end %>
   <% end %>
   <details>

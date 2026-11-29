@@ -130,23 +130,51 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     get release_edition_evidence_path(release)
     document = Nokogiri::HTML(response.body)
     expect(document.text).to include("Verified separate release · Crimewaves", "Original publication priority remains uncertain.")
-    expect(document.css('input[name="confirm_admission"][checked]')).to be_empty
-    form = document.css("form.publication-admission").find do |item|
-      item.at_css('input[name="source_recording_mbid"]')["value"] == "e11a44a3-8e82-4b4d-b129-9f8854c9e334"
+    boxes = document.css('input[name="selected[]"]')
+    expect(boxes.size).to eq(2)
+    expect(boxes.none? { |box| box["checked"] }).to be(true)
+    gavilan, crimewaves = %w[Gavilan Crimewaves].map do |title|
+      box = boxes.find { |input| document.at_css("label[for='#{input['id']}']").text == title }
+      box["value"]
     end
+    form = document.at_css("form.release-history-review")
     fields = form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
-    post admit_edition_track_release_path(release), params: fields
-    expect(release.catalog_track_slots.additional_appearances).to be_empty
+    fields = fields.slice("batch", "release_revision_id", "history_revision_id")
     expect { post investigate_release_history_path(release) }.not_to change(CatalogImport, :count)
-    expect(release.catalog_track_slots.additional_appearances).to be_empty
     expect {
-      2.times { post admit_edition_track_release_path(release), params: fields.merge("confirm_admission" => "1") }
-    }.to change { release.catalog_track_slots.additional_appearances.count }.by(1)
+      post admit_edition_track_release_path(release), params: fields.merge(selected: [ gavilan, crimewaves ], choice: { gavilan => "0", crimewaves => "999" })
+    }.not_to change { release.catalog_track_slots.additional_appearances.count }
+
+    fields = fields.merge(selected: [ gavilan, crimewaves ], choice: { gavilan => "0", crimewaves => "0" })
+    expect {
+      2.times { post admit_edition_track_release_path(release), params: fields }
+    }.to change { release.catalog_track_slots.additional_appearances.count }.by(2)
     get release_path(release)
-    expect(response.body).to include("Gavilan")
-    expect(response.body).not_to include("Crimewaves")
+    expect(response.body).to include("Gavilan", "Crimewaves")
     expect(release.catalog_track_slots.base_sequence.count).to eq(10)
     expect(RecordingResolution::Ledger.effective(user).where(id: plays.map(&:id)).map(&:effective_recording_id).uniq).to eq([ slots.first.recording_id ])
+  end
+
+  it "uses the checked stereo Paranoid program while the original UK lookup remains unavailable" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "iron-man")
+    observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { artist_name: "Black Sabbath", album_name: "Paranoid (Remaster)", track_name: "Iron Man - 2012 - Remaster" })
+    surface = RecordingResolution::Ledger.attach!(observation)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/iron_man_assessment_438.json").read)
+    RecordingResolution::Assessment.create!(group_id: group.id, version: "iron-fixture", actor: "fixture",
+      digest: SecureRandom.hex(32), evidence:)
+
+    get resolution_surface_path(observation, candidate: "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9")
+    document = Nokogiri::HTML(response.body)
+    tracks = document.css(".resolution-context ol li")
+    expect(tracks.size).to eq(8)
+    expect(tracks[3]["class"]).to eq("review-track-match")
+    expect(tracks[3].text).to include("Iron Man")
+    expect(document.at_css('input[name="construct_release"]')["value"]).to eq("1ba4e0cf-3358-4370-a17f-bf805f92af7c")
+    expect(RecordingResolution::Decision.count).to eq(0)
   end
 
   it "admits only the reviewed Mind Over Time identity and keeps other Interpol editions out of totals" do

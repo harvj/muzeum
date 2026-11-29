@@ -47,6 +47,23 @@ module CanonicalCatalog
       date[0, precision] < appearance_date[0, precision]
     end
 
+    def self.review_rows(appearances, evidence, release_group)
+      appearances.group_by { |source| TrackComparison.caption_key(source.fetch("title")) }.map do |_, sources|
+        identities = sources.group_by { |source| source.fetch("comparison_group") }
+        options = identities.flat_map do |_, variants|
+          source = variants.select { |item| eligible_addition?(evidence, item, release_group) }
+            .min_by { |item| [ item["edition_appearance_date"].to_s, item.fetch("edition_mbid") ] }
+          album_choices = source ? [ { source:, program: nil } ] : []
+          programs = variants.flat_map do |source|
+            programs(evidence, source, release_group).map { |program| { source:, program: } }
+          end.uniq { |option| option.fetch(:program).data.fetch("id") }
+          album_choices + programs
+        end
+        { id: sources.first.fetch("comparison_group"), title: sources.first.fetch("title"), sources:, options:,
+          identity_count: identities.size }
+      end
+    end
+
     def self.assert_distinct_additions!(release, slots)
       existing = release.catalog_track_slots.additional_appearances.includes(:recording).map do |slot|
         { title: slot.title, recording: { "id" => slot.evidence_recording_mbid, "title" => slot.title } }

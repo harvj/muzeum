@@ -22,5 +22,30 @@
         "label": "Verified same-day Crimewaves single"
       }
     }
+  },
+  "cc053745-c447-3566-8f27-bed5438c9133": {
+    "reference": "1ba4e0cf-3358-4370-a17f-bf805f92af7c",
+    "ordered_titles": [
+      "War Pigs",
+      "Paranoid",
+      "Planet Caravan",
+      "Iron Man",
+      "Electric Funeral",
+      "Hand of Doom",
+      "Rat Salad",
+      "Fairies Wear Boots"
+    ],
+    "ordered_recording_mbids": [
+      "6db17e6e-94d8-4794-9364-c761ad667fb1",
+      "868e3b55-4e4a-475f-94a8-020a6edc0aa2",
+      "e2c5d227-90aa-4cc4-b1cc-ba7d412f05fe",
+      "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+      "107c5e33-547b-4cfb-b326-59023c369c4a",
+      "5541020c-f657-44b8-958f-a5e2c2a42e11",
+      "b4829586-0ff3-4376-b2b8-f42dbbc9e885",
+      "d244cc78-53af-4024-b743-4b2387dc55e0"
+    ],
+    "publisher": "https://www.rhino.com/product/paranoid",
+    "editorial_source": "https://www.geezerbutler.com/discog_sabbath/"
   }
 }
