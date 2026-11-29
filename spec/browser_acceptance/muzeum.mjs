@@ -67,7 +67,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await summaryLink.click();
         await page.waitForURL(origin + '/archive/summary');
         await page.getByRole('heading', { name: 'Archive summary', exact: true }).waitFor();
-        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '102' : '100');
+        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '164' : '162');
         await trigger.getByText(identity.username, { exact: true }).waitFor();
         const geometry = await page.evaluate(() => {
           const wordmark = document.querySelector('.harvj-wordmark').getBoundingClientRect();
@@ -231,7 +231,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           await screenshot(name + '-tithe-admission-' + colorScheme, [trigger]);
         }
       }
-      await page.getByRole('button', { name: /Resolve this observation/ }).click();
+      await page.getByRole('button', { name: /Resolve all 22/ }).click();
       await page.getByText('Recording decision saved.', { exact: true }).waitFor();
       await page.getByRole('link', { name: 'There Are Rules', exact: true }).first().click();
       await page.waitForURL(/\/releases\/\d+$/);
@@ -240,14 +240,63 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await rows.count(), 3);
       assert.match(await rows.last().innerText(), /Neverending[\s\S]*January 21, 2021/);
       assert.equal(await rows.locator('input:checked').count(), 0);
+      const walk = rows.filter({ hasText: /Walk .* With Grace/i });
+      const past = rows.filter({ hasText: 'Past Is Past' });
+      const tithe = page.locator('.release-tracks').first().locator('tbody tr').filter({ hasText: 'Tithe' });
+      const scale = row => row.locator('.listening-bar').getAttribute('data-listening-scale-percent-value').then(Number);
+      const chart = plays => page.getByText(new RegExp('·\\s+' + plays + ' distinct resolved observations')).waitFor();
+      const preference = response => new URL(response.url()).pathname.endsWith('/track_listening') && response.status() === 303;
+      const toggle = async (row, checked, plays) => {
+        await Promise.all([page.waitForResponse(preference), row.getByRole('checkbox').click()]);
+        await row.getByRole('checkbox', { checked }).waitFor();
+        await chart(plays);
+      };
+
+      await chart(22);
+      assert.equal(await scale(tithe), 100);
+      assert.equal(await scale(walk), 100);
+      assert.equal(await scale(past), 100);
+      assert.equal(await rows.last().locator('.listening-bar').count(), 0);
+      assert.equal(await walk.locator('[data-listening-excluded]').count(), 1);
+      await toggle(walk, true, 33);
+      assert.equal(await scale(tithe), 100);
+      assert.equal(await scale(walk), 50);
+      assert.equal(await scale(past), 100);
+      assert.equal(await walk.locator('[data-listening-excluded]').count(), 0);
+      await toggle(past, true, 63);
+      assert.ok(Math.abs(await scale(tithe) - 100 * 22 / 30) < .01);
+      assert.ok(Math.abs(await scale(walk) - 100 * 11 / 30) < .01);
+      assert.equal(await scale(past), 100);
+      await toggle(past, false, 33);
+      assert.equal(await scale(tithe), 100);
+      assert.equal(await scale(walk), 50);
+      await page.reload();
+      await walk.getByRole('checkbox', { checked: true }).waitFor();
+      await chart(33);
+
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
         for (const colorScheme of ['light', 'dark']) {
           await page.emulateMedia({ colorScheme });
           await rows.first().scrollIntoViewIfNeeded();
+          const columnsAligned = await page.locator('.release-tracks').first().locator('th.track-play-count').evaluate(el => {
+            const original = el.getBoundingClientRect();
+            const additional = document.querySelector('.additional-track-table th.track-play-count').getBoundingClientRect();
+            return Math.abs(original.x - additional.x) < 1 && Math.abs(original.width - additional.width) < 1;
+          });
+          assert.equal(columnsAligned, true);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
           await screenshot(name + '-tithe-canonical-' + colorScheme, [trigger]);
         }
       }
+      await toggle(walk, false, 22);
+      assert.equal(await scale(walk), 100);
+      assert.equal(await walk.locator('[data-listening-excluded]').count(), 1);
+      await page.reload();
+      await walk.getByRole('checkbox', { checked: false }).waitFor();
+      await chart(22);
+      await walk.scrollIntoViewIfNeeded();
+      await screenshot('mobile-tithe-excluded-bar', [trigger]);
       await page.emulateMedia({ colorScheme: 'light' });
     });
 
