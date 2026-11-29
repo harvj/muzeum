@@ -12,8 +12,6 @@ RSpec.describe "Blur recording evidence" do
       session = double(provenance: [], current_request: { "parameters" => { "query" => "retained query" } })
       expect(session).to receive(:get).with(:musicbrainz, "/ws/2/recording", params: hash_including(query: include(title))).ordered
         .and_raise(RecordingResolution::ProviderError, "Search unavailable")
-      expect(session).to receive(:get).with(:musicbrainz, "/ws/2/recording", params: hash_including(query: include("She's so High"))).ordered
-        .and_return("data" => { "recordings" => [], "offset" => 0, "count" => 0 })
 
       evidence = RecordingResolution::Evaluator.new(session, discogs: nil, workspace: true, origins: false,
         retained: [ first_day, remaster ]).call(surface, {})

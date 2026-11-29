@@ -236,6 +236,32 @@ RSpec.describe CanonicalCatalog::Processor do
       expect(process(request).state).to eq("imported")
     end
   end
+  it "resumes album research instead of repeating the failed recording search after cooldown" do
+    observation = Scrobble.create!(user: listener, lastfm_account: listener.source_account, played_at: Time.current,
+      source_fingerprint: SecureRandom.hex(32), payload: { artist_name: "Cypress Hill", album_name: "Cypress Hill", track_name: "Pigs" })
+    investigation = RecordingResolution::Investigation.new(listener, observation)
+    request = investigation.request
+    unavailable = RecordingResolution::ProviderError.new("musicbrainz unavailable (503)", http_status: 503)
+    provider_session = double(provenance: [], current_request: nil)
+    run = -> { described_class.new(request, session_factory: ->(*) { provider_session }).call; request.reload }
+    expect(provider_session).to receive(:get).with(:musicbrainz, "/ws/2/recording", any_args).once.and_raise(unavailable)
+    expect(provider_session).to receive(:get).with(:musicbrainz, "/ws/2/release", any_args).twice do
+      if request.context["recording_search_failures"].blank?
+        raise RecordingResolution::ProviderError.new("musicbrainz request deferred", deferred: true, retry_at: 15.seconds.from_now)
+      end
+
+      { "data" => { "releases" => [] } }
+    end
+
+    freeze_time(with_usec: true) do
+      expect(run.call).to have_attributes(state: "pending", attempts: 0)
+      expect(investigation.request(refresh: true)).to eq(request)
+      expect(request.context.fetch("recording_search_failures")).to include(hash_including("http_status" => 503))
+      travel 17.seconds
+      expect { expect(run.call.state).to eq("incomplete") }.not_to change(RecordingResolution::Decision, :count)
+    end
+  end
+
   it "uses only MusicBrainz for new investigations with Discogs credentials configured" do
     observation = catalog_observation(listener)
     request = RecordingResolution::Investigation.new(listener, observation).request

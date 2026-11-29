@@ -26,6 +26,9 @@ end %>
 <% can_confirm = @may_manage_observation && @assessment_matches_claims %>
 <% choosing_release = can_confirm && (proposals.many? || (invalid_edition && proposals.one?)) %>
 <%= tag.div data: ((choosing_release || invalid_edition) ? { controller: "release-proposal", release_proposal_default_edition_value: default_edition, action: "turbo:morph@document->release-proposal#restoreSelection" } : {}) do %>
+<% if @assessment_request&.state == "incomplete" && can_confirm && (has_membership || proposals.any?) %>
+  <p class="muted">Verified release evidence is ready for review. Some research remains incomplete.</p>
+<% end %>
 <% if invalid_edition %>
   <p role="alert" data-release-proposal-target="warning">The selected edition is no longer in this review. Choose a current edition before confirming.</p>
 <% end %>

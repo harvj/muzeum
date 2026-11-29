@@ -66,7 +66,11 @@ module CanonicalCatalog
       locked do
         attempts = @request.attempts + (error.deferred ? 0 : 1)
         stopped = error.terminal || attempts >= MAX_ATTEMPTS || (%w[recording_investigation artist_geography release_history].include?(@request.kind) && @request.created_at <= 1.day.ago)
-        persist_assessment_failure(error, stopped) if @surface && !error.deferred
+        if @surface && (!error.deferred || @evaluator&.evidence&.key?("recording_search_failures"))
+          persist_assessment_failure(error, stopped)
+        end
+        search_failures = @evaluator&.evidence&.fetch("recording_search_failures", nil)
+        @request.context = @request.context.merge("recording_search_failures" => search_failures) if search_failures.present?
         @request.update!(state: stopped ? "failed" : "pending", attempts:, failure: error.message,
           due_at: retry_due_at(error, attempts), lease_token: nil, lease_until: nil)
       end
@@ -239,12 +243,12 @@ module CanonicalCatalog
         ranks = RecordingResolution::Ranking.call(surface, local_evidence, source_hints: true)
         return complete { write_assessment(local_evidence) } if ranks.one? && RecordingResolution::Ranking.recommended?(ranks)
       end
-      previous = RecordingResolution::Assessment.where(group_id: @group&.id).where("evidence ? 'construction_editions'")
+      previous = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..).where("evidence ? 'construction_editions'")
         .order(id: :desc).pick(:evidence)
-      retained = Array(previous&.fetch("construction_editions", nil)) if RecordingResolution::TitleInterpretation.call(surface.track)
+      retained = Array(previous&.fetch("construction_editions", nil))
       @evaluator = RecordingResolution::Evaluator.new(@session, discogs: nil, workspace: true,
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
-        catalog_identity: identity, origins: false, adaptive: true, retained: retained || [])
+        catalog_identity: identity, origins: false, adaptive: true, retained:, search_failures: Array(@request.context["recording_search_failures"]))
       evidence = @evaluator.call(surface, @claims) do |recording_evidence|
         if (manual = @request.context["manual_mbid"]).present?
           result = @musicbrainz.verify_recording(@session, manual, catalog: true)
@@ -253,6 +257,10 @@ module CanonicalCatalog
             recording_evidence["manually_verified_mbid"] = recording.fetch("id")
           end
         end
+      end
+      if retained.any?
+        evidence["reused_publication_requests"] =
+          (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
       end
       evidence["discovery_version"] = RecordingResolution::Evaluator::DISCOVERY_VERSION
       investigate_publication(surface, evidence)
@@ -373,7 +381,10 @@ module CanonicalCatalog
       retained = (Array(previous["construction_editions"]) + Array(evidence["construction_editions"])).uniq { |edition| edition["id"] }
       evidence["recording_publications"] = saved
       evidence["construction_editions"] = retained
-      evidence["reused_publication_requests"] = (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq if saved.any?
+      if saved.any?
+        evidence["reused_publication_requests"] =
+          (Array(evidence["reused_publication_requests"]) + Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
+      end
       result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids - saved.keys, retained:)
       evidence.merge!(result.merge("recording_publications" => saved.merge(result.fetch("recording_publications"))))
     end
