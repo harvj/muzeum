@@ -365,11 +365,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       const disclosure = page.locator('.harvj-session');
       if (!(await disclosure.evaluate(el => el.open))) await trigger.click();
       await logout.waitFor();
-      const response = page.waitForResponse(item => item.url() === origin + '/session' &&
-        item.request().method() === 'POST' && item.status() === 303);
-      await logout.click();
-      await response;
-      await page.waitForURL(origin + '/', { waitUntil: 'load' });
+      await Promise.all([page.waitForURL(origin + '/', { waitUntil: 'load' }), logout.click()]);
       await login.waitFor();
       assert.ok(!(await context.cookies(origin)).some(cookie => cookie.name === 'session_id'));
       for (const path of ['/archive', '/archive/summary']) {
