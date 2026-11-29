@@ -28,3 +28,22 @@ admission checks continued to pass along with Crash, Heartland and HOT TO GO!.
 - [Protected PR](https://github.com/harvj/muzeum/pull/63)
 - [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46225417190)
 - [Disposable deployment and rollback](https://github.com/harvj/muzeum/actions/runs/46225418600)
+
+## Published release
+
+GitHub deployment 8140347482 activated the exact source
+`342fdba492d9254b8da667f13994cfa61eb88ab4`. Production artifact SHA-256
+`c114acf17b0518587215d73e29e9fbe66d85ce7298d63ca74bd602ab5831a3be`
+matches the published asset. The stable release tag points to the running
+revision and the revision is an ancestor of protected main.
+
+Production smoke checks verified the final v0.8.8 footer, /up, Auth
+discovery, route privacy, web, Solid Queue and neighboring services. The
+publication receipt changed the footer without changing the artifact,
+symlink or service processes. The catalog, observation and listener
+preference fingerprints stayed unchanged. The reference release retained
+nine Tithe plays, eleven Walk ’Em With Grace plays and the existing excluded
+preference for Walk. The sealed rc.5 artifact remains available for rollback.
+No migration was required.
+
+- [Published GitHub release](https://github.com/harvj/muzeum/releases/tag/v0.8.8)
