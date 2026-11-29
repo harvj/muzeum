@@ -6,7 +6,7 @@ class CanonicalCatalogJob < ApplicationJob
     return unless CatalogImport.worker_enabled?
 
     request = CatalogImport.find(import_id)
-    investigation = request.kind.in?([ "assessment", RecordingResolution::Investigation::KIND ])
+    investigation = request.kind.in?([ "assessment", RecordingResolution::Investigation::KIND, CanonicalCatalog::ReleaseHistory::KIND ])
     investigation_lease = nil
     processed = CanonicalCatalog::Processor.new(request).call do
       if investigation

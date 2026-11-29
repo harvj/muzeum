@@ -16,7 +16,10 @@ module CanonicalCatalog
     def initialize(construction, evidence)
       @review = REVIEWS[construction.base.data.fetch("id")]
       @additions = []
-      return unless @review
+      unless @review
+        build_proposals(construction, evidence)
+        return
+      end
 
       editions = RecordingResolution::ReleaseProvenance.editions(evidence).index_by { |edition| edition.data.fetch("id") }
       @deluxe = editions[@review.fetch("deluxe_edition")]
@@ -49,6 +52,7 @@ module CanonicalCatalog
 
       store = Store.new(request, Struct.new(:provenance).new(Array(assessment.evidence["requests"])))
       admitted = choices.values_at(*addition_ids)
+      ReleaseHistory.assert_distinct_additions!(parent, admitted)
       if related_id.present?
         store.release(related.data, related.slots, strict_collection: true)
         admitted += related.slots
@@ -65,8 +69,30 @@ module CanonicalCatalog
 
     private
 
+    def build_proposals(construction, evidence)
+      group = construction.base.data.dig("release-group", "id")
+      appearances = ReleaseHistory.checked_appearances("checked_recording_appearances" => construction.appearances)
+      histories = evidence.fetch("additional_recording_publications", {})
+      groups = appearances.group_by { |appearance| appearance.fetch("comparison_group") }
+      @additions = groups.values.filter_map do |options|
+        choice = options.sort_by { |item| item.values_at("edition_appearance_date", "edition_mbid") }.find do |item|
+          (histories.key?(item["recording_mbid"]) || construction.base.reviewed_standard_program?) &&
+            ReleaseHistory.eligible_addition?(evidence, item, group)
+        end
+        next unless choice
+
+        choice.fetch("source_track").symbolize_keys.merge(edition_mbid: choice.fetch("edition_mbid"),
+          appearance_date: choice.fetch("edition_appearance_date"), label: choice.fetch("edition_name"))
+      end
+      programs = appearances.flat_map { |appearance| ReleaseHistory.programs(evidence, appearance, group) }
+        .uniq { |program| program.data.fetch("id") }
+      @related = programs.first if programs.one?
+    end
+
     def link_reviewed_source!(slot, assessment, listener)
       target = slot.fetch(:source_recording_mbid)
+      return unless @review
+
       row = @review.fetch("aliases").find { |item| item.fetch("target") == target }
       return unless row
 

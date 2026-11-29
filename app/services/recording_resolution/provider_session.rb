@@ -170,7 +170,7 @@ module RecordingResolution
       # Keep the investigation in one worker execution during ordinary request
       # spacing. Longer cooldowns and a second contention use the queue.
       delay = error.retry_at && error.retry_at - Time.current
-      raise unless @work.kind == Investigation::KIND && error.deferred &&
+      raise unless @work.kind.in?([ Investigation::KIND, CanonicalCatalog::ReleaseHistory::KIND ]) && error.deferred &&
         delay&.positive? && delay <= SPACING.fetch(provider) && Time.current + delay < @work.lease_until
 
       increment_diagnostic("wait_ms", (delay * 1000).round)
