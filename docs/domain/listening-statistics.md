@@ -20,6 +20,8 @@ Status: **Authoritative accounting semantics.** See [principles](principles.md) 
 
 **STAT-008 — Rebuildable derived data.** Counts, rankings and charts are projections of immutable observations and current scoped decisions. They must be reproducible and recalculated or incrementally corrected when assignments change. Source and decision history are authoritative; materialized totals are not.
 
+**STAT-009 — Individual play exclusion.** The Muzeum archive owner can exclude a single source observation through a listener-scoped, auditable decision. Ignore it in ordinary Plays, Resolution, owner profile projections, and all derived listening statistics. Import deduplication continues to see the immutable observation. Preserve recording and release assignments and other listeners’ views. Retain the exclusion for future restoration.
+
 **STAT-009 — Duration uncertainty must be visible.** Sum positive canonical recording durations across distinct effective observations to estimate listening time. Count observations without known durations in the play count and show the coverage of the estimate. A scrobble cannot establish actual elapsed playback.
 
 **STAT-010 — User/account scope.** Shared Last.fm source accounts must not cause double counting for a user. Users with the same source archive may have different totals because their effective recording assignments differ.

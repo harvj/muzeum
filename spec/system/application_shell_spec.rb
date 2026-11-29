@@ -47,7 +47,7 @@ RSpec.describe "Application Shell navigation", type: :system do
         })()
       JS
       within(".library-nav") do
-        expect(page).to have_link("Archive")
+        expect(page).to have_link("Plays")
         expect(page).to have_link("Recordings", href: recordings_path)
         find_link("Releases").hover
       end
@@ -69,7 +69,7 @@ RSpec.describe "Application Shell navigation", type: :system do
         page.save_screenshot(File.join(ENV.fetch("SHELL_NAV_PREVIEW_DIR"), "#{viewport}-#{theme}-focus.png"))
       end
       visit archive_path
-      expect(page).to have_css('nav.library-nav span[aria-current="page"]', exact_text: "Archive")
+      expect(page).to have_css('nav.library-nav span[aria-current="page"]', exact_text: "Plays")
     end
   end
 

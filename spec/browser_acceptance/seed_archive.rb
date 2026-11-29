@@ -139,3 +139,8 @@ iron_group = RecordingResolution::Group.create!(surface_id: iron_surface.id, cla
 iron_evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/iron_man_assessment_438.json").read)
 RecordingResolution::Assessment.create!(group_id: iron_group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
   digest: Digest::SHA256.hexdigest(iron_evidence.to_json), actor: "fixture", evidence: iron_evidence)
+
+2.times do |index|
+  Scrobble.create!(user: owner, lastfm_account: owner.source_account, played_at: Time.utc(2026, 11, 26) - index.hours,
+    payload: { track_name: "Disposable play removal", artist_name: "Disposable artist" })
+end

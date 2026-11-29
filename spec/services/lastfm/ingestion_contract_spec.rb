@@ -53,6 +53,20 @@ RSpec.describe "P1.2 source contract", type: :model do
     expect(SourceDelivery.where(scrobble: Scrobble.sole).distinct.count(:source_checksum)).to eq(2)
   end
 
+  it "replays an excluded play as the same source observation without restoring it to listening history" do
+    raw = response(track)
+    finish(raw)
+    play = Scrobble.sole
+    PlayExclusion.create!(user:, scrobble: play)
+    original = play.attributes
+    replay = account.import_runs.create!(user:, source_username: "source", upper_bound: 2000, kind: "replay")
+    finish(response(track("Track", 1000, "<loved>1</loved>")), replay)
+    expect(Scrobble.sole.attributes).to eq(original)
+    expect(SourceDelivery.where(scrobble: play).pluck(:classification)).to include("metadata_changed")
+    expect(Scrobble.visible_to(user)).to be_empty
+    expect(PlayExclusion.sole.scrobble_id).to eq(play.id)
+  end
+
   it "retains malformed/undated/now-playing evidence but never creates listening events for them" do
     raw = response("<track nowplaying='true'><name>Now</name><date uts='1000'/></track><track><name>Undated</name></track>" +
       "<track><name>Invalid</name><date uts='garbage'/></track>" + track, total: 2)
