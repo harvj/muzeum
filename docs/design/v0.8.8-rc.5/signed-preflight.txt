@@ -1,0 +1,1 @@
+Application Shell preflight passed for muzeum at cc5f8dc7bb70ec48c52528c8d9a6e8a283f9b78e against v2.0.0.
