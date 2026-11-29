@@ -276,16 +276,6 @@ module CanonicalCatalog
       retained = Array(source.evidence["construction_editions"])
       counterparts = RecordingResolution::ReleaseProvenance.possible_counterparts(source.evidence, mbid)
       history = RecordingResolution::RecordingProvenance.new(@musicbrainz, @session).call(mbid, retained:, counterparts:)
-      first_edition = retained.find { |edition| edition["id"] == history.dig("earliest_publication", "id") }
-      if first_edition && SiblingProposal.expanded?(first_edition) && history["browse_complete"] && history["exact_recording"].present?
-        begin
-          history["publication_counterparts"] = @musicbrainz.publication_counterparts(@session, history.fetch("exact_recording"))
-        rescue RecordingResolution::ProviderError => error
-          raise if error.deferred
-
-          history["limitations"] << "Earlier recording candidates could not be checked."
-        end
-      end
       history["requests"] = @session.provenance
       complete do
         latest = prior.order(id: :desc).first!

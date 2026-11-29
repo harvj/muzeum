@@ -164,7 +164,7 @@ class ResolutionWorkspaceController < ApplicationController
     surface = @workspace.surface(@observation)
     assessment = @workspace.assessments(surface).find(params[:assessment_id]) if params[:assessment_id].present?
     raise ArgumentError if assessment && !assessment_matches_claims?(assessment, target)
-    if params[:sibling_editions].present? &&
+    if (params[:publication_recordings].present? || params[:related_publication].present?) &&
         (scope != :surface || mode != "resolved" || params[:construct_release].blank? || params[:resolution_plan].blank?)
       raise ArgumentError
     end
@@ -493,26 +493,17 @@ class ResolutionWorkspaceController < ApplicationController
         raise ActiveRecord::StaleObjectError.new(existing, "correct release")
       end
     end
-    sibling = nil
-    if params[:sibling_editions].present?
-      choice_ids = params[:sibling_editions]
-      unless choice_ids.is_a?(Array) && choice_ids.one?
-        raise CanonicalCatalog::Store::Unverified, "Choose one verified sibling release."
-      end
-
-      sibling = CanonicalCatalog::SiblingProposal.for(proposal.construction, assessment.evidence)
-        .find { |choice| choice.slots.any? && choice.source["id"] == choice_ids.first }
-      raise CanonicalCatalog::Store::Unverified, "The sibling release is no longer eligible." unless sibling
-    end
+    publication = CanonicalCatalog::ReviewedPublication.new(proposal.construction, assessment.evidence)
+    selected = params[:publication_recordings].present? || params[:related_publication].present?
     needs_review = CanonicalCatalog::ReviewedConstruction.needs_review?(proposal, recording)
-    return unless needs_review || sibling
+    return unless needs_review || selected
 
     review = CatalogImport.create!(kind: "release_construction", entity_id: recording.id, due_at: Time.current,
       state: "imported", context: { "assessment_id" => assessment.id, "reviewer_id" => current_user.id })
     parent = needs_review ? CanonicalCatalog::ReviewedConstruction.apply!(proposal, review, assessment, corrected_release: existing) : existing
-    if sibling
-      provenance = Struct.new(:provenance).new(Array(assessment.evidence["requests"]))
-      CanonicalCatalog::Store.new(review, provenance).sibling_release(parent, sibling)
+    if selected
+      publication.apply!(parent, review, assessment, current_user,
+        addition_ids: params[:publication_recordings] || [], related_id: params[:related_publication])
     end
   end
 

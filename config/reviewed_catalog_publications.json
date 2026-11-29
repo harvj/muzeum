@@ -1,105 +1,294 @@
 {
-  "96fdedfd-ba26-4ff4-a7bc-faf54879f158": {
-    "c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b": {
-      "exact_recording": {
-        "id": "c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b"
-      },
-      "browse_complete": true,
-      "incomplete": false,
-      "earliest_publication": {
-        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
-        "title": "There Are Rules",
-        "date": "2021-01-21"
-      },
-      "publication_counterparts": {
-        "complete": true,
-        "matches": [
+  "a6d2beb7-6acf-4bfb-a2bf-e2a6249f6504": {
+    "album_edition": "a6d2beb7-6acf-4bfb-a2bf-e2a6249f6504",
+    "deluxe_edition": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+    "related": {
+      "id": "bf749bce-3700-4169-ac1b-80404b2511e5",
+      "title": "Simple Science",
+      "date": "2010-04-27",
+      "status": "Official",
+      "country": "US",
+      "release-group": {
+        "title": "Simple Science",
+        "primary-type": "EP",
+        "first-release-date": "2010-04-27",
+        "id": "1718aeb9-97ec-44a1-92de-aa73143fada5",
+        "secondary-types": [],
+        "secondary-type-ids": [],
+        "artist-credit": [
           {
-            "id": "6e121d54-30c9-40c9-bef0-17e727a95233",
-            "title": "Your Petty Pretty Things",
-            "first-release-date": "2010-04-27"
+            "joinphrase": "",
+            "name": "The Get Up Kids",
+            "artist": {
+              "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+              "sort-name": "Get Up Kids, The",
+              "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+              "name": "The Get Up Kids",
+              "type": "Group",
+              "country": "US",
+              "disambiguation": ""
+            }
           }
-        ]
+        ],
+        "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+        "disambiguation": ""
       },
-      "review_sources": [
-        "https://musicbrainz.org/ws/2/release?recording=c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b&inc=release-groups&fmt=json",
-        "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
-        "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
+      "artist-credit": [
+        {
+          "name": "The Get Up Kids",
+          "artist": {
+            "disambiguation": "",
+            "type": "Group",
+            "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+            "sort-name": "Get Up Kids, The",
+            "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+            "name": "The Get Up Kids",
+            "country": "US"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "disambiguation": "",
+      "media": [
+        {
+          "position": 1,
+          "track-count": 4,
+          "tracks": [
+            {
+              "id": "3e6a5e78-28a9-3095-940b-a62065011f99",
+              "title": "Your Petty Pretty Things",
+              "position": 1,
+              "number": "1",
+              "length": 208000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "The Get Up Kids",
+                  "artist": {
+                    "country": "US",
+                    "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                    "name": "The Get Up Kids",
+                    "sort-name": "Get Up Kids, The",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "type": "Group",
+                    "disambiguation": ""
+                  }
+                }
+              ],
+              "recording": {
+                "artist-credit": [
+                  {
+                    "joinphrase": "",
+                    "artist": {
+                      "disambiguation": "",
+                      "country": "US",
+                      "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                      "name": "The Get Up Kids",
+                      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                      "sort-name": "Get Up Kids, The",
+                      "type": "Group"
+                    },
+                    "name": "The Get Up Kids"
+                  }
+                ],
+                "disambiguation": "",
+                "id": "6e121d54-30c9-40c9-bef0-17e727a95233",
+                "isrcs": [],
+                "title": "Your Petty Pretty Things",
+                "length": 208000
+              }
+            },
+            {
+              "id": "c2f786b6-48c3-311a-a099-096a974a4695",
+              "title": "Keith Case",
+              "position": 2,
+              "number": "2",
+              "length": 245000,
+              "artist-credit": [
+                {
+                  "name": "The Get Up Kids",
+                  "artist": {
+                    "disambiguation": "",
+                    "country": "US",
+                    "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                    "name": "The Get Up Kids",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "sort-name": "Get Up Kids, The",
+                    "type": "Group"
+                  },
+                  "joinphrase": ""
+                }
+              ],
+              "recording": {
+                "id": "5601937a-1266-47b9-861f-e5d4596466fe",
+                "isrcs": [],
+                "title": "Keith Case",
+                "length": 245000,
+                "artist-credit": [
+                  {
+                    "joinphrase": "",
+                    "artist": {
+                      "type": "Group",
+                      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                      "sort-name": "Get Up Kids, The",
+                      "name": "The Get Up Kids",
+                      "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                      "country": "US",
+                      "disambiguation": ""
+                    },
+                    "name": "The Get Up Kids"
+                  }
+                ],
+                "disambiguation": ""
+              }
+            },
+            {
+              "id": "f1205cbe-3619-3226-a69a-7bda8f29c9ed",
+              "title": "Tommy Gentle",
+              "position": 3,
+              "number": "3",
+              "length": 151000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "The Get Up Kids",
+                  "artist": {
+                    "country": "US",
+                    "type": "Group",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "sort-name": "Get Up Kids, The",
+                    "name": "The Get Up Kids",
+                    "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                    "disambiguation": ""
+                  }
+                }
+              ],
+              "recording": {
+                "artist-credit": [
+                  {
+                    "joinphrase": "",
+                    "name": "The Get Up Kids",
+                    "artist": {
+                      "disambiguation": "",
+                      "country": "US",
+                      "type": "Group",
+                      "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                      "name": "The Get Up Kids",
+                      "sort-name": "Get Up Kids, The",
+                      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                    }
+                  }
+                ],
+                "disambiguation": "",
+                "length": 151000,
+                "title": "Tommy Gentle",
+                "id": "5d18f681-547c-4d61-aacd-e5a4e082342f",
+                "isrcs": []
+              }
+            },
+            {
+              "id": "d15d53c4-fbd6-3522-a720-ddbb6f65c5de",
+              "title": "How You're Bound",
+              "position": 4,
+              "number": "4",
+              "length": 362000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "disambiguation": "",
+                    "sort-name": "Get Up Kids, The",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "name": "The Get Up Kids",
+                    "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                    "type": "Group",
+                    "country": "US"
+                  },
+                  "name": "The Get Up Kids",
+                  "joinphrase": ""
+                }
+              ],
+              "recording": {
+                "disambiguation": "",
+                "artist-credit": [
+                  {
+                    "name": "The Get Up Kids",
+                    "artist": {
+                      "disambiguation": "",
+                      "country": "US",
+                      "name": "The Get Up Kids",
+                      "id": "1b54e90c-638e-4fdd-a20e-4ab09db9fdaf",
+                      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                      "sort-name": "Get Up Kids, The",
+                      "type": "Group"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "length": 362000,
+                "title": "How You’re Bound",
+                "id": "a810c23a-18a1-4bde-8b42-6d77f715abe3",
+                "isrcs": []
+              }
+            }
+          ]
+        }
       ]
     },
-    "01200f39-bb0f-4943-af3b-2157a26c59ac": {
-      "exact_recording": {
-        "id": "01200f39-bb0f-4943-af3b-2157a26c59ac"
+    "additional": [
+      {
+        "edition": "2cb27d8e-6ca6-4cde-861e-53271f993bdb",
+        "recording": "806aa5ae-c354-4ebf-ab76-f4e45589d9eb",
+        "label": "There Are Rules (2011 expanded edition)"
       },
-      "browse_complete": true,
-      "incomplete": false,
-      "earliest_publication": {
-        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
-        "title": "There Are Rules",
-        "date": "2021-01-21"
+      {
+        "edition": "2cb27d8e-6ca6-4cde-861e-53271f993bdb",
+        "recording": "0351574e-2b09-4ee0-92ee-4ea9c12f8be6",
+        "label": "There Are Rules (2011 expanded edition)"
       },
-      "publication_counterparts": {
-        "complete": true,
-        "matches": [
-          {
-            "id": "5d18f681-547c-4d61-aacd-e5a4e082342f",
-            "title": "Tommy Gentle",
-            "first-release-date": "2010-04-27"
-          }
-        ]
+      {
+        "edition": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+        "recording": "65a4add9-beb2-44de-8cb6-60437b1ea0f9",
+        "label": "There Are Rules (Deluxe Edition)"
+      }
+    ],
+    "aliases": [
+      {
+        "source": "c5f7cfa3-c0b1-4fcb-b6ef-97485d53895b",
+        "target": "6e121d54-30c9-40c9-bef0-17e727a95233",
+        "source_duration_ms": 208367,
+        "target_duration_ms": 208000
       },
-      "review_sources": [
-        "https://musicbrainz.org/ws/2/release?recording=01200f39-bb0f-4943-af3b-2157a26c59ac&inc=release-groups&fmt=json",
-        "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
-        "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
-      ]
-    },
-    "265aba89-6b63-4abf-85d5-8648b4eb498c": {
-      "exact_recording": {
-        "id": "265aba89-6b63-4abf-85d5-8648b4eb498c"
+      {
+        "source": "01200f39-bb0f-4943-af3b-2157a26c59ac",
+        "target": "5d18f681-547c-4d61-aacd-e5a4e082342f",
+        "source_duration_ms": 151813,
+        "target_duration_ms": 151000
       },
-      "browse_complete": true,
-      "incomplete": false,
-      "earliest_publication": {
-        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
-        "title": "There Are Rules",
-        "date": "2021-01-21"
+      {
+        "source": "265aba89-6b63-4abf-85d5-8648b4eb498c",
+        "target": "a810c23a-18a1-4bde-8b42-6d77f715abe3",
+        "source_duration_ms": 362566,
+        "target_duration_ms": 362000
       },
-      "publication_counterparts": {
-        "complete": true,
-        "matches": [
-          {
-            "id": "a810c23a-18a1-4bde-8b42-6d77f715abe3",
-            "title": "How You’re Bound",
-            "first-release-date": "2010-04-27"
-          }
-        ]
+      {
+        "source": "c0fc8443-9e9f-49eb-879c-eca518eaabd4",
+        "target": "806aa5ae-c354-4ebf-ab76-f4e45589d9eb",
+        "source_duration_ms": 233013,
+        "target_duration_ms": 233000
       },
-      "review_sources": [
-        "https://musicbrainz.org/ws/2/release?recording=265aba89-6b63-4abf-85d5-8648b4eb498c&inc=release-groups&fmt=json",
-        "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
-        "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
-      ]
-    },
-    "65a4add9-beb2-44de-8cb6-60437b1ea0f9": {
-      "exact_recording": {
-        "id": "65a4add9-beb2-44de-8cb6-60437b1ea0f9"
-      },
-      "browse_complete": true,
-      "incomplete": false,
-      "earliest_publication": {
-        "id": "96fdedfd-ba26-4ff4-a7bc-faf54879f158",
-        "title": "There Are Rules",
-        "date": "2021-01-21"
-      },
-      "publication_counterparts": {
-        "complete": true,
-        "matches": []
-      },
-      "review_sources": [
-        "https://musicbrainz.org/ws/2/release?recording=65a4add9-beb2-44de-8cb6-60437b1ea0f9&inc=release-groups&fmt=json",
-        "https://musicbrainz.org/ws/2/recording?query=arid%3A1b54e90c-638e-4fdd-a20e-4ab09db9fdaf%20AND%20recording%3A%22Neverending%22&fmt=json&limit=25"
-      ]
-    }
+      {
+        "source": "b05c6f37-1f23-488d-974d-5d062dcf1c9e",
+        "target": "0351574e-2b09-4ee0-92ee-4ea9c12f8be6",
+        "source_duration_ms": 153489,
+        "target_duration_ms": 153000
+      }
+    ],
+    "sources": [
+      "https://www.polyvinylrecords.com/products/the-get-up-kids-there-are-rules-deluxe-edition",
+      "https://thegetupkids.bandcamp.com/album/simple-science",
+      "https://musicbrainz.org/release/2cb27d8e-6ca6-4cde-861e-53271f993bdb",
+      "https://musicbrainz.org/release/96fdedfd-ba26-4ff4-a7bc-faf54879f158",
+      "https://musicbrainz.org/release/bf749bce-3700-4169-ac1b-80404b2511e5"
+    ]
   }
 }

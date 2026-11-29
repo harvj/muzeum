@@ -153,23 +153,6 @@ module Clients
       browse_releases(session, { recording: mbid, inc: "release-groups+media" }, limit:)
     end
 
-    def publication_counterparts(session, recording)
-      artist_id = recording.dig("artist-credit", 0, "artist", "id")
-      return unless MBID.match?(artist_id.to_s)
-
-      title = recording.fetch("title").gsub(/["\\]/) { |character| "\\#{character}" }
-      query = %(arid:#{artist_id} AND recording:"#{title}")
-      session.get(:musicbrainz, "/ws/2/recording", params: { fmt: "json", query:, limit: 25 }) do |data|
-        rows = data.fetch("recordings")
-        count = data.fetch("count")
-        matches = rows.select do |row|
-          row["id"] != recording["id"] && RecordingResolution::DiscoveryTitle.key(row["title"]) ==
-            RecordingResolution::DiscoveryTitle.key(recording["title"])
-        end
-        { "complete" => count <= rows.size, "matches" => matches.map { |row| row.slice("id", "title", "first-release-date") } }
-      end["data"]
-    end
-
     def provenance_recording(session, mbid)
       return unless MBID.match?(mbid.to_s)
 

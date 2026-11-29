@@ -76,7 +76,7 @@ The authoritative, living domain rules are [principles](domain/principles.md), [
      - **v0.8.0 — Release configurations and contextual listening.** Include the accepted configuration implementation, explicit adjacent-release admission, and private review of probable unscrobbled intros and interludes. Keep observed and inferred totals separate.
      - **v0.8.1 — Resolution review and chronological observations.** Surface reviewed album configurations and adjacent programs in Resolution, refresh older interpretation without changing assignments, and order individual histories by the original listening timestamp. [Birthday acceptance](design/v0.8.1/README.md).
 
-     - **v0.8.8 review — Deluxe sibling admission in Resolution.** Offer one explicit release decision for verified additional recordings first published by a later expanded edition. Keep original and sibling memberships and totals separate.
+     - **v0.8.8 review — Original publication and edition evidence.** Confirm verified related programs and additional recordings independently within the Resolution transaction. Preserve publisher-supported source mappings and keep the original program intact.
      - **v0.8.7 review — Additional recording membership.** Keep provisional admission and listener inclusion separate across configurations. Keep source-only tracks in Resolution evidence and out of canonical release lists. Allow explicit reclassification under a verified original tracklist while preserving source evidence and listening history.
 
 9. **P1.6 — Profile onboarding (tentative).**
