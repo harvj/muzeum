@@ -1,0 +1,11 @@
+SolidQueue-1.7.2 Started Supervisor(fork) (5.8ms)  pid: 70328, hostname: "qalep26", process_id: 1, name: "supervisor(fork)-f3bf5c2
+SolidQueue-1.7.2 Started Worker (11.2ms)  pid: 70350, hostname: "qalep26", process_id: 2, name: "worker-1874c3aa1e75d8bb4d74", pol
+Muzeum v0.8.8-rc.2
+/archive 200
+/artists 200
+/recordings 200
+/releases 200
+/resolution 200
+Bootsnap files in shared/tmp:     2525
+Muzeum v0.8.8</span>
+Exact digest unchanged after Rails maintenance, web/worker boot, HTTP traffic, and same-process footer transition
