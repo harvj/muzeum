@@ -1,0 +1,5 @@
+Shell adoption [BEHIND] muzeum: production 1.3.0, latest shared 2.0.0, mandatory 1.3.0.
+  Signed requirements: https://infrastructure.harvj.com/versions/2.0.0/manifest.json
+  Next: Use one Site Art-gated bottom-right theme control in authenticated and anonymous views, remove the dropdown duplicate, and verify matching foreground, session continuity and artifact footer transitions.
+  Adoption handoff: https://github.com/harvj/muzeum/pull/41
+Application Shell preflight passed for muzeum at 8a79bc2a0e9f8d5e8fd67abe6962a2eeb38b9373 against v2.0.0.

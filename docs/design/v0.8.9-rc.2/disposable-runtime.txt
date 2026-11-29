@@ -1,0 +1,11 @@
+SolidQueue-1.7.2 Started Supervisor(fork) (5.7ms)  [disposable process]
+SolidQueue-1.7.2 Started Worker (14.5ms)  [disposable process]
+Muzeum v0.8.9-rc.2
+/archive 200
+/artists 200
+/recordings 200
+/releases 200
+/resolution 200
+Bootsnap files in shared/tmp:     2525
+Muzeum v0.8.9</span>
+Exact digest unchanged after Rails maintenance, web/worker boot, HTTP traffic, and same-process footer transition
