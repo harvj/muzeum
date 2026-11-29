@@ -117,3 +117,17 @@ if ENV["MUZEUM_BROWSER_PERFORMANCE"] == "1"
     end
   end
 end
+
+success = nil
+2.times do |index|
+  success_play = Scrobble.create!(id: index.zero? ? 293232 : 295290, user: owner, lastfm_account: owner.source_account,
+    played_at: Time.utc(2026, 11, 25) - index.hours,
+    payload: { "artist_name" => "Interpol", "album_name" => "Interpol", "track_name" => "Success" })
+  success ||= success_play
+end
+success_surface = RecordingResolution::Ledger.attach!(success)
+success_group = RecordingResolution::Group.create!(surface_id: success_surface.id, claims: {}, version: RecordingResolution::Ledger::VERSION)
+success_evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/success_assessment_436.json").read)
+RecordingResolution::Assessment.create!(group_id: success_group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+  digest: Digest::SHA256.hexdigest(success_evidence.to_json), actor: "fixture", evidence: success_evidence)
+CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: success_group.id, state: "imported", due_at: Time.current)

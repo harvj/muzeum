@@ -583,7 +583,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: "charli-ui", actor: "fixture", digest: SecureRandom.hex(32),
       evidence: { "candidates" => [ first_recording, alternative ], "construction_editions" => [ edition ] })
     contexts = CanonicalCatalog::ReviewedConstruction.for(assessment, later_recording.fetch("id"))
-    expect(ApplicationController.helpers.resolution_candidate_association(later_recording, contexts)).to eq("Charli · 2019 · Track 8")
+    expect(ApplicationController.helpers.resolution_candidate_association(later_recording, contexts, assessment:)).to eq("Verified original · Charli · 2019 · Track 8")
     sign_in(user)
 
     browser = page.driver.browser
@@ -935,23 +935,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
     visit resolution_surface_path(observation)
 
-    expect(page).to have_css(".resolution-option:has([aria-current]) .resolution-option-status .investigation-badge", exact_text: "Needs review")
+    expect(page).to have_css(".investigation-progress [aria-current]", exact_text: "Needs Review")
     [ [ 1280, 800 ], [ 390, 844 ] ].each do |width, height|
       browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: width < 700)
-      position = page.evaluate_script(<<~JS)
-        (() => {
-          const row = document.querySelector(".resolution-option:has([aria-current])")
-          const label = row.querySelector(".resolution-selected").getBoundingClientRect()
-          const badge = row.querySelector(".investigation-badge").getBoundingClientRect()
-          const heading = document.querySelector("#review-candidates h2").getBoundingClientRect()
-          return [Math.abs(label.top + label.height / 2 - badge.top - badge.height / 2),
-            badge.left >= label.right || badge.top >= label.bottom,
-            heading.bottom <= row.getBoundingClientRect().top,
-            badge.right <= row.getBoundingClientRect().right]
-        })()
-      JS
-      expect(position.drop(1)).to eq([ true, true, true ])
-      expect(position.first).to be < 1 if width >= 700
+      expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
+      verify_investigation_state_colors("review")
     end
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1280, height: 800, deviceScaleFactor: 1, mobile: false)
 
@@ -1311,11 +1299,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
 
     job.destroy!
     expect(page).to have_text("The queue appears stalled", wait: 20)
-    expect(page).to have_no_css(".investigation-progress")
+    expect(page).to have_css(".investigation-progress [aria-current]")
     worker.update!(last_heartbeat_at: 30.minutes.ago)
     Turbo::StreamsChannel.broadcast_refresh_to(request, method: :morph, scroll: :preserve)
     expect(page).to have_text("No eligible worker has a current heartbeat")
-    expect(page).to have_no_css(".investigation-progress")
+    expect(page).to have_css(".investigation-progress [aria-current]")
 
     waiting_job = queued.job
     queued.destroy!
@@ -1329,11 +1317,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     request.update!(due_at: 10.minutes.from_now)
     Turbo::StreamsChannel.broadcast_refresh_to(request, method: :morph, scroll: :preserve)
     expect(page).to have_text("No investigation attempt is scheduled.")
-    expect(page).to have_no_css(".investigation-progress")
+    expect(page).to have_css(".investigation-progress [aria-current]")
 
     request.dispatch
     Turbo::StreamsChannel.broadcast_refresh_to(request, method: :morph, scroll: :preserve)
-    expect(page).to have_css(state, exact_text: "Waiting to retry")
+    expect(page).to have_css(state, exact_text: "Waiting to Retry")
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
@@ -1343,7 +1331,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     SolidQueue::ScheduledExecution.sole.update!(scheduled_at: 10.minutes.ago)
     Turbo::StreamsChannel.broadcast_refresh_to(request, method: :morph, scroll: :preserve)
     expect(page).to have_text("The attempt is due and no dispatcher has a current heartbeat.")
-    expect(page).to have_no_css(".investigation-progress")
+    expect(page).to have_css(".investigation-progress [aria-current]")
 
     request.update!(due_at: 1.second.ago)
     CanonicalCatalog::Processor.new(request, session_factory: ->(*) { CatalogFixtures::Session.new }).call do
@@ -1357,10 +1345,10 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(page).to have_css(state, exact_text: "Investigating")
     page.execute_script("window.investigationConsumer.connect()")
     expect(page).to have_css(".resolution-choice", text: "Signals")
-    expect(page).to have_css(".investigation-badge", exact_text: "Investigation incomplete")
+    expect(page).to have_css(state, exact_text: "Investigation incomplete")
     expect(page).to have_css('[aria-label="Original release"]', text: "Refresh the investigation to check missing release evidence.")
     expect(page).to have_no_button("Resolve recording only")
-    expect(page).to have_no_css(".investigation-progress")
+    expect(page).to have_css(".investigation-progress [aria-current]")
     expect(page).to have_no_link("Refresh status")
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1280, height: 800, deviceScaleFactor: 1, mobile: false)
     capture_resolution("investigation-complete", full: true)
@@ -1430,7 +1418,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     ])
     visit resolution_surface_path(observation, assessment: ambiguous.id)
     expect(page).to have_text("Ambiguous")
-    expect(page).to have_css(".investigation-badge", exact_text: "Needs review")
+    expect(page).to have_css(".investigation-progress [aria-current]", exact_text: "Needs Review")
     expect(page).to have_css(".resolution-choice", count: 2)
     all(".resolution-choice").last.send_keys(:enter)
     expect(page).to have_css(".resolution-choice[aria-current]", count: 1)

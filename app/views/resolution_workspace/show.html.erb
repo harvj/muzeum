@@ -77,10 +77,8 @@
 <% if section == "candidates" || (section == "evidence" && @release_review&.policy) %>
 <section id="review-candidates" class="resolution-decision" tabindex="-1"
   <% if @release_review&.policy %>data-controller="pending-release-review" data-action="change->pending-release-review#update"<% end %>>
-  <% candidate_badge = nil %>
-  <% position_badge = ->(badge) { candidate_badge = badge } if selected %>
-  <%= render "investigation_status", contexts:, compact: true, position_badge: %>
-  <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows:, candidate_badge: %>
+  <%= render "investigation_status" %>
+  <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows: %>
   <% if @release_review&.policy %>
     <details class="resolution-release-evidence">
       <summary>Release configurations and adjacent programs</summary>
@@ -104,7 +102,7 @@
 <% end %>
 <% if section == "evidence" %>
 <section id="review-evidence">
-  <%= render "investigation_status", contexts:, compact: section == "candidates" %>
+  <%= render "investigation_status" %>
   <%= render "investigation", selected:, review_state: %>
   <% if @adjacent_programs.present? && !@release_review&.policy %>
     <details id="adjacent-programs" open>

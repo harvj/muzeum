@@ -88,6 +88,10 @@ class ResolutionWorkspaceController < ApplicationController
       end
     end
     @assessment_request ||= legacy_request
+    if @assessment_request && @assessment_request.state != "imported" && params[:assessment].blank?
+      @previous_completed_investigation = CatalogImport.where(kind: @assessment_request.kind,
+        entity_id: @assessment_request.entity_id, state: "imported").where(id: ...@assessment_request.id).order(id: :desc).first
+    end
     if @selected_scrobble
       @selected_head = @history.find_by(user_id: current_user.id, scrobble_id: @selected_scrobble.id)
     end
