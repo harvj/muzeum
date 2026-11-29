@@ -1,0 +1,2953 @@
+{
+  "candidates": [
+    {
+      "id": "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+      "isrcs": [
+        "AUXN22142436",
+        "GB5KW1601265",
+        "GBAJE7000085",
+        "USUG11101026",
+        "USWB10302179",
+        "USWB11304630",
+        "USWB19900215"
+      ],
+      "title": "Iron Man",
+      "video": false,
+      "length": 355293,
+      "releases": [
+        {
+          "id": "d820f080-845a-4525-8e46-087ce9f8cdda",
+          "date": "1970-09-18",
+          "title": "Paranoid",
+          "country": "GB",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "7bf3d510-5c38-406b-a63e-d0373d35bf8f",
+          "date": "1970",
+          "title": "Black Sabbath",
+          "country": "DE",
+          "release-group": {
+            "id": "d38fc9a6-62bd-40bd-8162-7a4146d3e519",
+            "title": "Black Sabbath",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1970"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "8de0f5f2-f73e-4e89-b0ef-218d766193f2",
+          "date": "1970",
+          "title": "Paranoid",
+          "country": "AU",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "1ba4e0cf-3358-4370-a17f-bf805f92af7c",
+          "date": "1970",
+          "title": "Paranoid",
+          "country": "JP",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "24d8c603-5262-31f0-96d2-531264117882",
+          "date": "1970",
+          "title": "Paranoid",
+          "country": "CH",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "f001da3c-0b60-4938-b8bb-28b365dc4a75",
+          "date": "1970",
+          "title": "Paranoid",
+          "country": "FR",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "e4279c51-62cb-3f62-a2e8-13e75e426fa1",
+          "date": "1971-01-07",
+          "title": "Paranoid",
+          "country": "US",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "a24b11b3-426f-40a6-9e3f-1658a4de413f",
+          "date": "1974",
+          "title": "Paranoid",
+          "country": "GB",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "bd3fea7a-81bd-49c0-bd3e-78f5235f1e4d",
+          "date": "1975",
+          "title": "Paranoid",
+          "country": "JP",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "c027e2bc-77b0-4773-9cfd-0ec7ef4b9104",
+          "date": "1976",
+          "title": "Black Sabbath / Paranoid",
+          "country": "ES",
+          "release-group": {
+            "id": "92c80d1e-4ed5-427c-b3ec-ab215b63504b",
+            "title": "Black Sabbath / Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1976"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "47a554f6-15bb-4598-b7d5-56a194a1e355",
+          "date": "1976",
+          "title": "Paranoid",
+          "country": "GB",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": "reissue"
+        },
+        {
+          "id": "fbc37393-e84b-41ba-9ff4-2baacbdc2eb3",
+          "date": "1976",
+          "title": "We Sold Our Soul for Rock ’n’ Roll",
+          "country": "DE",
+          "release-group": {
+            "id": "fc3ddbd9-6e1b-3777-99f2-6ef324f2ad23",
+            "title": "We Sold Our Soul for Rock ’n’ Roll",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1976"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "e81c7b27-2180-4eae-9946-9b8dfa4a2566",
+          "date": "1977",
+          "title": "Greatest Hits",
+          "country": "GB",
+          "release-group": {
+            "id": "a0a6e8e0-71dc-39d3-9f1f-066ae17e869b",
+            "title": "Greatest Hits",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1977"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "532fcf37-8639-40fd-adab-ffe91ec4ea87",
+          "date": "1980",
+          "title": "Paranoid",
+          "country": "DE",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "484a87df-3a1b-4c1d-8237-33ab9e68b4b5",
+          "date": "1980",
+          "title": "Paranoid",
+          "country": "SE",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "bee344fa-8383-408a-b598-51d6b864be32",
+          "date": "1981",
+          "title": "Greatest Hits",
+          "country": "NL",
+          "release-group": {
+            "id": "a0a6e8e0-71dc-39d3-9f1f-066ae17e869b",
+            "title": "Greatest Hits",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1977"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "440c0fe1-895e-3a93-8ad0-3f100d03f13d",
+          "date": "1981",
+          "title": "Paranoid",
+          "country": "IT",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "1c6ff036-1399-41d1-b885-5727e824390d",
+          "date": "1982",
+          "title": "Paranoid / War Pigs / Iron Man / Fairies Wear Boots",
+          "country": "GB",
+          "release-group": {
+            "id": "2f1757aa-01ec-4d58-9b6b-297dc3a9722f",
+            "title": "Paranoid",
+            "primary-type": "Single",
+            "secondary-types": [],
+            "first-release-date": "1970-08-07"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "101d00d4-e180-3847-a71d-9413141a7f5e",
+          "date": "1983",
+          "title": "Paranoid",
+          "country": "GB",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "f0160728-09e6-4936-b4ce-f3fede89403c",
+          "date": "1984",
+          "title": "Hand of Doom: 4 Record Set",
+          "country": "ES",
+          "release-group": {
+            "id": "5597aa22-9cf0-4508-929b-f0bf53c71748",
+            "title": "Hand of Doom: 4 Record Set",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1984"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "518fcece-c708-414b-8c88-21560c617ee1",
+          "date": "1984",
+          "title": "Heavy Metal, Vol. 1",
+          "country": "ES",
+          "release-group": {
+            "id": "d4c34b6a-ce19-41f8-953d-11648c0194ef",
+            "title": "Heavy Metal, Vol. 1",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation",
+              "Live"
+            ],
+            "first-release-date": "1984"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "c22a3ae2-a76a-4668-95b7-f747688ad1fd",
+          "date": "1984",
+          "title": "Heavy Metal, Vol. 1",
+          "country": "DE",
+          "release-group": {
+            "id": "d4c34b6a-ce19-41f8-953d-11648c0194ef",
+            "title": "Heavy Metal, Vol. 1",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation",
+              "Live"
+            ],
+            "first-release-date": "1984"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "d2d44903-d6ad-4019-ab83-e258e37d7607",
+          "date": "1985",
+          "title": "Paranoid",
+          "country": "DE",
+          "release-group": {
+            "id": "cc053745-c447-3566-8f27-bed5438c9133",
+            "title": "Paranoid",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1970-09-18"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "a054065f-bd13-4e54-89bc-e8628e3ffd0b",
+          "date": "1986",
+          "title": "Greatest Hits",
+          "country": "GB",
+          "release-group": {
+            "id": "a0a6e8e0-71dc-39d3-9f1f-066ae17e869b",
+            "title": "Greatest Hits",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1977"
+          },
+          "disambiguation": ""
+        },
+        {
+          "id": "7504c2e0-0562-42a7-98cb-95681d222500",
+          "date": "1986",
+          "title": "Greatest Hits",
+          "country": "DE",
+          "release-group": {
+            "id": "a0a6e8e0-71dc-39d3-9f1f-066ae17e869b",
+            "title": "Greatest Hits",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ],
+            "first-release-date": "1977"
+          },
+          "disambiguation": ""
+        }
+      ],
+      "artist-credit": [
+        {
+          "name": "Black Sabbath",
+          "artist": {
+            "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+            "name": "Black Sabbath",
+            "country": "GB"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "disambiguation": "original stereo studio mix",
+      "release_discovery": {
+        "id": "101d00d4-e180-3847-a71d-9413141a7f5e",
+        "date": "1983",
+        "title": "Paranoid",
+        "medium": 1,
+        "country": "GB",
+        "position": 4,
+        "track_mbid": "4893ff2f-9a56-393d-9e80-e4e0de0ac76c",
+        "track_title": "Iron Man",
+        "relationship": "related_catalog_title",
+        "track_length": 355293,
+        "release-group": {
+          "id": "cc053745-c447-3566-8f27-bed5438c9133",
+          "title": "Paranoid",
+          "primary-type": "Album",
+          "secondary-types": [],
+          "first-release-date": "1970-09-18"
+        },
+        "disambiguation": ""
+      },
+      "first-release-date": "1970-09-18"
+    }
+  ],
+  "construction_editions": [
+    {
+      "id": "101d00d4-e180-3847-a71d-9413141a7f5e",
+      "date": "1983",
+      "tags": [],
+      "media": [
+        {
+          "format": "12\" Vinyl",
+          "tracks": [
+            {
+              "id": "39d7c404-24e3-342d-9a9e-5e3af8df4111",
+              "title": "War Pigs / Luke’s Wall",
+              "length": 476333,
+              "number": "1",
+              "position": 1,
+              "recording": {
+                "id": "6db17e6e-94d8-4794-9364-c761ad667fb1",
+                "tags": [
+                  {
+                    "name": "best songs ever",
+                    "count": 2
+                  },
+                  {
+                    "name": "blues rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 14
+                  },
+                  {
+                    "name": "metal",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142435",
+                  "GB5KW1601272",
+                  "GBAJE7000063",
+                  "USWB10202642",
+                  "USWB11304627",
+                  "USWB19900212"
+                ],
+                "title": "War Pigs / Luke’s Wall",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 14,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 476333,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "f379e793-db87-37ce-b619-89fa93d4a5b9",
+              "title": "Paranoid",
+              "length": 169000,
+              "number": "2",
+              "position": 2,
+              "recording": {
+                "id": "868e3b55-4e4a-475f-94a8-020a6edc0aa2",
+                "tags": [
+                  {
+                    "name": "1960s",
+                    "count": 1
+                  },
+                  {
+                    "name": "best songs ever",
+                    "count": 3
+                  },
+                  {
+                    "name": "blues rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "british metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "club",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "general heavy metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 8
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 18
+                  },
+                  {
+                    "name": "heavy psych",
+                    "count": 1
+                  },
+                  {
+                    "name": "metal",
+                    "count": 8
+                  },
+                  {
+                    "name": "rock",
+                    "count": 6
+                  },
+                  {
+                    "name": "traditional doom metal",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142433",
+                  "GB5KW1601263",
+                  "GBAJE7000055",
+                  "GBAJE7000057",
+                  "USAR17800224",
+                  "USWB10202640",
+                  "USWB11304628",
+                  "USWB19900213"
+                ],
+                "title": "Paranoid",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "bab69b07-8bb9-4415-b666-c37609cef80b",
+                    "name": "club",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 8,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 18,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3bc3d7dd-2bc5-4848-a9ef-4b67c6f7c6f9",
+                    "name": "heavy psych",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 8,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 6,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "5f2ae224-81de-4dfa-82ec-672c321c4e58",
+                    "name": "traditional doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 168266,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-08-07",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "8c9670a4-c238-38ca-8e1f-181e0a134355",
+              "title": "Planet Caravan",
+              "length": 265533,
+              "number": "3",
+              "position": 3,
+              "recording": {
+                "id": "e2c5d227-90aa-4cc4-b1cc-ba7d412f05fe",
+                "tags": [
+                  {
+                    "name": "classic british metal",
+                    "count": 6
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 6
+                  },
+                  {
+                    "name": "metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "psychedelic rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock pop",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142432",
+                  "GB5KW1602022",
+                  "GBAJE7000084",
+                  "USWB11304629",
+                  "USWB19900214"
+                ],
+                "title": "Planet Caravan",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 6,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "146ef761-5ad9-48b4-b0b3-483104f7da48",
+                    "name": "psychedelic rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 268333,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "4893ff2f-9a56-393d-9e80-e4e0de0ac76c",
+              "title": "Iron Man",
+              "length": 355293,
+              "number": "4",
+              "position": 4,
+              "recording": {
+                "id": "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+                "tags": [
+                  {
+                    "name": "best songs ever",
+                    "count": 2
+                  },
+                  {
+                    "name": "blues rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 17
+                  },
+                  {
+                    "name": "metal",
+                    "count": 4
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock_covered by 5_classic pop and rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "soundtrack",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142436",
+                  "GB5KW1601265",
+                  "GBAJE7000085",
+                  "USUG11101026",
+                  "USWB10302179",
+                  "USWB11304630",
+                  "USWB19900215"
+                ],
+                "title": "Iron Man",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 17,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 4,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 355293,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "e23a81d5-5c36-3400-8a8b-84dfc3c673c5",
+              "title": "Electric Funeral",
+              "length": 289866,
+              "number": "5",
+              "position": 5,
+              "recording": {
+                "id": "107c5e33-547b-4cfb-b326-59023c369c4a",
+                "tags": [
+                  {
+                    "name": "classic british metal",
+                    "count": 4
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 6
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 9
+                  },
+                  {
+                    "name": "metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "rock",
+                    "count": 6
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142434",
+                  "GB5KW1601289",
+                  "GBAJE7000086",
+                  "USWB11304631",
+                  "USWB19900216"
+                ],
+                "title": "Electric Funeral",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 6,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 9,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 6,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 290000,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "4f7e2dc7-e4c6-36ea-977b-a628c68927d1",
+              "title": "Hand of Doom",
+              "length": 428040,
+              "number": "6",
+              "position": 6,
+              "recording": {
+                "id": "5541020c-f657-44b8-958f-a5e2c2a42e11",
+                "tags": [
+                  {
+                    "name": "best songs ever",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 4
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 9
+                  },
+                  {
+                    "name": "metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock_classic pop and rock_1970",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142438",
+                  "GB5KW1602023",
+                  "GBAJE7000087",
+                  "USWB11304632",
+                  "USWB19900217"
+                ],
+                "title": "Hand of Doom",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 4,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 9,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 428000,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "27edb1dd-4af8-3f5d-8761-485e349e37eb",
+              "title": "Rat Salad",
+              "length": 150426,
+              "number": "7",
+              "position": 7,
+              "recording": {
+                "id": "b4829586-0ff3-4376-b2b8-f42dbbc9e885",
+                "tags": [
+                  {
+                    "name": "classic british metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "classic metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 7
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 8
+                  },
+                  {
+                    "name": "metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "rock",
+                    "count": 4
+                  },
+                  {
+                    "name": "rock_covered by 5_classic pop and rock_rock_covered by 14_classic pop and rock_rock",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142431",
+                  "GB5KW1601270",
+                  "GBAJE7000088",
+                  "USWB11304633",
+                  "USWB19900218"
+                ],
+                "title": "Rat Salad",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 7,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 8,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 4,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 150426,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "ba18aa8d-1e09-392b-8111-3fdb08a96920",
+              "title": "Jack the Stripper / Fairies Wear Boots",
+              "length": 374466,
+              "number": "8",
+              "position": 8,
+              "recording": {
+                "id": "d244cc78-53af-4024-b743-4b2387dc55e0",
+                "tags": [
+                  {
+                    "name": "blues rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 11
+                  },
+                  {
+                    "name": "metal",
+                    "count": 4
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock_covered by 5_classic pop and rock_rock_covered by 14_classic pop and rock_rock",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142437",
+                  "GB5KW1601268",
+                  "GBAJE7000089",
+                  "USWB11304634",
+                  "USWB19900219"
+                ],
+                "title": "Jack the Stripper / Fairies Wear Boots",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 11,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 4,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 374000,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          ],
+          "position": 1,
+          "track-count": 8,
+          "extra-track-layout": false
+        }
+      ],
+      "title": "Paranoid",
+      "genres": [],
+      "status": "Official",
+      "barcode": null,
+      "country": "GB",
+      "packaging": null,
+      "relations": [],
+      "artist-credit": [
+        {
+          "name": "Black Sabbath",
+          "artist": {
+            "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+            "name": "Black Sabbath",
+            "country": "GB"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "release-group": {
+        "id": "cc053745-c447-3566-8f27-bed5438c9133",
+        "title": "Paranoid",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "1970-09-18"
+      },
+      "disambiguation": "",
+      "release-events": [
+        {
+          "country_codes": [
+            "GB"
+          ]
+        }
+      ],
+      "edition_relationships": []
+    },
+    {
+      "id": "1ba4e0cf-3358-4370-a17f-bf805f92af7c",
+      "date": "1970",
+      "tags": [
+        {
+          "name": "heavy metal",
+          "count": 1
+        },
+        {
+          "name": "metal",
+          "count": 1
+        }
+      ],
+      "media": [
+        {
+          "format": "12\" Vinyl",
+          "tracks": [
+            {
+              "id": "2c1d3b76-ff18-48d7-af99-043f0c207b75",
+              "title": "War Pigs",
+              "length": null,
+              "number": "A1",
+              "position": 1,
+              "recording": {
+                "id": "6db17e6e-94d8-4794-9364-c761ad667fb1",
+                "tags": [
+                  {
+                    "name": "best songs ever",
+                    "count": 2
+                  },
+                  {
+                    "name": "blues rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 14
+                  },
+                  {
+                    "name": "metal",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142435",
+                  "GB5KW1601272",
+                  "GBAJE7000063",
+                  "USWB10202642",
+                  "USWB11304627",
+                  "USWB19900212"
+                ],
+                "title": "War Pigs / Luke’s Wall",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 14,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 476333,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "8aa645aa-5fe8-4c9a-96fb-cf636b5d20f9",
+              "title": "Paranoid",
+              "length": null,
+              "number": "A2",
+              "position": 2,
+              "recording": {
+                "id": "868e3b55-4e4a-475f-94a8-020a6edc0aa2",
+                "tags": [
+                  {
+                    "name": "1960s",
+                    "count": 1
+                  },
+                  {
+                    "name": "best songs ever",
+                    "count": 3
+                  },
+                  {
+                    "name": "blues rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "british metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "club",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "general heavy metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 8
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 18
+                  },
+                  {
+                    "name": "heavy psych",
+                    "count": 1
+                  },
+                  {
+                    "name": "metal",
+                    "count": 8
+                  },
+                  {
+                    "name": "rock",
+                    "count": 6
+                  },
+                  {
+                    "name": "traditional doom metal",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142433",
+                  "GB5KW1601263",
+                  "GBAJE7000055",
+                  "GBAJE7000057",
+                  "USAR17800224",
+                  "USWB10202640",
+                  "USWB11304628",
+                  "USWB19900213"
+                ],
+                "title": "Paranoid",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "bab69b07-8bb9-4415-b666-c37609cef80b",
+                    "name": "club",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 8,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 18,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3bc3d7dd-2bc5-4848-a9ef-4b67c6f7c6f9",
+                    "name": "heavy psych",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 8,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 6,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "5f2ae224-81de-4dfa-82ec-672c321c4e58",
+                    "name": "traditional doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 168266,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-08-07",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "77e0c2dd-b79d-437b-9fef-d1d66167880a",
+              "title": "Planet Caravan",
+              "length": null,
+              "number": "A3",
+              "position": 3,
+              "recording": {
+                "id": "e2c5d227-90aa-4cc4-b1cc-ba7d412f05fe",
+                "tags": [
+                  {
+                    "name": "classic british metal",
+                    "count": 6
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 6
+                  },
+                  {
+                    "name": "metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "psychedelic rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock pop",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142432",
+                  "GB5KW1602022",
+                  "GBAJE7000084",
+                  "USWB11304629",
+                  "USWB19900214"
+                ],
+                "title": "Planet Caravan",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 6,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "146ef761-5ad9-48b4-b0b3-483104f7da48",
+                    "name": "psychedelic rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 268333,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "3752151e-6778-41eb-a158-00e55bd585b1",
+              "title": "Iron Man",
+              "length": null,
+              "number": "A4",
+              "position": 4,
+              "recording": {
+                "id": "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+                "tags": [
+                  {
+                    "name": "best songs ever",
+                    "count": 2
+                  },
+                  {
+                    "name": "blues rock",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 17
+                  },
+                  {
+                    "name": "metal",
+                    "count": 4
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock_covered by 5_classic pop and rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "soundtrack",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142436",
+                  "GB5KW1601265",
+                  "GBAJE7000085",
+                  "USUG11101026",
+                  "USWB10302179",
+                  "USWB11304630",
+                  "USWB19900215"
+                ],
+                "title": "Iron Man",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 17,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 4,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 355293,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "c98a1a98-65dc-42ea-b01b-f53d98ccf248",
+              "title": "Electric Funeral",
+              "length": null,
+              "number": "B1",
+              "position": 5,
+              "recording": {
+                "id": "107c5e33-547b-4cfb-b326-59023c369c4a",
+                "tags": [
+                  {
+                    "name": "classic british metal",
+                    "count": 4
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 6
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 9
+                  },
+                  {
+                    "name": "metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "rock",
+                    "count": 6
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142434",
+                  "GB5KW1601289",
+                  "GBAJE7000086",
+                  "USWB11304631",
+                  "USWB19900216"
+                ],
+                "title": "Electric Funeral",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 6,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 9,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 6,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 290000,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "a90f0c28-694b-4c73-bad2-e3c3d7850456",
+              "title": "Hand of Doom",
+              "length": null,
+              "number": "B2",
+              "position": 6,
+              "recording": {
+                "id": "5541020c-f657-44b8-958f-a5e2c2a42e11",
+                "tags": [
+                  {
+                    "name": "best songs ever",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 4
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 9
+                  },
+                  {
+                    "name": "metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock_classic pop and rock_1970",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142438",
+                  "GB5KW1602023",
+                  "GBAJE7000087",
+                  "USWB11304632",
+                  "USWB19900217"
+                ],
+                "title": "Hand of Doom",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 4,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 9,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 428000,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "411324e4-05ce-4cb1-8460-56481b5fa52f",
+              "title": "Rat Salad",
+              "length": null,
+              "number": "B3",
+              "position": 7,
+              "recording": {
+                "id": "b4829586-0ff3-4376-b2b8-f42dbbc9e885",
+                "tags": [
+                  {
+                    "name": "classic british metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "classic metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 1
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 7
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 8
+                  },
+                  {
+                    "name": "metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "rock",
+                    "count": 4
+                  },
+                  {
+                    "name": "rock_covered by 5_classic pop and rock_rock_covered by 14_classic pop and rock_rock",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142431",
+                  "GB5KW1601270",
+                  "GBAJE7000088",
+                  "USWB11304633",
+                  "USWB19900218"
+                ],
+                "title": "Rat Salad",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 7,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 8,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 4,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 150426,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "a855e541-7cb9-4909-97ee-d2e699525228",
+              "title": "Fairies Wear Boots",
+              "length": null,
+              "number": "B4",
+              "position": 8,
+              "recording": {
+                "id": "d244cc78-53af-4024-b743-4b2387dc55e0",
+                "tags": [
+                  {
+                    "name": "blues rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "classic british metal",
+                    "count": 2
+                  },
+                  {
+                    "name": "classic rock",
+                    "count": 1
+                  },
+                  {
+                    "name": "doom metal",
+                    "count": 3
+                  },
+                  {
+                    "name": "hard rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "heavy metal",
+                    "count": 11
+                  },
+                  {
+                    "name": "metal",
+                    "count": 4
+                  },
+                  {
+                    "name": "rock",
+                    "count": 5
+                  },
+                  {
+                    "name": "rock_covered by 5_classic pop and rock_rock_covered by 14_classic pop and rock_rock",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "AUXN22142437",
+                  "GB5KW1601268",
+                  "GBAJE7000089",
+                  "USWB11304634",
+                  "USWB19900219"
+                ],
+                "title": "Jack the Stripper / Fairies Wear Boots",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+                    "name": "blues rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "93244085-20e5-4f16-9067-1d19143b3810",
+                    "name": "classic rock",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "db815815-60fe-44a3-9859-2232df479dc9",
+                    "name": "doom metal",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+                    "name": "hard rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+                    "name": "heavy metal",
+                    "count": 11,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+                    "name": "metal",
+                    "count": 4,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "name": "rock",
+                    "count": 5,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 374000,
+                "artist-credit": [
+                  {
+                    "name": "Black Sabbath",
+                    "artist": {
+                      "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                      "name": "Black Sabbath",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "original stereo studio mix",
+                "first-release-date": "1970-09-18",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Black Sabbath",
+                  "artist": {
+                    "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+                    "name": "Black Sabbath",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          ],
+          "position": 1,
+          "track-count": 8,
+          "extra-track-layout": false
+        }
+      ],
+      "title": "Paranoid",
+      "genres": [
+        {
+          "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+          "name": "heavy metal",
+          "count": 1,
+          "disambiguation": ""
+        },
+        {
+          "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+          "name": "metal",
+          "count": 1,
+          "disambiguation": ""
+        }
+      ],
+      "status": "Official",
+      "barcode": "",
+      "country": "JP",
+      "packaging": "Gatefold Cover",
+      "relations": [
+        {
+          "url": {
+            "resource": "https://www.discogs.com/release/10764854"
+          }
+        }
+      ],
+      "artist-credit": [
+        {
+          "name": "Black Sabbath",
+          "artist": {
+            "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+            "name": "Black Sabbath",
+            "country": "GB"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "release-group": {
+        "id": "cc053745-c447-3566-8f27-bed5438c9133",
+        "title": "Paranoid",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "1970-09-18"
+      },
+      "disambiguation": "",
+      "release-events": [
+        {
+          "country_codes": [
+            "JP"
+          ]
+        }
+      ],
+      "edition_relationships": []
+    }
+  ],
+  "ranking": [
+    {
+      "score": 5,
+      "inputs": {
+        "title": {
+          "state": "positive",
+          "weight": 2,
+          "explanation": "Recording matches the interpreted title; check the version and release evidence"
+        },
+        "version": {
+          "state": "unavailable",
+          "weight": 0
+        },
+        "duration": {
+          "state": "unavailable",
+          "weight": 0
+        },
+        "artist_name": {
+          "state": "positive",
+          "weight": 2,
+          "explanation": "Artist name or credited name matches"
+        },
+        "edition_slot": {
+          "state": "unavailable",
+          "weight": 0
+        },
+        "manual_lookup": {
+          "state": "unavailable",
+          "weight": 0
+        },
+        "artist_identifier": {
+          "state": "unavailable",
+          "weight": 0
+        },
+        "recording_identifier": {
+          "state": "unavailable",
+          "weight": 0
+        },
+        "catalog_release_appearance": {
+          "state": "positive",
+          "weight": 1,
+          "provenance": {
+            "id": "101d00d4-e180-3847-a71d-9413141a7f5e",
+            "date": "1983",
+            "title": "Paranoid",
+            "medium": 1,
+            "country": "GB",
+            "position": 4,
+            "track_mbid": "4893ff2f-9a56-393d-9e80-e4e0de0ac76c",
+            "track_title": "Iron Man",
+            "relationship": "related_catalog_title",
+            "track_length": 355293,
+            "release-group": {
+              "id": "cc053745-c447-3566-8f27-bed5438c9133",
+              "title": "Paranoid",
+              "primary-type": "Album",
+              "secondary-types": [],
+              "first-release-date": "1970-09-18"
+            },
+            "disambiguation": ""
+          },
+          "explanation": "MusicBrainz lists this recording in the checked catalog tracklist"
+        },
+        "different_verified_recording": {
+          "state": "unavailable",
+          "weight": 0
+        }
+      },
+      "source": {
+        "album": "Paranoid (Remaster)",
+        "track": "Iron Man - 2012 - Remaster",
+        "artist": "Black Sabbath",
+        "claims": {
+          "album_mbid": null,
+          "track_mbid": "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+          "artist_mbid": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8"
+        }
+      },
+      "catalog": {
+        "title": "Iron Man",
+        "video": false,
+        "length": 355293,
+        "artist-credit": [
+          {
+            "name": "Black Sabbath",
+            "artist": {
+              "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+              "name": "Black Sabbath",
+              "country": "GB"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "disambiguation": "original stereo studio mix"
+      },
+      "version": "recording-ranking-v3-structured-title",
+      "provenance": "musicbrainz",
+      "recording_mbid": "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9"
+    }
+  ],
+  "recording_publications": {
+    "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9": {
+      "pending_groups": [
+        "cc053745-c447-3566-8f27-bed5438c9133"
+      ],
+      "original_groups": [],
+      "group_errors": {
+        "cc053745-c447-3566-8f27-bed5438c9133": {
+          "reason": "Provider unavailable",
+          "retry_at": "2026-11-29T18:38:00Z",
+          "http_status": 503
+        }
+      },
+      "verified_recording": {
+        "id": "a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+        "tags": [
+          {
+            "name": "best songs ever",
+            "count": 2
+          },
+          {
+            "name": "blues rock",
+            "count": 2
+          },
+          {
+            "name": "classic british metal",
+            "count": 1
+          },
+          {
+            "name": "classic metal",
+            "count": 1
+          },
+          {
+            "name": "classic rock",
+            "count": 1
+          },
+          {
+            "name": "doom metal",
+            "count": 2
+          },
+          {
+            "name": "hard rock",
+            "count": 5
+          },
+          {
+            "name": "heavy metal",
+            "count": 17
+          },
+          {
+            "name": "metal",
+            "count": 4
+          },
+          {
+            "name": "rock",
+            "count": 5
+          },
+          {
+            "name": "rock_covered by 5_classic pop and rock",
+            "count": 1
+          },
+          {
+            "name": "soundtrack",
+            "count": 1
+          }
+        ],
+        "isrcs": [
+          "AUXN22142436",
+          "GB5KW1601265",
+          "GBAJE7000085",
+          "USUG11101026",
+          "USWB10302179",
+          "USWB11304630",
+          "USWB19900215"
+        ],
+        "title": "Iron Man",
+        "video": false,
+        "genres": [
+          {
+            "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+            "name": "blues rock",
+            "count": 2,
+            "disambiguation": ""
+          },
+          {
+            "id": "93244085-20e5-4f16-9067-1d19143b3810",
+            "name": "classic rock",
+            "count": 1,
+            "disambiguation": ""
+          },
+          {
+            "id": "db815815-60fe-44a3-9859-2232df479dc9",
+            "name": "doom metal",
+            "count": 2,
+            "disambiguation": ""
+          },
+          {
+            "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+            "name": "hard rock",
+            "count": 5,
+            "disambiguation": ""
+          },
+          {
+            "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+            "name": "heavy metal",
+            "count": 17,
+            "disambiguation": ""
+          },
+          {
+            "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+            "name": "metal",
+            "count": 4,
+            "disambiguation": ""
+          },
+          {
+            "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+            "name": "rock",
+            "count": 5,
+            "disambiguation": ""
+          }
+        ],
+        "length": 355293,
+        "artist-credit": [
+          {
+            "name": "Black Sabbath",
+            "artist": {
+              "id": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+              "name": "Black Sabbath",
+              "country": "GB"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "disambiguation": "original stereo studio mix",
+        "first-release-date": "1970-09-18",
+        "edit_recording_mbids": []
+      },
+      "appearance_browse_incomplete": true
+    }
+  },
+  "title_interpretation": {
+    "basis": "Recognized musical descriptors in delimited title segments",
+    "version": "recording-title-v1",
+    "base_title": "Iron Man",
+    "confidence": "explicit_qualifier",
+    "descriptors": [
+      {
+        "kind": "mastering",
+        "name": "remaster",
+        "text": "2012 Remaster",
+        "year": 2012
+      }
+    ],
+    "alternatives": [
+      "Iron Man - 2012 - Remaster",
+      "Iron Man"
+    ],
+    "unclassified": [],
+    "original_title": "Iron Man - 2012 - Remaster"
+  },
+  "requests": [
+    {
+      "endpoint": "/ws/2/recording/a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9",
+      "provider": "musicbrainz",
+      "parameters": {
+        "fmt": "json",
+        "inc": "artist-credits+releases+release-groups+isrcs+genres+tags+recording-rels"
+      },
+      "retrieved_at": "2026-11-29T08:03:18.837012Z",
+      "projection_digest": "e340660bcb8b7987a6a2d84e393c482a1040f25fdc5072305eafebce715b2c48"
+    },
+    {
+      "endpoint": "/ws/2/release",
+      "provider": "musicbrainz",
+      "parameters": {
+        "fmt": "json",
+        "limit": 25,
+        "release-group": "cc053745-c447-3566-8f27-bed5438c9133"
+      },
+      "retrieved_at": "2026-11-29T08:03:28.058230Z",
+      "projection_digest": "919849e4635f658545ab1f9e83eb9023e10a47252410b90367c588bd4c0595b3"
+    },
+    {
+      "endpoint": "/ws/2/release",
+      "provider": "musicbrainz",
+      "parameters": {
+        "fmt": "json",
+        "limit": 25,
+        "offset": 25,
+        "release-group": "cc053745-c447-3566-8f27-bed5438c9133"
+      },
+      "retrieved_at": "2026-11-29T18:37:58.840889Z",
+      "projection_digest": "d7a5a90c6d7b2cbc26f43ec69505faae2742c368686d3fabe84fa7363981a47f"
+    }
+  ],
+  "research_diagnostics": {
+    "original_publication": {
+      "made": 3,
+      "errors": 2,
+      "reused": 2,
+      "wait_ms": 2017,
+      "http_503": 2
+    }
+  }
+}

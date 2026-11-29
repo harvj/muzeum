@@ -1,7 +1,9 @@
 <section class="card resolution-review">
   <p><%= link_to "Resolution", resolution_surfaces_path %> / <%= link_to @entry.title, release_path(@entry) %></p>
-  <h1>Edition evidence for <%= @entry.title %></h1>
-  <p class="muted">Source appearances remain in this investigation until you explicitly admit a recording.</p>
+  <h1><%= @entry.title %> · Release investigation</h1>
+  <% if @reference_track_count %>
+    <p class="muted">Original <%= @reference_track_count %>-track configuration · <%= catalog_release_date(@entry) %></p>
+  <% end %>
 
   <% if @history_request %>
     <div role="status" aria-label="Release history investigation">
@@ -22,40 +24,74 @@
     </div>
   <% end %>
   <% if @may_import && @edition_evidence_revision_id && !@history_request&.active? && CatalogImport.worker_enabled? %>
-    <%= button_to "Investigate release history", investigate_release_history_path(@entry), data: { turbo_submits_with: "Requesting investigation…" } %>
+    <%= button_to "Investigate release history", investigate_release_history_path(@entry), class: "secondary-action", data: { turbo_submits_with: "Requesting investigation…" } %>
   <% end %>
 
-  <% @additional_edition_evidence.group_by { |track| track.fetch("comparison_group") }.each do |_, entries| %>
-    <details>
-      <summary><%= entries.first.fetch("title") %></summary>
-      <ul>
-        <% entries.each do |source| %>
-          <li>
-            <%= [source["edition_name"], source["edition_country"], source["edition_appearance_date"]].compact.join(" · ") %>
-            · <%= render "edition_source_link", source: %> · Medium <%= source["medium"] %> · Track <%= source["position"] %>
-            <% history = @release_history_revision&.evidence || {} %>
-            <% programs = CanonicalCatalog::ReleaseHistory.programs(history, source, @entry.release_group_mbid) %>
-            <% if @admitted_recordings.include?(source.fetch("recording_mbid")) %>
-              · Admitted
-            <% else %>
-              <% programs.each do |program| %>
-                <details>
-                  <summary>Verified separate release · <%= program.data.fetch("title") %> · <%= program.data.fetch("date") %></summary>
-                  <ol><% program.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
-                  <%= render "release_history_admission", source:, program: program if @may_import %>
-                </details>
-              <% end %>
-              <% if @may_import && CanonicalCatalog::ReleaseHistory.eligible_addition?(history, source, @entry.release_group_mbid) %>
-                <% if programs.any? || !history.dig("additional_recording_publications", source["recording_mbid"], "browse_complete") %>
-                  <p class="muted">Original publication priority remains uncertain.</p>
-                <% end %>
-                <%= render "release_history_admission", source:, program: nil %>
-              <% end %>
-            <% end %>
-          </li>
+  <%= form_with url: admit_edition_track_release_path(@entry), class: "publication-admission release-history-review",
+    data: { controller: "release-history-review", action: "change->release-history-review#update" } do %>
+    <%= hidden_field_tag :batch, "1", id: nil %>
+    <%= hidden_field_tag :release_revision_id, @edition_evidence_revision_id, id: nil %>
+    <%= hidden_field_tag :history_revision_id, @release_history_revision&.id, id: nil %>
+    <h2>Additional recordings to review</h2>
+    <% if @history_rows.empty? %><p class="muted">No additional recordings have been verified in the checked editions.</p><% end %>
+    <% @history_rows.each do |row| %>
+      <% id = row.fetch(:id) %>
+      <% title = row.fetch(:title) %>
+      <% sources = row.fetch(:sources) %>
+      <% options = row.fetch(:options) %>
+      <% selectable = @may_import && options.any? && sources.none? { |source| @admitted_recordings.include?(source.fetch("recording_mbid")) } %>
+      <div class="publication-admission-row release-history-row">
+        <% if selectable %>
+          <%= check_box_tag "selected[]", id, false, id: "history-#{id}", data: { release_history_review_target: "selection" } %>
         <% end %>
-      </ul>
-    </details>
+        <%= label_tag "history-#{id}", title if selectable %>
+        <% unless selectable %><strong><%= title %></strong><% end %>
+        <div class="compact-meta">
+          <%= sources.map { |source| [source["edition_name"], source["edition_country"], resolution_release_date(source["edition_appearance_date"])].compact.join(" · ") }.uniq.join(" / ") %>
+          <% if row.fetch(:identity_count) > 1 %><div>Multiple source recording identities. Review the exact recording before admitting.</div><% end %>
+          <% if !selectable && @may_import %>
+            <div><%= options.any? ? "Already admitted." : "The retained evidence does not verify an eligible recording for admission." %></div>
+          <% end %>
+          <% if selectable && options.one? %>
+            <%= hidden_field_tag "choice[#{id}]", 0, id: nil %>
+          <% elsif selectable %>
+            <%= label_tag "history-choice-#{id}", "Recording or release for #{title}" %>
+            <%= select_tag "choice[#{id}]", options_for_select(options.each_with_index.map { |option, index|
+              source = option.fetch(:source)
+              program = option.fetch(:program)
+              label = program ? "Separate release · #{program.data.fetch('title')} · #{program.data.fetch('date')}" :
+                "Album addition · #{source['edition_appearance_date']} · #{source.fetch('recording_mbid').first(8)}"
+              [label, index]
+            }), id: "history-choice-#{id}", include_blank: "Choose a verified source", data: { release_history_review_target: "choice" } %>
+          <% end %>
+          <% if sources.any? { |source| !@release_history_revision&.evidence&.dig("additional_recording_publications", source["recording_mbid"], "browse_complete") } ||
+            options.any? { |option| option[:program] } && options.any? { |option| !option[:program] } %>
+            <div>Original publication priority remains uncertain.</div>
+          <% end %>
+          <details>
+            <summary>Source evidence</summary>
+            <ul>
+              <% sources.each do |source| %>
+                <li><%= [source["edition_name"], source["edition_country"], source["edition_appearance_date"]].compact.join(" · ") %>
+                  · <%= render "edition_source_link", source: %> · Track <%= source["position"] %></li>
+              <% end %>
+            </ul>
+            <% options.filter_map { |option| option[:program] }.each do |program| %>
+              <details>
+                <summary>Verified separate release · <%= program.data.fetch("title") %> · <%= program.data.fetch("date") %></summary>
+                <ol><% program.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
+              </details>
+            <% end %>
+          </details>
+        </div>
+      </div>
+    <% end %>
+    <% if @may_import && @history_rows.any? { |row| row.fetch(:options).any? && row.fetch(:sources).none? { |source| @admitted_recordings.include?(source.fetch("recording_mbid")) } } %>
+      <div class="release-history-actions">
+        <span class="compact-meta" aria-live="polite" data-release-history-review-target="count">0 selected</span>
+        <%= button_tag "Admit selected", class: "resolution-primary", data: { release_history_review_target: "submit", turbo_submits_with: "Admitting…" } %>
+      </div>
+    <% end %>
   <% end %>
 
   <% if @configurations.any? %>

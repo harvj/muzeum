@@ -18,7 +18,7 @@
   <p class="compact-meta"><%= release_id ? "Muzeum has not retrieved this release’s tracklist." : "MusicBrainz did not provide a supporting release." %></p>
 <% end %>
 <% if release_id.present? && release&.fetch("state", nil) != "complete" && @may_manage_observation && @assessment_matches_claims && !@assessment_request&.active? %>
-  <%= button_to "Retry tracklist evidence", investigate_resolution_surface_path(@observation),
+  <%= button_to "Retry tracklist evidence", investigate_resolution_surface_path(@observation), class: "secondary-action",
     params: { release_mbid: release_id, assessment_id: @assessment.id } %>
 <% end %>
 <% tracks = Array(release&.fetch("media", nil)).sort_by { |medium| medium["position"].to_i }.flat_map do |medium|

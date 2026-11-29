@@ -10,7 +10,8 @@ module CanonicalCatalog
     def reviewed_standard_program?
       review = standard_program_review
       review && self.class.collection_context?(data) && !self.class.mispressing?(data) &&
-        data["id"] == review["reference"] && slots.pluck(:title) == review["ordered_titles"]
+        data["id"] == review["reference"] && slots.pluck(:title) == review["ordered_titles"] &&
+        (!review.key?("ordered_recording_mbids") || slots.pluck(:source_recording_mbid) == review["ordered_recording_mbids"])
     end
 
     attr_reader :data, :slots

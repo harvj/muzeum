@@ -69,7 +69,7 @@
     <% end %>
   </p>
   <% if @may_manage_observation && @assessment_matches_claims && !@assessment_request&.active? && CatalogImport.worker_enabled? %>
-    <%= button_to "Refresh investigation", investigate_resolution_surface_path(@observation),
+    <%= button_to "Refresh investigation", investigate_resolution_surface_path(@observation), class: "secondary-action",
       params: { reassess: "1", assessment_id: @assessment.id, candidate: params[:candidate].presence, equivalence_reference: params[:equivalence_reference].presence }.compact,
       data: { turbo_submits_with: "Requesting investigation…" } %>
   <% end %>

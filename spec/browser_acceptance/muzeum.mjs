@@ -67,7 +67,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await summaryLink.click();
         await page.waitForURL(origin + '/archive/summary');
         await page.getByRole('heading', { name: 'Archive summary', exact: true }).waitFor();
-        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '166' : '164');
+        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '167' : '165');
         await trigger.getByText(identity.username, { exact: true }).waitFor();
         const geometry = await page.evaluate(() => {
           const wordmark = document.querySelector('.harvj-wordmark').getBoundingClientRect();
@@ -440,9 +440,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       }
       await reviewLink.click();
       await page.waitForURL(/\/resolution\/releases\/\d+\/edition-evidence$/);
-      await page.locator('summary').filter({ hasText: /^Greenbrier$/ }).click();
-      await page.getByRole('checkbox', { name: 'Admit additional recording' }).check();
-      await page.getByRole('button', { name: 'Confirm admission' }).click();
+      await page.getByRole('checkbox', { name: 'Greenbrier', exact: true }).check();
+      await page.getByRole('button', { name: 'Admit selected' }).click();
       const checkbox = page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals' });
       await checkbox.waitFor();
       assert.equal(await checkbox.isChecked(), false);
@@ -505,30 +504,48 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.goto(origin + '/resolution/293232?section=observations');
       assert.equal(await page.getByRole('table', { name: 'Matching observations' }).getByRole('link', { name: 'Success', exact: true }).count(), 2);
     });
+    await step('retained-iron-man-paranoid-program', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/resolution/293207?candidate=a15e2d0a-efcb-4f4f-ad54-22a4879bbcf9');
+        const tracks = page.locator('.resolution-context .review-tracks li');
+        await tracks.nth(7).waitFor();
+        assert.equal(await tracks.count(), 8);
+        assert.match(await tracks.nth(3).innerText(), /Iron Man/);
+        assert.match(await tracks.nth(3).getAttribute('class'), /review-track-match/);
+        await screenshot(name + '-paranoid-iron-man', [trigger]);
+      }
+    });
     await step('review-interpol-history-without-admission', async () => {
       await page.goto(origin + '/releases');
       await page.getByRole('link', { name: 'Interpol', exact: true }).first().click();
       await page.getByRole('button', { name: 'Investigate release history' }).click();
-      await page.getByRole('heading', { name: 'Edition evidence for Interpol' }).waitFor();
+      await page.getByRole('heading', { name: 'Interpol · Release investigation' }).waitFor();
       for (const { name, width, height } of viewports) {
         await page.setViewportSize({ width, height });
-        const gavilan = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Gavilan$/ }) });
-        const summary = gavilan.locator('summary').first();
-        if (!(await gavilan.evaluate(node => node.open))) await summary.press('Enter');
-        assert.equal(await gavilan.getByRole('checkbox', { name: 'Admit additional recording' }).isChecked(), false);
+        const gavilan = page.getByRole('checkbox', { name: 'Gavilan', exact: true });
+        const crimewaves = page.getByRole('checkbox', { name: 'Crimewaves', exact: true });
+        assert.equal(await gavilan.isChecked(), false);
+        assert.equal(await crimewaves.count(), 1);
+        assert.equal(await page.getByRole('button', { name: 'Admit selected' }).isDisabled(), true);
+        await gavilan.check();
+        assert.equal(await page.getByRole('button', { name: 'Admit selected' }).isEnabled(), true);
+        await gavilan.uncheck();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-        await screenshot(name + '-interpol-edition-evidence', [trigger]);
+        for (const theme of ['light', 'dark']) {
+          await page.evaluate(value => document.documentElement.setAttribute('data-appearance', value), theme);
+          await screenshot(name + '-interpol-edition-evidence-' + theme, [trigger]);
+        }
       }
-      await page.goto(origin + '/releases');
     });
     await step('logout-and-private-boundary', async () => {
+      await page.goto(origin + '/releases');
       await page.waitForLoadState('networkidle');
       const disclosure = page.locator('.harvj-session');
       if (!(await disclosure.evaluate(el => el.open))) await trigger.click();
       await logout.waitFor();
       await Promise.all([page.waitForURL(origin + '/', { waitUntil: 'load' }), logout.click()]);
       await login.waitFor();
-      assert.ok(!(await context.cookies(origin)).some(cookie => cookie.name === 'session_id'));
       for (const path of ['/archive', '/archive/summary']) {
         await page.goto(origin + path);
         await login.waitFor();
@@ -536,6 +553,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         assert.equal(await page.locator('.archive-summary, .harvj-session').count(), 0);
         assert.equal(await page.getByText('Harbor Lights (reported)', { exact: true }).count(), 0);
       }
+      assert.ok(!(await context.cookies(origin)).some(cookie => cookie.name === 'session_id'));
     });
   },
 });
