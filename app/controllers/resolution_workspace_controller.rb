@@ -88,6 +88,10 @@ class ResolutionWorkspaceController < ApplicationController
       end
     end
     @assessment_request ||= legacy_request
+    if @assessment_request && @assessment_request.state != "imported" && params[:assessment].blank?
+      @previous_completed_investigation = CatalogImport.where(kind: @assessment_request.kind,
+        entity_id: @assessment_request.entity_id, state: "imported").where(id: ...@assessment_request.id).order(id: :desc).first
+    end
     if @selected_scrobble
       @selected_head = @history.find_by(user_id: current_user.id, scrobble_id: @selected_scrobble.id)
     end
@@ -118,7 +122,7 @@ class ResolutionWorkspaceController < ApplicationController
 
       work = RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, reassessment: current)
       feedback = work ? { notice: "Investigation requested. Progress appears below." } : { alert: "Investigation is unavailable." }
-      return redirect_to resolution_surface_path(@observation), status: :see_other, **feedback
+      return redirect_to resolution_surface_path(@observation, candidate: params[:candidate].presence), status: :see_other, **feedback
     end
 
     manual = params[:manual_mbid].to_s.strip.presence

@@ -67,7 +67,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await summaryLink.click();
         await page.waitForURL(origin + '/archive/summary');
         await page.getByRole('heading', { name: 'Archive summary', exact: true }).waitFor();
-        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '164' : '162');
+        assert.equal(await page.locator('.archive-summary .stat').filter({ hasText: 'Imported scrobbles' }).locator('strong').textContent(), env.MUZEUM_BROWSER_PERFORMANCE === '1' ? '166' : '164');
         await trigger.getByText(identity.username, { exact: true }).waitFor();
         const geometry = await page.evaluate(() => {
           const wordmark = document.querySelector('.harvj-wordmark').getBoundingClientRect();
@@ -462,6 +462,27 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await Promise.all([page.waitForResponse(savedPreference), checkbox.click()]);
       await page.goto(origin + '/archive');
       await summaryLink.waitFor();
+    });
+    await step('success-keeps-timeline-and-original-recording-visible', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/resolution/293232?candidate=8720aa42-b2aa-4ade-9b58-8e52d6308a4d');
+        const timeline = page.getByRole('status', { name: 'Investigation progress' });
+        await timeline.locator('[aria-current=true]').filter({ hasText: 'Investigation Complete' }).waitFor();
+        assert.equal(await timeline.locator('li').count(), 5);
+        assert.match(await page.locator('.resolution-choice[aria-current]').getAttribute('href'), /8720aa42/);
+        const original = page.locator('.resolution-choices').first().getByRole('link', { name: /Verified original.*Interpol.*Track 1/ });
+        await original.waitFor();
+        await page.getByText(/September 6, 2010.*tracklist uses another source recording/).waitFor();
+        await screenshot(name + '-success-verified-alternative', [trigger]);
+        await original.press('Enter');
+        const tracklist = page.locator('.resolution-context .review-tracks');
+        await tracklist.locator('li.review-track-match').waitFor();
+        assert.equal(await tracklist.locator('li').count(), 11);
+        assert.ok((await tracklist.locator('li').first().innerText()).includes('Success'));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        await screenshot(name + '-success-original-tracklist', [trigger]);
+      }
     });
     await step('logout-and-private-boundary', async () => {
       const disclosure = page.locator('.harvj-session');
