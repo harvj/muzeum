@@ -81,6 +81,19 @@ module RecordingResolution
         history["first_publication_compilation_group"] = group
       end
       groups.sort_by { |group, refs| [ refs.first.dig("release-group", "primary-type") == "Album" ? 0 : 1, group ] }.each do |group, refs|
+        reviewed = editions.values.any? do |data|
+          next false unless data.dig("release-group", "id") == group && includes?(data, id)
+
+          edition = CanonicalCatalog::Edition.new(data, data.fetch("id"))
+          edition.standard_program_review&.key?("ordered_recording_mbids") && edition.reviewed_standard_program?
+        rescue CanonicalCatalog::Store::Unverified
+          false
+        end
+        if reviewed
+          history["original_groups"] << group
+          next
+        end
+
         metadata = refs.first.fetch("release-group")
         references = @musicbrainz.collection_editions(@session, group, limit: BROWSE_PAGE)
         compilation = history["first_publication_compilation_group"] == group

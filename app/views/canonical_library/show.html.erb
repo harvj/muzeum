@@ -16,4 +16,15 @@
   <%= render "short_track_inference" if @short_track_proposals.present? || @short_track_history.present? %>
   <%= render "recording_chronology" if @entry.is_a?(Recording) %>
   <%= render "entity_details" if !@public_profile || @timeline&.any? { |_, totals| totals.plays.positive? } || @plays.present? || @entry.is_a?(Artist) %>
+  <% if @entry.is_a?(Release) && !@public_profile && @edition_evidence_revision_id %>
+    <div class="release-history-actions">
+      <% if @may_import && CatalogImport.worker_enabled? %>
+        <%= button_to "Investigate release history", investigate_release_history_path(@entry), class: "secondary-action",
+          data: { turbo_submits_with: "Requesting investigation…" } %>
+      <% end %>
+      <% if @configurations.any? || @additional_edition_evidence.any? %>
+        <%= link_to "Review edition evidence in Resolution", release_edition_evidence_path(@entry) %>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>

@@ -1142,3 +1142,22 @@ input[type="checkbox"]:not(.visually-hidden):disabled {
 }
 .recording-choice-form .muted { display: block; }
 .resolution-release-evidence { margin-block: 1rem; }
+
+main .secondary-action {
+  background: light-dark(color-mix(in srgb, var(--card), #a87940 44%), color-mix(in srgb, var(--card), var(--ink) 28%));
+  color: var(--ink);
+  border-color: transparent;
+  font-weight: 650;
+}
+main .secondary-action:hover:not(:disabled) { filter: brightness(.92); }
+main :is(.secondary-action, .release-history-review .resolution-primary):disabled { opacity: .56; cursor: default; }
+.release-history-review { max-inline-size: 48rem; }
+.release-history-row { padding-block: .65rem; }
+.release-history-row > :is(label, strong) { grid-column: 2; grid-row: 1; }
+.release-history-row > input { grid-area: 1 / 1; }
+.release-history-row > .compact-meta { margin-block-start: .2rem; }
+.release-history-row select { max-inline-size: 100%; }
+.release-history-row details { margin-block-start: .3rem; }
+.release-history-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin-block-start: 1rem; }
+.release-history-review .release-history-actions { padding-block-start: .8rem; border-block-start: 1px solid var(--line); }
+main .release-history-review .resolution-primary { background: light-dark(var(--ink), var(--card)); color: light-dark(var(--card), var(--ink)); }

@@ -80,6 +80,13 @@ module RecordingResolution
       return unless context
 
       group = context.fetch("release-group")
+      return if @construction_editions.values.any? do |data|
+        edition = CanonicalCatalog::Edition.new(data, data.fetch("id"))
+        edition.standard_program_review&.key?("ordered_recording_mbids") && edition.reviewed_standard_program?
+      rescue CanonicalCatalog::Store::Unverified
+        false
+      end
+
       title = group["title"].presence || DiscoveryTitle.album_base(context["title"])
       references = @musicbrainz.collection_editions(@session, group.fetch("id"), limit: MAX_ORIGINAL_LOOKUPS).select do |row|
         row["status"] == "Official" && row["date"] == group["first-release-date"] &&

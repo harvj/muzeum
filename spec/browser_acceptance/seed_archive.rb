@@ -131,3 +131,11 @@ success_evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolutio
 RecordingResolution::Assessment.create!(group_id: success_group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
   digest: Digest::SHA256.hexdigest(success_evidence.to_json), actor: "fixture", evidence: success_evidence)
 CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: success_group.id, state: "imported", due_at: Time.current)
+
+iron = Scrobble.create!(id: 293207, user: owner, lastfm_account: owner.source_account, played_at: Time.utc(2026, 11, 24),
+  payload: { "artist_name" => "Black Sabbath", "album_name" => "Paranoid (Remaster)", "track_name" => "Iron Man - 2012 - Remaster" })
+iron_surface = RecordingResolution::Ledger.attach!(iron)
+iron_group = RecordingResolution::Group.create!(surface_id: iron_surface.id, claims: {}, version: RecordingResolution::Ledger::VERSION)
+iron_evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/iron_man_assessment_438.json").read)
+RecordingResolution::Assessment.create!(group_id: iron_group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+  digest: Digest::SHA256.hexdigest(iron_evidence.to_json), actor: "fixture", evidence: iron_evidence)

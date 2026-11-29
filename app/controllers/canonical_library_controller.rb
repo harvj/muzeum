@@ -222,6 +222,7 @@ class CanonicalLibraryController < ApplicationController
     @additional_edition_evidence = additional_edition_evidence
     @history_request = CatalogImport.latest(CanonicalCatalog::ReleaseHistory::KIND, @entry.id)
     @admitted_recordings = @entry.catalog_track_slots.includes(:recording).map(&:evidence_recording_mbid).to_set
+    @history_rows = release_history_rows(@entry, @additional_edition_evidence)
   end
 
   def admit_edition_track
@@ -231,13 +232,17 @@ class CanonicalLibraryController < ApplicationController
     current_user.with_lock do
       RecordingSourceDecision.lock!
       release.lock!
-      if params[:related_program].present?
+      if params[:batch] == "1"
+        admit_release_history_selection!(release)
+      elsif params[:related_program].present?
         admit_related_history_program!(release)
       else
         admit_edition_recording!(release, params[:source_recording_mbid], params[:edition_mbid], params[:release_revision_id])
       end
     end
-    if params[:related_program].present?
+    if params[:batch] == "1"
+      redirect_to release_path(release, anchor: "additional-recordings"), notice: "Selected recordings admitted.", status: :see_other
+    elsif params[:related_program].present?
       redirect_to release_edition_evidence_path(release), notice: "Related release admitted.", status: :see_other
     else
       redirect_to release_path(release, anchor: "additional-recordings"), notice: "Additional recording admitted.", status: :see_other
@@ -342,14 +347,44 @@ class CanonicalLibraryController < ApplicationController
     targets
   end
 
-  def admit_related_history_program!(release)
+  def release_history_rows(release, appearances)
+    CanonicalCatalog::ReleaseHistory.review_rows(appearances, @release_history_revision&.evidence || {}, release.release_group_mbid)
+  end
+
+  def admit_release_history_selection!(release)
     appearances = additional_edition_evidence(release)
-    selected = appearances.find { |row| row["recording_mbid"] == params[:source_recording_mbid] && row["edition_mbid"] == params[:edition_mbid] }
-    raise CanonicalCatalog::Store::Unverified unless selected && @release_history_revision && params[:confirm_admission] == "1" &&
-      @edition_evidence_revision_id.to_s == params[:release_revision_id] && @release_history_revision&.id.to_s == params[:history_revision_id]
+    selected = params[:selected]
+    choices = params[:choice]
+    raise CanonicalCatalog::Store::Unverified unless selected.is_a?(Array) && selected.present? && selected.all? { |id| id.is_a?(String) } &&
+      choices.is_a?(ActionController::Parameters) && @edition_evidence_revision_id.to_s == params[:release_revision_id] &&
+      @release_history_revision&.id.to_s == params[:history_revision_id].to_s
+
+    # Reconstruct exact choices under lock, including already admitted options for safe replay.
+    rows = release_history_rows(release, appearances).index_by { |row| row.fetch(:id) }
+    selected.uniq.each do |id|
+      index = Integer(choices[id].to_s, exception: false)
+      raise CanonicalCatalog::Store::Unverified unless index && index >= 0
+
+      option = rows[id]&.fetch(:options)&.[](index)
+      raise CanonicalCatalog::Store::Unverified unless option
+
+      source = option.fetch(:source)
+      if (program = option.fetch(:program))
+        admit_related_history_program!(release, source:, program_id: program.data.fetch("id"), confirmed: true)
+      else
+        admit_edition_recording!(release, source.fetch("recording_mbid"), source.fetch("edition_mbid"), params[:release_revision_id], confirmed: true)
+      end
+    end
+  end
+
+  def admit_related_history_program!(release, source: nil, program_id: params[:related_program], confirmed: params[:confirm_admission] == "1")
+    appearances = additional_edition_evidence(release)
+    selected = source || appearances.find { |row| row["recording_mbid"] == params[:source_recording_mbid] && row["edition_mbid"] == params[:edition_mbid] }
+    raise CanonicalCatalog::Store::Unverified unless selected && @release_history_revision && confirmed &&
+      @edition_evidence_revision_id.to_s == params[:release_revision_id] && @release_history_revision.id.to_s == params[:history_revision_id]
 
     programs = CanonicalCatalog::ReleaseHistory.programs(@release_history_revision.evidence, selected, release.release_group_mbid)
-    program = programs.find { |edition| edition.data["id"] == params[:related_program] }
+    program = programs.find { |edition| edition.data["id"] == program_id }
     raise CanonicalCatalog::Store::Unverified unless program
     return if Release.where(release_group_mbid: program.data.dig("release-group", "id")).where.not(catalog_verified_at: nil).exists?
 
@@ -360,7 +395,7 @@ class CanonicalLibraryController < ApplicationController
     CanonicalCatalog::Store.new(audit, evidence).release(program.data, program.slots, strict_collection: true)
   end
 
-  def admit_edition_recording!(release, source_mbid, edition_mbid, revision_id)
+  def admit_edition_recording!(release, source_mbid, edition_mbid, revision_id, confirmed: params[:confirm_admission] == "1")
     appearances = additional_edition_evidence(release)
     selected = appearances.find { |track| track["recording_mbid"] == source_mbid && track["edition_mbid"] == edition_mbid && track["source_track"].present? }
     raise ActiveRecord::RecordNotFound unless selected
@@ -369,7 +404,7 @@ class CanonicalLibraryController < ApplicationController
     raise CanonicalCatalog::Store::Unverified unless verified_revision.id.to_s == revision_id.to_s
 
     if @release_history_revision
-      raise CanonicalCatalog::Store::Unverified unless params[:confirm_admission] == "1" &&
+      raise CanonicalCatalog::Store::Unverified unless confirmed &&
         params[:history_revision_id] == @release_history_revision.id.to_s &&
         CanonicalCatalog::ReleaseHistory.eligible_addition?(@release_history_revision.evidence, selected, release.release_group_mbid)
     end
@@ -399,6 +434,7 @@ class CanonicalLibraryController < ApplicationController
   def additional_edition_evidence(release = @entry)
     tracklist = RecordingResolution::ReleaseTracklist.new(release)
     @edition_evidence_revision_id = tracklist.revision.id
+    @reference_track_count = tracklist.slots.size
     @release_history_revision = CanonicalCatalog::ReleaseHistory.latest(tracklist)
     [ tracklist.revision, @release_history_revision ].compact.reverse.flat_map do |revision|
       CanonicalCatalog::ReleaseHistory.checked_appearances(revision.evidence)

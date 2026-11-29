@@ -15,10 +15,13 @@ module CanonicalCatalog
       end
 
       editions.group_by { |edition| edition.data.dig("release-group", "id") }.flat_map do |group, evidence|
+        reviewed_reference = evidence.any? do |edition|
+          edition.reviewed_standard_program? && edition.slots.any? { |slot| source_ids.include?(slot[:source_recording_mbid]) }
+        end
         if history
-          next [] unless source_ids.any? { |id| Array(history.dig(id, "original_groups")).include?(group) }
+          next [] unless reviewed_reference || source_ids.any? { |id| Array(history.dig(id, "original_groups")).include?(group) }
         elsif group == assessment.evidence["pending_original_group"]
-          next []
+          next [] unless reviewed_reference
         end
         next [] unless evidence.any? { |edition| edition.slots.any? { |slot| source_ids.include?(slot.dig(:recording, "id")) } }
 

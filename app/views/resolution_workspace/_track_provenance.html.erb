@@ -113,6 +113,6 @@
   </ul>
 <% end %>
 <% if @may_manage_observation && @assessment_matches_claims && !@assessment_request&.active? %>
-  <%= button_to "Investigate track provenance", investigate_resolution_surface_path(@observation),
+  <%= button_to "Investigate track provenance", investigate_resolution_surface_path(@observation), class: "secondary-action",
     params: { provenance_mbid: source_id, assessment_id: @assessment.id, candidate: mbid, play: params[:play].presence } %>
 <% end %>
