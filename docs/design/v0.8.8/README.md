@@ -26,5 +26,5 @@ admission checks continued to pass along with Crash, Heartland and HOT TO GO!.
 - [After, mobile light](mobile-tithe-canonical-light.png)
 - [After, Walk excluded](mobile-tithe-excluded-bar.png)
 - [Protected PR](https://github.com/harvj/muzeum/pull/63)
-- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46224815434)
-- [Disposable deployment and rollback](https://github.com/harvj/muzeum/actions/runs/46224817338)
+- [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46225417190)
+- [Disposable deployment and rollback](https://github.com/harvj/muzeum/actions/runs/46225418600)
