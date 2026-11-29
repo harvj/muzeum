@@ -441,7 +441,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await reviewLink.click();
       await page.waitForURL(/\/resolution\/releases\/\d+\/edition-evidence$/);
       await page.locator('summary').filter({ hasText: /^Greenbrier$/ }).click();
-      await page.getByRole('button', { name: 'Admit additional recording' }).click();
+      await page.getByRole('checkbox', { name: 'Admit additional recording' }).check();
+      await page.getByRole('button', { name: 'Confirm admission' }).click();
       const checkbox = page.getByRole('checkbox', { name: 'Count Greenbrier in release listening totals' });
       await checkbox.waitFor();
       assert.equal(await checkbox.isChecked(), false);
@@ -495,6 +496,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         assert.equal(await confirm.isChecked(), false);
         assert.equal(await page.locator('.resolution-context ol li').count(), 10);
         assert.equal(await page.locator('.resolution-context li.review-track-match').count(), 1);
+        assert.equal(await page.getByRole('checkbox', { name: 'Gavilan', exact: true }).isChecked(), false);
         await screenshot(name + '-success-equivalence', [trigger]);
       }
       await page.getByRole('checkbox', { name: /Link the selected source recording/ }).check();
@@ -502,6 +504,22 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.getByText('Recording decision saved.', { exact: true }).waitFor();
       await page.goto(origin + '/resolution/293232?section=observations');
       assert.equal(await page.getByRole('table', { name: 'Matching observations' }).getByRole('link', { name: 'Success', exact: true }).count(), 2);
+    });
+    await step('review-interpol-history-without-admission', async () => {
+      await page.goto(origin + '/releases');
+      await page.getByRole('link', { name: 'Interpol', exact: true }).first().click();
+      await page.getByRole('button', { name: 'Investigate release history' }).click();
+      await page.getByRole('heading', { name: 'Edition evidence for Interpol' }).waitFor();
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        const gavilan = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Gavilan$/ }) });
+        const summary = gavilan.locator('summary').first();
+        if (!(await gavilan.evaluate(node => node.open))) await summary.press('Enter');
+        assert.equal(await gavilan.getByRole('checkbox', { name: 'Admit additional recording' }).isChecked(), false);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        await screenshot(name + '-interpol-edition-evidence', [trigger]);
+      }
+      await page.goto(origin + '/releases');
     });
     await step('logout-and-private-boundary', async () => {
       await page.waitForLoadState('networkidle');

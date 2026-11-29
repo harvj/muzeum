@@ -3,6 +3,28 @@
   <h1>Edition evidence for <%= @entry.title %></h1>
   <p class="muted">Source appearances remain in this investigation until you explicitly admit a recording.</p>
 
+  <% if @history_request %>
+    <div role="status" aria-label="Release history investigation">
+      <% if @history_request.active? %>
+        <% check_at = @history_request.state == "refreshing" ? @history_request.lease_until : @history_request.due_at %>
+        <div id="release-history-stream-<%= @history_request.id %>" hidden data-controller="investigation-sync"
+          data-investigation-sync-pending-value="<%= @history_request.state == "pending" %>"
+          data-investigation-sync-check-at-value="<%= check_at&.iso8601(3) %>"
+          data-action="turbo:before-morph-attribute->investigation-sync#preserveConnection">
+          <%= turbo_stream_from @history_request %>
+        </div>
+        <p><%= @history_request.state == "refreshing" ? "Investigating release history" : "Release history investigation queued" %></p>
+      <% elsif @history_request.state == "imported" %>
+        <p>Release history investigation complete.</p>
+      <% else %>
+        <p>Release history investigation <%= @history_request.state %>. <%= @history_request.failure %></p>
+      <% end %>
+    </div>
+  <% end %>
+  <% if @may_import && @edition_evidence_revision_id && !@history_request&.active? && CatalogImport.worker_enabled? %>
+    <%= button_to "Investigate release history", investigate_release_history_path(@entry), data: { turbo_submits_with: "Requesting investigation…" } %>
+  <% end %>
+
   <% @additional_edition_evidence.group_by { |track| track.fetch("comparison_group") }.each do |_, entries| %>
     <details>
       <summary><%= entries.first.fetch("title") %></summary>
@@ -11,12 +33,24 @@
           <li>
             <%= [source["edition_name"], source["edition_country"], source["edition_appearance_date"]].compact.join(" · ") %>
             · <%= render "edition_source_link", source: %> · Medium <%= source["medium"] %> · Track <%= source["position"] %>
+            <% history = @release_history_revision&.evidence || {} %>
+            <% programs = CanonicalCatalog::ReleaseHistory.programs(history, source, @entry.release_group_mbid) %>
             <% if @admitted_recordings.include?(source.fetch("recording_mbid")) %>
               · Admitted
-            <% elsif @may_import && source["source_track"].present? %>
-              <%= button_to "Admit additional recording", admit_edition_track_release_path(@entry),
-                params: { source_recording_mbid: source.fetch("recording_mbid"), edition_mbid: source.fetch("edition_mbid"),
-                  release_revision_id: @edition_evidence_revision_id } %>
+            <% else %>
+              <% programs.each do |program| %>
+                <details>
+                  <summary>Verified separate release · <%= program.data.fetch("title") %> · <%= program.data.fetch("date") %></summary>
+                  <ol><% program.slots.each do |slot| %><li><%= slot.fetch(:title) %></li><% end %></ol>
+                  <%= render "release_history_admission", source:, program: program if @may_import %>
+                </details>
+              <% end %>
+              <% if @may_import && CanonicalCatalog::ReleaseHistory.eligible_addition?(history, source, @entry.release_group_mbid) %>
+                <% if programs.any? || !history.dig("additional_recording_publications", source["recording_mbid"], "browse_complete") %>
+                  <p class="muted">Original publication priority remains uncertain.</p>
+                <% end %>
+                <%= render "release_history_admission", source:, program: nil %>
+              <% end %>
             <% end %>
           </li>
         <% end %>

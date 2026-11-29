@@ -32,6 +32,8 @@ Rails.application.routes.draw do
   end
   get "resolution/releases/:id/edition-evidence", to: "canonical_library#edition_evidence",
     as: :release_edition_evidence, defaults: { section: :releases }
+  post "resolution/releases/:id/investigate-history", to: "canonical_library#investigate_release_history",
+    as: :investigate_release_history, defaults: { section: :releases }
   post "resolution/releases/:id/admit-edition-track", to: "canonical_library#admit_edition_track",
     as: :admit_edition_track_release, defaults: { section: :releases }
   resources :resolution_surfaces, path: "resolution", controller: "resolution_workspace", only: %i[index show] do

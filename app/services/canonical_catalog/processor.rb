@@ -20,6 +20,7 @@ module CanonicalCatalog
       case @request.kind
       when "recording", CatalogImport::RECORDING_METADATA then import_recording
       when "release" then import_release
+      when ReleaseHistory::KIND then investigate_release_history
       when "artist" then import_artist
       when "artist_geography" then import_artist_geography
       when "assessment", "recording_investigation" then assess
@@ -64,7 +65,7 @@ module CanonicalCatalog
     def retry_or_fail(error)
       locked do
         attempts = @request.attempts + (error.deferred ? 0 : 1)
-        stopped = error.terminal || attempts >= MAX_ATTEMPTS || (%w[recording_investigation artist_geography].include?(@request.kind) && @request.created_at <= 1.day.ago)
+        stopped = error.terminal || attempts >= MAX_ATTEMPTS || (%w[recording_investigation artist_geography release_history].include?(@request.kind) && @request.created_at <= 1.day.ago)
         persist_assessment_failure(error, stopped) if @surface && !error.deferred
         @request.update!(state: stopped ? "failed" : "pending", attempts:, failure: error.message,
           due_at: retry_due_at(error, attempts), lease_token: nil, lease_until: nil)
@@ -110,6 +111,19 @@ module CanonicalCatalog
         CatalogRevision.create!(entity_type: ArtistGeography::ENTITY_TYPE, entity_id: artist.id,
           catalog_import: @request, evidence: evidence.merge("requests" => @session.provenance))
       end
+    end
+
+    def investigate_release_history
+      tracklist = RecordingResolution::ReleaseTracklist.new(Release.find(@request.entity_id))
+      raise Store::Unverified, "The verified release changed. Start a new investigation." unless tracklist.revision.id == @request.context["reference_revision_id"]
+
+      evidence = ReleaseHistory.new(tracklist, @musicbrainz, @session).call
+      limitations = evidence.fetch("limitations")
+      complete(limitations.empty? ? "imported" : "incomplete", limitations.first) do
+        CatalogRevision.create!(entity_type: ReleaseHistory::KIND, entity_id: @request.entity_id, catalog_import: @request, evidence:)
+      end
+    rescue ArgumentError
+      complete("incomplete", "The release has no verified reference tracklist.")
     end
 
     def import_release

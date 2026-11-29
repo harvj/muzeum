@@ -1014,7 +1014,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(release.catalog_track_slots.additional_appearances).to be_empty
     click_link "Review edition evidence in Resolution"
     find("summary", text: "Love Ballad", exact: true).click
-    first(:button, "Admit additional recording").click
+    first(:checkbox, "Admit additional recording").check
+    first(:button, "Confirm admission").click
     expect(page).to have_text("Additional recording admitted.")
     expect(ReleaseTrackListeningDecision.count).to eq(0)
     expect(release.catalog_track_slots.additional_appearances.count).to eq(1)

@@ -99,6 +99,54 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(RecordingSourceDecision.find_by!(source_mbid: source).recording.mbid).to eq(target)
     expect(RecordingResolution::Ledger.effective(user).where(id: plays.map(&:id)).map(&:effective_recording_id).uniq).to eq([ slots.first.recording_id ])
     expect(Scrobble.where(id: plays.map(&:id)).map(&:payload)).to eq(plays.map(&:payload))
+    expect(form.css('input[name="publication_recordings[]"]').size).to be >= 2
+
+    release = Release.sole
+    get release_path(release)
+    expect(response.body).to include("Investigate release history")
+    expect(response.body).not_to include("Crimewaves", "Gavilan")
+    expect {
+      2.times do
+        post investigate_release_history_path(release)
+        expect(response).to redirect_to(release_edition_evidence_path(release))
+      end
+    }.to change { CatalogImport.where(kind: CanonicalCatalog::ReleaseHistory::KIND).count }.by(1)
+    get release_edition_evidence_path(release)
+    expect(response.body).to include("Crimewaves", "Gavilan", "investigation queued")
+    work = CatalogImport.latest(CanonicalCatalog::ReleaseHistory::KIND, release.id)
+    single = Clients::Musicbrainz.new.send(:project_edition,
+      JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/crimewaves-single.json").read))
+    client = instance_double(Clients::Musicbrainz, collection_editions: [])
+    session = double(provenance: [])
+    researcher = instance_double(RecordingResolution::RecordingProvenance)
+    allow(RecordingResolution::RecordingProvenance).to receive(:new).with(client, session).and_return(researcher)
+    allow(researcher).to receive(:call).and_return({ "browse_complete" => true })
+    allow(researcher).to receive(:call).with("938ce5b0-188f-4077-a590-231337f0c844", retained: anything, counterparts: [])
+      .and_return({ "adjacent_programs" => [ single ], "browse_complete" => true })
+    allow(Clients::Musicbrainz).to receive(:new).and_return(client)
+    CanonicalCatalog::Processor.new(work, session_factory: ->(*) { session }).call
+    expect(work.reload.state).to eq("imported")
+
+    get release_edition_evidence_path(release)
+    document = Nokogiri::HTML(response.body)
+    expect(document.text).to include("Verified separate release · Crimewaves", "Original publication priority remains uncertain.")
+    expect(document.css('input[name="confirm_admission"][checked]')).to be_empty
+    form = document.css("form.publication-admission").find do |item|
+      item.at_css('input[name="source_recording_mbid"]')["value"] == "e11a44a3-8e82-4b4d-b129-9f8854c9e334"
+    end
+    fields = form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
+    post admit_edition_track_release_path(release), params: fields
+    expect(release.catalog_track_slots.additional_appearances).to be_empty
+    expect { post investigate_release_history_path(release) }.not_to change(CatalogImport, :count)
+    expect(release.catalog_track_slots.additional_appearances).to be_empty
+    expect {
+      2.times { post admit_edition_track_release_path(release), params: fields.merge("confirm_admission" => "1") }
+    }.to change { release.catalog_track_slots.additional_appearances.count }.by(1)
+    get release_path(release)
+    expect(response.body).to include("Gavilan")
+    expect(response.body).not_to include("Crimewaves")
+    expect(release.catalog_track_slots.base_sequence.count).to eq(10)
+    expect(RecordingResolution::Ledger.effective(user).where(id: plays.map(&:id)).map(&:effective_recording_id).uniq).to eq([ slots.first.recording_id ])
   end
 
   it "admits only the reviewed Mind Over Time identity and keeps other Interpol editions out of totals" do

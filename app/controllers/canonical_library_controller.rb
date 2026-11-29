@@ -191,11 +191,36 @@ class CanonicalLibraryController < ApplicationController
     redirect_to release_path(release), alert: "Edition evidence changed. Review the release before including the track.", status: :see_other
   end
 
+  def investigate_release_history
+    return head :forbidden unless current_user.managed_archive_grants.exists?
+    return head :service_unavailable unless CatalogImport.worker_enabled?
+
+    release = catalog_scope.find(params[:id])
+    work = nil
+    created = false
+    release.with_lock do
+      tracklist = RecordingResolution::ReleaseTracklist.new(release)
+      previous = CatalogImport.latest(CanonicalCatalog::ReleaseHistory::KIND, release.id)
+      if previous&.active? || (previous&.state == "imported" && CanonicalCatalog::ReleaseHistory.latest(tracklist)&.catalog_import_id == previous.id)
+        work = previous
+      else
+        work = CatalogImport.request!(CanonicalCatalog::ReleaseHistory::KIND, release.id,
+          { reference_revision_id: tracklist.revision.id, reviewer_id: current_user.id })
+        created = true
+      end
+    end
+    work.dispatch if created
+    redirect_to release_edition_evidence_path(release), notice: "Release history investigation requested.", status: :see_other
+  rescue ArgumentError
+    redirect_to release_path(release), alert: "Release history requires a verified reference tracklist.", status: :see_other
+  end
+
   def edition_evidence
     @entry = catalog_scope.find(params[:id])
     @may_import = current_user.managed_archive_grants.exists?
     @configurations = @entry.release_configurations.order(:source_date, :edition_mbid, id: :desc)
     @additional_edition_evidence = additional_edition_evidence
+    @history_request = CatalogImport.latest(CanonicalCatalog::ReleaseHistory::KIND, @entry.id)
     @admitted_recordings = @entry.catalog_track_slots.includes(:recording).map(&:evidence_recording_mbid).to_set
   end
 
@@ -206,9 +231,17 @@ class CanonicalLibraryController < ApplicationController
     current_user.with_lock do
       RecordingSourceDecision.lock!
       release.lock!
-      admit_edition_recording!(release, params[:source_recording_mbid], params[:edition_mbid], params[:release_revision_id])
+      if params[:related_program].present?
+        admit_related_history_program!(release)
+      else
+        admit_edition_recording!(release, params[:source_recording_mbid], params[:edition_mbid], params[:release_revision_id])
+      end
     end
-    redirect_to release_path(release, anchor: "additional-recordings"), notice: "Additional recording admitted.", status: :see_other
+    if params[:related_program].present?
+      redirect_to release_edition_evidence_path(release), notice: "Related release admitted.", status: :see_other
+    else
+      redirect_to release_path(release, anchor: "additional-recordings"), notice: "Additional recording admitted.", status: :see_other
+    end
   rescue ArgumentError, CanonicalCatalog::Store::Unverified
     redirect_to release_path(release), alert: "Edition evidence changed. Review the source before admitting the recording.", status: :see_other
   end
@@ -309,6 +342,24 @@ class CanonicalLibraryController < ApplicationController
     targets
   end
 
+  def admit_related_history_program!(release)
+    appearances = additional_edition_evidence(release)
+    selected = appearances.find { |row| row["recording_mbid"] == params[:source_recording_mbid] && row["edition_mbid"] == params[:edition_mbid] }
+    raise CanonicalCatalog::Store::Unverified unless selected && @release_history_revision && params[:confirm_admission] == "1" &&
+      @edition_evidence_revision_id.to_s == params[:release_revision_id] && @release_history_revision&.id.to_s == params[:history_revision_id]
+
+    programs = CanonicalCatalog::ReleaseHistory.programs(@release_history_revision.evidence, selected, release.release_group_mbid)
+    program = programs.find { |edition| edition.data["id"] == params[:related_program] }
+    raise CanonicalCatalog::Store::Unverified unless program
+    return if Release.where(release_group_mbid: program.data.dig("release-group", "id")).where.not(catalog_verified_at: nil).exists?
+
+    audit = CatalogImport.create!(kind: "release_history_program_admission", state: "imported", entity_id: release.id,
+      due_at: Time.current, context: { reviewer_id: current_user.id, history_revision_id: @release_history_revision.id,
+        source_recording_mbid: selected["recording_mbid"], edition_mbid: program.data["id"] })
+    evidence = Struct.new(:provenance).new(Array(@release_history_revision.evidence["requests"]))
+    CanonicalCatalog::Store.new(audit, evidence).release(program.data, program.slots, strict_collection: true)
+  end
+
   def admit_edition_recording!(release, source_mbid, edition_mbid, revision_id)
     appearances = additional_edition_evidence(release)
     selected = appearances.find { |track| track["recording_mbid"] == source_mbid && track["edition_mbid"] == edition_mbid && track["source_track"].present? }
@@ -316,6 +367,12 @@ class CanonicalLibraryController < ApplicationController
 
     verified_revision = RecordingResolution::ReleaseTracklist.new(release).revision
     raise CanonicalCatalog::Store::Unverified unless verified_revision.id.to_s == revision_id.to_s
+
+    if @release_history_revision
+      raise CanonicalCatalog::Store::Unverified unless params[:confirm_admission] == "1" &&
+        params[:history_revision_id] == @release_history_revision.id.to_s &&
+        CanonicalCatalog::ReleaseHistory.eligible_addition?(@release_history_revision.evidence, selected, release.release_group_mbid)
+    end
 
     group = appearances.select { |track| track["comparison_group"] == selected["comparison_group"] }
     admitted = release.catalog_track_slots.additional_appearances.includes(:recording).find do |slot|
@@ -326,9 +383,10 @@ class CanonicalLibraryController < ApplicationController
     request = CatalogImport.create!(kind: "release_track_admission", state: "imported", entity_id: release.id,
       due_at: Time.current, context: { reviewer_id: current_user.id, release_revision_id: verified_revision.id,
         source_recording_mbid: source_mbid, edition_mbid: })
-    provenance = Struct.new(:provenance).new(Array(verified_revision.evidence["requests"]))
+    provenance = Struct.new(:provenance).new(Array(verified_revision.evidence["requests"]) + Array(@release_history_revision&.evidence&.fetch("requests", nil)))
     slot = selected.fetch("source_track").symbolize_keys.merge(
       edition_mbid: selected.fetch("edition_mbid"), appearance_date: selected["edition_appearance_date"])
+    CanonicalCatalog::ReleaseHistory.assert_distinct_additions!(release, [ slot ])
     track = CanonicalCatalog::Store.new(request, provenance).track_slot(release, slot)
     if release.catalog_track_slots.base_sequence.exists?(recording_id: track.recording_id) ||
         release.sibling_releases.joins(:catalog_track_slots).exists?(catalog_track_slots: { recording_id: track.recording_id })
@@ -341,17 +399,10 @@ class CanonicalLibraryController < ApplicationController
   def additional_edition_evidence(release = @entry)
     tracklist = RecordingResolution::ReleaseTracklist.new(release)
     @edition_evidence_revision_id = tracklist.revision.id
-    Array(tracklist.revision.evidence["checked_recording_appearances"]).flat_map do |edition|
-      next [] unless Clients::Musicbrainz::MBID.match?(edition["id"].to_s)
-
-      Array(edition["additional_tracks"]).filter_map do |track|
-        mbid = track["recording_mbid"]
-        next unless Clients::Musicbrainz::MBID.match?(mbid.to_s) && track["title"].present?
-
-        track.merge("edition_mbid" => edition["id"], "edition_name" => edition["title"], "edition_country" => edition["country"],
-          "comparison_group" => track["comparison_group"] || mbid)
-      end
-    end
+    @release_history_revision = CanonicalCatalog::ReleaseHistory.latest(tracklist)
+    [ tracklist.revision, @release_history_revision ].compact.reverse.flat_map do |revision|
+      CanonicalCatalog::ReleaseHistory.checked_appearances(revision.evidence)
+    end.uniq { |track| track.values_at("recording_mbid", "edition_mbid", "medium", "position") }
   rescue ArgumentError
     []
   end
