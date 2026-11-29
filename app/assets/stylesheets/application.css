@@ -986,10 +986,10 @@ main .resolution-option .resolution-recording-mbid {
   align-items: center;
   gap: .5rem;
   min-height: 44px;
-  background: light-dark(var(--ink), var(--card));
-  color: light-dark(var(--card), var(--ink));
+  background: var(--ink);
+  color: var(--card);
   font-weight: 700;
-  border-color: light-dark(var(--ink), var(--line));
+  border-color: var(--ink);
 }
 .resolution-confirmation-mark {
   display: inline-grid;
@@ -1160,4 +1160,4 @@ main :is(.secondary-action, .release-history-review .resolution-primary):disable
 .release-history-row details { margin-block-start: .3rem; }
 .release-history-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin-block-start: 1rem; }
 .release-history-review .release-history-actions { padding-block-start: .8rem; border-block-start: 1px solid var(--line); }
-main .release-history-review .resolution-primary { background: light-dark(var(--ink), var(--card)); color: light-dark(var(--card), var(--ink)); }
+main .release-history-review .resolution-primary { background: var(--ink); color: var(--card); }
