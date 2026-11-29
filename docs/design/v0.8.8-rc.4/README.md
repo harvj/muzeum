@@ -41,3 +41,22 @@ The new candidate adds no migration.
 - [Protected PR](https://github.com/harvj/muzeum/pull/61)
 - [Exact-SHA CI](https://github.com/harvj/muzeum/actions/runs/46218919917)
 - [Disposable Linux deployment](https://github.com/harvj/muzeum/actions/runs/46218925306)
+
+## Production activation
+
+GitHub deployment 8139494977 succeeded at
+`3b7b1d3213bad85c9452c08d0d8093074b8cf96f`. The production artifact SHA-256 is
+`c457427cdd2271f98e57b6e1d18b6085e9b35fd0c51770ae0b5ba53d9054e9c2`.
+Protected main contains the exact source. The footer shows v0.8.8-rc.4,
+the health endpoint returned HTTP 200, and web, Solid Queue, Auth, private
+route boundaries, and neighboring services passed verification. Production
+catalog, observations and listener preferences matched the pre-deploy
+fingerprints. Tithe still had nine unresolved observations and no sibling
+release had been admitted. The sealed rc.3 rollback remained available.
+No new migration was required.
+
+Shared Chromium verified all fourteen steps on the exact candidate,
+including the complete EP, three additional admissions and canonical rows in
+both themes and viewport sizes. Earlier disposable runs completed the Tithe
+checks and timed out at logout. The unchanged candidate passed the complete
+workflow on a traced rerun.
