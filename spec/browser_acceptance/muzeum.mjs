@@ -504,6 +504,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await page.getByRole('table', { name: 'Matching observations' }).getByRole('link', { name: 'Success', exact: true }).count(), 2);
     });
     await step('logout-and-private-boundary', async () => {
+      await page.waitForLoadState('networkidle');
       const disclosure = page.locator('.harvj-session');
       if (!(await disclosure.evaluate(el => el.open))) await trigger.click();
       await logout.waitFor();
