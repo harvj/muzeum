@@ -1070,10 +1070,23 @@ h3.resolution-release-title { margin: 0; }
 .investigation-badge[data-state] { color: var(--status-ink); background: var(--status-fill); }
 .investigation-queue-details { font-size: .85rem; }
 .investigation-queue-details p { margin-block: .25rem; }
-.additional-track-table { table-layout: auto; }
 .additional-track-table tbody td.additional-track-check { vertical-align: middle; }
+.additional-track-table th[scope="row"] { overflow-wrap: anywhere; }
 .additional-track-table .additional-track-sources { margin: 0; font-size: .8rem; font-weight: normal; }
 .additional-track-table :is(.table-number, .track-play-count) { white-space: nowrap; }
+.listening-bar[data-listening-excluded] {
+  --excluded-overlay: color-mix(in srgb, var(--card) 68%, transparent);
+  background: linear-gradient(var(--excluded-overlay), var(--excluded-overlay)), var(--identity-fill, var(--ink));
+  border-radius: 0 5px 5px 0;
+}
+.listening-bar[data-listening-excluded] > span {
+  display: inline-block;
+  margin-inline: 2px;
+  border: none;
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--ink);
+}
 
 .pending-release-choice {
   display: flex;

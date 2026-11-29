@@ -81,11 +81,12 @@ class CanonicalLibraryController < ApplicationController
       @displayed_track_ids = @configuration_tracks ? @configuration_tracks.filter_map(&:recording_id).to_set : base_recording_ids.to_set
       @sibling_tracks = CatalogTrackSlot.where(release_id: catalog_scope.where(parent_release_id: @entry.id))
         .includes(:release, :recording).order(:release_id, :medium, :position).to_a.group_by(&:release)
-      track_recording_ids = @displayed_track_ids.to_a | @additional_appearances.map(&:recording_id) |
+      scaled_track_ids = @displayed_track_ids | (@counted_tracks - base_recording_ids)
+      track_recording_ids = scaled_track_ids.to_a | @additional_appearances.map(&:recording_id) |
         @sibling_tracks.values.flatten.map(&:recording_id)
       @track_counts = recording_plays(track_recording_ids)
         .group("effective_resolution.recording_id").count(:id)
-      @base_track_max = @track_counts.values_at(*@displayed_track_ids).compact.max.to_i
+      @release_track_max = @track_counts.values_at(*scaled_track_ids).compact.max.to_i
       other_ids = Array(params[:with_release]).first(PAGE).map { |id| Integer(id, exception: false) }.compact
       @activity_releases = catalog_scope.where(id: [ @entry.id, *other_ids ]).order(:id).to_a
       memberships = ReleaseConfigurationSelection.new(listening_user, @activity_releases.map(&:id)).memberships

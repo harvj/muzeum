@@ -73,6 +73,23 @@ original = tithe_editions.find { |edition| edition.fetch("id").start_with?("a6d2
 tithe_recording = original.dig("media", 0, "tracks", 0, "recording")
 tithe = Scrobble.create!(id: 293231, user: owner, lastfm_account: owner.source_account, played_at: Time.utc(2026, 11, 25),
   payload: { "artist_name" => "The Get Up Kids", "track_name" => "Tithe", "album_name" => "There Are Rules" })
+21.times do |index|
+  Scrobble.create!(id: 295000 + index, user: owner, lastfm_account: owner.source_account,
+    played_at: tithe.played_at - (index + 1).hours, payload: tithe.payload)
+end
+expanded = tithe_editions.find { |edition| edition.fetch("id").start_with?("2cb27d8e") }
+expanded.fetch("media").flat_map { |medium| medium.fetch("tracks") }.last(2).zip([ 30, 11 ]).each_with_index do |(track, count), group|
+  recording = CanonicalCatalog::Store.recording!(track.fetch("recording"))
+  count.times do |index|
+    play = Scrobble.create!(id: 295100 + 50 * group + index, user: owner, lastfm_account: owner.source_account,
+      played_at: tithe.played_at - (index + 30).hours,
+      payload: tithe.payload.merge("track_name" => track.fetch("title")))
+    next unless index.zero?
+
+    RecordingResolution::Ledger.record!(listener: owner, scrobble: play, scope: :surface, mode: "resolved",
+      reason: "Fixture recording assignment", recording:, assessment: nil, metadata: {})
+  end
+end
 tithe_surface = RecordingResolution::Ledger.attach!(tithe)
 tithe_claims = tithe.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
 tithe_group = RecordingResolution::Group.create!(surface_id: tithe_surface.id, version: RecordingResolution::Ledger::VERSION, claims: tithe_claims)
