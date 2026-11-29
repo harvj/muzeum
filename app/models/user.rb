@@ -18,7 +18,7 @@ class User < ApplicationRecord
   end
 
   def archive_observations
-    Scrobble.where(lastfm_account_id: user_lastfm_accounts.active.select(:lastfm_account_id))
+    Scrobble.visible_to(self).where(lastfm_account_id: user_lastfm_accounts.active.select(:lastfm_account_id))
   end
 
   normalizes :email_address, with: ->(email) { email.strip.downcase }

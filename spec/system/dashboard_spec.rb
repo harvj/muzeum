@@ -23,7 +23,7 @@ RSpec.describe "Dashboard appearance", type: :system do
     page.driver.browser.manage.add_cookie(name: "session_id", value: jar[:session_id], path: "/", http_only: true)
     visit archive_path
     expect(page).to have_content("fixture-listener")
-    expect(page).to have_link("Archive summary")
+    expect(page).to have_link("Plays summary")
     expect(page).to have_css(".listening-day", count: 3)
     expect(page).to have_content("© 2026 Jim Harvey")
     observation = user.scrobbles.order(:played_at).last
@@ -52,8 +52,8 @@ RSpec.describe "Dashboard appearance", type: :system do
     using_wait_time 15 do
       expect(page).to have_link("New completion")
     end
-    click_link "Archive summary"
-    within(".stat", text: "Imported scrobbles") { expect(page).to have_content("4") }
+    click_link "Plays summary"
+    within(".stat", text: "Included plays") { expect(page).to have_content("4") }
     expect(page).to have_content("Observed artists")
     click_link "Back to Archive"
     expect(page).to have_current_path(archive_path)

@@ -102,6 +102,12 @@
         "risk": "additive",
         "quiesce": true,
         "review": "Adds a nullable parent release reference with a foreign key and index. No backfill or updates to existing releases, memberships, or listening history. Older code can run with the added column."
-      }
+      },
+    "db/migrate/20261129204000_create_play_exclusions.rb": {
+      "sha256": "dc754ebe2ebe6155fbfe63845c78183c7ee8cdbdfa121733522bb5076e2f0100",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Adds an empty listener-scoped play exclusion journal with foreign keys and a unique listener/observation index. Existing observations, source fingerprints and catalog decisions are unchanged. Retain the journal during roll-forward recovery. Older code does not apply exclusions."
+    }
   }
 }

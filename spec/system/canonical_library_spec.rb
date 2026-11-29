@@ -1197,7 +1197,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(inverted_link?).to be(true)
     capture_link_state("hover")
     page.execute_script("document.querySelector('h1').scrollIntoView()")
-    find(".library-nav a", text: "Archive").hover
+    find(".library-nav a", text: "Plays").hover
     page.execute_script("document.querySelector('.catalog-table a').focus()")
     expect(inverted_link?).to be(true)
     capture_link_state("focus")

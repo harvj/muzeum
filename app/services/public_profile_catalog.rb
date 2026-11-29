@@ -4,6 +4,10 @@ class PublicProfileCatalog
   end
 
   def observations
+    source_observations.visible_to(@profile.owner)
+  end
+
+  def source_observations
     Scrobble.where(lastfm_account_id: @profile.lastfm_account_id)
   end
 

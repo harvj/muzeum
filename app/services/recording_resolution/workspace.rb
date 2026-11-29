@@ -11,7 +11,7 @@ module RecordingResolution
     end
 
     def observations
-      Scrobble.where(lastfm_account_id: listener.user_lastfm_accounts.active.select(:lastfm_account_id))
+      Scrobble.visible_to(listener).where(lastfm_account_id: listener.user_lastfm_accounts.active.select(:lastfm_account_id))
     end
 
     def matching(observation)
@@ -43,7 +43,7 @@ module RecordingResolution
         accounts = listener.user_lastfm_accounts.active.joins(:user)
           .where(users: { disabled_at: nil, oidc_issuer: OidcClient::ISSUER }).where.not(users: { oidc_subject: [ nil, "" ] })
           .select(:lastfm_account_id)
-        plays = Scrobble.where(lastfm_account_id: accounts).where.not(id: Ledger.assigned_observation_ids(listener, accounts))
+        plays = Scrobble.visible_to(listener).where(lastfm_account_id: accounts).where.not(id: Ledger.assigned_observation_ids(listener, accounts))
       end
       grouped = plays.group("scrobbles.lastfm_account_id", *Ledger::PAYLOAD_FIELDS.map { |field| "payload->>'#{field}'" })
         .select("MIN(scrobbles.id) AS first_id", "COUNT(*) AS observation_count", "scrobbles.lastfm_account_id",

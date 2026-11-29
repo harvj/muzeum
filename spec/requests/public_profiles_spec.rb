@@ -78,7 +78,7 @@ RSpec.describe "Public listening profiles", type: :request do
     get public_profile_artist_path(profile, fixture.fetch(:artist))
     navigation = Nokogiri::HTML(response.body).at_css(".library-nav")
     expect(navigation.css('[aria-current="page"]')).to be_empty
-    expect(navigation.at_css("a[href='#{public_profile_path(profile)}']").text).to eq("Archive")
+    expect(navigation.at_css("a[href='#{public_profile_path(profile)}']").text).to eq("Plays")
     expect(response.body).to include(public_profile_release_path(profile, fixture.fetch(:album)))
     get public_profile_releases_path(profile)
     expect(response.body).to include("Harbor Sessions")
