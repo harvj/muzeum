@@ -1,0 +1,194 @@
+............................................................................................................................................................................................................................................................................................................................................................................................................*******************************************.****
+
+Pending: (Failures listed here are expected and do not affect your suite's status)
+
+  1) Application Shell navigation uses route-based, theme-aware navigation with distinct hover and keyboard focus
+     # Run with BROWSER_TESTS=1 for browser conformance
+     # ./spec/system/application_shell_spec.rb:12
+
+  2) Application Shell navigation retains local login, renders ordered links from verified evidence, and clears them on revocation
+     # Run with BROWSER_TESTS=1 for browser conformance
+     # ./spec/system/application_shell_spec.rb:76
+
+  3) Application Shell navigation measures anonymous geometry and authenticates a long username for narrow touch and accessibility
+     # Run with BROWSER_TESTS=1 for browser conformance
+     # ./spec/system/application_shell_spec.rb:184
+
+  4) Application Shell navigation keeps the account disclosure in document flow and scrollable in short viewports
+     # Run with BROWSER_TESTS=1 for browser conformance
+     # ./spec/system/application_shell_spec.rb:232
+
+  5) Verified artist geography shows Scotland and Chicago flags with accessible names and handles missing flags across layouts
+     # Run with BROWSER_TESTS=1 for geographic presentation verification
+     # ./spec/system/artist_geography_spec.rb:15
+
+  6) Shared Auth browser navigation reaches the dashboard from another application with an existing Auth SSO session
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:83
+
+  7) Shared Auth browser navigation returns from the Auth account through Muzeum and preserves signed-in navigation across viewports and appearances
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:94
+
+  8) Shared Auth browser navigation allows provider-owned fresh login before returning to the dashboard
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:126
+
+  9) Shared Auth browser navigation lets Auth own MFA and completes the same Muzeum attempt with the approved assurance
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:134
+
+  10) Shared Auth browser navigation does not loop after provider-owned access denial
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:147
+
+  11) Shared Auth browser navigation offers manual retry after failed authentication
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:156
+
+  12) Shared Auth browser navigation logs out without immediately starting a new provider session
+     # Run with BROWSER_TESTS=1 for OIDC browser verification
+     # ./spec/system/automatic_sign_in_spec.rb:165
+
+  13) Birthday configuration review requires verified membership and keeps independent programs provisional at both widths
+     # Run with BROWSER_TESTS=1 for Resolution browser verification
+     # ./spec/system/birthday_release_review_spec.rb:7
+
+  14) Canonical library resolution workflow reviews a Queen of the Clouds interlude without changing observed listening in both layouts
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:31
+
+  15) Canonical library resolution workflow switches verified Leisure configurations and uses their dates in catalog filters
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:59
+
+  16) Canonical library resolution workflow shows only admitted Interpol tracks as listening choices on desktop and mobile
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:116
+
+  17) Canonical library resolution workflow keeps the three production-derived release cases separate from canonical admission
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:141
+
+  18) Canonical library resolution workflow aligns neutral and inherited badges and presents release dates at verified precision
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:199
+
+  19) Canonical library resolution workflow shares independently grouped listening history and keyboard-accessible details across entity pages
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:277
+
+  20) Canonical library resolution workflow orders catalog listening totals and clears filters without losing Archive colors
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:395
+
+  21) Canonical library resolution workflow shows the approved overview and constructs Narrow Stairs from the original US CD
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:473
+
+  22) Canonical library resolution workflow shows the complete Charli sequence above a compact entity preview
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:555
+
+  23) Canonical library resolution workflow previews a complete release sequence and submits only the explicitly chosen plan
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:698
+
+  24) Canonical library resolution workflow confirms a Lady Wood source alias and the authentic original program in one resolution
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:733
+
+  25) Canonical library resolution workflow keeps the reported Blur title visible alongside the interpreted search and catalog evidence
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:765
+
+  26) Canonical library resolution workflow shows the selected Blur album once and confines a verified mispressing to recording provenance
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:794
+
+  27) Canonical library resolution workflow keeps independent ordered Charli artist lists in review, catalog pages, and credited-artist searches
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:840
+
+  28) Canonical library resolution workflow compares the authentic Queen of the Clouds editions and recalculates additions from the chosen base
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:912
+
+  29) Canonical library resolution workflow constructs Guilt Show and keeps the later appearance outside the original sequence
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1050
+
+  30) Canonical library resolution workflow reviews a candidate, applies it using the keyboard, and opens the admitted track listing
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1140
+
+  31) Canonical library resolution workflow shows real Solid Queue transitions and catches up after a missed worker outcome
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1256
+
+  32) Canonical library resolution workflow leaves an observation unresolved when there is no verified release membership
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1361
+
+  33) Canonical library resolution workflow shows pending, ranked, ambiguous and resolved identities across desktop and mobile
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1374
+
+  34) Canonical library resolution workflow makes the original claims and the provider failure clear on desktop and mobile
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1441
+
+  35) Canonical library resolution workflow opens LIGHT BEAMS from any play and resolves the group while preserving an exception
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1479
+
+  36) Canonical library resolution workflow shows the three separate stored bad days identities before confirmation on desktop and mobile
+     # Run with BROWSER_TESTS=1 for canonical workspace browser verification
+     # ./spec/system/canonical_library_spec.rb:1531
+
+  37) Dashboard appearance renders persisted observations in both modes and sizes with isolated session navigation
+     # Run with BROWSER_TESTS=1 for responsive browser verification
+     # ./spec/system/dashboard_spec.rb:14
+
+  38) Listening history visual acceptance checks calendar ranges, viewport position, and controls in both orientations
+     # Run with BROWSER_TESTS=1 for listening history verification
+     # ./spec/system/listening_history_acceptance_spec.rb:19
+
+  39) Music table fidelity keeps desktop rows aligned, discloses full titles, and links only supported catalog entities
+     # Run with BROWSER_TESTS=1 for music table browser verification
+     # ./spec/system/music_table_fidelity_spec.rb:19
+
+  40) Music table fidelity uses the full recording cell for original titles and previews only genuine overflow
+     # Run with BROWSER_TESTS=1 for music table browser verification
+     # ./spec/system/music_table_fidelity_spec.rb:82
+
+  41) Music table fidelity numbers a two-disc track listing continuously while retaining the stored positions
+     # Run with BROWSER_TESTS=1 for music table browser verification
+     # ./spec/system/music_table_fidelity_spec.rb:154
+
+  42) Music table fidelity centers the shared footer at the viewport bottom or after long content in either theme
+     # Run with BROWSER_TESTS=1 for music table browser verification
+     # ./spec/system/music_table_fidelity_spec.rb:168
+
+  43) Public profile browsing keeps both anonymous entry points usable across desktop light and mobile dark modes
+     # Run with BROWSER_TESTS=1 for public profile browser verification
+     # ./spec/system/public_profiles_spec.rb:17
+
+  44) Site Art appearance decodes the current theme, shares the bottom-anchored crop, and follows OS and explicit appearance
+     # Run with BROWSER_TESTS=1 for Site Art browser verification
+     # ./spec/system/site_art_spec.rb:12
+
+  45) Site Art appearance updates treatment at the same image URL and clears it on image failure and forced colors
+     # Run with BROWSER_TESTS=1 for Site Art browser verification
+     # ./spec/system/site_art_spec.rb:51
+
+  46) Site Art appearance runs the upstream presentation and lifecycle fixtures in the rendered roles
+     # Run with BROWSER_TESTS=1 for Site Art browser verification
+     # ./spec/system/site_art_spec.rb:170
+
+  47) Site Art appearance keeps the local theme and branded icon when remote candidates cannot decode
+     # Run with BROWSER_TESTS=1 for Site Art browser verification
+     # ./spec/system/site_art_spec.rb:253
+
+Finished in 34.09 seconds (files took 0.59377 seconds to load)
+444 examples, 0 failures, 47 pending

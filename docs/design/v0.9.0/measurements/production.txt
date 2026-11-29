@@ -1,0 +1,29 @@
+293207|2026-11-29 05:44:07.130618|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "reused": 2, "http_503": 1}}||
+293207|2026-11-29 05:44:33.196465|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "reused": 2, "http_503": 1}}||
+293207|2026-11-29 08:03:20.88451|workspace-evidence-v4|{"discovery": {"made": 3, "errors": 1, "wait_ms": 1926, "http_503": 1}}||
+293207|2026-11-29 08:03:29.061425|workspace-evidence-v4|{"discovery": {"made": 2, "reused": 2, "wait_ms": 928}, "original_publication": {"made": 3, "errors": 2, "reused": 1, "wait_ms": 2885, "http_503": 2}}||
+293207|2026-11-29 18:37:59.904694|workspace-evidence-v4|{"original_publication": {"made": 3, "errors": 2, "reused": 2, "wait_ms": 2017, "http_503": 2}}||
+293224|2026-11-29 05:18:03.678452|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "http_503": 1}}||
+293224|2026-11-29 05:18:21.910595|workspace-evidence-v4|{"discovery": {"made": 3, "errors": 1, "wait_ms": 2055, "http_503": 1}}||
+293224|2026-11-29 05:18:28.757877|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "reused": 2, "http_503": 1}}||
+293224|2026-11-29 05:18:57.866445|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "reused": 2, "http_503": 1}}||
+293224|2026-11-29 08:03:49.1601|workspace-evidence-v4|{"discovery": {"made": 2, "errors": 1, "reused": 4, "wait_ms": 830, "http_503": 1}, "optional_editions": {"made": 1, "errors": 1, "reused": 3, "wait_ms": 716, "http_503": 1}, "original_publication": {"made": 8, "errors": 2, "reused": 2, "wait_ms": 7140, "http_503": 2}}||
+293231|2026-11-28 23:00:34.196255|workspace-evidence-v4|||
+293231|2026-11-28 23:55:58.729393|workspace-evidence-v4|{"original_publication": {"made": 3, "reused": 6, "wait_ms": 1809}}||
+293232|2026-11-29 06:36:49.951955|workspace-evidence-v4|{}||
+293232|2026-11-29 06:36:57.705799|workspace-evidence-v4|{}||
+293232|2026-11-29 06:37:15.626835|workspace-evidence-v4|{}||
+293232|2026-11-29 08:03:58.311407|workspace-evidence-v4|{"discovery": {"reused": 4}}||
+293232|2026-11-29 16:40:14.928821|workspace-evidence-v4|{"discovery": {"reused": 4}}||
+293248|2026-11-29 22:35:26.633403|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "wait_ms": 961, "http_503": 1}}||
+293248|2026-11-29 22:35:30.828855|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "wait_ms": 150, "http_503": 1}}||
+293248|2026-11-29 22:35:36.810995|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "wait_ms": 48, "http_503": 1}}||
+293248|2026-11-29 22:35:46.946223|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "wait_ms": 111, "http_503": 1}}||
+293248|2026-11-29 22:36:03.829886|workspace-evidence-v4|{"discovery": {"made": 1, "errors": 1, "http_503": 1}}||
+discogs|2026-11-19 02:05:02.227926
+musicbrainz|2026-11-29 22:36:04.914023
+wikidata|2026-11-29 18:36:33.36263
+wikipedia|2026-11-29 19:49:54.784769
+236|184
+failed|1|8
+imported|1|9
