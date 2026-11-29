@@ -110,7 +110,7 @@ module RecordingResolution
     def fetch_and_cache(provider, path, params, query, headers, key, project)
       reserve!(provider)
       increment_diagnostic("made")
-      status, response_headers, body = fetch(provider, path, live? ? query : params, headers)
+      status, response_headers, body = fetch_with_diagnostics(provider, path, live? ? query : params, headers)
       document = interpret(provider, status, response_headers, body, project)
       document["retrieved_at"] = Time.current.iso8601(6)
       document["cache_family"] = "wikimedia" if WIKIMEDIA.include?(provider)
@@ -217,6 +217,27 @@ module RecordingResolution
       end
     end
 
+    def fetch_with_diagnostics(provider, path, params, headers)
+      return fetch(provider, path, params, headers) unless @catalog && provider == :musicbrainz
+
+      started_at = Time.current
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      status, response_headers, body = fetch(provider, path, params, headers)
+      [ status, response_headers, body ]
+    ensure
+      if started
+        endpoint = path.sub(%r{/[0-9a-f-]{36}\z}, "/:mbid")
+        operation = params["query"] ? "search" : (endpoint.end_with?("/:mbid") ? "lookup" : "browse")
+        elapsed = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
+        retry_after = retry_time(response_headers&.[]("Retry-After"))
+        outcome = status || "transport_error"
+        increment_diagnostic("#{endpoint} #{operation} #{outcome}")
+        increment_diagnostic("response_ms", elapsed)
+        Rails.logger.info({ event: "musicbrainz_request", endpoint:, operation:, outcome:, phase: @phase,
+          started_at: started_at.iso8601(6), elapsed_ms: elapsed, retry_after: retry_after&.iso8601(6) }.compact.to_json)
+      end
+    end
+
     def bounded_wikimedia_body(response)
       body = +""
       response.body.each do |chunk|
@@ -234,7 +255,8 @@ module RecordingResolution
       if [ 429, 503 ].include?(status)
         due = retry_time(headers["Retry-After"]) || 1.minute.from_now
         impose_cooldown(provider, due)
-        raise ProviderError.new("#{provider} throttled (#{status})", retry_at: due, http_status: status)
+        reason = status == 429 ? "rate limited" : "unavailable"
+        raise ProviderError.new("#{provider} #{reason} (#{status})", retry_at: due, http_status: status)
       end
 
       if provider == :discogs && status.between?(500, 599)

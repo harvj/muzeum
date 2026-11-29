@@ -1,12 +1,12 @@
 module RecordingResolution
   class Evaluator
     VERSION = "recording-evidence-v2"
-    DISCOVERY_VERSION = "workspace-discovery-v1".freeze
+    DISCOVERY_VERSION = "workspace-discovery-v2".freeze
     VERSION_MARKER = /\b(live|remix|remixed|acoustic|demo|alternate|edit|instrumental|take)\b/i
 
     attr_reader :evidence
 
-    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [])
+    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [])
       @session = session
       @discogs = DiscogsEvidence.new(discogs, expanded: workspace) if discogs
       @workspace = workspace
@@ -17,6 +17,7 @@ module RecordingResolution
       @origins = origins
       @adaptive = adaptive
       @retained = retained
+      @search_failures = search_failures
       @musicbrainz = Clients::Musicbrainz.new
     end
 
@@ -29,6 +30,8 @@ module RecordingResolution
 
       evidence["canonical_artist_mbid"] = @catalog_identity[:artist_mbid] if @catalog_identity[:artist_mbid]
       evidence["title_interpretation"] = TitleInterpretation.call(surface.track) if @workspace
+      @recording_search_unavailable = @search_failures.any?
+      evidence["recording_search_failures"] = @search_failures.dup if @recording_search_unavailable
       page = recording_page(surface, claims)
       candidates = page.fetch("recordings")
       evidence["search"] = page.slice("count", "offset").merge("returned" => candidates.size) unless evidence["recording_searches"]
@@ -69,7 +72,8 @@ module RecordingResolution
         edition_id = ids.first if ids.one?
       end
       if edition_id && surface.album.present?
-        edition = @musicbrainz.edition(@session, edition_id, catalog: @workspace)
+        edition = @retained.find { |item| item["id"] == edition_id } ||
+          @musicbrainz.edition(@session, edition_id, catalog: @workspace)
       end
       if claimed_edition_id && edition &&
           (edition["id"] != claimed_edition_id || !DiscoveryTitle.release_context?(surface.album, edition))
@@ -172,12 +176,14 @@ module RecordingResolution
 
     def search_surface(surface, title, scope, **interpretation)
       page = search_page(surface, title, **scope, **interpretation)
-      return page if scope.empty? || page.fetch("recordings").any?
+      return page if scope.empty? || page.fetch("recordings").any? || @recording_search_unavailable
 
       search_page(surface, title, **interpretation)
     end
 
     def search_page(surface, title, **options)
+      return empty_recording_page if @recording_search_unavailable
+
       page = @musicbrainz.candidate_page(@session, artist: surface.artist, title:, catalog: @workspace, **options)
       if (searches = evidence["recording_searches"])
         searches << { "query" => @session.current_request.dig("parameters", "query"),
@@ -185,15 +191,23 @@ module RecordingResolution
       end
       page
     rescue ProviderError => error
-      raise unless @workspace && (evidence["title_interpretation"] || DiscoveryTitle.featured_credit(surface.track)) && !error.deferred && !error.terminal
+      raise unless @workspace && !error.deferred && !error.terminal
+
+      @recording_search_unavailable = true
 
       search = { "query" => @session.current_request&.dig("parameters", "query"),
         "message" => error.message, "http_status" => error.http_status }.compact
       (evidence["recording_search_failures"] ||= []) << search
+      empty_recording_page
+    end
+
+    def empty_recording_page
       { "count" => 0, "offset" => 0, "recordings" => [] }
     end
 
     def broaden_recording_search(surface)
+      return if @recording_search_unavailable
+
       interpretation = evidence["title_interpretation"]
       reported_version = interpretation && !TitleInterpretation.mastering_only?(interpretation)
       credible = Ranking.call(surface, evidence, source_hints: true).any? do |rank|

@@ -45,6 +45,23 @@ RSpec.describe RecordingResolution::Evaluator do
     expect(result.fetch("candidates").sole).to include("id" => mbid, "release_discovery" => hash_including("position" => 2))
   end
 
+  it "uses retained album evidence after an ordinary recording search returns 503" do
+    edition = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/discovery/blur-leisure-us.json").read)
+    recording = edition.dig("media", 0, "tracks", 11, "recording")
+    expect(provider).to receive(:candidate_page).with(session, artist: "Blur", title: "Wear Me Down", catalog: true).once
+      .and_raise(RecordingResolution::ProviderError.new("musicbrainz unavailable (503)", http_status: 503))
+    expect(provider).not_to receive(:edition)
+    expect(provider).not_to receive(:release_candidates)
+
+    result = described_class.new(session, discogs: nil, workspace: true, origins: false,
+      adaptive: true, retained: [ edition ]).call(surface("Blur", "Leisure", "Wear Me Down"), {})
+
+    expect(result.fetch("recording_search_failures").pluck("http_status")).to eq([ 503 ])
+    expect(result.fetch("candidates")).to include(hash_including("id" => recording.fetch("id"),
+      "release_discovery" => hash_including("position" => 12)))
+    expect(result.fetch("construction_editions").pluck("id")).to include(edition.fetch("id"))
+  end
+
   it "searches the MusicBrainz title with the credited guest for the des fleurs collaboration" do
     track = "des fleurs x stromae"
     credits = [ { "name" => "Tove Lo" }, { "name" => "Stromae" } ]
