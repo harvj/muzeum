@@ -17,3 +17,5 @@ Existing investigation Turbo streams replace only the counter. This adds no Musi
 - [Standard Auth and catalog acceptance](chromium/native-auth.json)
 
 The focused native Auth probe used the sealed candidate and a deterministic provider transport. It observed 0, 1, and 2 on the subscribed page, with one replay of the first result. Both desktop and mobile render the counter in both color schemes. The explicit reconnect step validates the existing completion catch-up and preserved total of 2. The standard suite separately verifies logout and protection of private pages.
+
+Production activation and read-only checks passed. Final v0.9.0 remains unpublished.
