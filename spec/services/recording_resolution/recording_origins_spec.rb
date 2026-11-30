@@ -132,6 +132,7 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     assessment = double(evidence:)
     proposals = CanonicalCatalog::ResolutionPlan.new(assessment, id, 1).proposals
     expect(proposals.size).to eq(2)
+    expect(CanonicalCatalog::ReleaseComparison.new(proposals).comparisons).to be_empty
     single_proposal, soundtrack_proposal = proposals.sort_by { |proposal| proposal.construction.base.data["date"] }
     expect(single_proposal.construction.base.slots.size).to eq(1)
     expect(soundtrack_proposal.construction.base.slots[21][:source_recording_mbid]).to eq(id)
