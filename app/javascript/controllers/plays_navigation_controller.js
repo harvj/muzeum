@@ -22,6 +22,11 @@ export default class extends Controller {
       const saved = JSON.parse(sessionStorage.getItem("muzeum:plays-scroll"))
       if (!saved) return
       sessionStorage.removeItem("muzeum:plays-scroll")
+      if (Number.isFinite(saved)) {
+        requestAnimationFrame(() => window.scrollTo(0, saved))
+        return
+      }
+      if (!Array.isArray(saved.anchors)) return
       requestAnimationFrame(() => {
         for (const { id, top } of saved.anchors) {
           const row = document.getElementById(id)
