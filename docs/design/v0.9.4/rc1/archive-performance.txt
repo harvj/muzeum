@@ -1,0 +1,7 @@
+v0.9.3
+Plays recent, cold 4.85 ms, warm median 0.68 ms, max 4.85 ms, rows 50
+Plays unresolved with search, cold 1453.7 ms, warm median 1462.23 ms, max 1476.74 ms, rows 50
+v0.9.4
+Plays recent, cold 3.89 ms, warm median 0.7 ms, max 3.89 ms, rows 50
+Plays unresolved with search, cold 1453.08 ms, warm median 1462.71 ms, max 1467.01 ms, rows 50
+Song history count, cold 6.31 ms, warm median 1.06 ms, max 6.31 ms, rows 2
