@@ -1,0 +1,32 @@
+{
+  "count": 1,
+  "recordings": [
+    {
+      "id": "44852825-b0b8-4587-8292-ac226056afb4",
+      "title": "Blood in Your Eyes",
+      "length": 161000,
+      "credit": [
+        {
+          "name": "Tove Lo",
+          "artist": {
+            "id": "56756959-1e78-429c-b897-e1d056cb0225",
+            "name": "Tove Lo",
+            "sort-name": "Tove Lo",
+            "aliases": [
+              {
+                "sort-name": "Nilsson, Ebba Tove Elsa",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Ebba Tove Elsa Nilsson",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

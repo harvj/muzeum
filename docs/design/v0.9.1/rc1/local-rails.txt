@@ -1,0 +1,2 @@
+Finished in 37.64 seconds (files took 0.71103 seconds to load)
+450 examples, 0 failures, 47 pending
