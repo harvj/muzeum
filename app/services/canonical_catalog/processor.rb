@@ -252,6 +252,10 @@ module CanonicalCatalog
       release_interrupted = failed_endpoint.to_s.start_with?("/ws/2/release/") || interrupted&.fetch("release_lookup_errors", nil).present?
       retained_candidates = release_interrupted && @request.context["manual_mbid"].blank? ?
         Array(interrupted["candidates"]) : []
+      contextual = retained_contextual_candidates(surface, identity[:artist_mbid] || @claims["artist_mbid"])
+      if contextual
+        retained_candidates, @retained_recording_lookup = contextual
+      end
       @evaluator = RecordingResolution::Evaluator.new(@session, discogs: nil, workspace: true,
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
         catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, search_failures: Array(@request.context["recording_search_failures"]))
@@ -268,6 +272,7 @@ module CanonicalCatalog
         evidence["reused_publication_requests"] =
           (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
       end
+      evidence["retained_recording_lookup"] = @retained_recording_lookup if @retained_recording_lookup
       evidence["discovery_version"] = RecordingResolution::Evaluator::DISCOVERY_VERSION
       investigate_publication(surface, evidence)
       edition_slots = Array(evidence["slots"])
@@ -279,6 +284,41 @@ module CanonicalCatalog
       end
       evidence["review_mbid"] = supported.first["id"] if supported.one? && evidence.dig("edition", "title") == surface.album
       complete_assessment(evidence)
+    end
+
+    def retained_contextual_candidates(surface, artist_mbid)
+      base = RecordingResolution::DiscoveryTitle.contextual_base(surface.track)
+      return unless base && @group && @request.context["manual_mbid"].blank?
+
+      recent = RecordingResolution::Assessment.where(group_id: @group.id, actor: "catalog_workspace")
+        .where("jsonb_path_exists(evidence, '$.candidates[*].adaptive_search.query')").order(id: :desc).limit(5)
+      recent.each do |assessment|
+        candidates = Array(assessment.evidence["candidates"]).filter_map do |candidate|
+          search = candidate["adaptive_search"]
+          next unless search&.fetch("query", nil).present? &&
+            RecordingResolution::DiscoveryTitle.match?(base, search["title"]) &&
+            RecordingResolution::DiscoveryTitle.match?(base, candidate["title"]) &&
+            Clients::Musicbrainz::MBID.match?(candidate["id"].to_s)
+
+          primary = Array(candidate["artist-credit"]).first
+          next unless primary && RecordingResolution::DiscoveryTitle.match?(surface.artist, primary["name"])
+          next if artist_mbid.present? && primary.dig("artist", "id") != artist_mbid
+
+          candidate.merge("adaptive_search" => search.merge("strategy" => "contextual_suffix"))
+        end
+        next if candidates.empty?
+
+        queries = candidates.filter_map { |candidate| candidate.dig("adaptive_search", "query") }.uniq
+        prior_requests = Array(assessment.evidence["requests"]) + Array(assessment.evidence.dig("retained_recording_lookup", "requests"))
+        requests = prior_requests.select do |request|
+          request["provider"] == "musicbrainz" && request["endpoint"] == "/ws/2/recording" &&
+            queries.include?(request.dig("parameters", "query"))
+        end.uniq
+        next if requests.empty?
+
+        return [ candidates, { "assessment_id" => assessment.id, "requests" => requests } ]
+      end
+      nil
     end
 
     def reusable_discovery?(assessment)
@@ -408,6 +448,7 @@ module CanonicalCatalog
       return if @request.context["provenance_mbid"]
 
       evidence = @reassessment_evidence || @evaluator&.evidence || { "source_claims" => @claims }
+      evidence["retained_recording_lookup"] = @retained_recording_lookup if @retained_recording_lookup
       evidence["reasons"] ||= []
       evidence["reason_details"] ||= {}
       code = error.terminal ? "provider_request_stopped" : "provider_temporarily_unavailable"
