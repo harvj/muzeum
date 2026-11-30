@@ -1,0 +1,66 @@
+{
+  "format_version": 1,
+  "application": "muzeum",
+  "revision": "5fc72180b4a47ee58563c1b320dc27675a542b57",
+  "tree": "4ec5eab6774e185155029983e36ca8828a8acc89",
+  "artifact_sha256": "fb0bac8678edadc55e4521875457586097247fe54071268ae451530fb989c953",
+  "environment_sha256": "45a67fa1b788cf7a79ffd78ec817dbc04b667f6535d7bb2be1574afcf64516b3",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "started_at": "2026-11-30T00:30:44.809Z",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 114
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 744
+    },
+    {
+      "name": "pigs-release-verification-states",
+      "result": "pass",
+      "milliseconds": 821
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-pigs-proposal-ready",
+      "sha256": "d5bd37c52feb8ff2429db6a9a7ffcae2cbc7e8c6161f87d4ab2938c17d6e6c89"
+    },
+    {
+      "name": "desktop-pigs-release-incomplete",
+      "sha256": "a4e52efd8d3722530ae94df296480a7e9299ccd0e46f3c70d25a624d44a0deb7"
+    },
+    {
+      "name": "desktop-pigs-provider-blocked",
+      "sha256": "3697f45f9fb1f0ead9454b979dedac14d728ec44bd6a8961324c52e01d275ff3"
+    },
+    {
+      "name": "mobile-pigs-proposal-ready",
+      "sha256": "6d928718d898079d779f50ef5c22cd9b7983fd5112fa9305848f73396cd9ac04"
+    },
+    {
+      "name": "mobile-pigs-release-incomplete",
+      "sha256": "0989b57e8a9a93397f4a9538836a0c769a522c181770d0625c2e31161487bc65"
+    },
+    {
+      "name": "mobile-pigs-provider-blocked",
+      "sha256": "7902a92c3d51a89e8a5d39c7f9d7426ab93324a8e6198538a3f8dc2278da1861"
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-11-30T00:30:46.940Z"
+}

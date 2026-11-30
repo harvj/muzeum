@@ -1,0 +1,24 @@
+    await step('pigs-release-verification-states', async () => {
+      const id = '01b878bb-030b-452d-bda1-fe190f00ef0d';
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto(origin + '/resolution/299900?candidate=' + id);
+        const tracks = page.locator('.resolution-context .review-tracks li');
+        await tracks.nth(15).waitFor();
+        assert.equal(await tracks.count(), 16);
+        assert.match(await tracks.first().getAttribute('class'), /review-track-match/);
+        await page.getByText('Verified release evidence is ready for review. Some research remains incomplete.').waitFor();
+        await screenshot(name + '-pigs-proposal-ready', [trigger]);
+        await page.goto(origin + '/resolution/299901?candidate=' + id);
+        await page.getByText(/Release verification is incomplete/).first().waitFor();
+        assert.equal(await tracks.count(), 0);
+        await screenshot(name + '-pigs-release-incomplete', [trigger]);
+        await page.goto(origin + '/resolution/299902?candidate=' + id);
+        await page.getByRole('button', { name: 'Retry release verification' }).waitFor();
+        await page.getByText(/MusicBrainz could not supply the requested edition/).waitFor();
+        assert.equal(await tracks.count(), 0);
+        await screenshot(name + '-pigs-provider-blocked', [trigger]);
+      }
+    });
+  },
+});
