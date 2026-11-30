@@ -4,8 +4,10 @@
 <%= tag.div class: "release-proposal-tracklist", hidden: choosing_release && shown_edition != release["id"],
     data: (choosing_release ? { release_proposal_target: "proposal", edition: release["id"] } : {}) do %>
   <h3 class="resolution-release-title"><%= [release.fetch("title"), resolution_candidate_credit(release).presence].compact.join(" · ") %></h3>
-  <p class="compact-meta"><%= [resolution_publication_date(release["date"]), pluralize(base.slots.size, "track"), resolution_publication_types(release), resolution_publication_label(mbid, release)].compact.join(" · ") %></p>
-  <% mixed_credits = base.slots.map { |slot| Array(slot.dig(:recording, "artist-credit")).map { |credit| credit.dig("artist", "id") } }.uniq.many? %>
+  <% primary_type = release.dig("release-group", "primary-type").to_s.downcase.presence || "release" %>
+  <% classifications = Array(release.dig("release-group", "secondary-types")).join(" / ").presence %>
+  <p class="compact-meta"><%= [resolution_publication_date(release["date"], formatted: false), "#{base.slots.size}-track #{primary_type}", classifications, resolution_publication_label(mbid, release)].compact.join(" · ") %></p>
+  <% mixed_credits = base.slots.filter_map { |slot| slot.dig(:recording, "artist-credit", 0, "artist", "id") }.uniq.many? %>
   <% tracks = base.slots.map do |slot|
     difference = changes&.fetch(slot[:track_mbid], nil)
     annotation = slot.dig(:recording, "disambiguation").presence
