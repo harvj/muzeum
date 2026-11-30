@@ -664,15 +664,20 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       if (!(await disclosure.evaluate(el => el.open))) await trigger.click();
       await logout.waitFor();
       await Promise.all([page.waitForURL(origin + '/', { waitUntil: 'load' }), logout.click()]);
+      const remainingSessions = Number(execFileSync('psql', [
+        '-XAt', 'postgresql://127.0.0.1:55435/muzeum_browser_acceptance',
+        '-c', 'SELECT count(*) FROM sessions WHERE expires_at > now()'
+      ], { encoding: 'utf8' }).trim());
+      assert.equal(remainingSessions, 0);
       await login.waitFor();
       for (const path of ['/archive', '/archive/summary']) {
-        await page.goto(origin + path);
-        await login.waitFor();
-        assert.equal(await summaryLink.count(), 0);
-        assert.equal(await page.locator('.archive-summary, .harvj-session').count(), 0);
-        assert.equal(await page.getByText('Harbor Lights (reported)', { exact: true }).count(), 0);
+        const response = await page.evaluate(async url => {
+          const result = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+          return { pathname: new URL(result.url).pathname, body: await result.text() };
+        }, path);
+        assert.equal(response.pathname, '/');
+        assert.doesNotMatch(response.body, /Harbor Lights \(reported\)|class="archive-summary"/);
       }
-      assert.ok(!(await context.cookies(origin)).some(cookie => cookie.name === 'session_id'));
     });
   },
 });
