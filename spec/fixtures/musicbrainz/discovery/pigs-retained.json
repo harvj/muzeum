@@ -1,0 +1,241 @@
+{
+  "candidates": [
+    {
+      "id": "01b878bb-030b-452d-bda1-fe190f00ef0d",
+      "isrcs": [
+        "USSM19901631"
+      ],
+      "title": "Pigs",
+      "video": null,
+      "length": 171000,
+      "releases": [
+        {
+          "id": "49ca2bda-9aeb-46b9-9a2b-ad2ff21a6141",
+          "date": "",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "bbd79cf2-877b-4d33-a006-12b399e76498",
+          "date": "1993-08-23",
+          "title": "Cypress Hill",
+          "country": "AU",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "f93162c5-a8f1-4c34-9bc6-d1bdfd7dbff3",
+          "date": "2000",
+          "title": "Cypress Hill / Black Sunday / Temples of Boom",
+          "country": "AU",
+          "release-group": {
+            "id": "363a957f-9abb-4853-a7ed-420dcf47cbd3",
+            "title": "Cypress Hill / Black Sunday / Temples of Boom",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ]
+          }
+        },
+        {
+          "id": "a84e8fe9-514f-4d3f-8bcf-4e1d2116b3a0",
+          "date": "1991",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          },
+          "disambiguation": "BMG club edition"
+        },
+        {
+          "id": "b0fea317-3b53-4af1-bfbd-e40e60892c6b",
+          "date": "2016",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          },
+          "disambiguation": "25th Anniversary Skull"
+        },
+        {
+          "id": "a65914e0-3350-42e9-8c05-f20352a7d0cb",
+          "date": "2007-09-25",
+          "title": "Cypress Hill",
+          "country": "XW",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          },
+          "disambiguation": "explicit"
+        },
+        {
+          "id": "126d0d69-9500-483b-bdaf-71f0114ecca8",
+          "date": "2021-08-13",
+          "title": "Cypress Hill",
+          "country": "XW",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          },
+          "disambiguation": "expanded edition, explicit"
+        },
+        {
+          "id": "3a5a87f1-d290-4776-85fa-45372fea8aaa",
+          "date": "2015-09-18",
+          "title": "Original Album Classics",
+          "country": "DE",
+          "release-group": {
+            "id": "fd82100f-fb74-4ded-bf90-b652831f5845",
+            "title": "Original Album Classics",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ]
+          },
+          "disambiguation": "Volume 1; Reissue"
+        },
+        {
+          "id": "0ea530bd-564d-4622-81f0-9101d1d6a723",
+          "date": "2002-03-18",
+          "title": "Cypress Hill / Black Sunday / Temples of Boom",
+          "country": "XE",
+          "release-group": {
+            "id": "363a957f-9abb-4853-a7ed-420dcf47cbd3",
+            "title": "Cypress Hill / Black Sunday / Temples of Boom",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ]
+          }
+        },
+        {
+          "id": "6f2e38cf-ceaa-42cd-9e4a-7f89e313790e",
+          "date": "2008-10-06",
+          "title": "Original Album Classics",
+          "country": "XE",
+          "release-group": {
+            "id": "fd82100f-fb74-4ded-bf90-b652831f5845",
+            "title": "Original Album Classics",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation"
+            ]
+          }
+        },
+        {
+          "id": "cec2e8f9-0b6d-4a9b-9977-1684bb5737ef",
+          "date": "1991-08-13",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          },
+          "disambiguation": "edited version"
+        },
+        {
+          "id": "3ce12f95-c2d9-49d5-92fc-b5a4c1481f15",
+          "date": "2009",
+          "title": "Cypress Hill",
+          "country": "NL",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "c27ff18c-1b84-4943-8b8d-6e92a8ce536b",
+          "date": "1991-08-13",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "5cf63bca-a3b2-3694-ad13-900809e41367",
+          "date": "1991",
+          "title": "Cypress Hill",
+          "country": "GB",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "7fd090cc-7575-4dff-83f5-17938d27dda2",
+          "date": "1991",
+          "title": "Cypress Hill",
+          "country": "CA",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "1a87a750-7f3f-42f4-bb19-749bb0c27111",
+          "date": "1991",
+          "title": "Cypress Hill",
+          "country": "CA",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "5f46a6e4-176a-425b-9981-96348358329f",
+          "date": "1991-08-13",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        },
+        {
+          "id": "a2a1aed2-56f9-4323-94b3-3e651baf42fb",
+          "date": "1991-08-13",
+          "title": "Cypress Hill",
+          "country": "US",
+          "release-group": {
+            "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+            "title": "Cypress Hill",
+            "primary-type": "Album"
+          }
+        }
+      ],
+      "artist-credit": [
+        {
+          "name": "Cypress Hill",
+          "artist": {
+            "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+            "name": "Cypress Hill"
+          }
+        }
+      ],
+      "first-release-date": "1991-08-13"
+    }
+  ]
+}

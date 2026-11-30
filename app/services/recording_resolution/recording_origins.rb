@@ -18,9 +18,11 @@ module RecordingResolution
       recording_ids.each do |id|
         histories[id] = investigate(id, editions, comparisons)
       rescue ProviderError => error
-        raise unless error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
+        original_groups = verified_original_groups(id, editions.values)
+        verified_work = original_groups.any? || histories.values.any? { |history| Array(history["original_groups"]).any? }
+        raise unless verified_work || error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
 
-        histories[id] = { "pending" => true, "error" => research_error(error) }
+        histories[id] = { "pending" => true, "error" => research_error(error), "original_groups" => original_groups }
       end
       @session.phase = "optional_editions" if @session.respond_to?(:phase=)
       coverage = comparisons.transform_values do |options|
@@ -36,6 +38,17 @@ module RecordingResolution
     end
 
     private
+
+    def verified_original_groups(id, data)
+      editions = data.filter_map do |edition|
+        CanonicalCatalog::Edition.new(edition, edition.fetch("id"))
+      rescue CanonicalCatalog::Store::Unverified
+        nil
+      end
+      editions.group_by { |edition| edition.data.dig("release-group", "id") }.filter_map do |group, versions|
+        group if CanonicalCatalog::Construction.originals(versions).any? { |edition| includes?(edition.data, id) }
+      end
+    end
 
     def investigate(id, editions, comparisons)
       recording = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
@@ -115,6 +128,7 @@ module RecordingResolution
       rescue ProviderError => error
         raise if error.deferred && comparisons.empty? && editions.empty?
 
+        history["original_groups"] |= verified_original_groups(id, editions.values) & [ group ]
         history["pending_groups"] << group
         (history["group_errors"] ||= {})[group] = research_error(error)
       rescue CanonicalCatalog::Store::Unverified => error
@@ -171,7 +185,8 @@ module RecordingResolution
       else
         "Provider unavailable"
       end
-      { "reason" => reason, "http_status" => error.http_status, "retry_at" => error.retry_at&.utc&.iso8601 }.compact
+      endpoint = @session.current_request&.fetch("endpoint", nil) if @session.respond_to?(:current_request)
+      { "reason" => reason, "http_status" => error.http_status, "endpoint" => endpoint, "retry_at" => error.retry_at&.utc&.iso8601 }.compact
     end
 
     def verified_edition(id, group, editions, compilation:)

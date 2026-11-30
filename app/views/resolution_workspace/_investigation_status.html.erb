@@ -2,6 +2,8 @@
 <% work = @assessment_request unless historical %>
 <% partial = @assessment&.evidence&.fetch("partial", false) %>
 <% failed = work&.state == "failed" %>
+<% provider_failure = @assessment&.evidence&.dig("reason_details", "provider_temporarily_unavailable") %>
+<% failed_release_lookup = provider_failure&.fetch("endpoint", "").to_s.start_with?("/ws/2/release/") %>
 <% expired = work&.expired_investigation? || work&.failure == "Investigation expired before completion." %>
 <% queue = RecordingResolution::QueueStatus.new(work) if work&.active? && !expired %>
 <% can_retry = @may_manage_observation && CatalogImport.worker_enabled? %>
@@ -45,6 +47,9 @@ end %>
     <% elsif state == :failed && !expired %>
       <% if work.failure == "musicbrainz throttled (503)" %>
         <p class="muted">MusicBrainz search unavailable. <%= pluralize(work.attempts, "recording-search attempt") %> failed (HTTP 503).</p>
+      <% elsif failed_release_lookup %>
+        <p class="muted">Release verification stopped. MusicBrainz could not supply the requested edition’s complete tracklist.</p>
+        <p class="muted"><%= provider_failure["endpoint"] %> · <%= work.failure %></p>
       <% else %>
         <p class="muted"><%= work.failure.presence || "Provider evidence unavailable or incomplete." %></p>
       <% end %>
@@ -56,7 +61,7 @@ end %>
     <% end %>
   </div>
   <% if can_retry && (state == :failed || (state == :attention && !queue&.attention && queue&.state != :unavailable)) %>
-    <%= button_to "Retry search", investigate_resolution_surface_path(@observation), class: "secondary-action",
+    <%= button_to (failed_release_lookup ? "Retry release verification" : "Retry search"), investigate_resolution_surface_path(@observation), class: "secondary-action",
       params: { candidate: params[:candidate].presence, equivalence_reference: params[:equivalence_reference].presence }.compact, data: { turbo_submits_with: "Requesting investigation…" } %>
   <% end %>
 <% else %>

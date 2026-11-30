@@ -180,7 +180,7 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     allow(client).to receive(:recording_releases).with(provider, id, limit: 25)
       .and_raise(RecordingResolution::ProviderError.new("musicbrainz throttled (503)", http_status: 503, retry_at: 1.minute.from_now))
     expect do
-      described_class.new(client, provider).call([ id ], retained: narrow_stairs_editions)
+      described_class.new(client, provider).call([ id ], retained: [])
     end.to raise_error(RecordingResolution::ProviderError, /503/)
   end
 end
