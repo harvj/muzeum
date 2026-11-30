@@ -1,0 +1,5 @@
+Run options: include {locations: {"./spec/system/canonical_library_spec.rb" => [555]}}
+.
+
+Finished in 6.43 seconds (files took 0.9077 seconds to load)
+1 example, 0 failures

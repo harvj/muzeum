@@ -8,4 +8,8 @@ Candidate `085ca47094d7ef244e117aafb484702baee067dd`.
 - [Shared Chromium and disposable native Auth](chromium/evidence.json)
 - [Production research audit and reproducible Rails replays](music-research.md)
 
-The first candidate run hit a Chrome detached-node error in the existing keyboard workflow. The exact test then passed locally. See the unchanged candidate run for the CI retry and its result.
+Two candidate-run attempts hit a Chrome detached-node error in different existing system tests. Both affected tests passed locally and the protected PR’s full suite passed. See the unchanged candidate run for the subsequent result.
+
+The read-only query in `measurements/repeated.sql` found that the five Pigs HTTP 503 assessments repeated one identical endpoint and query over 37.196 seconds. The five sampled Iron Man and Paula Deen failure rows each represented two distinct requests. The query compares request parameters without exporting them.
+
+Exact candidate CI passed on the third attempt. The signed Shell preflight passed against v2.0.0 and protected main includes the candidate. The merge removed the release ref, which was restored at the same SHA and started the [latest required release CI](https://github.com/harvj/muzeum/actions/runs/46326117527).
