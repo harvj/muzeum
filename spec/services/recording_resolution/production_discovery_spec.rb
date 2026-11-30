@@ -76,8 +76,10 @@ RSpec.describe RecordingResolution::Evaluator do
       retained_candidates: retained, review_alternative: true).call(surface("Cypress Hill", "Cypress Hill", "Pigs"), {})
 
     expect(provider).to receive(:verify_recording).with(session, recording_id, catalog: true).and_raise(unavailable)
+    live_candidate = "7d93128b-639a-4d20-b7be-074964d8fe31"
+    expect(provider).to receive(:verify_recording).with(session, live_candidate, catalog: true).and_raise(unavailable)
     result.merge!(RecordingResolution::RecordingOrigins.new(provider, session)
-      .call([ recording_id ], retained: result.fetch("construction_editions")))
+      .call([ recording_id, live_candidate ], retained: result.fetch("construction_editions")))
     expect(result.dig("recording_publications", recording_id)).to include("pending" => true)
     proposal = CanonicalCatalog::ReviewedConstruction.for(double(evidence: result), recording_id).sole
     expect(proposal.construction.base.slots.size).to eq(16)
