@@ -38,6 +38,11 @@ jobs:
           sudo ln -s "$(dirname "$(command -v ruby)")" /opt/muzeum/ruby-3.4.13/bin
           export MUZEUM_DISPOSABLE_ROOT="$app" MUZEUM_DISPOSABLE_REPO="$GITHUB_WORKSPACE"
           bundle_config=$(bundle exec ruby -e 'puts Bundler.bundle_path')
+          baseline_gems="$RUNNER_TEMP/baseline-gems"
+          mkdir "$baseline_gems"
+          git show 1e2dde81942e99bcaaf7dc1696398ffb9844a7ce:Gemfile > "$baseline_gems/Gemfile"
+          git show 1e2dde81942e99bcaaf7dc1696398ffb9844a7ce:Gemfile.lock > "$baseline_gems/Gemfile.lock"
+          BUNDLE_GEMFILE="$baseline_gems/Gemfile" BUNDLE_PATH="$bundle_config/../.." BUNDLE_FROZEN=true bundle install
           mkdir -p "$app/shared/bundle/ruby-3.4.13"
           cp -a "$bundle_config/../.."/. "$app/shared/bundle/ruby-3.4.13/"
           mkdir -p -m 0700 ~/.ssh
@@ -50,7 +55,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in 1e2dde81942e99bcaaf7dc1696398ffb9844a7ce dbdedf1cb9f0a580736e66698e0e749b3ecb16b7; do
+          for revision in 1e2dde81942e99bcaaf7dc1696398ffb9844a7ce 0543351d712f2d73ee1b0b636af6816c1c84ef0c; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -63,7 +68,7 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(basename "$(readlink -f /var/www/muzeum/current)")
-          test "$(cat "$releases/$candidate/REVISION")" = dbdedf1cb9f0a580736e66698e0e749b3ecb16b7
+          test "$(cat "$releases/$candidate/REVISION")" = 0543351d712f2d73ee1b0b636af6816c1c84ef0c
           test -L "$releases/$candidate/.env"
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-candidate.tar.gz" "$candidate"
       - uses: actions/upload-artifact@v4

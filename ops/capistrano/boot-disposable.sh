@@ -65,7 +65,7 @@ verify_four_database_recovery before
 )
 
 root="$PWD"
-(cd "${releases[1]}" && bundle exec rails runner "$root/ops/capistrano/song-rollback.rb" seed) > /tmp/muzeum-song-094-ids.txt
+(cd "${releases[1]}" && bundle exec rails runner "$root/ops/capistrano/song-rollback.rb" seed)
 (cd "${releases[0]}" && bundle exec rails runner "$root/ops/capistrano/song-rollback.rb" legacy)
 (cd "${releases[1]}" && bundle exec rails runner "$root/ops/capistrano/song-rollback.rb" reentry)
 verify_four_database_recovery after

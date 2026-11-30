@@ -13,7 +13,7 @@ if mode == "seed"
   other = listener.scrobbles.create!(played_at: play.played_at - 1.day, payload: play.payload)
   base = ledger.record!(listener:, scrobble: play, scope: :surface, mode: "resolved", reason: "Fixture", recording:)
   decision = ledger.record!(listener:, scrobble: play, scope: :scrobble, mode: "song_only", reason: "Fixture song only", song:)
-  puts [ listener.id, song.id, play.id, other.id, base.id, decision.id, alternate.id ].join(",")
+  File.write("/tmp/muzeum-song-094-ids.txt", [ listener.id, song.id, play.id, other.id, base.id, decision.id, alternate.id ].join(","))
 else
   user, song_id, play, other, base, decision, alternate = File.read("/tmp/muzeum-song-094-ids.txt").split(",").map(&:to_i)
   listener = User.find(user)
