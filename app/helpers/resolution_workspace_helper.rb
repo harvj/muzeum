@@ -141,10 +141,13 @@ module ResolutionWorkspaceHelper
   end
 
   def resolution_candidate_association(candidate, contexts, assessment:)
-    bases = contexts.map { |item| item.construction.base }.sort_by do |base|
-      [ base.data.dig("release-group", "primary-type") == "Album" ? 0 : 1, base.data.fetch("date") ]
-    end
     mbid = candidate.fetch("id")
+    publications = Array(assessment.evidence.dig("recording_publications", mbid, "verified_publications")).index_by { |row| row["id"] }
+    bases = contexts.map { |item| item.construction.base }.sort_by do |base|
+      precedence = publications.dig(base.data["id"], "precedence")
+      [ %w[earliest uncertain later].index(precedence) || 3,
+        base.data.dig("release-group", "primary-type") == "Album" ? 0 : 1, base.data.fetch("date") ]
+    end
     source_ids = resolution_recording_identity(assessment, mbid).source_ids || [ mbid ]
     slots = bases.to_h do |base|
       [ base, base.slots.index { |slot| source_ids.include?(slot.dig(:recording, "id")) } ]

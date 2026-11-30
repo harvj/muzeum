@@ -19,7 +19,9 @@ module CanonicalCatalog
         @proposals = @proposals.select { |proposal| edition_id(proposal) == @identity.reviewed_equivalence.reference.data.fetch("id") }
       else
         group = @proposals.first&.construction&.base&.data&.dig("release-group", "id")
-        @proposals = @proposals.select { |proposal| proposal.construction.base.data.dig("release-group", "id") == group }
+        publications = Array(assessment.evidence.dig("recording_publications", mbid, "verified_publications"))
+        groups = publications.filter_map { |row| row.dig("release-group", "id") }.to_set.add(group)
+        @proposals = @proposals.select { |proposal| groups.include?(proposal.construction.base.data.dig("release-group", "id")) }
       end
     end
 

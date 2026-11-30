@@ -130,7 +130,8 @@ RSpec.describe RecordingResolution::RecordingOrigins do
       .to eq([ [ single["id"], "earliest" ], [ soundtrack["id"], "later" ] ])
 
     assessment = double(evidence:)
-    proposals = CanonicalCatalog::ReviewedConstruction.for(assessment, id)
+    proposals = CanonicalCatalog::ResolutionPlan.new(assessment, id, 1).proposals
+    expect(proposals.size).to eq(2)
     single_proposal, soundtrack_proposal = proposals.sort_by { |proposal| proposal.construction.base.data["date"] }
     expect(single_proposal.construction.base.slots.size).to eq(1)
     expect(soundtrack_proposal.construction.base.slots[21][:source_recording_mbid]).to eq(id)
