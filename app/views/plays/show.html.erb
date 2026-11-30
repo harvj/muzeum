@@ -23,19 +23,22 @@
     <% if @song || @head&.mode.in?(%w[resolved unresolved]) %>
       <%= form_with url: attribute_archive_play_path(@play, plays_review: plays_review_token) do %>
         <%= hidden_field_tag :head, @head&.id %>
-        <fieldset>
-          <legend>Attribute this play</legend>
+        <section role="radiogroup" aria-labelledby="play-attribution">
+          <h3 class="section-heading" id="play-attribution">Attribute this play</h3>
           <% if @song %>
             <% @versions.each do |recording| %>
-              <p><%= label_tag do %><%= radio_button_tag :choice, recording.id %> <%= song_recording_label(recording, source: @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {}) %><% end %></p>
+              <label class="pending-release-choice">
+                <%= radio_button_tag :choice, recording.id %>
+                <span><%= song_recording_label(recording, source: @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {}) %></span>
+              </label>
             <% end %>
-            <p><%= label_tag do %><%= radio_button_tag :choice, "song_only" %> Recording unspecified<% end %></p>
+            <label class="pending-release-choice"><%= radio_button_tag :choice, "song_only" %><span>Recording unspecified</span></label>
           <% end %>
           <% if @head&.mode.in?(%w[resolved unresolved]) %>
-            <p><%= label_tag do %><%= radio_button_tag :choice, "inherit" %> Return to inheritance<% end %></p>
+            <label class="pending-release-choice"><%= radio_button_tag :choice, "inherit" %><span>Return to inheritance</span></label>
           <% end %>
-          <%= submit_tag "Save play attribution", class: "primary-action" %>
-        </fieldset>
+        </section>
+        <%= submit_tag "Save play attribution", class: "primary-action" %>
       <% end %>
     <% end %>
     <p><%= link_to "Review recording choices", resolution_surface_path(@play, section: "evidence") %></p>
