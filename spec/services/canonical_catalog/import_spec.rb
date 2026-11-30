@@ -262,6 +262,54 @@ RSpec.describe CanonicalCatalog::Processor do
     end
   end
 
+  it "resumes the retained contextual recording from assessment evidence instead of searching again" do
+    title = "Blood In Your Eyes (from GTAVI: The Album)"
+    observation = Scrobble.create!(user: listener, lastfm_account: listener.source_account, played_at: Time.current,
+      source_fingerprint: SecureRandom.hex(32), payload: { artist_name: "Tove Lo", track_name: title, album_name: title,
+        artist_mbid: "56756959-1e78-429c-b897-e1d056cb0225" })
+    surface = RecordingResolution::Ledger.attach!(observation)
+    claims = observation.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims:)
+    source = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/discovery/blood-in-your-eyes.json").read)
+    query = 'artist:"Tove Lo" AND recording:"Blood In Your Eyes"'
+    provenance = { "provider" => "musicbrainz", "endpoint" => "/ws/2/recording", "parameters" => { "query" => query } }
+    candidate = source.merge("adaptive_search" => { "strategy" => "alternate_title", "title" => source.fetch("title"), "query" => query })
+    RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "catalog_workspace", digest: SecureRandom.hex(32), created_at: 3.days.ago,
+      evidence: { "candidates" => [ candidate ], "requests" => [ provenance ] })
+    latest = RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "catalog_workspace", digest: SecureRandom.hex(32), evidence: { "recording_search_failures" => [ { "http_status" => 503 } ] })
+
+    recording_id = source.fetch("id")
+    request = nil
+    provider = double(provenance: [], current_request: { "endpoint" => "/ws/2/recording/#{recording_id}" })
+    expect(provider).not_to receive(:get).with(:musicbrainz, "/ws/2/recording", any_args)
+    expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/recording/#{recording_id}", any_args).twice do
+      raise RecordingResolution::ProviderError.new("musicbrainz unavailable (503)", http_status: 503) if request.attempts.zero?
+
+      { "data" => source }
+    end
+    expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/release", hash_including(params: hash_including(recording: recording_id)))
+      .and_return("data" => { "release-count" => source.fetch("releases").size, "releases" => source.fetch("releases") })
+    freeze_time(with_usec: true) do
+      request = RecordingResolution::Investigation.new(listener, observation).request(refresh: true, reassessment: latest)
+      run = -> { described_class.new(request, session_factory: ->(*) { provider }).call }
+      expect(&run).not_to change(Recording, :count)
+      expect(request.reload.state).to eq("pending")
+      failed = RecordingResolution::Assessment.where(group_id: group.id).order(:id).last!.evidence
+      expect(failed.dig("reason_details", "provider_temporarily_unavailable", "http_status")).to eq(503)
+      expect(failed.fetch("candidates").pluck("id")).to include(recording_id)
+      travel 6.seconds
+      expect(&run).not_to change(Recording, :count)
+    end
+    expect(request.reload.state).to eq("imported")
+    evidence = RecordingResolution::Assessment.where(group_id: group.id).order(:id).last!.evidence
+    expect(evidence.dig("retained_recording_lookup", "requests")).to eq([ provenance ])
+    expect(evidence.dig("recording_publications", recording_id, "verified_recording", "id")).to eq(recording_id)
+    expect(evidence.dig("recording_publications", recording_id, "original_groups")).to be_empty
+    expect(observation.reload.payload.fetch("track_name")).to eq(title)
+  end
+
   it "uses only MusicBrainz for new investigations with Discogs credentials configured" do
     observation = catalog_observation(listener)
     request = RecordingResolution::Investigation.new(listener, observation).request

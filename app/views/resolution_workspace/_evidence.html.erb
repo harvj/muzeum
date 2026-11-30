@@ -1,6 +1,16 @@
 <% evidence = assessment.evidence %>
 <% discogs = evidence.fetch("discogs", {}) %>
 <% if evidence.dig("search", "count") %><p>MusicBrainz returned <%= pluralize(evidence.dig("search", "returned") || Array(evidence["candidates"]).size, "candidate") %> of <%= evidence.dig("search", "count") %>.</p><% end %>
+<% if (lookup = evidence["retained_recording_lookup"]) %>
+  <details>
+    <summary>Recording search evidence reused from assessment <%= lookup.fetch("assessment_id") %></summary>
+    <ul class="catalog-list">
+      <% lookup.fetch("requests").each do |request| %>
+        <li><code><%= request.dig("parameters", "query") %></code></li>
+      <% end %>
+    </ul>
+  </details>
+<% end %>
 <% outage = evidence.dig("reason_details", "provider_temporarily_unavailable") %>
 <% search_failure = outage || evidence.dig("reason_details", "provider_request_stopped") %>
 <% searches = evidence["recording_searches"] %>
