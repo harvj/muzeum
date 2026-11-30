@@ -111,7 +111,7 @@ module ResolutionWorkspaceHelper
   end
 
   def resolution_publication_label(recording_mbid, edition)
-    appearances = @assessment.evidence.dig("recording_publications", recording_mbid, "verified_publications")
+    appearances = @assessment&.evidence&.dig("recording_publications", recording_mbid, "verified_publications")
     appearance = Array(appearances).find { |row| row["id"] == edition["id"] }
     case appearance&.fetch("precedence")
     when "earliest" then "Earliest verified publication"
@@ -120,17 +120,12 @@ module ResolutionWorkspaceHelper
     end
   end
 
-  def resolution_publication_types(edition)
-    group = edition.fetch("release-group", {})
-    [ group["primary-type"], *Array(group["secondary-types"]) ].compact.uniq.join(" / ").presence
-  end
-
-  def resolution_publication_date(date)
+  def resolution_publication_date(date, formatted: true)
     precision = case date.to_s
     when /\A\d{4}\z/ then "year only"
     when /\A\d{4}-\d{2}\z/ then "month only"
     end
-    [ resolution_release_date(date), precision ].compact.join(" · ")
+    [ formatted ? resolution_release_date(date) : date, precision ].compact.join(" · ")
   end
 
   def resolution_shared_candidate_labels(candidates)

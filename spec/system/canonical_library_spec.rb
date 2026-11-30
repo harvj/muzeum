@@ -487,6 +487,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
         compilation_recording.except("releases").merge("id" => "ee10460e-f37b-4079-9aee-740477cfcc6e", "length" => 196284)
       ]))
     sign_in(user)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
     visit resolution_surface_path(observation)
 
     within(".review-overview") do
