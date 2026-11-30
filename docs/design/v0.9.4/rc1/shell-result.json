@@ -1,0 +1,9 @@
+{
+  "application": "muzeum",
+  "revision": "a6923885639cf26d3ba79631f20f4d73cf036f63",
+  "selected_version": "2.0.0",
+  "result": "pass",
+  "manifest_sha256": "0f564d284b70ea547f28168df15a7ef59692ca24d0d3775d15947b0723dd898e",
+  "review_sha256": "34230d3f5976468d5ed4121e00a5f49caba9a7ce76d156c47f7897c849550c96",
+  "findings": []
+}

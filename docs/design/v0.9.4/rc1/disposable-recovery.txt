@@ -1,0 +1,8 @@
+2026-11-30T23:31:28.2465048Z All four disposable databases restored and compared for before
+2026-11-30T23:31:36.5088903Z Published v0.9.3 read and wrote the migrated database while preserving the explicit individual override.
+2026-11-30T23:31:39.3824379Z v0.9.4 reentry restored the song-only projection and reconciled both plays.
+2026-11-30T23:31:41.6699119Z All four disposable databases restored and compared for after
+2026-11-30T23:31:48.9325630Z Healthy sealed release: {"application":"muzeum","artifact_sha256":"b50e12e6a8944da7ed32bc34ff7e9ca9f487d7d0a2feb8412c90c5d21630b2e6","candidate_number":1,"kind":"candidate","schema_version":1,"source_sha":"1e2dde81942e99bcaaf7dc1696398ffb9844a7ce","target_version":"0.9.3"}
+2026-11-30T23:31:56.2337106Z Healthy sealed release: {"application":"muzeum","artifact_sha256":"97fe59b30e59a40061db6fccf4e45fb501bedac8f5b685e6e68ce3363056f90d","candidate_number":1,"kind":"candidate","schema_version":1,"source_sha":"a6923885639cf26d3ba79631f20f4d73cf036f63","target_version":"0.9.4"}
+2026-11-30T23:32:03.7060180Z Healthy sealed release: {"application":"muzeum","artifact_sha256":"b50e12e6a8944da7ed32bc34ff7e9ca9f487d7d0a2feb8412c90c5d21630b2e6","candidate_number":1,"kind":"candidate","schema_version":1,"source_sha":"1e2dde81942e99bcaaf7dc1696398ffb9844a7ce","target_version":"0.9.3"}
+2026-11-30T23:32:11.2498433Z Healthy sealed release: {"application":"muzeum","artifact_sha256":"97fe59b30e59a40061db6fccf4e45fb501bedac8f5b685e6e68ce3363056f90d","candidate_number":1,"kind":"candidate","schema_version":1,"source_sha":"a6923885639cf26d3ba79631f20f4d73cf036f63","target_version":"0.9.4"}
