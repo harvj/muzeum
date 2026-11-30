@@ -1,0 +1,20 @@
+{
+  "id": "ac8f8f9f-1987-4f07-ae47-0d955422afb2",
+  "title": "Blood in Your Eyes",
+  "date": "2026-11-10",
+  "status": "Official",
+  "group": {
+    "id": "c3c78e6e-6cea-4d04-926c-a7542ef60f41",
+    "primary-type": "Single",
+    "secondary-types": [
+      "Soundtrack"
+    ]
+  },
+  "tracks": [
+    {
+      "position": 1,
+      "title": "Blood in Your Eyes",
+      "recording_id": "44852825-b0b8-4587-8292-ac226056afb4"
+    }
+  ]
+}

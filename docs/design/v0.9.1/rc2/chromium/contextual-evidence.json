@@ -1,0 +1,18 @@
+{
+  "revision": "a28de066f8fa28b4dd7af73f2301c20e95309b49",
+  "result": "pass",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass"
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass"
+    },
+    {
+      "name": "contextual-title-keeps-source-and-requires-release",
+      "result": "pass"
+    }
+  ]
+}
