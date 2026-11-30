@@ -62,6 +62,28 @@ RSpec.describe RecordingResolution::Evaluator do
     expect(result.fetch("construction_editions").pluck("id")).to include(edition.fetch("id"))
   end
 
+  it "replays the interrupted Pigs discovery using a complete original from the retained release references" do
+    fixtures = Rails.root.join("spec/fixtures/musicbrainz/discovery")
+    retained = JSON.parse(fixtures.join("pigs-retained.json").read).fetch("candidates")
+    original = JSON.parse(fixtures.join("cypress-hill-original.json").read)
+    recording_id = retained.sole.fetch("id")
+    unavailable = RecordingResolution::ProviderError.new("musicbrainz unavailable (503)", http_status: 503)
+    allow(provider).to receive(:edition).with(session, "1a87a750-7f3f-42f4-bb19-749bb0c27111", catalog: true).and_raise(unavailable)
+    expect(provider).not_to receive(:candidate_page)
+    expect(provider).not_to receive(:release_candidates)
+    expect(provider).to receive(:edition).with(session, original.fetch("id"), catalog: true).once.and_return(original)
+    result = described_class.new(session, discogs: nil, workspace: true, origins: false,
+      retained_candidates: retained, review_alternative: true).call(surface("Cypress Hill", "Cypress Hill", "Pigs"), {})
+
+    expect(provider).to receive(:verify_recording).with(session, recording_id, catalog: true).and_raise(unavailable)
+    result.merge!(RecordingResolution::RecordingOrigins.new(provider, session)
+      .call([ recording_id ], retained: result.fetch("construction_editions")))
+    expect(result.dig("recording_publications", recording_id)).to include("pending" => true)
+    proposal = CanonicalCatalog::ReviewedConstruction.for(double(evidence: result), recording_id).sole
+    expect(proposal.construction.base.slots.size).to eq(16)
+    expect(proposal.construction.base.slots.first).to include(position: 1, source_recording_mbid: recording_id)
+  end
+
   it "searches the MusicBrainz title with the credited guest for the des fleurs collaboration" do
     track = "des fleurs x stromae"
     credits = [ { "name" => "Tove Lo" }, { "name" => "Stromae" } ]

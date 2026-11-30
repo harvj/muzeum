@@ -4,7 +4,7 @@ module RecordingResolution
     MAX_SLOTS = 100
     MAX_ORIGINAL_LOOKUPS = 25
 
-    attr_reader :tracklists, :construction_editions, :pending_original_group
+    attr_reader :tracklists, :construction_editions, :pending_original_group, :release_errors
 
     def initialize(musicbrainz, session, artist_mbid: nil)
       @musicbrainz = musicbrainz
@@ -12,24 +12,29 @@ module RecordingResolution
       @artist_mbid = artist_mbid
     end
 
-    def call(surface, candidates, checked:, attempted:, search:, review_alternative: false, preferred: nil, origins: true, retained: [])
+    def call(surface, candidates, checked:, attempted:, search:, review_alternative: false, preferred: nil, origins: true, retained: [], recovering: false)
+      @recovering = recovering
       @interpretation = TitleInterpretation.call(surface.track)
       @pending_original_group = nil
       @tracklists = {}
+      @release_errors = []
       @construction_editions = {}
       results = ([ checked ].compact + retained.select { |edition| DiscoveryTitle.release_context?(surface.album, edition) }).uniq { |edition| edition["id"] }
       results.each { |edition| retain(edition.fetch("id"), edition) }
       found = results.flat_map { |edition| appearances(surface, edition) }
       if surface.album.present? && search && (found.empty? || retained.empty?)
-        related_editions(surface, candidates, attempted || checked&.fetch("id", nil)).each do |edition|
-          next if @tracklists.key?(edition["id"])
+        related_editions(surface, candidates, attempted || checked&.fetch("id", nil)) do |edition|
+          next if results.any? { |result| result["id"] == edition["id"] }
 
           results << edition
           retain(edition.fetch("id"), edition)
           found.concat(appearances(surface, edition))
+          break if @recovering && @interpretation.nil? && verified_original_with_match?(surface, edition)
         end
       end
       retain(attempted, nil) if attempted && checked.nil? && release_request(attempted)
+      return found if @recovering && !origins && preferred.nil? && @interpretation.nil? && results.any? { |edition| verified_original_with_match?(surface, edition) }
+
       # Preserve a fixed fallback budget even when search supplies many releases.
       unless preferred || review_alternative || results.empty?
         return scan_original_editions(surface, candidates, found, origins:)
@@ -128,16 +133,28 @@ module RecordingResolution
       @session.provenance.reverse.find { |entry| entry["endpoint"] == "/ws/2/release/#{id}" }
     end
 
-    def lookup(id)
+    def lookup(id, album: nil)
       edition = @musicbrainz.edition(@session, id, catalog: true)
-      edition = nil unless edition&.fetch("id", nil) == id
+      edition = nil unless edition&.fetch("id", nil) == id && (!album || DiscoveryTitle.release_context?(album, edition))
       retain(id, edition)
       edition
     rescue ProviderError => error
       raise if error.deferred
 
+      @release_errors << release_error(error, id)
       @tracklists[id] = { "state" => "unavailable", "provider" => "musicbrainz", "http_status" => error.http_status }.compact
       nil
+    end
+
+    def release_error(error, id)
+      { "edition_mbid" => id, "message" => error.message, "http_status" => error.http_status }.compact
+    end
+
+    def verified_original_with_match?(surface, data)
+      edition = CanonicalCatalog::Edition.new(data, data.fetch("id"))
+      CanonicalCatalog::Construction.originals([ edition ]).any? && appearances(surface, data).any?
+    rescue CanonicalCatalog::Store::Unverified
+      false
     end
 
     def related_editions(surface, candidates, attempted)
@@ -148,16 +165,30 @@ module RecordingResolution
           .select { |row| DiscoveryTitle.release_context?(surface.album, row) }
         refs = (search + refs).uniq { |row| row["id"] }
       end
-      refs = refs.reject { |row| row["id"] == attempted } if attempted
+      refs = refs.reject { |row| row["id"] == attempted || (@recovering && @tracklists.key?(row["id"])) }
       remaining = attempted ? MAX_LOOKUPS - 1 : MAX_LOOKUPS
       mastering_year = TitleInterpretation.mastering_year(@interpretation)
+      prioritize_original = @recovering && @interpretation.nil?
       refs.sort_by do |row|
         [ DiscoveryTitle.displayed_edition?(surface.album, row) ? 0 : 1,
-          mastering_year && row["date"].to_s.start_with?(mastering_year.to_s) ? 0 : 1, row["id"].to_s ]
+          mastering_year && row["date"].to_s.start_with?(mastering_year.to_s) ? 0 : 1,
+          !prioritize_original ? 0 : (row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? 0 : 1),
+          prioritize_original ? row["date"].to_s : "",
+          prioritize_original && row["disambiguation"].present? ? 1 : 0, row["id"].to_s ]
       end
-        .filter_map { |row| row["id"] if Clients::Musicbrainz::MBID.match?(row["id"].to_s) }.uniq.first(remaining).filter_map do |id|
-        edition = @musicbrainz.edition(@session, id, catalog: true)
-        edition if edition && edition["id"] == id && DiscoveryTitle.release_context?(surface.album, edition)
+        .filter_map { |row| row["id"] if Clients::Musicbrainz::MBID.match?(row["id"].to_s) }.uniq.first(remaining).each do |id|
+        edition = if @recovering
+          lookup(id, album: surface.album)
+        else
+          data = @musicbrainz.edition(@session, id, catalog: true)
+          data if data && data["id"] == id && DiscoveryTitle.release_context?(surface.album, data)
+        end
+        yield edition if edition
+      rescue ProviderError => error
+        raise if @release_errors.empty?
+
+        @release_errors << release_error(error, id)
+        break
       end
     end
 

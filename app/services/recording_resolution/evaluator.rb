@@ -1,12 +1,12 @@
 module RecordingResolution
   class Evaluator
     VERSION = "recording-evidence-v2"
-    DISCOVERY_VERSION = "workspace-discovery-v2".freeze
+    DISCOVERY_VERSION = "workspace-discovery-v3".freeze
     VERSION_MARKER = /\b(live|remix|remixed|acoustic|demo|alternate|edit|instrumental|take)\b/i
 
     attr_reader :evidence
 
-    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [])
+    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [], retained_candidates: [])
       @session = session
       @discogs = DiscogsEvidence.new(discogs, expanded: workspace) if discogs
       @workspace = workspace
@@ -18,6 +18,7 @@ module RecordingResolution
       @adaptive = adaptive
       @retained = retained
       @search_failures = search_failures
+      @retained_candidates = retained_candidates
       @musicbrainz = Clients::Musicbrainz.new
     end
 
@@ -32,7 +33,11 @@ module RecordingResolution
       evidence["title_interpretation"] = TitleInterpretation.call(surface.track) if @workspace
       @recording_search_unavailable = @search_failures.any?
       evidence["recording_search_failures"] = @search_failures.dup if @recording_search_unavailable
-      page = recording_page(surface, claims)
+      page = if @retained_candidates.any?
+        { "recordings" => @retained_candidates, "count" => @retained_candidates.size, "offset" => 0 }
+      else
+        recording_page(surface, claims)
+      end
       candidates = page.fetch("recordings")
       evidence["search"] = page.slice("count", "offset").merge("returned" => candidates.size) unless evidence["recording_searches"]
       evidence["candidates"] = candidates.map { |candidate| recording_evidence(candidate) }
@@ -91,8 +96,9 @@ module RecordingResolution
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
         search = related && !(claimed_edition_id && credited_slot?(surface, edition))
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))
-        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained))
+        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?))
         evidence["review_tracklists"] = discovery.tracklists if discovery.tracklists.any?
+        evidence["release_lookup_errors"] = discovery.release_errors if discovery.release_errors.any?
         if discovery.construction_editions.any?
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) + discovery.construction_editions.values)
             .uniq { |edition| edition["id"] }

@@ -1,0 +1,488 @@
+{
+  "id": "5f46a6e4-176a-425b-9981-96348358329f",
+  "title": "Cypress Hill",
+  "date": "1991-08-13",
+  "status": "Official",
+  "country": "US",
+  "release-group": {
+    "primary-type": "Album",
+    "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+    "first-release-date": "1991-08-13",
+    "disambiguation": "",
+    "secondary-types": [],
+    "id": "763b913e-e9b1-3a58-9725-291239e88d79",
+    "secondary-type-ids": [],
+    "artist-credit": [
+      {
+        "artist": {
+          "country": "US",
+          "type": "Group",
+          "sort-name": "Cypress Hill",
+          "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+          "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+          "name": "Cypress Hill",
+          "disambiguation": ""
+        },
+        "joinphrase": "",
+        "name": "Cypress Hill"
+      }
+    ],
+    "title": "Cypress Hill"
+  },
+  "artist-credit": [
+    {
+      "joinphrase": "",
+      "artist": {
+        "sort-name": "Cypress Hill",
+        "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+        "country": "US",
+        "type": "Group",
+        "disambiguation": "",
+        "name": "Cypress Hill",
+        "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+      },
+      "name": "Cypress Hill"
+    }
+  ],
+  "media": [
+    {
+      "position": 1,
+      "format": "Vinyl",
+      "track-count": 16,
+      "tracks": [
+        {
+          "id": "5caf161c-29ba-45f5-bb45-b9630e8acdc4",
+          "title": "Pigs",
+          "position": 1,
+          "number": "A1",
+          "length": 171000,
+          "recording": {
+            "id": "01b878bb-030b-452d-bda1-fe190f00ef0d",
+            "title": "Pigs",
+            "length": 171000,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "name": "Cypress Hill",
+                  "disambiguation": "",
+                  "country": "US",
+                  "type": "Group",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "7611b42c-31e6-4df0-9add-c8d31189c0eb",
+          "title": "How I Could Just Kill a Man",
+          "position": 2,
+          "number": "A2",
+          "length": 248226,
+          "recording": {
+            "id": "c059b614-2b75-4dfa-8b84-57d075ccda83",
+            "title": "How I Could Just Kill a Man",
+            "length": 248000,
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "US",
+                  "type": "Group",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "disambiguation": "",
+                  "name": "Cypress Hill"
+                },
+                "joinphrase": "",
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "9b787d34-8dd4-47a1-bc79-842a795ab0f9",
+          "title": "Hand on the Pump",
+          "position": 3,
+          "number": "A3",
+          "length": 243906,
+          "recording": {
+            "id": "60e4df15-581f-4dd8-ab24-496e93949ce9",
+            "title": "Hand on the Pump",
+            "length": 243026,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "type": "Group",
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "f1f78a77-5553-4064-8cb1-2de3018a6413",
+          "title": "Hole in the Head",
+          "position": 4,
+          "number": "A4",
+          "length": 213226,
+          "recording": {
+            "id": "19fe3542-4ed7-4fe8-adab-f8e205431e44",
+            "title": "Hole in the Head",
+            "length": 213226,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "artist": {
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "sort-name": "Cypress Hill",
+                  "type": "Group",
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                },
+                "joinphrase": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "fb3dcf14-68bb-45f0-8869-c825795e0592",
+          "title": "Ultraviolet Dreams",
+          "position": 5,
+          "number": "A5",
+          "length": 41666,
+          "recording": {
+            "id": "7dcbdf6c-b24d-447d-8272-b84f787a4fd5",
+            "title": "Ultraviolet Dreams",
+            "length": 41666,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "country": "US",
+                  "type": "Group",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "sort-name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "name": "Cypress Hill",
+                  "disambiguation": ""
+                },
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "2ebe3d3e-b36b-4119-a686-885313e96a81",
+          "title": "Light Another",
+          "position": 6,
+          "number": "A6",
+          "length": 197133,
+          "recording": {
+            "id": "99221f62-1eae-4e9d-af82-63ede787bdc9",
+            "title": "Light Another",
+            "length": 197106,
+            "artist-credit": [
+              {
+                "artist": {
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "country": "US",
+                  "type": "Group",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78"
+                },
+                "joinphrase": "",
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "3dfa8088-9fc8-4385-8151-24ebf91d6f25",
+          "title": "The Phuncky Feel One",
+          "position": 7,
+          "number": "A7",
+          "length": 208800,
+          "recording": {
+            "id": "872a54fd-7938-4db2-bc76-2efb543e49e2",
+            "title": "The Phuncky Feel One",
+            "length": 208866,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "country": "US",
+                  "type": "Group",
+                  "name": "Cypress Hill",
+                  "disambiguation": "",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ceb41bf8-d05d-412c-95f2-5eb7ae070a99",
+          "title": "Break It Up",
+          "position": 8,
+          "number": "A8",
+          "length": 67106,
+          "recording": {
+            "id": "f25f66d0-0566-4b9b-8a5f-1011d5c89343",
+            "title": "Break It Up",
+            "length": 67106,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "type": "Group",
+                  "country": "US",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "7c607df7-fa24-4903-b1da-786a7ccfb5c4",
+          "title": "Real Estate",
+          "position": 9,
+          "number": "B1",
+          "length": 225226,
+          "recording": {
+            "id": "39ab4396-74cb-4d66-b935-bd416cff6e72",
+            "title": "Real Estate",
+            "length": 225226,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "type": "Group",
+                  "country": "US",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "sort-name": "Cypress Hill"
+                },
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "731d3b61-b1ea-438e-bd25-d163a0e7de59",
+          "title": "Stoned Is the Way of the Walk",
+          "position": 10,
+          "number": "B2",
+          "length": 166106,
+          "recording": {
+            "id": "b1188c2a-8d2e-478c-8f38-f4cafac54662",
+            "title": "Stoned Is the Way of the Walk",
+            "length": 166106,
+            "artist-credit": [
+              {
+                "artist": {
+                  "name": "Cypress Hill",
+                  "disambiguation": "",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "country": "US",
+                  "type": "Group"
+                },
+                "joinphrase": "",
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "049bcccf-c00e-449f-ae92-6fe1f7eabf03",
+          "title": "Psycobetabuckdown",
+          "position": 11,
+          "number": "B3",
+          "length": 179133,
+          "recording": {
+            "id": "55b08e61-033d-46b5-bc3b-72e0f8426059",
+            "title": "Psycobetabuckdown",
+            "length": 179133,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "type": "Group",
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                },
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "f4fcde08-927c-4def-a8a2-8331e97ef3bc",
+          "title": "Something for the Blunted",
+          "position": 12,
+          "number": "B4",
+          "length": 75466,
+          "recording": {
+            "id": "bc036149-b192-42b8-87ec-383e4811d872",
+            "title": "Something for the Blunted",
+            "length": 75430,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "country": "US",
+                  "type": "Group",
+                  "disambiguation": "",
+                  "name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "addfbc5c-4376-4772-8b9c-a0cee0187794",
+          "title": "Latin Lingo",
+          "position": 13,
+          "number": "B5",
+          "length": 238933,
+          "recording": {
+            "id": "e9ccb5b0-f8b0-4ff9-a34e-a058059bceab",
+            "title": "Latin Lingo",
+            "length": 238933,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "artist": {
+                  "name": "Cypress Hill",
+                  "disambiguation": "",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "country": "US",
+                  "type": "Group"
+                },
+                "joinphrase": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "75c70006-69a6-4393-b3cb-9b39053afce7",
+          "title": "The Funky Cypress Hill Shit",
+          "position": 14,
+          "number": "B6",
+          "length": 241560,
+          "recording": {
+            "id": "f2f9bcc7-2766-483e-8f86-d6e80f260948",
+            "title": "The Funky Cypress Hill Shit",
+            "length": 241560,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type": "Group",
+                  "country": "US",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "sort-name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "name": "Cypress Hill",
+                  "disambiguation": ""
+                },
+                "name": "Cypress Hill"
+              }
+            ]
+          }
+        },
+        {
+          "id": "74a9a129-3097-4493-9f0e-3572e04acb63",
+          "title": "Tres equis",
+          "position": 15,
+          "number": "B7",
+          "length": 114706,
+          "recording": {
+            "id": "a9bb0335-f3f3-41c8-9bfc-e4458016a2ca",
+            "title": "Tres equis",
+            "length": 114706,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "joinphrase": "",
+                "artist": {
+                  "type": "Group",
+                  "country": "US",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "sort-name": "Cypress Hill",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "disambiguation": "",
+                  "name": "Cypress Hill"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "6db3b271-bdd9-4bf3-82d5-d01eac916ee9",
+          "title": "Born to Get Busy",
+          "position": 16,
+          "number": "B8",
+          "length": 180626,
+          "recording": {
+            "id": "f5a088ad-9b75-40f1-b117-67649b48a7c6",
+            "title": "Born to Get Busy",
+            "length": 180626,
+            "artist-credit": [
+              {
+                "name": "Cypress Hill",
+                "artist": {
+                  "type": "Group",
+                  "country": "US",
+                  "sort-name": "Cypress Hill",
+                  "id": "51508c1f-8d07-4a00-9cf1-26c570fe7b78",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "disambiguation": "",
+                  "name": "Cypress Hill"
+                },
+                "joinphrase": ""
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

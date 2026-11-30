@@ -246,9 +246,15 @@ module CanonicalCatalog
       previous = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..).where("evidence ? 'construction_editions'")
         .order(id: :desc).pick(:evidence)
       retained = Array(previous&.fetch("construction_editions", nil))
+      interrupted = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
+        .order(id: :desc).pick(:evidence)
+      failed_endpoint = interrupted&.dig("reason_details", "provider_temporarily_unavailable", "endpoint")
+      release_interrupted = failed_endpoint.to_s.start_with?("/ws/2/release/") || interrupted&.fetch("release_lookup_errors", nil).present?
+      retained_candidates = release_interrupted && @request.context["manual_mbid"].blank? ?
+        Array(interrupted["candidates"]) : []
       @evaluator = RecordingResolution::Evaluator.new(@session, discogs: nil, workspace: true,
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
-        catalog_identity: identity, origins: false, adaptive: true, retained:, search_failures: Array(@request.context["recording_search_failures"]))
+        catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, search_failures: Array(@request.context["recording_search_failures"]))
       evidence = @evaluator.call(surface, @claims) do |recording_evidence|
         if (manual = @request.context["manual_mbid"]).present?
           result = @musicbrainz.verify_recording(@session, manual, catalog: true)
@@ -292,6 +298,12 @@ module CanonicalCatalog
         detail = errors.filter_map { |error| error["reason"] }.uniq
         [ "Original release verification is incomplete.", *detail.map { |reason| "#{reason}." },
           ("MusicBrainz HTTP #{status.join(', ')}." if status.any?) ].compact.join(" ")
+      end
+      if Array(evidence["release_lookup_errors"]).any?
+        details = evidence["release_lookup_errors"].map do |failure|
+          "Edition #{failure.fetch('edition_mbid')}: #{failure.fetch('message')}."
+        end
+        message = [ "Release verification is incomplete.", *details, message ].compact.join(" ")
       end
       if Array(evidence["recording_search_failures"]).any?
         message = [ "Recording search was incomplete. Useful evidence was retained.", message ].compact.join(" ")
@@ -367,7 +379,10 @@ module CanonicalCatalog
           rank["recording_mbid"]
         end
       end
-      ids = (caption_ids | ids).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
+      matched_ids = Array(evidence["candidates"]).filter_map do |candidate|
+        candidate["id"] if candidate["release_discovery"]
+      end
+      ids = (caption_ids | (matched_ids & ids) | ids).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
       ids |= Array(evidence["manually_verified_mbid"])
 
       previous = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
