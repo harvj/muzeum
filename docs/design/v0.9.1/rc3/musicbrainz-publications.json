@@ -1,0 +1,89 @@
+[
+  {
+    "id": "ac8f8f9f-1987-4f07-ae47-0d955422afb2",
+    "title": "Blood in Your Eyes",
+    "date": "2026-11-10",
+    "status": "Official",
+    "credited_artist": [
+      "Tove Lo"
+    ],
+    "release-group": {
+      "id": "c3c78e6e-6cea-4d04-926c-a7542ef60f41",
+      "primary-type": "Single",
+      "secondary-types": [
+        "Soundtrack"
+      ],
+      "first-release-date": "2026-11-10"
+    },
+    "track_count": 1,
+    "recording_track": [
+      {
+        "medium": 1,
+        "position": 1,
+        "title": "Blood in Your Eyes",
+        "recording_mbid": "44852825-b0b8-4587-8292-ac226056afb4",
+        "credited_artist": [
+          "Tove Lo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c897b421-4045-4329-84a3-661a8ceb5eff",
+    "title": "Blood in Your Eyes",
+    "date": "2026-11-10",
+    "status": "Official",
+    "credited_artist": [
+      "Tove Lo"
+    ],
+    "release-group": {
+      "id": "c3c78e6e-6cea-4d04-926c-a7542ef60f41",
+      "primary-type": "Single",
+      "secondary-types": [
+        "Soundtrack"
+      ],
+      "first-release-date": "2026-11-10"
+    },
+    "track_count": 1,
+    "recording_track": [
+      {
+        "medium": 1,
+        "position": 1,
+        "title": "Blood in Your Eyes",
+        "recording_mbid": "44852825-b0b8-4587-8292-ac226056afb4",
+        "credited_artist": [
+          "Tove Lo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b54d1eba-5acd-46d2-9ddf-0895fa2f26fe",
+    "title": "Grand Theft Auto VI: The Album",
+    "date": "2026-11-20",
+    "status": "Official",
+    "credited_artist": [
+      "Various Artists"
+    ],
+    "release-group": {
+      "id": "b942e690-bcc2-4bb2-a1b7-a779b20ad406",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Soundtrack"
+      ],
+      "first-release-date": "2026-11-20"
+    },
+    "track_count": 34,
+    "recording_track": [
+      {
+        "medium": 2,
+        "position": 4,
+        "title": "Blood in Your Eyes",
+        "recording_mbid": "44852825-b0b8-4587-8292-ac226056afb4",
+        "credited_artist": [
+          "Tove Lo"
+        ]
+      }
+    ]
+  }
+]

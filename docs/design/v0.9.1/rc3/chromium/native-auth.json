@@ -1,0 +1,90 @@
+{
+  "revision": "979f9eb2f8bd75275000e473f7e08e062ed0c6a5",
+  "result": "pass",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass"
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass"
+    },
+    {
+      "name": "desktop-archive-shell",
+      "result": "pass"
+    },
+    {
+      "name": "mobile-archive-shell",
+      "result": "pass"
+    },
+    {
+      "name": "desktop-birthday-evidence-route",
+      "result": "pass"
+    },
+    {
+      "name": "mobile-birthday-evidence-route",
+      "result": "pass"
+    },
+    {
+      "name": "admit-album-with-configurations-and-singles",
+      "result": "pass"
+    },
+    {
+      "name": "tithe-original-publications",
+      "result": "pass"
+    },
+    {
+      "name": "complete-midwest-princess-tracklists",
+      "result": "pass"
+    },
+    {
+      "name": "resolve-release-backed-crash",
+      "result": "pass"
+    },
+    {
+      "name": "resolve-release-backed-heartland",
+      "result": "pass"
+    },
+    {
+      "name": "same-title-observation-remains-ambiguous",
+      "result": "pass"
+    },
+    {
+      "name": "refresh-investigation-acknowledges-and-queues",
+      "result": "pass"
+    },
+    {
+      "name": "additional-recording-admission-and-preference",
+      "result": "pass"
+    },
+    {
+      "name": "success-keeps-timeline-and-original-recording-visible",
+      "result": "pass"
+    },
+    {
+      "name": "explicit-success-equivalence-admits-one-original-reference",
+      "result": "pass"
+    },
+    {
+      "name": "retained-iron-man-paranoid-program",
+      "result": "pass"
+    },
+    {
+      "name": "review-interpol-history-without-admission",
+      "result": "pass"
+    },
+    {
+      "name": "exclude-one-play-with-cancel-and-filter-preservation",
+      "result": "pass"
+    },
+    {
+      "name": "plays-scrolls-with-the-page-and-preserves-position",
+      "result": "pass"
+    },
+    {
+      "name": "logout-and-private-boundary",
+      "result": "pass"
+    }
+  ]
+}

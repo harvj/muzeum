@@ -1,0 +1,31 @@
+{
+  "revision": "979f9eb2f8bd75275000e473f7e08e062ed0c6a5",
+  "result": "pass",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 111
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 750
+    },
+    {
+      "name": "contextual-title-keeps-source-and-requires-release",
+      "result": "pass",
+      "milliseconds": 448
+    },
+    {
+      "name": "soundtrack-publication-and-explicit-admission",
+      "result": "pass",
+      "milliseconds": 1298
+    },
+    {
+      "name": "logout-and-private-boundary",
+      "result": "pass",
+      "milliseconds": 393
+    }
+  ]
+}
