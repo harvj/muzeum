@@ -32,6 +32,11 @@ module RecordingResolution
       end
     end
 
+    def self.contextual_base(title)
+      suffix = /\s+(?:\(from\s+[^()\[\]]+\)|\[from\s+[^()\[\]]+\])\z/i.match(title.to_s)
+      suffix&.pre_match&.strip&.presence
+    end
+
     def self.alternate_titles(title)
       base = featured_credit(title)&.first || title.to_s
       qualifier = base.sub(/\s+[(\[][^()\[\]]+[)\]]\z/, "")

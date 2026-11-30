@@ -86,6 +86,44 @@ RSpec.describe RecordingResolution::Evaluator do
     expect(proposal.construction.base.slots.first).to include(position: 1, source_recording_mbid: recording_id)
   end
 
+  it "searches the short title first for the retained Tove Lo observation and rejects unrelated credits" do
+    recording = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/discovery/blood-in-your-eyes.json").read)
+    artist_mbid = recording.dig("artist-credit", 0, "artist", "id")
+    wrong_credit = { "name" => "Tove Lo", "artist" => { "id" => SecureRandom.uuid, "name" => "Tove Lo" } }
+    unrelated = recording.merge("id" => SecureRandom.uuid, "artist-credit" => [ wrong_credit ])
+    exact = "Blood In Your Eyes (from GTAVI: The Album)"
+    expect(provider).to receive(:candidate_page).with(session, artist: "Tove Lo", title: "Blood In Your Eyes",
+      artist_mbid:, catalog: true).once.and_return(page(unrelated, recording))
+    observation = surface("Tove Lo", exact, exact)
+    result = described_class.new(session, discogs: nil, workspace: true, adaptive: true, catalog_identity: { artist_mbid: })
+      .call(observation, {})
+
+    expect(observation.track).to eq(exact)
+    expect(result.fetch("candidates").sole).to include("id" => recording.fetch("id"),
+      "adaptive_search" => hash_including("strategy" => "contextual_suffix", "title" => "Blood In Your Eyes"))
+    ranks = RecordingResolution::Ranking.call(observation, result, source_hints: true)
+    expect(ranks.sole.dig("inputs", "title", "state")).to eq("positive")
+    expect(RecordingResolution::Ranking.recommended?(ranks)).to be(false)
+    expect(CanonicalCatalog::ReviewedConstruction.for(double(evidence: result), recording.fetch("id"))).to be_empty
+  end
+
+  it "tries only the contextual base and the original spelling for another soundtrack caption" do
+    title = "A New Day [from Another Film]"
+    expect(provider).to receive(:candidate_page).with(session, artist: "Singer", title: "A New Day", catalog: true).ordered.and_return(page)
+    expect(provider).to receive(:candidate_page).with(session, artist: "Singer", title:, catalog: true).ordered.and_return(page)
+    result = described_class.new(session, discogs: nil, workspace: true, discover: false)
+      .call(surface("Singer", nil, title), {})
+    expect(result.fetch("recording_searches").pluck("returned")).to eq([ 0, 0 ])
+  end
+
+  it "keeps ordinary literal titles unchanged" do
+    title = "A New Day (Again)"
+    expect(provider).to receive(:candidate_page).with(session, artist: "Singer", title:, catalog: true).once.and_return(page)
+    result = described_class.new(session, discogs: nil, workspace: true, discover: false)
+      .call(surface("Singer", nil, title), {})
+    expect(result).not_to have_key("contextual_title")
+  end
+
   it "searches the MusicBrainz title with the credited guest for the des fleurs collaboration" do
     track = "des fleurs x stromae"
     credits = [ { "name" => "Tove Lo" }, { "name" => "Stromae" } ]

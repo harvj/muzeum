@@ -1,7 +1,7 @@
 module RecordingResolution
   class Evaluator
     VERSION = "recording-evidence-v2"
-    DISCOVERY_VERSION = "workspace-discovery-v3".freeze
+    DISCOVERY_VERSION = "workspace-discovery-v4".freeze
     VERSION_MARKER = /\b(live|remix|remixed|acoustic|demo|alternate|edit|instrumental|take)\b/i
 
     attr_reader :evidence
@@ -40,7 +40,7 @@ module RecordingResolution
       end
       candidates = page.fetch("recordings")
       evidence["search"] = page.slice("count", "offset").merge("returned" => candidates.size) unless evidence["recording_searches"]
-      evidence["candidates"] = candidates.map { |candidate| recording_evidence(candidate) }
+      evidence["candidates"] = candidates.map { |candidate| recording_evidence(candidate).merge(candidate.slice("adaptive_search")) }
       yield evidence if block_given?
       reason("incomplete_search", { "provider" => "musicbrainz" }.merge(evidence["search"] || {})) if page["incomplete"] || page["count"] != candidates.size
       if evidence["recording_search_failures"]
@@ -91,7 +91,8 @@ module RecordingResolution
           "complete_tracklist" => complete_edition?(edition) && Array(edition["media"]).none? { |medium| medium["extra-track-layout"] })
       end
       evidence["slots"] = edition_slots(edition)
-      if @discover
+      contextual_candidate = candidates.any? { |candidate| candidate.dig("adaptive_search", "strategy") == "contextual_suffix" }
+      if @discover && !contextual_candidate
         related = !edition || evidence["slots"].none? { |slot| DiscoveryTitle.match?(slot["title"], surface.track) } ||
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
         search = related && !(claimed_edition_id && credited_slot?(surface, edition))
@@ -140,6 +141,9 @@ module RecordingResolution
       end
 
       scope = @catalog_identity.slice(:artist_mbid)
+      if @workspace && (base = DiscoveryTitle.contextual_base(surface.track)) && !feature && !interpretation
+        return contextual_recording_page(surface, base, scope)
+      end
       return search_surface(surface, surface.track, scope) unless feature || interpretation
 
       evidence["recording_searches"] = []
@@ -157,6 +161,33 @@ module RecordingResolution
       recordings = pages.flat_map { |page| page.fetch("recordings") }.uniq { |row| row.fetch("id") }
       incomplete = evidence["recording_searches"].any? { |search| search.fetch("count") != search.fetch("returned") }
       { "count" => recordings.size, "offset" => 0, "recordings" => recordings, "incomplete" => incomplete }
+    end
+
+    def contextual_recording_page(surface, base, scope)
+      evidence["recording_searches"] = []
+      evidence["contextual_title"] = base
+      page = search_page(surface, base, **scope)
+      candidates = contextual_matches(page, surface, base, scope).map do |candidate|
+        candidate.merge("adaptive_search" => { "strategy" => "contextual_suffix", "title" => base,
+          "query" => evidence["recording_searches"].last&.fetch("query", nil) }.compact)
+      end
+      return page.merge("recordings" => candidates) if candidates.any? || @recording_search_unavailable
+
+      literal = search_page(surface, surface.track, **scope)
+      literal.merge("recordings" => contextual_matches(literal, surface, surface.track, scope))
+    end
+
+    def contextual_matches(page, surface, title, scope)
+      page.fetch("recordings").select do |candidate|
+        primary = Array(candidate["artist-credit"]).first || {}
+        artist_id = primary.dig("artist", "id")
+        artist_matches = if scope[:artist_mbid].present? && artist_id.present?
+          scope[:artist_mbid] == artist_id
+        else
+          [ primary["name"], primary.dig("artist", "name") ].any? { |name| DiscoveryTitle.match?(surface.artist, name) }
+        end
+        artist_matches && DiscoveryTitle.match?(title, candidate["title"])
+      end
     end
 
     def credited_slot?(surface, edition)
@@ -212,7 +243,7 @@ module RecordingResolution
     end
 
     def broaden_recording_search(surface)
-      return if @recording_search_unavailable
+      return if @recording_search_unavailable || evidence["contextual_title"]
 
       interpretation = evidence["title_interpretation"]
       reported_version = interpretation && !TitleInterpretation.mastering_only?(interpretation)
