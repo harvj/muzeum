@@ -13,3 +13,5 @@ Two candidate-run attempts hit a Chrome detached-node error in different existin
 The read-only query in `measurements/repeated.sql` found that the five Pigs HTTP 503 assessments repeated one identical endpoint and query over 37.196 seconds. The five sampled Iron Man and Paula Deen failure rows each represented two distinct requests. The query compares request parameters without exporting them.
 
 Exact candidate CI passed on the third attempt. The signed Shell preflight passed against v2.0.0 and protected main includes the candidate. The merge removed the release ref, which was restored at the same SHA and started the [latest required release CI](https://github.com/harvj/muzeum/actions/runs/46326117527).
+
+Production activation and verification passed. See the [candidate identity](production-artifact.json), [rollback identity](production-rollback-artifact.json), [verification](production-acceptance.txt), and [deployment receipt](production-deployment.txt).
