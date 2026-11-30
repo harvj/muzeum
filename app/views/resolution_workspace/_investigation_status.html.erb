@@ -72,7 +72,7 @@ end %>
       <p class="muted"><%= work&.failure.presence || "Provider evidence unavailable or incomplete." %></p>
     <% end %>
     <% if work && (!work.active? || (active_stage && queue.state == :retrying)) && work.investigation_progress_count.positive? %>
-      <p class="muted"><%= pluralize(work.investigation_progress_count, "provider result checked") %>.</p>
+      <p class="muted"><%= pluralize(work.investigation_progress_count, "provider result") %> checked.</p>
     <% end %>
     <% if state.in?([ :failed, :incomplete ]) && @candidates.any? %>
       <p>Retained candidates are shown below.</p>
