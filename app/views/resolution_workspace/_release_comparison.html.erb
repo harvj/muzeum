@@ -1,6 +1,7 @@
-<section class="resolution-context release-comparison" aria-label="Original release configurations">
+<% multiple_publications = comparison.representatives.map { |choice| choice.construction.base.data.dig("release-group", "id") }.uniq.many? %>
+<section class="resolution-context release-comparison" aria-label="<%= multiple_publications ? "Release publications" : "Original release configurations" %>">
   <fieldset class="release-edition-choices">
-    <legend>Release configuration to confirm</legend>
+    <legend><%= multiple_publications ? "Publication to confirm" : "Release configuration to confirm" %></legend>
     <% comparison.representatives.each do |proposal| %>
       <% base = proposal.construction.base %>
       <% release = base.data %>
@@ -12,7 +13,8 @@
             data: { release_proposal_target: "choice", source_editions: comparison.sources(proposal).pluck("id").join(","),
               action: "change->release-proposal#choose" } %>
           <span>
-            <%= resolution_configuration_label(base, standard: base.slots.size == comparison.representatives.first.construction.base.slots.size) %> · <%= resolution_release_date(release.fetch("date")) %>
+            <% label = resolution_configuration_label(base, standard: !multiple_publications && base.slots.size == comparison.representatives.first.construction.base.slots.size, include_year: false) %>
+            <%= [ label, resolution_publication_date(release["date"]), resolution_publication_label(selected_recording_mbid, release) ].compact.join(" · ") %>
           </span>
         </label>
         <%= render "configuration_sources", proposal: %>

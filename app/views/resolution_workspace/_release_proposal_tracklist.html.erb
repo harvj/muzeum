@@ -4,14 +4,18 @@
 <%= tag.div class: "release-proposal-tracklist", hidden: choosing_release && shown_edition != release["id"],
     data: (choosing_release ? { release_proposal_target: "proposal", edition: release["id"] } : {}) do %>
   <h3 class="resolution-release-title"><%= [release.fetch("title"), resolution_candidate_credit(release).presence].compact.join(" · ") %></h3>
-  <p class="compact-meta"><%= [release.fetch("date"), "#{base.slots.size}-track #{release.dig('release-group', 'primary-type').to_s.downcase.presence || 'release'}"].join(" · ") %></p>
+  <% primary_type = release.dig("release-group", "primary-type").to_s.downcase.presence || "release" %>
+  <% classifications = Array(release.dig("release-group", "secondary-types")).join(" / ").presence %>
+  <p class="compact-meta"><%= [resolution_publication_date(release["date"], formatted: false), "#{base.slots.size}-track #{primary_type}", classifications, resolution_publication_label(mbid, release)].compact.join(" · ") %></p>
+  <% mixed_credits = base.slots.filter_map { |slot| slot.dig(:recording, "artist-credit", 0, "artist", "id") }.uniq.many? %>
   <% tracks = base.slots.map do |slot|
     difference = changes&.fetch(slot[:track_mbid], nil)
     annotation = slot.dig(:recording, "disambiguation").presence
     annotation = nil if CanonicalCatalog::ConfigurationEvidence.content_rating(annotation)
     note = annotation || "Differs across configurations" if difference
     { "title" => slot[:title], "recording_mbid" => slot.dig(:recording, "id"),
-      "length" => slot[:duration_ms] || slot.dig(:recording, "length"), "configuration_difference" => note }
+      "length" => slot[:duration_ms] || slot.dig(:recording, "length"), "configuration_difference" => note,
+      "credited_artist" => (resolution_candidate_credit(slot[:recording]) if mixed_credits) }
   end %>
   <% matches = tracks.any? { |track| track["recording_mbid"] == mbid } ? [mbid] : recording_ids %>
   <%= render "ordered_tracks", tracks:, mbid:, recording_ids: matches %>

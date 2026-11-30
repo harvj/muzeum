@@ -1,7 +1,7 @@
 module RecordingResolution
   class Evaluator
     VERSION = "recording-evidence-v2"
-    DISCOVERY_VERSION = "workspace-discovery-v5".freeze
+    DISCOVERY_VERSION = "workspace-discovery-v6".freeze
     VERSION_MARKER = /\b(live|remix|remixed|acoustic|demo|alternate|edit|instrumental|take)\b/i
 
     attr_reader :evidence

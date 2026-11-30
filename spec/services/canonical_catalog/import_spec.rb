@@ -287,10 +287,17 @@ RSpec.describe CanonicalCatalog::Processor do
     expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/recording/#{recording_id}", any_args).twice do
       raise RecordingResolution::ProviderError.new("musicbrainz unavailable (503)", http_status: 503) if request.attempts.zero?
 
-      { "data" => source }
+      { "data" => source.merge("releases" => []) }
     end
+    edition = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/construction/blood_in_your_eyes_editions.json").read).first
+    group_id = edition.dig("release-group", "id")
     expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/release", hash_including(params: hash_including(recording: recording_id)))
-      .and_return("data" => { "release-count" => source.fetch("releases").size, "releases" => source.fetch("releases") })
+      .and_return("data" => { "release-count" => 1, "releases" => [ edition ] })
+    expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/release", hash_including(params: hash_including("release-group" => group_id)))
+      .and_return("data" => { "release-count" => 1, "releases" => [ edition ] })
+    expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/release/#{edition['id']}", any_args) do |*_, &project|
+      { "data" => project.call(edition) }
+    end
     freeze_time(with_usec: true) do
       request = RecordingResolution::Investigation.new(listener, observation).request(refresh: true, reassessment: latest)
       run = -> { described_class.new(request, session_factory: ->(*) { provider }).call }
@@ -306,7 +313,8 @@ RSpec.describe CanonicalCatalog::Processor do
     evidence = RecordingResolution::Assessment.where(group_id: group.id).order(:id).last!.evidence
     expect(evidence.dig("retained_recording_lookup", "requests")).to eq([ provenance ])
     expect(evidence.dig("recording_publications", recording_id, "verified_recording", "id")).to eq(recording_id)
-    expect(evidence.dig("recording_publications", recording_id, "original_groups")).to be_empty
+    expect(evidence.dig("recording_publications", recording_id, "original_groups")).to eq([ group_id ])
+    expect(CanonicalCatalog::ReviewedConstruction.for(double(evidence:), recording_id).sole.construction.base.data["id"]).to eq(edition["id"])
     expect(observation.reload.payload.fetch("track_name")).to eq(title)
   end
 

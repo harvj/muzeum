@@ -1,17 +1,17 @@
 module CanonicalCatalog
   class Construction
-    attr_reader :base, :appearances, :additional_slots, :additional_tracks, :first_publication_compilation
+    attr_reader :base, :appearances, :additional_slots, :additional_tracks
 
     EDITION_VARIANT = /\b(?:deluxe|expanded|bonus|reissue|remaster(?:ed)?|anniversary)\b/i
 
-    def self.originals(editions, compilation: false)
+    def self.originals(editions)
       TrackComparison.corroborate_companion_editions(editions)
       originals = editions.select do |edition|
         next edition.reviewed_standard_program? if edition.standard_program_review
 
         data = edition.data
         title_variant = data["title"].to_s != RecordingResolution::DiscoveryTitle.album_base(data["title"])
-        Edition.original_context?(data, compilation:) && !title_variant && !data["disambiguation"].to_s.match?(EDITION_VARIANT)
+        Edition.original_context?(data) && !title_variant && !data["disambiguation"].to_s.match?(EDITION_VARIANT)
       end
 
       groups = ConfigurationEvidence.group(originals.sort_by { |edition| edition.data.fetch("id") }) do |edition, other|
@@ -48,7 +48,7 @@ module CanonicalCatalog
       end.sort_by { |edition| edition.data.fetch("id") }
     end
 
-    def self.selectable_bases(editions, compilation: false, originals: self.originals(editions, compilation:))
+    def self.selectable_bases(editions, originals: self.originals(editions))
       return originals unless originals.many?
 
       originals | editions.select do |edition|
@@ -60,16 +60,15 @@ module CanonicalCatalog
       edition.slots.map { |slot| slot.dig(:recording, "id") }
     end
 
-    def initialize(editions, base: nil, recording_mbid: nil, compilation: false, verified_bases: nil)
-      editions = editions.select { |edition| Edition.collection_context?(edition.data, compilation:) }
-      originals = verified_bases || self.class.originals(editions, compilation:)
+    def initialize(editions, base: nil, recording_mbid: nil, verified_bases: nil)
+      editions = editions.select { |edition| Edition.collection_context?(edition.data) }
+      originals = verified_bases || self.class.originals(editions)
       raise Store::Unverified, "The original tracklist remains unverified" if originals.empty?
-      if base ? !(verified_bases || self.class.selectable_bases(editions, compilation:, originals:)).include?(base) : originals.many?
+      if base ? !(verified_bases || self.class.selectable_bases(editions, originals:)).include?(base) : originals.many?
         raise Store::Unverified, "Original tracklists disagree on order or membership"
       end
 
       @base = base || originals.first
-      @first_publication_compilation = compilation
       @additional_slots = []
       groups = []
       base_recordings = self.class.sequence(@base).to_set

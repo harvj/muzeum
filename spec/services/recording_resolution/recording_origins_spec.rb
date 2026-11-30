@@ -109,7 +109,7 @@ RSpec.describe RecordingResolution::RecordingOrigins do
         "secondary-types" => [ "Compilation" ]))
     evidence = checked_history([ recording ], { recording => [ compilation ] }, [ compilation ])
     history = evidence.fetch("recording_publications").fetch(recording)
-    expect(history["first_publication_compilation_group"]).to eq(compilation.dig("release-group", "id"))
+    expect(history.fetch("verified_publications").sole).to include("id" => compilation["id"], "precedence" => "earliest")
     assessment = double(evidence:)
     proposal = CanonicalCatalog::ReviewedConstruction.for(assessment, recording).sole
     request = CatalogImport.create!(kind: "release_construction", entity_id: 1, due_at: Time.current, state: "imported")
@@ -117,6 +117,54 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     expect(release).to have_attributes(primary_type: "compilation", ingested_from_release_mbid: compilation["id"])
     expect(release.catalog_track_slots.base_sequence.count).to eq(11)
     expect(ReleaseRanking.new(nil, [ release ])).to be_include(release)
+  end
+
+  it "verifies the Tove Lo single and keeps the later soundtrack as separate publication evidence" do
+    client = Clients::Musicbrainz.new
+    fixture = Rails.root.join("spec/fixtures/musicbrainz/construction/blood_in_your_eyes_editions.json")
+    single, soundtrack = JSON.parse(fixture.read).map { |edition| client.send(:project_edition, edition) }
+    id = single.dig("media", 0, "tracks", 0, "recording", "id")
+    evidence = checked_history([ id ], { id => [ soundtrack, single ] }, [ single, soundtrack ])
+    history = evidence.dig("recording_publications", id)
+    expect(history.fetch("verified_publications").pluck("id", "precedence"))
+      .to eq([ [ single["id"], "earliest" ], [ soundtrack["id"], "later" ] ])
+
+    assessment = double(evidence:)
+    proposals = CanonicalCatalog::ResolutionPlan.new(assessment, id, 1).proposals
+    expect(proposals.size).to eq(2)
+    expect(CanonicalCatalog::ReleaseComparison.new(proposals).comparisons).to be_empty
+    single_proposal, soundtrack_proposal = proposals.sort_by { |proposal| proposal.construction.base.data["date"] }
+    expect(single_proposal.construction.base.slots.size).to eq(1)
+    expect(soundtrack_proposal.construction.base.slots[21][:source_recording_mbid]).to eq(id)
+    expect(Release.count).to eq(0)
+    request = CatalogImport.create!(kind: "release_construction", entity_id: 1, due_at: Time.current, state: "imported")
+    release = CanonicalCatalog::ReviewedConstruction.apply!(soundtrack_proposal, request, assessment)
+    expect(release).to have_attributes(secondary_type: "soundtrack", ingested_from_release_mbid: soundtrack["id"])
+    expect(release.reload.artists.pluck(:name)).to eq([ "Various Artists" ])
+    expect(release.catalog_track_slots.base_sequence.count).to eq(34)
+    expect(Recording.find_by!(mbid: id).artists.pluck(:name)).to eq([ "Tove Lo" ])
+    expect(CatalogRevision.find_by!(catalog_import: request, entity_type: "Release").evidence["musicbrainz_release_group"])
+      .to include("primary-type" => "Album", "secondary-types" => [ "Soundtrack" ])
+  end
+
+  it "keeps overlapping dates open and identifies a later compilation using edition membership" do
+    original = narrow_stairs_editions.find { |row| row["id"] == NarrowStairsFixture::ORIGINAL }
+    id = NarrowStairsFixture::RECORDING
+    soundtrack = original.merge("id" => SecureRandom.uuid, "title" => "Soundtrack", "date" => "2008-05",
+      "release-group" => { "id" => SecureRandom.uuid, "title" => "Soundtrack", "first-release-date" => "2008-05",
+        "primary-type" => "Other", "secondary-types" => [ "Soundtrack" ] })
+    compilation = original.merge("id" => SecureRandom.uuid, "title" => "Compilation", "date" => "2009",
+      "release-group" => { "id" => SecureRandom.uuid, "title" => "Compilation", "first-release-date" => "2009",
+        "primary-type" => "Album", "secondary-types" => [ "Compilation" ] })
+    rows = [ original, soundtrack, compilation ]
+    evidence = checked_history([ id ], { id => rows.reverse }, rows)
+    expect(evidence.dig("recording_publications", id, "verified_publications").pluck("id", "precedence"))
+      .to eq([ [ soundtrack["id"], "uncertain" ], [ original["id"], "uncertain" ], [ compilation["id"], "later" ] ])
+
+    soundtrack["date"] = soundtrack["release-group"]["first-release-date"] = "2007-08-01"
+    evidence = checked_history([ id ], { id => rows }, rows)
+    expect(evidence.dig("recording_publications", id, "verified_publications").pluck("precedence"))
+      .to eq(%w[earliest later later])
   end
 
   it "does not mistake an incomplete browse for a complete recording history" do

@@ -434,7 +434,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     get resolution_surface_path(observation)
     doc = Nokogiri::HTML(response.body)
     expect(doc.at_css(".resolution-context").text).to include("May 13, 2008",
-      "April 15, 2008", "Earliest verified recording publication · April 15, 2008")
+      "April 15, 2008", "Earliest reported recording publication · April 15, 2008")
     expect(doc.css(".resolution-primary").size).to eq(1)
     expect(doc.at_css('input[name="construct_release"]')["value"]).to eq(NarrowStairsFixture::ORIGINAL)
     params = doc.css(".resolution-confirmation input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }

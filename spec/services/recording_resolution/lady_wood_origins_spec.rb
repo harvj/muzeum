@@ -30,7 +30,9 @@ RSpec.describe "Lady Wood recording-first replay" do
       plan = CanonicalCatalog::ResolutionPlan.new(assessment, clean, 1)
       expect(plan.identity.source_ids).to contain_exactly(clean, explicit)
       choices = CanonicalCatalog::ReleaseComparison.new(plan.proposals).representatives
-      proposal = choices.sole
+      expect(choices.map { |choice| choice.construction.base.data.dig("release-group", "id") }.uniq)
+        .to match_array(observation_id == 293087 ? [ group, LadyWoodFixture::SINGLE ] : [ group ])
+      proposal = choices.find { |choice| choice.construction.base.data.dig("release-group", "id") == group }
       construction = proposal.construction
       expect(construction.base.slots.size).to eq(12)
       expect(construction.base.slots.pluck(:source_recording_mbid)).to include(explicit)

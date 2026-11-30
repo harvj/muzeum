@@ -90,13 +90,13 @@ module ResolutionWorkspaceHelper
     end
   end
 
-  def resolution_configuration_label(base, standard: false)
+  def resolution_configuration_label(base, standard: false, include_year: true)
     data = base.data
     adjective = CanonicalCatalog::ConfigurationEvidence.mix(data)
     adjective ||= "standard" if standard && data.dig("release-group", "primary-type") == "Album"
     kind = data.dig("release-group", "primary-type").to_s.downcase
     [ data.dig("release-group", "title").presence || data.fetch("title"),
-      resolution_candidate_credit(data).presence, data.fetch("date").first(4),
+      resolution_candidate_credit(data).presence, (data.fetch("date").first(4) if include_year),
       [ "#{base.slots.size}-track", adjective, kind.presence || "configuration" ].compact.join(" ") ].compact.join(" · ")
   end
 
@@ -110,6 +110,24 @@ module ResolutionWorkspaceHelper
     date.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? Date.iso8601(date).strftime("%B %-d, %Y") : date
   end
 
+  def resolution_publication_label(recording_mbid, edition)
+    appearances = @assessment&.evidence&.dig("recording_publications", recording_mbid, "verified_publications")
+    appearance = Array(appearances).find { |row| row["id"] == edition["id"] }
+    case appearance&.fetch("precedence")
+    when "earliest" then "Earliest verified publication"
+    when "uncertain" then "Possible original publication · precedence unresolved"
+    when "later" then "Later verified appearance"
+    end
+  end
+
+  def resolution_publication_date(date, formatted: true)
+    precision = case date.to_s
+    when /\A\d{4}\z/ then "year only"
+    when /\A\d{4}-\d{2}\z/ then "month only"
+    end
+    [ formatted ? resolution_release_date(date) : date, precision ].compact.join(" · ")
+  end
+
   def resolution_shared_candidate_labels(candidates)
     groups = candidates.group_by do |candidate|
       [ candidate.fetch("title"), resolution_candidate_credit(candidate), recording_duration(candidate["length"]) ]
@@ -118,10 +136,13 @@ module ResolutionWorkspaceHelper
   end
 
   def resolution_candidate_association(candidate, contexts, assessment:)
-    bases = contexts.map { |item| item.construction.base }.sort_by do |base|
-      [ base.data.dig("release-group", "primary-type") == "Album" ? 0 : 1, base.data.fetch("date") ]
-    end
     mbid = candidate.fetch("id")
+    publications = Array(assessment.evidence.dig("recording_publications", mbid, "verified_publications")).index_by { |row| row["id"] }
+    bases = contexts.map { |item| item.construction.base }.sort_by do |base|
+      precedence = publications.dig(base.data["id"], "precedence")
+      [ %w[earliest uncertain later].index(precedence) || 3,
+        base.data.dig("release-group", "primary-type") == "Album" ? 0 : 1, base.data.fetch("date") ]
+    end
     source_ids = resolution_recording_identity(assessment, mbid).source_ids || [ mbid ]
     slots = bases.to_h do |base|
       [ base, base.slots.index { |slot| source_ids.include?(slot.dig(:recording, "id")) } ]
@@ -134,7 +155,7 @@ module ResolutionWorkspaceHelper
       return
     end
 
-    label = [ "Verified original", base.data.fetch("title"), base.data.fetch("date").first(4) ]
+    label = [ resolution_publication_label(mbid, base.data) || "Verified original", base.data.fetch("title"), base.data.fetch("date").first(4) ]
     group = base.data.dig("release-group", "id")
     positions = slots.filter_map do |edition, match|
       match if edition.data.dig("release-group", "id") == group
