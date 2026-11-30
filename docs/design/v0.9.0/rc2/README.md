@@ -16,3 +16,5 @@ Recovery uses recent interrupted assessments with a direct-release failure. It k
 - [Shared authenticated workflows including Iron Man](chromium/native-auth.json)
 
 The focused Chromium probe uses disposable seed records with distinct claims. It checks a complete 16-track original with track 1 highlighted, a retained candidate with incomplete release verification, and a failed required direct lookup with the edition endpoint and a release-specific retry action. The Rails regression exercises source lookup behavior. Production was inspected read-only.
+
+Production activation and read-only verification passed. The candidate is available for owner review. The Pigs investigation was replayed in a disposable environment.
