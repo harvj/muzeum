@@ -1,0 +1,2 @@
+Latest assessment after activation (ID, UTC timestamp, discovery version, expected MBID present, original groups, checked edition count)
+494|2026-11-30 03:27:42.898973|workspace-discovery-v6|t|[]|0
