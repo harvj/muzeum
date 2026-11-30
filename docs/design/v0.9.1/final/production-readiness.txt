@@ -1,0 +1,2 @@
+Last production backup is within 26 hours
+{"revision": "343aa0dc793c6935ba2a5ea0c4f850670e2f1420", "health": "passed", "backup_reference": "95066202fcd1da42192d229172b01fe2290cf9df4aeda76ded09d381cd073d3a", "recovery_reference": "23112a4fb72c6aac6aaef6ac4b6d9582602dc2f8cb48d3b2b9b01fd683229eeb", "recovered_at": "2026-11-29T22:25:41.970819+00:00"}
