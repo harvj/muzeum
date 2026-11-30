@@ -34,8 +34,9 @@ end %>
 <% end %>
 <% earliest = @assessment.evidence.dig("recording_publications", mbid, "earliest_publication", "date") %>
 <% unless established || @release_review&.policy %>
-<section class="resolution-context" aria-label="Original release">
-  <h2 class="section-heading">Original release</h2>
+<% heading = proposals.map { |choice| choice.construction.base.data.dig("release-group", "id") }.uniq.many? ? "Publication tracklist" : "Original release" %>
+<section class="resolution-context" aria-label="<%= heading %>">
+  <h2 class="section-heading"><%= heading %></h2>
   <% if groups.any? %>
     <% shown_groups = proposals.any? ? [proposals] : groups.map { |choices| CanonicalCatalog::ReleaseComparison.new(choices).representatives } %>
     <% shown_groups.each do |choices| %>
