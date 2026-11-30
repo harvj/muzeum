@@ -54,8 +54,12 @@ module CanonicalCatalog
     end
 
     def comparisons
-      anchor = groups.first
-      groups.drop(1).map { |group| [ anchor, group, align(slots(anchor.first).drop(shared.size), slots(group.first).drop(shared.size)) ] }
+      groups.group_by { |group| group.first.construction.base.data.dig("release-group", "id") }.values.flat_map do |configurations|
+        anchor = configurations.first
+        configurations.drop(1).map do |group|
+          [ anchor, group, align(slots(anchor.first).drop(shared.size), slots(group.first).drop(shared.size)) ]
+        end
+      end
     end
 
     private
