@@ -1,6 +1,9 @@
 class HomeController < ApplicationController
   def show
-    load_dashboard(before: params[:before])
+    remember_resolution_filter
+    load_dashboard
+    session[:plays_context] = @plays_archive.parameters.stringify_keys.merge(
+      "resolution" => (@plays_archive.unresolved? ? "unresolved" : "all"))
   end
 
   def updates
@@ -29,16 +32,16 @@ class HomeController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         @play_removed = true
-        load_dashboard(before: params[:before])
+        load_dashboard
         render turbo_stream: turbo_stream.replace("archive_dashboard", partial: "home/dashboard")
       end
       format.html do
-        redirect_to archive_path(q: params[:q].presence, before: params[:before].presence),
+        redirect_to archive_path(params.permit(:q, :date, :before, :resolution).to_h),
           notice: "One play removed from your listening history.", status: :see_other
       end
     end
   rescue ActiveRecord::RecordInvalid
-    redirect_to archive_path(q: params[:q].presence, before: params[:before].presence),
+    redirect_to archive_path(params.permit(:q, :date, :before, :resolution).to_h),
       alert: "The play could not be removed. Try again.", status: :see_other
   end
 
@@ -88,22 +91,28 @@ class HomeController < ApplicationController
     Scrobble.where(lastfm_account_id: @account.id).where(grant.arel.exists)
   end
 
-  def load_dashboard(before: nil)
+  def remember_resolution_filter
+    resolution = params[:resolution]
+    session[:plays_unresolved] = resolution == "unresolved" if resolution.in?(%w[all unresolved])
+  end
+
+  def load_dashboard
     @account ||= current_user.source_account
-    @query = params[:q].to_s.strip.first(100)
-    observations = source_observations.visible_to(current_user)
-    if @query.present?
-      pattern = "%#{Scrobble.sanitize_sql_like(@query)}%"
-      observations = observations.where(<<~SQL, pattern:)
-        payload->>'artist_name' ILIKE :pattern OR payload->>'track_name' ILIKE :pattern
-          OR payload->>'album_name' ILIKE :pattern
-      SQL
+    zone_name = cookies[:plays_time_zone]
+    zone = Time.find_zone(zone_name.presence) if zone_name&.bytesize.to_i <= 100
+    @plays_archive = PlaysArchive.new(listener: current_user, source: source_observations,
+      query: params[:q], date: params[:date], before: params[:before],
+      unresolved: params[:resolution] == "unresolved" || (params[:resolution] != "all" && session[:plays_unresolved] == true),
+      zone: zone || Time.find_zone!("UTC"))
+    @query = @plays_archive.query
+    @recent = @plays_archive.plays
+    @dashboard_version = dashboard_version if @account && !@plays_archive.historical?
+    @first_page = !@plays_archive.historical?
+    @recent_recordings, @recent_releases = if @plays_archive.unresolved?
+      [ {}, {} ]
+    else
+      ListeningPage.catalog(@recent, RecordingResolution::Ledger.effective(current_user))
     end
-    @recent, @next_page = ListeningPage.fetch(observations, before:, cursor_scope: source_observations)
-    @before = before
-    @dashboard_version = dashboard_version if @account && before.blank?
-    @first_page = before.blank?
-    @recent_recordings, @recent_releases = ListeningPage.catalog(@recent, RecordingResolution::Ledger.effective(current_user))
     @release_selection = ReleaseConfigurationSelection.new(current_user, @recent_releases.values.flatten.map(&:id).uniq)
     @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for(@recent_recordings.values.compact.uniq)
     @can_manage_account = @account && current_user.managed_archive_grants.exists?(lastfm_account_id: @account.id)

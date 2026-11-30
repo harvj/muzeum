@@ -1,11 +1,9 @@
-<div id="archive_dashboard" data-controller="dashboard-sync play-removal" data-dashboard-sync-url-value="<%= dashboard_updates_path(q: @query.presence) %>" data-dashboard-sync-version-value="<%= @dashboard_version %>">
-<h1 class="plays-heading">Plays</h1>
+<div id="archive_dashboard" data-controller="dashboard-sync play-removal plays-navigation" data-action="click->plays-navigation#save" data-dashboard-sync-url-value="<%= dashboard_updates_path(**@plays_archive.parameters) %>" data-dashboard-sync-version-value="<%= @dashboard_version %>">
 <% if @play_removed %><p class="card flash" role="status">One play removed from your listening history.</p><% end %>
 <%= render "home/recent", archive: true %>
 <% if @can_remove_plays %><%= render "home/remove_play_dialog" %><% end %>
 <nav aria-label="Plays pages" class="archive-pages">
-  <% unless @first_page %><%= entity_link "Latest plays", archive_path(q: @query.presence) %><% end %>
-  <% if @next_page %><%= entity_link "Older plays", archive_path(before: @next_page, q: @query.presence) %><% end %>
+  <% if @plays_archive.older %><%= link_to "Older plays", archive_path(**@plays_archive.parameters.merge(before: @plays_archive.older)), class: "entity-link", data: { turbo_prefetch: false } %><% end %>
   <%= link_to "Plays summary", archive_summary_path, class: "entity-link", data: { turbo_prefetch: false } %>
 </nav>
 <div class="columns archive-settings">

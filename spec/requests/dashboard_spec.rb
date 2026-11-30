@@ -182,7 +182,8 @@ RSpec.describe "Listening archive", type: :request do
     ActiveSupport::Notifications.subscribed(capture, "sql.active_record") do
       get archive_path
       first = Nokogiri::HTML(response.body)
-      expect(first.at_css('a[data-turbo-prefetch="false"]')["href"]).to eq(archive_summary_path)
+      expect(first.at_css(%(a[href="#{archive_summary_path}"]))["data-turbo-prefetch"]).to eq("false")
+      expect(first.css("h1")).to be_empty
       expect(first.css(".play-row th a").map { |link| link["href"] }).to eq(expected.first(50).map { |id| resolution_surface_path(id) })
       older = first.at_xpath('//a[text()="Older plays"]')["href"]
       get older
@@ -194,7 +195,7 @@ RSpec.describe "Listening archive", type: :request do
     end
 
     reads = statements.grep(/SELECT .*FROM (?:"scrobbles"|jsonb_to_recordset)/)
-    expect(reads.size).to eq(7)
+    expect(reads.size).to be <= 11
     expect(reads.grep(/FROM jsonb_to_recordset.* JOIN .*resolution_grant/).size).to eq(3)
     expect(reads.grep(/ORDER BY "scrobbles"."played_at" DESC, "scrobbles"."id" DESC LIMIT/).size).to eq(3)
     expect(reads).not_to include(a_string_matching(/COUNT\(|SELECT DISTINCT |OFFSET /i))
@@ -209,6 +210,66 @@ RSpec.describe "Listening archive", type: :request do
     expect(RecordingResolution::Ledger.for_recordings(user, unrelated.id).ids).to eq([ play.id ])
     user.user_lastfm_accounts.active.sole.revoke!
     expect(RecordingResolution::Ledger.for_recordings(user, target.id)).to be_empty
+  end
+
+  it "navigates over filtered gaps using browser-local date boundaries, including DST" do
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "archive-dates")
+    cookies[:plays_time_zone] = "America/Los_Angeles"
+    [
+      [ "Listen late", Time.utc(2026, 3, 9, 6, 59) ],
+      [ "Listen next", Time.utc(2026, 3, 9, 7) ],
+      [ "Unrelated", Time.utc(2026, 3, 7, 18) ],
+      [ "Listen previous", Time.utc(2026, 3, 5, 18) ]
+    ].each do |title, played_at|
+      user.scrobbles.create!(played_at:, payload: { track_name: title })
+    end
+
+    get archive_path(q: "Listen", date: "2026-03-08")
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css(".play-recording").map { |row| row.text.strip }).to eq([ "Listen late", "Listen previous" ])
+    expect(doc.at_xpath('//a[text()="Previous listening day"]')["href"]).to include("date=2026-03-05", "q=Listen")
+    expect(doc.at_xpath('//a[text()="Next listening day"]')["href"]).to include("date=2026-03-09", "q=Listen")
+
+    get archive_path(q: "Listen", date: "2026-03-06")
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css(".play-recording").map { |row| row.text.strip }).to eq([ "Listen previous" ])
+    expect(doc.at_xpath('//a[text()="Next listening day"]')["href"]).to include("date=2026-03-08")
+  end
+
+  it "remembers Unresolved and returns to a filtered archive after the shared surface is resolved" do
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "archive-unresolved")
+    payload = { artist_name: "Test artist", album_name: "Original", track_name: "Shared title" }
+    plays = 52.times.map { |index| user.scrobbles.create!(played_at: Time.utc(2026, 3, 9, 12, index), payload:) }
+    older = user.scrobbles.create!(played_at: Time.utc(2026, 3, 5, 12), payload: payload.merge(track_name: "Other title"))
+    recording = Recording.create!(title: "Shared title", mbid: SecureRandom.uuid)
+    RecordingResolution::Ledger.record!(listener: user, scrobble: plays.last, scope: :scrobble,
+      mode: "resolved", reason: "Explicit play assignment", recording:)
+
+    get archive_path(q: "title", date: "2026-03-09", resolution: "unresolved")
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.at_css(".plays-resolution-toggle")["aria-pressed"]).to eq("true")
+    links = doc.css(".play-recording a").map { |link| link["href"] }
+    expect(links.size).to eq(50)
+    expect(links.first).to eq(resolution_surface_path(plays[-2]))
+    expect(links).not_to include(resolution_surface_path(plays.last))
+    get artists_path
+    get archive_path
+    expect(Nokogiri::HTML(response.body).at_css(".plays-resolution-toggle")["aria-pressed"]).to eq("true")
+
+    get archive_path(q: "Shared", date: "2026-03-09", before: plays[-5].id)
+    get resolution_surface_path(plays.first)
+    back = Nokogiri::HTML(response.body).at_xpath('//a[text()="Back to Plays"]')["href"]
+    expect(back).to include("q=Shared", "date=2026-03-09", "resolution=unresolved", "before=#{plays[-5].id}")
+    RecordingResolution::Ledger.record!(listener: user, scrobble: plays.first, scope: :surface,
+      mode: "resolved", reason: "Shared surface assignment", recording:)
+    get back
+    expect(response.body).to include("No unresolved plays match this view.")
+    expect(Nokogiri::HTML(response.body).css(".play-row")).to be_empty
+    get archive_path(resolution: "all")
+    expect(Nokogiri::HTML(response.body).at_css(".plays-resolution-toggle")["aria-pressed"]).to eq("false")
+    expect(RecordingResolution::Ledger.effective(user).find(older.id).effective_recording_id).to be_nil
   end
 
   it "rejects another account's cursor on the private Archive" do

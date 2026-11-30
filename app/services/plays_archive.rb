@@ -1,0 +1,71 @@
+class PlaysArchive
+  attr_reader :query, :date, :before, :plays, :older, :previous_day, :next_day, :day
+
+  def initialize(listener:, source:, query:, date:, before:, unresolved:, zone:)
+    @zone = zone
+    @query = query.is_a?(String) ? query.strip.first(100) : ""
+    @date = parse_date(date)
+    @before = before.presence
+    @unresolved = unresolved
+    observations = if unresolved
+      RecordingResolution::Ledger.effective(listener).merge(source).unscope(:select)
+        .where("effective_resolution.recording_id IS NULL")
+    else
+      source.visible_to(listener)
+    end
+    if @query.present?
+      pattern = "%#{Scrobble.sanitize_sql_like(@query)}%"
+      observations = observations.where(<<~SQL, pattern:)
+        payload->>'artist_name' ILIKE :pattern OR payload->>'track_name' ILIKE :pattern
+          OR payload->>'album_name' ILIKE :pattern
+      SQL
+    end
+
+    @plays, @older = ListeningPage.fetch(through_date(observations), before: @before, cursor_scope: source)
+    if @plays.empty? && @before
+      cursor = source.find(@before)
+      @date = [ @date, local_day(cursor.played_at) ].compact.min
+      @before = nil
+      @plays, @older = ListeningPage.fetch(through_date(observations), before: nil)
+    end
+    @day = (local_day(@plays.first.played_at) if @before && @plays.any?) || @date ||
+      (@plays.first && local_day(@plays.first.played_at))
+    return unless @day
+
+    earlier = observations.where(played_at: ...midnight(@day)).reorder(played_at: :desc).pick(:played_at)
+    later = observations.where(played_at: midnight(@day + 1)..).reorder(played_at: :asc).pick(:played_at) if historical?
+    @previous_day = local_day(earlier) if earlier
+    @next_day = local_day(later) if later
+  end
+
+  def unresolved? = @unresolved
+  def historical? = date.present? || before.present?
+  def filter_date = historical? ? day : nil
+
+  def parameters
+    { q: query.presence, date: date&.iso8601, before:, resolution: ("unresolved" if unresolved?) }.compact
+  end
+
+  private
+
+  def through_date(observations)
+    date ? observations.where(played_at: ...midnight(date + 1)) : observations
+  end
+
+  def midnight(day)
+    @zone.local(day.year, day.month, day.day).utc
+  end
+
+  def local_day(time)
+    time.in_time_zone(@zone).to_date
+  end
+
+  def parse_date(value)
+    return unless value.is_a?(String) && value.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+
+    day = Date.iso8601(value)
+    day if day.year.between?(1, 9998)
+  rescue Date::Error
+    nil
+  end
+end

@@ -1163,7 +1163,6 @@ main :is(.secondary-action, .release-history-review .resolution-primary):disable
 .release-history-review .release-history-actions { padding-block-start: .8rem; border-block-start: 1px solid var(--line); }
 main .release-history-review .resolution-primary { background: var(--ink); color: var(--card); }
 
-.plays-heading { margin-block-end: .8rem; }
 .play-action-column { width: 2rem; }
 .plays-table .play-action { text-align: end; position: relative; }
 main .play-trash {
@@ -1209,3 +1208,11 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
 .play-removal-dialog p { margin-block-start: .5rem; overflow-wrap: anywhere; }
 .play-removal-dialog form { display: flex; flex-wrap: wrap; justify-content: end; gap: .65rem; margin-block-start: 1rem; }
 main .play-removal-dialog .resolution-primary { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+.plays-controls { margin: .45rem .3rem .65rem; }
+.music-sheet .plays-controls .archive-search { margin: 0 0 .45rem; }
+.plays-controls .archive-search:has(.clear-search) input[type="search"] { max-width: min(11rem, 31vw); }
+.plays-dates, .plays-date-form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.plays-resolution-toggle[aria-pressed="true"]::before { content: "✓ "; }
+.music-sheet .plays-date-form { margin: 0; }
+.plays-date-form input[type="date"], .plays-date-form input[type="submit"] { width: auto; max-width: 100%; }

@@ -543,7 +543,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await page.setViewportSize({ width, height });
         await page.emulateMedia({ colorScheme: name === 'desktop' ? 'light' : 'dark' });
         await page.goto(origin + '/archive?q=Disposable+play+removal');
-        await page.getByRole('heading', { name: 'Plays', exact: true }).waitFor();
+        await page.getByRole('searchbox', { name: 'Search plays' }).waitFor();
+        assert.equal(await page.getByRole('heading', { name: 'Plays', exact: true }).count(), 0);
         const rows = page.locator('.play-row');
         assert.equal(await rows.count(), 2);
         const trash = rows.first().getByRole('button', { name: 'Remove play of Disposable play removal' });
@@ -551,7 +552,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '0');
           await rows.first().hover();
           assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
-          await page.locator('.plays-heading').hover();
+          await page.locator('.plays-controls').hover();
           await trash.focus();
           assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
           await trash.press('Enter');
@@ -622,6 +623,40 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await page.locator(`.play-row .table-time a[href="${play}"]`).count(), 0);
       assert.ok(await page.locator('.listening-day').count() > 0);
     });
+    await step('plays-date-filter-and-investigation-return', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.emulateMedia({ colorScheme: name === 'desktop' ? 'light' : 'dark' });
+        await page.goto(origin + '/archive?q=a');
+        const previous = page.getByRole('link', { name: 'Previous listening day', exact: true });
+        await previous.waitFor();
+        const target = new URL(await previous.getAttribute('href'), origin);
+        await previous.click();
+        await page.waitForURL(url => url.searchParams.get('date') === target.searchParams.get('date'));
+        const selectedDate = await page.getByLabel('Listening date').inputValue();
+        assert.equal(selectedDate, target.searchParams.get('date'));
+        const filter = page.getByRole('button', { name: 'Unresolved only' });
+        await filter.click();
+        await page.waitForURL(url => url.searchParams.get('resolution') === 'unresolved');
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.getByRole('searchbox', { name: 'Search plays' }).inputValue(), 'a');
+        assert.equal(await page.getByLabel('Listening date').inputValue(), selectedDate);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await screenshot(name + '-plays-date-and-unresolved', [trigger]);
+        const investigation = page.locator('.play-row .play-recording a[data-plays-review]').first();
+        await investigation.click();
+        await page.getByRole('link', { name: 'Back to Plays', exact: true }).click();
+        await page.waitForURL(url => url.pathname === '/archive' && url.searchParams.has('restore'));
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.getByLabel('Listening date').inputValue(), selectedDate);
+        await page.getByRole('link', { name: 'Artists', exact: true }).click();
+        await page.getByRole('link', { name: 'Plays', exact: true }).click();
+        await filter.waitFor();
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        await filter.click();
+        await page.waitForURL(url => url.searchParams.get('resolution') === 'all');
+      }
+    });
     await step('logout-and-private-boundary', async () => {
       await page.goto(origin + '/releases');
       await page.waitForLoadState('networkidle');
@@ -629,15 +664,20 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       if (!(await disclosure.evaluate(el => el.open))) await trigger.click();
       await logout.waitFor();
       await Promise.all([page.waitForURL(origin + '/', { waitUntil: 'load' }), logout.click()]);
+      const remainingSessions = Number(execFileSync('psql', [
+        '-XAt', 'postgresql://127.0.0.1:55435/muzeum_browser_acceptance',
+        '-c', 'SELECT count(*) FROM sessions WHERE expires_at > now()'
+      ], { encoding: 'utf8' }).trim());
+      assert.equal(remainingSessions, 0);
       await login.waitFor();
       for (const path of ['/archive', '/archive/summary']) {
-        await page.goto(origin + path);
-        await login.waitFor();
-        assert.equal(await summaryLink.count(), 0);
-        assert.equal(await page.locator('.archive-summary, .harvj-session').count(), 0);
-        assert.equal(await page.getByText('Harbor Lights (reported)', { exact: true }).count(), 0);
+        const response = await page.evaluate(async url => {
+          const result = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+          return { pathname: new URL(result.url).pathname, body: await result.text() };
+        }, path);
+        assert.equal(response.pathname, '/');
+        assert.doesNotMatch(response.body, /Harbor Lights \(reported\)|class="archive-summary"/);
       }
-      assert.ok(!(await context.cookies(origin)).some(cookie => cookie.name === 'session_id'));
     });
   },
 });

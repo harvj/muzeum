@@ -2,13 +2,7 @@
 <% removable = archive && @can_remove_plays && !@public_profile %>
 <section class="card library-card music-sheet" data-controller="play-titles"
     data-action="pointerover->play-titles#preview pointerout->play-titles#leave focusin->play-titles#preview focusout->play-titles#leave keydown.esc@window->play-titles#hide scroll@window->play-titles#hide">
-  <% if archive && (@account || @query.present?) %>
-    <%= form_with url: archive_path, method: :get, class: "catalog-filter archive-search" do |form| %>
-      <div><%= form.label :q, "Search plays" %><%= form.search_field :q, value: @query %></div>
-      <%= form.submit "Search", class: "catalog-submit" %>
-      <%= link_to "Clear search", archive_path, class: "utility-link clear-search" if @query.present? %>
-    <% end %>
-  <% end %>
+  <%= render "home/plays_controls", page: @plays_archive if archive && @account %>
   <% if @recent.any? %>
     <div class="plays-tools">
       <button type="button" aria-controls="recent-plays" aria-pressed="false" data-action="play-titles#toggle">Full names</button>
@@ -35,7 +29,7 @@
             "Partially resolved"
           end %>
           <tr class="play-row<%= " source-claim" if status %><%= " partially-resolved" if recording && status %>" role="row">
-            <td role="cell" class="table-time"><%= observation ? entity_link(browser_time(play.played_at, clock: true), observation) : browser_time(play.played_at, clock: true) %></td>
+            <td role="cell" class="table-time"><%= observation ? link_to(browser_time(play.played_at, clock: true), observation, class: "entity-link", data: (archive ? { plays_review: true, turbo_prefetch: false } : {})) : browser_time(play.played_at, clock: true) %></td>
             <td role="cell" class="play-artist"><span class="play-name" data-overflow-name><%= (catalog_artists(recording, badges: !archive).presence if recording && !status) || observed_text(play.payload["artist_name"], "Artist") %></span></td>
             <td role="cell" class="play-length table-number"><%= recording_duration(recording.duration_ms) if recording&.duration_ms %></td>
             <% if archive %>
@@ -48,7 +42,8 @@
                 aria: { label: "#{observed_text(play.payload["track_name"], "Track")}, #{status}" } %>
             <% elsif observation %>
               <%= link_to observed_text(play.payload["track_name"], "Track"), observation, class: "entity-link",
-                aria: { label: "#{observed_text(play.payload["track_name"], "Track")}, #{status}" } %>
+                aria: { label: "#{observed_text(play.payload["track_name"], "Track")}, #{status}" },
+                data: (archive ? { plays_review: true, turbo_prefetch: false } : {}) %>
             <% else %>
               <%= observed_text(play.payload["track_name"], "Track") %><span class="visually-hidden">, <%= status %></span>
             <% end %></span></span></th>
@@ -72,6 +67,14 @@
       </tbody>
     <% end %>
   <% else %>
-    <p><%= @query.present? ? "No listening observations match this search." : "No listening observations yet." %></p>
+    <p><%= if archive && @plays_archive.unresolved?
+      "No unresolved plays match this view."
+    elsif archive && @plays_archive.historical?
+      "No matching plays on or before this date."
+    elsif @query.present?
+      "No listening observations match this search."
+    else
+      "No listening observations yet."
+    end %></p>
   <% end %>
 </section>
