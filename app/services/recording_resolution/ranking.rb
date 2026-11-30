@@ -2,12 +2,15 @@ module RecordingResolution
   class Ranking
     VERSION = "recording-ranking-v1"
     SOURCE_HINTS_VERSION = "recording-ranking-v2-source-hints"
+    CONTEXT_VERSION = "recording-ranking-v4-publication-context"
+    SOURCE_HINTS_VERSIONS = [ SOURCE_HINTS_VERSION, CONTEXT_VERSION ].freeze
     VERSION_MARKERS = /\b(live|remix|acoustic|demo|alternate|edit|instrumental|remaster)(?:ed)?\b/i
 
     def self.call(surface, evidence, discovery: true, caption_bonus: false, source_hints: false)
       candidates = source_hints ? evidence.except("verified_recording") : evidence
+      publication_context = PublicationContext.new(surface, evidence) if evidence["contextual_ranking"]
       Workspace.candidate_evidence(candidates).filter_map do |candidate|
-        new(surface, evidence, candidate, discovery:, caption_bonus:, source_hints:).evaluate
+        new(surface, evidence, candidate, discovery:, caption_bonus:, source_hints:, publication_context:).evaluate
       end.sort_by { |row| [ -row.fetch("score"), row.fetch("recording_mbid") ] }
     end
 
@@ -22,8 +25,9 @@ module RecordingResolution
         %w[recording_identifier edition_slot].any? { |key| first.dig("inputs", key, "state") == "positive" }
     end
 
-    def initialize(surface, evidence, candidate, discovery:, caption_bonus:, source_hints:)
+    def initialize(surface, evidence, candidate, discovery:, caption_bonus:, source_hints:, publication_context:)
       @surface, @evidence, @candidate = surface, evidence, candidate
+      @publication_context = publication_context
       @inputs = {}
       @discovery = discovery
       @caption_bonus = caption_bonus
@@ -109,6 +113,8 @@ module RecordingResolution
         end
       end
       factor("version", version_match, 2, -4, "Version markers agree", "Catalog marks a distinct or video version that the source does not confirm")
+      # Last.fm observations do not report track duration. Keep checked slot lengths
+      # in publication provenance for review without treating them as playback evidence.
       factor("duration", nil, 0, 0, nil, nil)
       manual = @evidence["manually_verified_mbid"] == id
       factor("manual_lookup", manual ? true : nil, 0, 0, "MusicBrainz verified the manually entered identifier", nil)
@@ -127,8 +133,20 @@ module RecordingResolution
           appearance = reference.merge("relationship" => "verified_catalog_tracklist")
         end
       end
+      if @publication_context && title_match_or_mastering?(interpretation) && primary_match
+        appearances = @publication_context.matches(id, @surface.track)
+        if appearances.any?
+          weight, explanation = @publication_context.support(appearances, context)
+          factor("relevant_publication", true, version_match == false ? 0 : weight, 0, explanation, nil)
+          @inputs.fetch("relevant_publication")["provenance"] = appearances
+        end
+      end
       if appearance
-        weight = @caption_bonus && appearance["relationship"] == "matching_catalog_caption" ? 2 : 1
+        weight = if @publication_context
+          0
+        else
+          @caption_bonus && appearance["relationship"] == "matching_catalog_caption" ? 2 : 1
+        end
         factor("catalog_release_appearance", true, weight, 0,
           "MusicBrainz lists this recording in the checked catalog tracklist", nil)
         @inputs.fetch("catalog_release_appearance")["provenance"] = appearance
@@ -155,7 +173,14 @@ module RecordingResolution
 
     private
 
+    def title_match_or_mastering?(interpretation)
+      @inputs.dig("title", "state") == "positive" &&
+        (!interpretation || TitleInterpretation.mastering_only?(interpretation) ||
+          @inputs.dig("version", "state") == "positive")
+    end
+
     def version(independent_release_support, appearance)
+      return CONTEXT_VERSION if @publication_context
       return "recording-ranking-v3-structured-title" if @discovery && @evidence["title_interpretation"]
       return SOURCE_HINTS_VERSION if @source_hints
       return "recording-ranking-v1-release-discovery-v2" if appearance && !@caption_bonus

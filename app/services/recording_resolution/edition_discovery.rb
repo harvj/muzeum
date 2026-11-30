@@ -220,9 +220,8 @@ module RecordingResolution
     end
 
     def caption_matches?(surface, slot, recording)
-      DiscoveryTitle.recording_match?(surface.track, slot["title"], slot["artist-credit"].presence || recording["artist-credit"]) ||
-        (TitleInterpretation.mastering_only?(@interpretation) &&
-          DiscoveryTitle.match?(@interpretation["base_title"], slot["title"]))
+      TitleInterpretation.slot_match?(surface.track, slot["title"], @interpretation,
+        credits: slot["artist-credit"].presence || recording["artist-credit"])
     end
 
     def artist_matches?(surface, recording)

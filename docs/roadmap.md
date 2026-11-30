@@ -77,6 +77,7 @@ The authoritative, living domain rules are [principles](domain/principles.md), [
      - **v0.8.1 — Resolution review and chronological observations.** Surface reviewed album configurations and adjacent programs in Resolution, refresh older interpretation without changing assignments, and order individual histories by the original listening timestamp. [Birthday acceptance](design/v0.8.1/README.md).
 
      - **v0.8.10 Plays and individual play exclusion.** Keep Archive links compatible and let owners remove one observation from their listening projections while retaining import evidence. The Plays table uses page scrolling.
+     - **v0.9.3 Contextual recording resolution.** Reuse exact checked publication programs and canonical membership to explain ranking while keeping alternate recordings and explicit confirmation available.
      - **v0.9.2 Plays navigation.** Browse listening days in browser-local time, remember the All/Unresolved selection, and return from Resolution to the current archive context.
      - **v0.9.1 Recording origins.** Verify complete official publications across release classifications, distinguish recording-level chronology from collection dates, and preserve independent artist credits and explicit admission. See [REL-016](domain/release-assignment.md).
      - **v0.9.0 Dependable music research.** Resume release discovery after a recording-search outage, reuse retained verified editions, and measure request outcomes by endpoint.

@@ -61,6 +61,7 @@ module RecordingResolution
       end
       if editions.one? && Clients::Musicbrainz::MBID.match?(editions.first.ingested_from_release_mbid.to_s)
         identity[:edition_mbid] = editions.first.ingested_from_release_mbid
+        identity[:release_group_mbid] = editions.first.release_group_mbid if editions.first.release_group_mbid.present?
       end
       identity
     end

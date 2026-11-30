@@ -80,6 +80,11 @@ module RecordingResolution
       interpretation && interpretation.fetch("descriptors").all? { |item| item["kind"] == "mastering" }
     end
 
+    def self.slot_match?(observed, caption, interpretation, credits: nil)
+      DiscoveryTitle.recording_match?(observed, caption, credits) ||
+        (mastering_only?(interpretation) && recording_title_match?(interpretation, caption))
+    end
+
     def self.recording_title_match?(interpretation, title)
       return false unless interpretation && interpretation["unclassified"].empty?
 

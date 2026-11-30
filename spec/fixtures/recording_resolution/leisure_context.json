@@ -1,0 +1,2855 @@
+[
+  {
+    "observation": 293138,
+    "surface": {
+      "artist": "Blur",
+      "album": "Leisure",
+      "track": "High Cool - 2012 Remaster"
+    },
+    "evidence": {
+      "title_interpretation": {
+        "basis": "Recognized musical descriptors in delimited title segments",
+        "version": "recording-title-v1",
+        "base_title": "High Cool",
+        "confidence": "explicit_qualifier",
+        "descriptors": [
+          {
+            "kind": "mastering",
+            "name": "remaster",
+            "text": "2012 Remaster",
+            "year": 2012
+          }
+        ],
+        "alternatives": [
+          "High Cool - 2012 Remaster",
+          "High Cool"
+        ],
+        "unclassified": [],
+        "original_title": "High Cool - 2012 Remaster"
+      },
+      "source_claims": {
+        "album_mbid": "21973b4f-dbad-3d78-bfb6-edcbc97d480e",
+        "track_mbid": "5d032050-9347-45e4-a35f-84b24e82a741",
+        "artist_mbid": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2"
+      },
+      "candidates": [
+        {
+          "id": "5930d9ec-2d90-45e4-8176-f3e2e84d8987",
+          "title": "High Cool",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 197000,
+          "video": false
+        },
+        {
+          "id": "c3820526-1b1d-4852-b8ee-9fb909ddafb0",
+          "title": "High Cool",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 217866,
+          "video": false,
+          "release_discovery": {
+            "id": "2d855ad9-fbd5-4f73-86a1-949302680df6",
+            "date": "2012-07-27",
+            "title": "Leisure",
+            "medium": 1,
+            "country": "XE",
+            "position": 10,
+            "track_mbid": "3eebb706-ffd7-397f-b22b-080896008449",
+            "track_title": "High Cool",
+            "relationship": "matching_catalog_caption",
+            "track_length": 215000,
+            "release-group": {
+              "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+              "title": "Leisure",
+              "primary-type": "Album",
+              "secondary-types": [],
+              "first-release-date": "1991-08-26"
+            },
+            "disambiguation": ""
+          }
+        },
+        {
+          "id": "9c7fd2ee-e4eb-4972-bd82-d8d653ffdf85",
+          "title": "High Cool",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "video": true,
+          "disambiguation": "live at the Princess Charlotte"
+        },
+        {
+          "id": "8784b086-b340-491c-a25d-583bd80aa44e",
+          "title": "High Cool",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "video": true,
+          "disambiguation": "live in Kilburn"
+        }
+      ],
+      "construction_editions": [
+        {
+          "id": "2d855ad9-fbd5-4f73-86a1-949302680df6",
+          "title": "Leisure",
+          "country": "XE",
+          "date": "2012-07-27",
+          "status": "Official",
+          "release-group": {
+            "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+            "title": "Leisure",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1991-08-26"
+          },
+          "media": [
+            {
+              "position": 1,
+              "track-count": 12,
+              "tracks": [
+                {
+                  "id": "9c544360-a7b8-37cb-83e2-844740aee3f5",
+                  "title": "She’s So High",
+                  "position": 1,
+                  "number": "A1",
+                  "length": 283000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "1c14202a-2ea7-4aff-bc41-6c97eb8a45e8",
+                    "title": "She’s So High",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "8da56647-7e3a-3cf7-bf43-46218b1d19c8",
+                  "title": "Bang",
+                  "position": 2,
+                  "number": "A2",
+                  "length": 205000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "2460e0f7-17c3-4a9f-a555-e20fea6b17a0",
+                    "title": "Bang",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "5518a8a1-1788-33fb-99f6-c2c84b5993a8",
+                  "title": "Slow Down",
+                  "position": 3,
+                  "number": "A3",
+                  "length": 190000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "31e589f5-4ed0-45d0-ac00-ef16b612f4a7",
+                    "title": "Slow Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "4f0d5777-68ef-3a31-9642-617647b95a03",
+                  "title": "Repetition",
+                  "position": 4,
+                  "number": "A4",
+                  "length": 323000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "ca5c9d27-0e32-4b4b-9068-cfffb926c4bd",
+                    "title": "Repetition",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "7062ebbd-f686-3f8f-b89f-019d25b4336c",
+                  "title": "Bad Day",
+                  "position": 5,
+                  "number": "A5",
+                  "length": 263000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a0238504-59f9-44a9-915b-f81f6afa98af",
+                    "title": "Bad Day",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "97f73785-3405-303c-b9d9-eccadeb680cf",
+                  "title": "Sing",
+                  "position": 6,
+                  "number": "A6",
+                  "length": 359000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "4a9a98da-581b-419f-8f02-9c01cc94eb9b",
+                    "title": "Sing",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "151b0ddf-beb6-30d5-b4bd-0ee6aafacc13",
+                  "title": "There’s No Other Way",
+                  "position": 7,
+                  "number": "B1",
+                  "length": 200000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "f2903d45-03c8-4631-a1e1-3d0d33c57cbe",
+                    "title": "There’s No Other Way",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "493c1abf-b56b-3a0b-af12-54c8be5b90ac",
+                  "title": "Fool",
+                  "position": 8,
+                  "number": "B2",
+                  "length": 193000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "5234f29d-777c-480b-bb47-d42c922a80ac",
+                    "title": "Fool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "877a0ca4-6010-3bfe-8578-f7075f928fd9",
+                  "title": "Come Together",
+                  "position": 9,
+                  "number": "B3",
+                  "length": 231000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "27090003-009c-4337-a648-7483c36bbfff",
+                    "title": "Come Together",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "3eebb706-ffd7-397f-b22b-080896008449",
+                  "title": "High Cool",
+                  "position": 10,
+                  "number": "B4",
+                  "length": 215000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "c3820526-1b1d-4852-b8ee-9fb909ddafb0",
+                    "title": "High Cool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "24571411-d1d1-354e-8446-6224ba7618c0",
+                  "title": "Birthday",
+                  "position": 11,
+                  "number": "B5",
+                  "length": 228000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "0b9b5669-eef0-420a-b695-350b36219c62",
+                    "title": "Birthday",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "95a80bb8-7b45-365b-97fc-21beaf51332f",
+                  "title": "Wear Me Down",
+                  "position": 12,
+                  "number": "B6",
+                  "length": 289333,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a4f6872f-ff57-476c-8897-3ddc52d2169b",
+                    "title": "Wear Me Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dc2c22eb-9e48-4caa-8263-87c4cfe40a1a",
+          "title": "Leisure",
+          "country": "US",
+          "date": "1991-08-26",
+          "status": "Official",
+          "release-group": {
+            "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+            "title": "Leisure",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1991-08-26"
+          },
+          "media": [
+            {
+              "position": 1,
+              "track-count": 12,
+              "tracks": [
+                {
+                  "id": "f5ac629e-3c04-41d8-a182-2d43f55fe8ba",
+                  "title": "She's So High",
+                  "position": 1,
+                  "number": "1",
+                  "length": 287000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "3f08ad45-0c00-436e-b737-80c137d4e081",
+                    "title": "She's So High",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "c7c5334d-1c15-45c7-abdb-fa98ad6df7b5",
+                  "title": "There's No Other Way",
+                  "position": 2,
+                  "number": "2",
+                  "length": 220000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "35b0f752-a764-46dd-a596-a9fb84b1ac96",
+                    "title": "There's No Other Way",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "029b4616-d83f-4f04-a4c5-987b75ac1ccf",
+                  "title": "Bang!",
+                  "position": 3,
+                  "number": "3",
+                  "length": 193000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "1d88be40-8a9b-40a4-b4dc-c74e670fe2bd",
+                    "title": "Bang!",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "e782b3dd-5c6d-48fc-9c06-e4332d13ffd3",
+                  "title": "I Know",
+                  "position": 4,
+                  "number": "4",
+                  "length": 328000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "49254bfe-df6a-419b-a5f3-d9f837408008",
+                    "title": "I Know",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "aa3fb358-2b37-48ac-97fa-81262f04eafd",
+                  "title": "Slow Down",
+                  "position": 5,
+                  "number": "5",
+                  "length": 267000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "b42fec06-e937-4054-b587-0e91286db582",
+                    "title": "Slow Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "128c5410-32ee-431a-8950-8dfe2e853bb0",
+                  "title": "Sing",
+                  "position": 6,
+                  "number": "6",
+                  "length": 363000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "4a9a98da-581b-419f-8f02-9c01cc94eb9b",
+                    "title": "Sing",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "e467dfa4-c2c7-4b67-abb0-5727b8522522",
+                  "title": "Bad Day",
+                  "position": 7,
+                  "number": "7",
+                  "length": 206000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "bc98afa2-f01f-4ee0-a371-85578e6bf2e2",
+                    "title": "Bad Day",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "0e41dabf-3f7a-447f-90b8-d34471428708",
+                  "title": "High Cool",
+                  "position": 8,
+                  "number": "8",
+                  "length": 197000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "5930d9ec-2d90-45e4-8176-f3e2e84d8987",
+                    "title": "High Cool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "aebb6634-7cd3-42c6-9260-7aa7b97414c9",
+                  "title": "Come Together",
+                  "position": 9,
+                  "number": "9",
+                  "length": 234000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "27090003-009c-4337-a648-7483c36bbfff",
+                    "title": "Come Together",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "739dceb4-6eeb-41f5-8820-26a2734ebf6a",
+                  "title": "Fool",
+                  "position": 10,
+                  "number": "10",
+                  "length": 220000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "19c91857-18c3-40b7-a41f-db93a5feb8dd",
+                    "title": "Fool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "381abb3d-60fe-470a-a743-996d13f4951a",
+                  "title": "Birthday",
+                  "position": 11,
+                  "number": "11",
+                  "length": 232000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "0b9b5669-eef0-420a-b695-350b36219c62",
+                    "title": "Birthday",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "836601f5-f85a-488c-9102-2935a72ed429",
+                  "title": "Wear Me Down",
+                  "position": 12,
+                  "number": "12",
+                  "length": 289000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a4f6872f-ff57-476c-8897-3ddc52d2169b",
+                    "title": "Wear Me Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d550f756-9e71-3e6b-8492-84a37154c10f",
+          "title": "Leisure",
+          "country": "GB",
+          "date": "1991-08-27",
+          "status": "Official",
+          "release-group": {
+            "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+            "title": "Leisure",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1991-08-26"
+          },
+          "media": [
+            {
+              "position": 1,
+              "track-count": 12,
+              "tracks": [
+                {
+                  "id": "28c891c5-64f5-39a5-9e14-fe0fca79f785",
+                  "title": "She’s So High",
+                  "position": 1,
+                  "number": "1",
+                  "length": 284733,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "1c14202a-2ea7-4aff-bc41-6c97eb8a45e8",
+                    "title": "She’s So High",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "663ab6d1-275d-34e7-a27b-a434d5799de9",
+                  "title": "Bang",
+                  "position": 2,
+                  "number": "2",
+                  "length": 217933,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "2460e0f7-17c3-4a9f-a555-e20fea6b17a0",
+                    "title": "Bang",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "3dbd1297-ad46-37b0-805a-0b681de3aa96",
+                  "title": "Slow Down",
+                  "position": 3,
+                  "number": "3",
+                  "length": 191266,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "31e589f5-4ed0-45d0-ac00-ef16b612f4a7",
+                    "title": "Slow Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "4ccbf75f-05d5-3c37-92cd-528fe8f26dd1",
+                  "title": "Repetition",
+                  "position": 4,
+                  "number": "4",
+                  "length": 325560,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "ca5c9d27-0e32-4b4b-9068-cfffb926c4bd",
+                    "title": "Repetition",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "eec36fb5-9e2e-3cc8-afaf-d330f8f93d67",
+                  "title": "Bad Day",
+                  "position": 5,
+                  "number": "5",
+                  "length": 264600,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a0238504-59f9-44a9-915b-f81f6afa98af",
+                    "title": "Bad Day",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "9aabdb5f-4b0c-33bf-a71c-02c4a40fc203",
+                  "title": "Sing",
+                  "position": 6,
+                  "number": "6",
+                  "length": 360933,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "4a9a98da-581b-419f-8f02-9c01cc94eb9b",
+                    "title": "Sing",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "eed29715-2bce-39ea-867e-4ca0f776d6b6",
+                  "title": "There’s No Other Way",
+                  "position": 7,
+                  "number": "7",
+                  "length": 203840,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "f2903d45-03c8-4631-a1e1-3d0d33c57cbe",
+                    "title": "There’s No Other Way",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "5f0e6156-21d3-30b3-8a52-039e76aa46cc",
+                  "title": "Fool",
+                  "position": 8,
+                  "number": "8",
+                  "length": 195333,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "5234f29d-777c-480b-bb47-d42c922a80ac",
+                    "title": "Fool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "d4e02862-54ae-3e5e-bb6e-307184b9341f",
+                  "title": "Come Together",
+                  "position": 9,
+                  "number": "9",
+                  "length": 232400,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "27090003-009c-4337-a648-7483c36bbfff",
+                    "title": "Come Together",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "a9e30529-1e27-3ae2-9e84-91cfbd24b5d5",
+                  "title": "High Cool",
+                  "position": 10,
+                  "number": "10",
+                  "length": 217626,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "c3820526-1b1d-4852-b8ee-9fb909ddafb0",
+                    "title": "High Cool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "c24d54db-0951-3c28-8c35-34bdd99cf183",
+                  "title": "Birthday",
+                  "position": 11,
+                  "number": "11",
+                  "length": 230000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "0b9b5669-eef0-420a-b695-350b36219c62",
+                    "title": "Birthday",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "3853ff49-df8f-33e7-9591-3704bea0f7b9",
+                  "title": "Wear Me Down",
+                  "position": 12,
+                  "number": "12",
+                  "length": 289333,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a4f6872f-ff57-476c-8897-3ddc52d2169b",
+                    "title": "Wear Me Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "observation": 293146,
+    "surface": {
+      "artist": "Blur",
+      "album": "Leisure",
+      "track": "She's so High - 2012 Remaster"
+    },
+    "evidence": {
+      "title_interpretation": {
+        "basis": "Recognized musical descriptors in delimited title segments",
+        "version": "recording-title-v1",
+        "base_title": "She's so High",
+        "confidence": "explicit_qualifier",
+        "descriptors": [
+          {
+            "kind": "mastering",
+            "name": "remaster",
+            "text": "2012 Remaster",
+            "year": 2012
+          }
+        ],
+        "alternatives": [
+          "She's so High - 2012 Remaster",
+          "She's so High"
+        ],
+        "unclassified": [],
+        "original_title": "She's so High - 2012 Remaster"
+      },
+      "source_claims": {
+        "album_mbid": "21973b4f-dbad-3d78-bfb6-edcbc97d480e",
+        "track_mbid": "3c7e816f-7e0a-42ef-b2ae-6174211636f7",
+        "artist_mbid": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2"
+      },
+      "candidates": [
+        {
+          "id": "4545882d-390b-4534-b91e-90757f381a29",
+          "title": "She's So High",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 285360,
+          "video": null
+        },
+        {
+          "id": "0ab338f1-3303-46f1-8fe4-f1482df8c434",
+          "title": "She's So High",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 230000,
+          "video": false
+        },
+        {
+          "id": "3f08ad45-0c00-436e-b737-80c137d4e081",
+          "title": "She's So High",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 287000,
+          "video": false,
+          "release_discovery": {
+            "id": "dc2c22eb-9e48-4caa-8263-87c4cfe40a1a",
+            "date": "1991-08-26",
+            "title": "Leisure",
+            "medium": 1,
+            "country": "US",
+            "position": 1,
+            "track_mbid": "f5ac629e-3c04-41d8-a182-2d43f55fe8ba",
+            "track_title": "She's So High",
+            "relationship": "matching_catalog_caption",
+            "track_length": 287000,
+            "release-group": {
+              "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+              "title": "Leisure",
+              "primary-type": "Album",
+              "secondary-types": [],
+              "first-release-date": "1991-08-26"
+            },
+            "disambiguation": ""
+          }
+        },
+        {
+          "id": "9a390dcd-1761-4dd6-a245-3b5e389def0a",
+          "title": "She's So High",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 348226,
+          "video": null
+        },
+        {
+          "id": "1c14202a-2ea7-4aff-bc41-6c97eb8a45e8",
+          "title": "She’s So High",
+          "artist-credit": [
+            {
+              "name": "Blur",
+              "artist": {
+                "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                "name": "Blur"
+              }
+            }
+          ],
+          "length": 286173,
+          "video": false,
+          "release_discovery": {
+            "id": "21973b4f-dbad-3d78-bfb6-edcbc97d480e",
+            "date": "1991",
+            "title": "Leisure",
+            "medium": 1,
+            "country": "CA",
+            "position": 1,
+            "track_mbid": "8565d3da-1754-3bfe-9ab8-f6ea2683b81b",
+            "track_title": "She’s So High",
+            "relationship": "matching_catalog_caption",
+            "track_length": 284733,
+            "release-group": {
+              "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+              "title": "Leisure",
+              "primary-type": "Album",
+              "secondary-types": [],
+              "first-release-date": "1991-08-26"
+            },
+            "disambiguation": ""
+          }
+        }
+      ],
+      "construction_editions": [
+        {
+          "id": "2d855ad9-fbd5-4f73-86a1-949302680df6",
+          "title": "Leisure",
+          "country": "XE",
+          "date": "2012-07-27",
+          "status": "Official",
+          "release-group": {
+            "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+            "title": "Leisure",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1991-08-26"
+          },
+          "media": [
+            {
+              "position": 1,
+              "track-count": 12,
+              "tracks": [
+                {
+                  "id": "9c544360-a7b8-37cb-83e2-844740aee3f5",
+                  "title": "She’s So High",
+                  "position": 1,
+                  "number": "A1",
+                  "length": 283000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "1c14202a-2ea7-4aff-bc41-6c97eb8a45e8",
+                    "title": "She’s So High",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "8da56647-7e3a-3cf7-bf43-46218b1d19c8",
+                  "title": "Bang",
+                  "position": 2,
+                  "number": "A2",
+                  "length": 205000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "2460e0f7-17c3-4a9f-a555-e20fea6b17a0",
+                    "title": "Bang",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "5518a8a1-1788-33fb-99f6-c2c84b5993a8",
+                  "title": "Slow Down",
+                  "position": 3,
+                  "number": "A3",
+                  "length": 190000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "31e589f5-4ed0-45d0-ac00-ef16b612f4a7",
+                    "title": "Slow Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "4f0d5777-68ef-3a31-9642-617647b95a03",
+                  "title": "Repetition",
+                  "position": 4,
+                  "number": "A4",
+                  "length": 323000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "ca5c9d27-0e32-4b4b-9068-cfffb926c4bd",
+                    "title": "Repetition",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "7062ebbd-f686-3f8f-b89f-019d25b4336c",
+                  "title": "Bad Day",
+                  "position": 5,
+                  "number": "A5",
+                  "length": 263000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a0238504-59f9-44a9-915b-f81f6afa98af",
+                    "title": "Bad Day",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "97f73785-3405-303c-b9d9-eccadeb680cf",
+                  "title": "Sing",
+                  "position": 6,
+                  "number": "A6",
+                  "length": 359000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "4a9a98da-581b-419f-8f02-9c01cc94eb9b",
+                    "title": "Sing",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "151b0ddf-beb6-30d5-b4bd-0ee6aafacc13",
+                  "title": "There’s No Other Way",
+                  "position": 7,
+                  "number": "B1",
+                  "length": 200000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "f2903d45-03c8-4631-a1e1-3d0d33c57cbe",
+                    "title": "There’s No Other Way",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "493c1abf-b56b-3a0b-af12-54c8be5b90ac",
+                  "title": "Fool",
+                  "position": 8,
+                  "number": "B2",
+                  "length": 193000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "5234f29d-777c-480b-bb47-d42c922a80ac",
+                    "title": "Fool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "877a0ca4-6010-3bfe-8578-f7075f928fd9",
+                  "title": "Come Together",
+                  "position": 9,
+                  "number": "B3",
+                  "length": 231000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "27090003-009c-4337-a648-7483c36bbfff",
+                    "title": "Come Together",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "3eebb706-ffd7-397f-b22b-080896008449",
+                  "title": "High Cool",
+                  "position": 10,
+                  "number": "B4",
+                  "length": 215000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "c3820526-1b1d-4852-b8ee-9fb909ddafb0",
+                    "title": "High Cool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "24571411-d1d1-354e-8446-6224ba7618c0",
+                  "title": "Birthday",
+                  "position": 11,
+                  "number": "B5",
+                  "length": 228000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "0b9b5669-eef0-420a-b695-350b36219c62",
+                    "title": "Birthday",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "95a80bb8-7b45-365b-97fc-21beaf51332f",
+                  "title": "Wear Me Down",
+                  "position": 12,
+                  "number": "B6",
+                  "length": 289333,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a4f6872f-ff57-476c-8897-3ddc52d2169b",
+                    "title": "Wear Me Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dc2c22eb-9e48-4caa-8263-87c4cfe40a1a",
+          "title": "Leisure",
+          "country": "US",
+          "date": "1991-08-26",
+          "status": "Official",
+          "release-group": {
+            "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+            "title": "Leisure",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1991-08-26"
+          },
+          "media": [
+            {
+              "position": 1,
+              "track-count": 12,
+              "tracks": [
+                {
+                  "id": "f5ac629e-3c04-41d8-a182-2d43f55fe8ba",
+                  "title": "She's So High",
+                  "position": 1,
+                  "number": "1",
+                  "length": 287000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "3f08ad45-0c00-436e-b737-80c137d4e081",
+                    "title": "She's So High",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "c7c5334d-1c15-45c7-abdb-fa98ad6df7b5",
+                  "title": "There's No Other Way",
+                  "position": 2,
+                  "number": "2",
+                  "length": 220000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "35b0f752-a764-46dd-a596-a9fb84b1ac96",
+                    "title": "There's No Other Way",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "029b4616-d83f-4f04-a4c5-987b75ac1ccf",
+                  "title": "Bang!",
+                  "position": 3,
+                  "number": "3",
+                  "length": 193000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "1d88be40-8a9b-40a4-b4dc-c74e670fe2bd",
+                    "title": "Bang!",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "e782b3dd-5c6d-48fc-9c06-e4332d13ffd3",
+                  "title": "I Know",
+                  "position": 4,
+                  "number": "4",
+                  "length": 328000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "49254bfe-df6a-419b-a5f3-d9f837408008",
+                    "title": "I Know",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "aa3fb358-2b37-48ac-97fa-81262f04eafd",
+                  "title": "Slow Down",
+                  "position": 5,
+                  "number": "5",
+                  "length": 267000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "b42fec06-e937-4054-b587-0e91286db582",
+                    "title": "Slow Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "128c5410-32ee-431a-8950-8dfe2e853bb0",
+                  "title": "Sing",
+                  "position": 6,
+                  "number": "6",
+                  "length": 363000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "4a9a98da-581b-419f-8f02-9c01cc94eb9b",
+                    "title": "Sing",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "e467dfa4-c2c7-4b67-abb0-5727b8522522",
+                  "title": "Bad Day",
+                  "position": 7,
+                  "number": "7",
+                  "length": 206000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "bc98afa2-f01f-4ee0-a371-85578e6bf2e2",
+                    "title": "Bad Day",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "0e41dabf-3f7a-447f-90b8-d34471428708",
+                  "title": "High Cool",
+                  "position": 8,
+                  "number": "8",
+                  "length": 197000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "5930d9ec-2d90-45e4-8176-f3e2e84d8987",
+                    "title": "High Cool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "aebb6634-7cd3-42c6-9260-7aa7b97414c9",
+                  "title": "Come Together",
+                  "position": 9,
+                  "number": "9",
+                  "length": 234000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "27090003-009c-4337-a648-7483c36bbfff",
+                    "title": "Come Together",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "739dceb4-6eeb-41f5-8820-26a2734ebf6a",
+                  "title": "Fool",
+                  "position": 10,
+                  "number": "10",
+                  "length": 220000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "19c91857-18c3-40b7-a41f-db93a5feb8dd",
+                    "title": "Fool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "381abb3d-60fe-470a-a743-996d13f4951a",
+                  "title": "Birthday",
+                  "position": 11,
+                  "number": "11",
+                  "length": 232000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "0b9b5669-eef0-420a-b695-350b36219c62",
+                    "title": "Birthday",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "836601f5-f85a-488c-9102-2935a72ed429",
+                  "title": "Wear Me Down",
+                  "position": 12,
+                  "number": "12",
+                  "length": 289000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a4f6872f-ff57-476c-8897-3ddc52d2169b",
+                    "title": "Wear Me Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d550f756-9e71-3e6b-8492-84a37154c10f",
+          "title": "Leisure",
+          "country": "GB",
+          "date": "1991-08-27",
+          "status": "Official",
+          "release-group": {
+            "id": "6ef2736f-e68b-3512-97e5-0b5003fd3d9a",
+            "title": "Leisure",
+            "primary-type": "Album",
+            "secondary-types": [],
+            "first-release-date": "1991-08-26"
+          },
+          "media": [
+            {
+              "position": 1,
+              "track-count": 12,
+              "tracks": [
+                {
+                  "id": "28c891c5-64f5-39a5-9e14-fe0fca79f785",
+                  "title": "She’s So High",
+                  "position": 1,
+                  "number": "1",
+                  "length": 284733,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "1c14202a-2ea7-4aff-bc41-6c97eb8a45e8",
+                    "title": "She’s So High",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "663ab6d1-275d-34e7-a27b-a434d5799de9",
+                  "title": "Bang",
+                  "position": 2,
+                  "number": "2",
+                  "length": 217933,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "2460e0f7-17c3-4a9f-a555-e20fea6b17a0",
+                    "title": "Bang",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "3dbd1297-ad46-37b0-805a-0b681de3aa96",
+                  "title": "Slow Down",
+                  "position": 3,
+                  "number": "3",
+                  "length": 191266,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "31e589f5-4ed0-45d0-ac00-ef16b612f4a7",
+                    "title": "Slow Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "4ccbf75f-05d5-3c37-92cd-528fe8f26dd1",
+                  "title": "Repetition",
+                  "position": 4,
+                  "number": "4",
+                  "length": 325560,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "ca5c9d27-0e32-4b4b-9068-cfffb926c4bd",
+                    "title": "Repetition",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "eec36fb5-9e2e-3cc8-afaf-d330f8f93d67",
+                  "title": "Bad Day",
+                  "position": 5,
+                  "number": "5",
+                  "length": 264600,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a0238504-59f9-44a9-915b-f81f6afa98af",
+                    "title": "Bad Day",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "9aabdb5f-4b0c-33bf-a71c-02c4a40fc203",
+                  "title": "Sing",
+                  "position": 6,
+                  "number": "6",
+                  "length": 360933,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "4a9a98da-581b-419f-8f02-9c01cc94eb9b",
+                    "title": "Sing",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "eed29715-2bce-39ea-867e-4ca0f776d6b6",
+                  "title": "There’s No Other Way",
+                  "position": 7,
+                  "number": "7",
+                  "length": 203840,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "f2903d45-03c8-4631-a1e1-3d0d33c57cbe",
+                    "title": "There’s No Other Way",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "5f0e6156-21d3-30b3-8a52-039e76aa46cc",
+                  "title": "Fool",
+                  "position": 8,
+                  "number": "8",
+                  "length": 195333,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "5234f29d-777c-480b-bb47-d42c922a80ac",
+                    "title": "Fool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "d4e02862-54ae-3e5e-bb6e-307184b9341f",
+                  "title": "Come Together",
+                  "position": 9,
+                  "number": "9",
+                  "length": 232400,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "27090003-009c-4337-a648-7483c36bbfff",
+                    "title": "Come Together",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "a9e30529-1e27-3ae2-9e84-91cfbd24b5d5",
+                  "title": "High Cool",
+                  "position": 10,
+                  "number": "10",
+                  "length": 217626,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "c3820526-1b1d-4852-b8ee-9fb909ddafb0",
+                    "title": "High Cool",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "c24d54db-0951-3c28-8c35-34bdd99cf183",
+                  "title": "Birthday",
+                  "position": 11,
+                  "number": "11",
+                  "length": 230000,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "0b9b5669-eef0-420a-b695-350b36219c62",
+                    "title": "Birthday",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                },
+                {
+                  "id": "3853ff49-df8f-33e7-9591-3704bea0f7b9",
+                  "title": "Wear Me Down",
+                  "position": 12,
+                  "number": "12",
+                  "length": 289333,
+                  "artist-credit": [
+                    {
+                      "name": "Blur",
+                      "artist": {
+                        "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                        "name": "Blur",
+                        "country": "GB"
+                      },
+                      "joinphrase": ""
+                    }
+                  ],
+                  "recording": {
+                    "id": "a4f6872f-ff57-476c-8897-3ddc52d2169b",
+                    "title": "Wear Me Down",
+                    "artist-credit": [
+                      {
+                        "name": "Blur",
+                        "artist": {
+                          "id": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+                          "name": "Blur",
+                          "country": "GB"
+                        },
+                        "joinphrase": ""
+                      }
+                    ],
+                    "video": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

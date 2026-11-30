@@ -93,7 +93,10 @@ module RecordingResolution
       evidence["slots"] = edition_slots(edition)
       contextual_candidate = candidates.any? { |candidate| candidate.dig("adaptive_search", "strategy") == "contextual_suffix" }
       if @discover && !contextual_candidate
-        related = !edition || evidence["slots"].none? { |slot| DiscoveryTitle.match?(slot["title"], surface.track) } ||
+        matching_slot = evidence["slots"].any? do |slot|
+          TitleInterpretation.slot_match?(surface.track, slot["title"], evidence["title_interpretation"], credits: slot["artist-credit"])
+        end
+        related = !edition || !matching_slot ||
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
         search = related && !(claimed_edition_id && credited_slot?(surface, edition))
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))

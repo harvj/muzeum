@@ -1,6 +1,7 @@
 <li class="resolution-option">
   <% current = candidate == selected %>
   <% mbid = candidate.fetch("id") %>
+  <% context_rank = local_assigns[:context_rank] %>
   <% if @release_review&.policy %>
     <%= form_with url: resolution_surface_path(@observation, anchor: "review-candidates"), method: :get,
       data: { controller: "recording-choice" }, class: "recording-choice-form" do %>
@@ -11,7 +12,8 @@
         <%= check_box_tag :candidate, mbid, current, id: "recording-choice-#{mbid}",
           data: { action: "change->recording-choice#preview" } %>
         <span><strong><%= candidate.fetch("title") %></strong>
-          <span class="muted"><%= resolution_candidate_credit(candidate) %><%= " · #{recording_duration(candidate['length'])}" if candidate["length"] %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %></span>
+          <span class="muted"><%= resolution_candidate_credit(candidate) %><%= " · #{recording_duration(candidate['length'])}" if candidate["length"] %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><%= " · #{candidate['disambiguation']}" if context_rank && candidate["disambiguation"].present? %></span>
+          <%= render "recording_choice_context", rank: context_rank, mbid: %>
         </span>
       </label>
       <noscript><button type="submit">Update recording preview</button></noscript>
@@ -23,7 +25,8 @@
       <strong><%= candidate.fetch("title") %></strong>
       <span class="muted"><%= resolution_candidate_credit(candidate) %><% if candidate["length"] %> · <%= recording_duration(candidate["length"]) %><% end %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><% if candidate["disambiguation"].present? %> · <%= candidate["disambiguation"] %><% end %></span>
     </span>
-    <% if association %><span class="resolution-association muted"><%= association %></span><% end %>
+    <%= render "recording_choice_context", rank: context_rank, mbid: %>
+    <% if association && !context_rank&.dig("inputs", "relevant_publication") %><span class="resolution-association muted"><%= association %></span><% end %>
     <% if current %><span class="resolution-selected"><span aria-hidden="true">✓</span> Selected</span><% end %>
   <% end %>
   <% end %>
