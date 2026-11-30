@@ -147,6 +147,47 @@ RSpec.describe RecordingResolution::RecordingOrigins do
       .to include("primary-type" => "Album", "secondary-types" => [ "Soundtrack" ])
   end
 
+  it "replays the production single 503 and malformed soundtrack edition, then reuses both recovered programs" do
+    projector = Clients::Musicbrainz.new
+    fixture = Rails.root.join("spec/fixtures/musicbrainz/construction/blood_in_your_eyes_editions.json")
+    single, soundtrack = JSON.parse(fixture.read).map { |edition| projector.send(:project_edition, edition) }
+    first = single.fetch("id")
+    second = "c897b421-4045-4329-84a3-661a8ceb5eff"
+    malformed = "0a096f71-93fb-4f43-98ca-1030c9118ba7"
+    album = soundtrack.fetch("id")
+    recording = single.dig("media", 0, "tracks", 0, "recording")
+    id = recording.fetch("id")
+    alternate = single.merge("id" => second)
+    incomplete = soundtrack.merge("id" => malformed, "media" => [ { "position" => 1, "track-count" => 34, "tracks" => [] } ])
+    single_group = single.dig("release-group", "id")
+    album_group = soundtrack.dig("release-group", "id")
+    expect(client).to receive(:verify_recording).with(provider, id, catalog: true).twice
+      .and_return("data" => recording.merge("releases" => [ single, alternate, soundtrack ]))
+    expect(client).to receive(:recording_releases).with(provider, id, limit: 25).twice.and_return([ soundtrack, single, alternate ])
+    expect(client).to receive(:collection_editions).with(provider, single_group, limit: 25).twice.and_return([ single, alternate ])
+    expect(client).to receive(:collection_editions).with(provider, album_group, limit: 25).twice.and_return([ incomplete, soundtrack ])
+    expect(client).to receive(:edition).with(provider, first, catalog: true).twice
+      .and_raise(RecordingResolution::ProviderError.new("MusicBrainz unavailable", http_status: 503))
+    expect(client).to receive(:edition).with(provider, second, catalog: true).once.ordered.and_return(alternate)
+    expect(client).to receive(:edition).with(provider, album, catalog: true).once.ordered.and_return(soundtrack)
+    expect(client).to receive(:edition).with(provider, malformed, catalog: true).twice.and_return(incomplete)
+
+    verifier = described_class.new(client, provider)
+    evidence = verifier.call([ id ], retained: [])
+    publications = evidence.fetch("recording_publications")
+    history = publications.fetch(id)
+    expect(history.fetch("edition_errors").keys).to contain_exactly(first, malformed)
+    expect(history.fetch("verified_publications").pluck("id", "precedence"))
+      .to eq([ [ second, "uncertain" ], [ album, "later" ] ])
+    expect(evidence.fetch("construction_editions").pluck("id")).to contain_exactly(second, album)
+    expect(CanonicalCatalog::ReviewedConstruction.for(double(evidence:), id).map { |proposal| proposal.construction.base.slots.size })
+      .to contain_exactly(1, 34)
+    expect(Release.count).to eq(0)
+
+    retry_evidence = verifier.call([ id ], retained: evidence.fetch("construction_editions"), previous: publications)
+    expect(retry_evidence.fetch("construction_editions").pluck("id")).to contain_exactly(second, album)
+  end
+
   it "keeps overlapping dates open and identifies a later compilation using edition membership" do
     original = narrow_stairs_editions.find { |row| row["id"] == NarrowStairsFixture::ORIGINAL }
     id = NarrowStairsFixture::RECORDING

@@ -10,13 +10,13 @@ module RecordingResolution
       @session = session
     end
 
-    def call(recording_ids, retained:)
+    def call(recording_ids, retained:, previous: {})
       editions = retained.index_by { |edition| edition["id"] }
       comparisons = {}
       histories = {}
       @session.phase = "original_publication" if @session.respond_to?(:phase=)
       recording_ids.each do |id|
-        histories[id] = investigate(id, editions, comparisons)
+        histories[id] = investigate(id, editions, comparisons, previous.fetch(id, {}))
       rescue ProviderError => error
         original_groups = verified_original_groups(id, editions.values)
         verified_work = original_groups.any? || histories.values.any? { |history| Array(history["original_groups"]).any? }
@@ -97,7 +97,7 @@ module RecordingResolution
       end
     end
 
-    def investigate(id, editions, comparisons)
+    def investigate(id, editions, comparisons, previous)
       recording = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
       return { "pending" => true } unless recording && recording["id"] == id
 
@@ -110,7 +110,8 @@ module RecordingResolution
         raise if appearances.empty?
         browse_incomplete = true
       end
-      appearances = (appearances + Array(recording["releases"])).uniq { |row| row["id"] }
+      linked = Array(recording["releases"])
+      appearances = (appearances + linked).uniq { |row| row["id"] }
       dated = appearances.select { |row| %w[Official Withdrawn].include?(row["status"]) && publication_date?(row["date"]) }
       # A year or month alone cannot establish an earlier day than an
       # independently dated appearance inside that period.
@@ -148,8 +149,20 @@ module RecordingResolution
         end
 
         metadata = refs.first.fetch("release-group")
-        references = @musicbrainz.collection_editions(@session, group, limit: BROWSE_PAGE)
-        checked = original_editions(metadata, references, editions)
+        begin
+          references = @musicbrainz.collection_editions(@session, group, limit: BROWSE_PAGE)
+        rescue ProviderError, CanonicalCatalog::Store::Unverified => error
+          remember_group_error(history, group, error)
+          references = refs
+        end
+        linked_ids = (linked + refs).pluck("id").uniq
+        failed_ids = previous.fetch("edition_errors", {}).keys
+        legacy_endpoint = previous.dig("group_errors", group, "endpoint")
+        failed_ids << legacy_endpoint.delete_prefix("/ws/2/release/") if legacy_endpoint&.start_with?("/ws/2/release/")
+        checked = original_editions(metadata, references | refs, editions, linked_ids:, failed_ids:) do |edition_id, error|
+          detail = remember_group_error(history, group, error)
+          (history["edition_errors"] ||= {})[edition_id] = detail.merge("endpoint" => "/ws/2/release/#{edition_id}")
+        end
         original = checked.map { |edition| CanonicalCatalog::Edition.new(edition, edition.fetch("id")) }
         raise CanonicalCatalog::Store::Unverified if CanonicalCatalog::Construction.originals(original).empty?
         # The original program can omit a recording known only from an additional edition.
@@ -163,16 +176,14 @@ module RecordingResolution
           raise CanonicalCatalog::Store::Unverified unless includes?(appearance, id)
         end
         history["original_groups"] << group
-        comparisons[group] ||= { group:, references:, originals: checked }
+        comparisons[group] ||= { group:, references:, originals: checked, failed: history.fetch("edition_errors", {}).keys }
       rescue ProviderError => error
         raise if error.deferred && comparisons.empty? && editions.empty?
 
         history["original_groups"] |= verified_original_groups(id, editions.values) & [ group ]
-        history["pending_groups"] << group
-        (history["group_errors"] ||= {})[group] = research_error(error)
+        remember_group_error(history, group, error)
       rescue CanonicalCatalog::Store::Unverified => error
-        history["pending_groups"] << group
-        (history["group_errors"] ||= {})[group] = { "reason" => error.message.delete_suffix(".") }
+        remember_group_error(history, group, error)
       end
 
       history
@@ -180,29 +191,55 @@ module RecordingResolution
       { "pending" => true }
     end
 
-    def original_editions(group, references, editions)
+    def original_editions(group, references, editions, linked_ids:, failed_ids:)
       refs = references.select do |row|
         row["status"] == "Official" && row["date"] == group["first-release-date"] &&
           (group["title"].blank? || DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), group["title"]))
       end
       raise CanonicalCatalog::Store::Unverified, "No qualifying original edition was found in the checked release group" if refs.empty?
-      if refs.size > EditionDiscovery::MAX_ORIGINAL_LOOKUPS
+      if refs.pluck("id").uniq.size > EditionDiscovery::MAX_ORIGINAL_LOOKUPS
         raise CanonicalCatalog::Store::Unverified, "Original editions exceeded the lookup budget"
       end
 
-      refs.map do |row|
-        checked = verified_edition(row.fetch("id"), group.fetch("id"), editions)
-        raise CanonicalCatalog::Store::Unverified unless CanonicalCatalog::Edition.original_context?(checked)
-
-        checked
+      ordered = refs.uniq { |row| row["id"] }.sort_by do |row|
+        id = row.fetch("id")
+        [ editions.key?(id) ? 0 : 1, failed_ids.include?(id) ? 1 : 0, linked_ids.index(id) || linked_ids.size, id ]
       end
+      checked = []
+      ordered.each do |row|
+        id = row.fetch("id")
+        begin
+          edition = verified_edition(id, group.fetch("id"), editions)
+          raise CanonicalCatalog::Store::Unverified, "Edition does not verify the original publication date" unless CanonicalCatalog::Edition.original_context?(edition)
+
+          checked << edition
+        rescue ProviderError, CanonicalCatalog::Store::Unverified => error
+          yield id, error
+          # A provider-wide wait or an exhausted budget also applies to the next
+          # uncached edition. Previously checked tracklists have been read first.
+          raise if checked.empty? && error.is_a?(ProviderError) && error.deferred
+          break if error.is_a?(ProviderError) && (error.deferred || error.terminal)
+        end
+      end
+      checked
     end
 
-    def compare_editions(group:, references:, originals:, editions:)
+    def remember_group_error(history, group, error)
+      detail = if error.is_a?(ProviderError)
+        research_error(error)
+      else
+        { "reason" => error.message.delete_suffix(".") }
+      end
+      history["pending_groups"] |= [ group ]
+      (history["group_errors"] ||= {})[group] ||= detail
+      detail
+    end
+
+    def compare_editions(group:, references:, originals:, editions:, failed:)
       original_ids = originals.pluck("id")
       official = references.select { |row| row["status"] == "Official" && publication_date?(row["date"]) }
       remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by { |row| row.values_at("date", "id") }
-      missing = remaining.reject { |row| editions.key?(row["id"]) }
+      missing = remaining.reject { |row| editions.key?(row["id"]) || failed.include?(row["id"]) }
       failure = nil
       missing.first(OPTIONAL_EDITIONS_PER_GROUP).each do |row|
         verified_edition(row.fetch("id"), group, editions)
