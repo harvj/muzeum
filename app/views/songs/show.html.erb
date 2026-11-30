@@ -1,0 +1,23 @@
+<section class="card library-card">
+  <h1><%= @song.title %></h1>
+  <p><%= @song.artist_credit %></p>
+  <h2 class="section-heading">Publication history</h2>
+  <% if @publications.any? %>
+    <% if @earliest.one? %>
+      <p>Earliest supported song publication · <%= @earliest.first.title %> · <%= @earliest.first.date %></p>
+    <% else %>
+      <p>Earliest song publication uncertain · <%= @earliest.map(&:title).uniq.join(", ") %></p>
+    <% end %>
+    <ul><% @publications.each do |publication| %><li><%= link_to publication.title, publication.url %> · <%= publication.date %> · <%= publication.reason %></li><% end %></ul>
+  <% else %><p>Song publication precedence has not been established.</p><% end %>
+  <h2 class="section-heading">Recordings</h2>
+  <ul>
+    <% @recordings.each do |recording| %>
+      <li><%= entity_link song_recording_label(recording, source: @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {}), recording_path(recording) %> · <%= pluralize(@counts.fetch(recording.id, 0), "play") %></li>
+    <% end %>
+    <li>Recording unspecified · <%= pluralize(@counts.fetch(nil, 0), "play") %></li>
+  </ul>
+  <h2 class="section-heading">Listening history</h2>
+  <p><%= pluralize(@counts.values.sum, "play") %></p>
+  <ol><% @plays.each do |play| %><li><%= entity_link browser_time(play.played_at, clock: true), archive_play_path(play) %></li><% end %></ol>
+</section>

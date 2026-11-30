@@ -150,7 +150,7 @@ module RecordingResolution
     def head_join
       Scrobble.sanitize_sql_array([ <<~SQL, { user: listener.id } ])
         LEFT JOIN LATERAL (
-          SELECT mode FROM resolution_decisions
+          SELECT mode, song_id FROM resolution_decisions
           WHERE surface_id = workspace_surface.id AND user_id = :user AND scrobble_id IS NULL
           ORDER BY id DESC LIMIT 1
         ) workspace_head ON true
@@ -165,7 +165,7 @@ module RecordingResolution
     def apply_filter(scoped, filter)
       mode = "COALESCE(NULLIF(workspace_head.mode, 'inherit'), workspace_auto.mode, 'unresolved')"
       case filter
-      when "resolved" then scoped.where("#{mode} = 'resolved'")
+      when "resolved" then scoped.where("#{mode} = 'resolved' OR workspace_head.song_id IS NOT NULL")
       when "suggested", "ambiguous"
         predicate = filter == "suggested" ?
           "a.evidence->>'suggested_mbid' IS NOT NULL OR a.evidence->>'review_mbid' IS NOT NULL OR a.suggested_recording_id IS NOT NULL" :

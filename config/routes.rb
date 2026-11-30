@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   resource :lastfm_account, only: :update
   resources :imports, only: :create
   get "archive", to: "home#show", as: :archive
+  get "archive/plays/:id", to: "plays#show"
+  post "archive/plays/:id/attribution", to: "plays#attribute", as: :attribute_archive_play
+  resources :songs, only: :show
   delete "archive/plays/:id", to: "home#remove_play", as: :archive_play
   get "archive/summary", to: "home#summary", as: :archive_summary
   get "profiles/:profile", to: "public_profiles#show", as: :public_profile
@@ -44,6 +47,7 @@ Rails.application.routes.draw do
     post :admit_adjacent_release, on: :member
     post :defer, on: :member
     post :decide, on: :member
+    post :review_song, on: :member
     get :release_batch, on: :member
     post :confirm_release_batch, on: :member
   end

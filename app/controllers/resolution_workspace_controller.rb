@@ -2,7 +2,7 @@ class ResolutionWorkspaceController < ApplicationController
   include PlaysReviewNavigation
   before_action :workspace
   before_action :observation, except: :index
-  before_action :authorize_management, only: %i[investigate decide defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
+  before_action :authorize_management, only: %i[investigate decide review_song defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
 
   def index
     @filter = params[:filter].presence_in(RecordingResolution::Workspace::FILTERS)
@@ -75,7 +75,8 @@ class ResolutionWorkspaceController < ApplicationController
     @catalog_context = RecordingResolution::CatalogContext.new(@candidates)
     current = @scrobbles.find { |play| play.id == target.id } || RecordingResolution::Ledger.effective(current_user).find(target.id)
     @current_decision = @inherited_head
-    if (@assessment.nil? || @assessment.evidence["partial"]) && @assessment_request.nil? && @inherited_head&.recording_id.nil? && @may_manage_observation &&
+    @current_song = Song.find_by(id: current.explicit_song_id) if current.explicit_song_id
+    if (@assessment.nil? || @assessment.evidence["partial"]) && @assessment_request.nil? && @inherited_head&.recording_id.nil? && !@current_song && @may_manage_observation &&
         params[:assessment].blank? && params[:before].blank? && params[:history_before].blank?
       @assessment_request = investigation.request
     end
@@ -83,7 +84,7 @@ class ResolutionWorkspaceController < ApplicationController
       @release_review = RecordingResolution::ReleaseReview.new(@assessment.evidence)
       if @assessment.version.start_with?("workspace-evidence-") &&
           @assessment.version != RecordingResolution::Assessment::INTERPRETATION_VERSION && @may_manage_observation &&
-          params[:assessment].blank? && !@assessment_request&.active? &&
+          params[:assessment].blank? && !@current_song && !@assessment_request&.active? &&
           ![ request.headers["Purpose"], request.headers["Sec-Purpose"] ].compact.any? { |value| value.include?("prefetch") }
         @assessment_request = investigation.request(refresh: true, reassessment: @assessment, automatic: true) || @assessment_request
       end
@@ -96,12 +97,15 @@ class ResolutionWorkspaceController < ApplicationController
     if @selected_scrobble
       @selected_head = @history.find_by(user_id: current_user.id, scrobble_id: @selected_scrobble.id)
     end
+    if params[:section] == "evidence" && @may_manage_observation && @assessment && @assessment_matches_claims
+      @song_review = RecordingResolution::SongReview.new(@assessment, @ranking)
+    end
     @current_recording_id = @inherited_head&.recording_id
-    overrides = protected_plays(@surface).where(scrobble_id: @workspace.matching(target).select(:id)).reorder(nil).group(:mode).count
+    overrides = protected_plays(@surface).where(scrobble_id: @workspace.matching(target).select(:id)).reorder(nil).group(:mode, Arel.sql("song_id IS NOT NULL")).count
     @override_count = overrides.values.sum
     @affected_count = @observations_count - @override_count
-    @inheriting_count = @current_recording_id ? @affected_count : 0
-    @unresolved_count = @affected_count - @inheriting_count + overrides.fetch("unresolved", 0)
+    @inheriting_count = (@current_recording_id || @inherited_head&.song_id) ? @affected_count : 0
+    @unresolved_count = @affected_count - @inheriting_count + overrides.fetch([ "unresolved", false ], 0)
     @current_recording = Recording.find_by(id: @current_recording_id) if @current_recording_id
     effective_decision = @history.find_by(id: current.effective_recording_decision_id) if current.effective_recording_decision_id
     if @may_manage_observation && current.effective_recording_id && effective_decision&.user_id == current_user.id &&
@@ -267,6 +271,37 @@ class ResolutionWorkspaceController < ApplicationController
     redirect_to resolution_surface_path(@observation), alert: error.message.presence || "The selected evidence could not be verified.", status: :see_other
   rescue ArgumentError
     redirect_to resolution_surface_path(@observation), alert: "Check the candidate and scope. Optional comments are limited to 500 characters.", status: :see_other
+  end
+
+  def review_song
+    surface = @workspace.surface(@observation)
+    assessment = @workspace.assessments(surface).find(params[:assessment_id])
+    raise ArgumentError unless assessment_matches_claims?(assessment, @observation)
+
+    review = RecordingResolution::SongReview.new(assessment, RecordingResolution::Ranking.call(surface, assessment.evidence, source_hints: true))
+    raise ArgumentError unless review.available?
+
+    ActiveRecord::Base.transaction do
+      current_user.lock!
+      current_user.managed_archive_grants.lock.find_by!(lastfm_account_id: @observation.lastfm_account_id)
+      if params[:operation] == "song_only"
+        song = review.songs.fetch(Integer(params[:song_id], 10))
+        RecordingResolution::Ledger.record!(listener: current_user, scrobble: @observation,
+          scope: { nil => :surface, "scrobble" => :scrobble }.fetch(params[:scope]), song:,
+          mode: "song_only", assessment:, reason: "Song confirmed; recording unspecified",
+          expected_head: params[:head].presence&.then { |value| Integer(value, 10) })
+      elsif params[:operation] == "admit_recording"
+        admit_song_recording!(assessment, review)
+      else
+        review_song_catalog!(review, assessment, surface)
+      end
+    end
+
+    return_path = plays_return_path(confirmed: true) if params[:operation] == "song_only" && params[:scope] != "scrobble"
+    redirect_to return_path || resolution_surface_path(@observation, section: "evidence"), notice: "Song decision saved.", status: :see_other
+  rescue ArgumentError, KeyError, ActiveRecord::StaleObjectError, ActiveRecord::RecordInvalid, CanonicalCatalog::Store::Unverified
+    redirect_to resolution_surface_path(@observation, section: "evidence"),
+      alert: "Review the available Song evidence and current selections, then try again.", status: :see_other
   end
 
   def defer
@@ -478,6 +513,57 @@ class ResolutionWorkspaceController < ApplicationController
     return 1 if scope == :scrobble
 
     @workspace.matching(target).where.not(id: protected_plays(surface).select(:scrobble_id)).count
+  end
+
+  def admit_song_recording!(assessment, review)
+    mbid = params[:recording_mbid].to_s
+    raise ArgumentError unless review.candidate_ids.include?(mbid)
+
+    RecordingSourceDecision.lock!
+    plan = CanonicalCatalog::ResolutionPlan.new(assessment, mbid, 0)
+    proposal = plan.proposals.find { |item| plan.edition_id(item) == params[:edition] }
+    unless proposal && proposal.existing.nil? &&
+        ActiveSupport::SecurityUtils.secure_compare(plan.fingerprint, params[:plan].to_s)
+      raise ActiveRecord::StaleObjectError.new(assessment, "admit recording for Song review")
+    end
+
+    recording = plan.identity.apply!(assessment, current_user)
+    request = CatalogImport.create!(kind: "release_construction", entity_id: recording.id, due_at: Time.current,
+      state: "imported", context: { "assessment_id" => assessment.id, "reviewer_id" => current_user.id })
+    CanonicalCatalog::ReviewedConstruction.apply!(proposal, request, assessment)
+    raise CanonicalCatalog::Store::Unverified unless recording.verified_release_membership?
+  end
+
+  def review_song_catalog!(review, assessment, surface)
+    reason = params[:reason].to_s.strip
+    raise ArgumentError if reason.blank? || reason.length > 500
+
+    if params[:operation] == "publication"
+      song = review.songs.fetch(Integer(params[:song_id], 10))
+      song.publications.create!(user: current_user, resolution_assessment: assessment,
+        title: params[:publication_title], date: params[:publication_date], url: params[:publication_url], reason:)
+      return
+    end
+
+    operation = params[:operation].presence_in(%w[associate detach]) || raise(ArgumentError)
+    ids = Array(params[:recording_ids]).map { |value| Integer(value, 10) }.uniq
+    recordings = review.recordings.select { |recording| ids.include?(recording.id) }
+    raise ArgumentError unless ids.any? && recordings.size == ids.size
+
+    song = if operation == "associate"
+      if params[:song_id].present?
+        review.songs.fetch(Integer(params[:song_id], 10))
+      else
+        Song.create!(title: params[:song_title].to_s.strip.presence || surface.track, artist_credit: surface.artist)
+      end
+    end
+
+    recordings.each do |recording|
+      expected_head = params.dig(:association_heads, recording.id.to_s).presence&.then { |value| Integer(value, 10) }
+      SongRecordingDecision.record!(listener: current_user, recording:, song:, assessment:, reason:, expected_head:,
+        evidence: { "source_recording_mbid" => recording.mbid, "shared_work_leads" => review.shared_work,
+          "recording" => RecordingResolution::SongReview.source(assessment, recording.mbid).slice("disambiguation", "relationships") })
+    end
   end
 
   def protected_plays(surface)

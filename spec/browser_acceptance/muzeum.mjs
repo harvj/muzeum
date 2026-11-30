@@ -339,7 +339,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           await page.getByRole('searchbox', { name: 'Search plays' }).fill('Heartland');
           await page.getByRole('button', { name: 'Search', exact: true }).click();
         }
-        const playLink = page.locator('#archive-play-' + id + ' .table-time a');
+        const playLink = page.locator('#archive-play-' + id + ' .play-recording a[data-plays-review]');
         await playLink.click();
         await page.waitForURL(url => url.pathname === path);
         const reviewUrl = new URL(page.url());

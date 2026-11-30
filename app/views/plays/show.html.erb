@@ -1,0 +1,54 @@
+<section class="card library-card">
+  <p><%= link_to "Back to Plays", plays_return_path || archive_path %></p>
+  <h1><%= observed_text(@play.payload["track_name"], "Play") %></h1>
+  <p><%= browser_time(@play.played_at, clock: true) %></p>
+  <h2 class="section-heading">Original listening observation</h2>
+  <dl class="review-source-claims">
+    <% %w[artist album track].each do |field| %>
+      <div><dt><%= field.capitalize %></dt><dd><%= observed_text(@play.payload["#{field}_name"], field.capitalize) %></dd></div>
+    <% end %>
+  </dl>
+  <h2 class="section-heading">Attribution</h2>
+  <% if @song %><p><%= entity_link @song.title, song_path(@song) %></p><% end %>
+  <% if @recording %>
+    <p><%= entity_link @recording.title, recording_path(@recording) %></p>
+    <% if (releases = @recording.admitted_releases.where.not(catalog_verified_at: nil)).any? %>
+      <p class="muted">Verified publication membership</p>
+      <ul><% releases.each do |release| %><li><%= entity_link release.title, release_path(release) %></li><% end %></ul>
+    <% end %>
+  <% elsif @song %><p>Recording unspecified</p>
+  <% else %><p>Unresolved</p><% end %>
+  <% if @effective %><p class="muted"><%= @effective.scrobble_id ? "Individually selected" : "Inherited from the scrobbling surface" %></p><% end %>
+  <% if @may_manage %>
+    <% if @song || @head&.mode.in?(%w[resolved unresolved]) %>
+      <%= form_with url: attribute_archive_play_path(@play, plays_review: plays_review_token) do %>
+        <%= hidden_field_tag :head, @head&.id %>
+        <fieldset>
+          <legend>Attribute this play</legend>
+          <% if @song %>
+            <% @versions.each do |recording| %>
+              <p><%= label_tag do %><%= radio_button_tag :choice, recording.id %> <%= song_recording_label(recording, source: @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {}) %><% end %></p>
+            <% end %>
+            <p><%= label_tag do %><%= radio_button_tag :choice, "song_only" %> Recording unspecified<% end %></p>
+          <% end %>
+          <% if @head&.mode.in?(%w[resolved unresolved]) %>
+            <p><%= label_tag do %><%= radio_button_tag :choice, "inherit" %> Return to inheritance<% end %></p>
+          <% end %>
+          <%= submit_tag "Save play attribution", class: "primary-action" %>
+        </fieldset>
+      <% end %>
+    <% end %>
+    <p><%= link_to "Review recording choices", resolution_surface_path(@play, section: "evidence") %></p>
+  <% end %>
+  <% if @history.any? %>
+    <details>
+      <summary>Decision history</summary>
+      <ol>
+        <% @history.each do |decision| %>
+          <li><%= browser_time(decision.created_at, clock: true) %> · <%= decision.scrobble_id ? "Individual play" : "Surface" %> ·
+            <%= decision.song ? "#{decision.song.title} · Recording unspecified" : decision.reason %></li>
+        <% end %>
+      </ol>
+    </details>
+  <% end %>
+</section>

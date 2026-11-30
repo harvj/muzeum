@@ -9,7 +9,7 @@ class PlaysArchive
     @unresolved = unresolved
     observations = if unresolved
       RecordingResolution::Ledger.effective(listener).merge(source).unscope(:select)
-        .where("effective_resolution.recording_id IS NULL")
+        .where("effective_resolution.recording_id IS NULL AND effective_resolution.song_id IS NULL")
     else
       source.visible_to(listener)
     end

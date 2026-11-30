@@ -17,7 +17,9 @@
 <div class="card library-card resolution-review">
 <div class="review-overview">
 <section class="review-heading">
-  <% review_state = if @current_recording
+  <% review_state = if @current_song
+      "Song confirmed"
+    elsif @current_recording
       Clients::Musicbrainz::MBID.match?(@current_recording.mbid.to_s) ? "Resolved" : "Partially resolved"
     else
       @unresolved_count.zero? ? "Individually resolved" : (resolution_distinct_recording_count(@assessment, @candidates) > 1 ? "Ambiguous" : "Unresolved")
@@ -104,9 +106,13 @@
   <% end %>
 </section>
 <% end %>
+<% if @current_song %>
+  <p><%= entity_link @current_song.title, song_path(@current_song) %> · Recording unspecified</p>
+<% end %>
 <% if section == "evidence" %>
 <section id="review-evidence">
   <%= render "investigation_status", ready: confirmation&.fetch(:ready) unless @release_review&.policy %>
+  <%= render "song_review" if @song_review&.available? %>
   <%= render "investigation", selected:, review_state: %>
   <% if @adjacent_programs.present? && !@release_review&.policy %>
     <details id="adjacent-programs" open>

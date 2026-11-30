@@ -1,0 +1,64 @@
+<details>
+  <summary>Review shared song identity</summary>
+  <% if @song_review.shared_work.any? %>
+    <p>MusicBrainz links multiple recordings to the same work. Review the linked performances before confirming.</p>
+  <% end %>
+  <% @song_review.songs.each_value do |song| %>
+    <p><%= entity_link song.title, song_path(song) %></p>
+    <%= button_to "Confirm song with recording unspecified", review_song_resolution_surface_path(@observation),
+      params: { operation: "song_only", song_id: song.id, head: @surface_head&.id, assessment_id: @assessment.id },
+      class: "primary-action" %>
+    <%= button_to "Confirm song for this play only", review_song_resolution_surface_path(@observation),
+      params: { operation: "song_only", scope: "scrobble", song_id: song.id, head: @selected_head&.id, assessment_id: @assessment.id },
+      class: "secondary-action" %>
+    <details>
+      <summary>Add song publication evidence</summary>
+      <%= form_with url: review_song_resolution_surface_path(@observation) do |form| %>
+        <%= form.hidden_field :assessment_id, value: @assessment.id %>
+        <%= form.hidden_field :song_id, value: song.id %>
+        <%= form.hidden_field :operation, value: "publication" %>
+        <p><%= form.label :publication_title %> <%= form.text_field :publication_title, required: true %></p>
+        <p><%= form.label :publication_date, "Supported date (year, month or day precision)" %> <%= form.text_field :publication_date, required: true %></p>
+        <p><%= form.label :publication_url, "Source URL" %> <%= form.url_field :publication_url, required: true %></p>
+        <p><%= form.label :reason, "What the source supports" %> <%= form.text_area :reason, maxlength: 500, required: true %></p>
+        <%= form.submit "Retain publication evidence", class: "secondary-action" %>
+      <% end %>
+    </details>
+  <% end %>
+  <% @song_review.candidate_ids.each do |mbid| %>
+    <% next if @song_review.recordings.any? { |recording| recording.mbid == mbid } %>
+    <% plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, 0) %>
+    <% plan.proposals.reject(&:existing).each do |proposal| %>
+      <% publication = proposal.construction.base.data %>
+      <% source = RecordingResolution::SongReview.source(@assessment, mbid) %>
+      <details>
+        <summary><%= [source["title"], source["disambiguation"], (recording_duration(source["length"]) if source["length"]), publication["title"], publication["date"]].compact_blank.join(" · ") %></summary>
+        <ol><% proposal.construction.base.slots.each do |slot| %><li><%= slot[:title] %></li><% end %></ol>
+        <%= button_to "Admit this publication for song review", review_song_resolution_surface_path(@observation),
+          params: { operation: "admit_recording", assessment_id: @assessment.id, recording_mbid: mbid,
+            edition: plan.edition_id(proposal), plan: plan.fingerprint }, class: "secondary-action" %>
+      </details>
+    <% end %>
+  <% end %>
+  <% if @song_review.recordings.any? %>
+  <%= form_with url: review_song_resolution_surface_path(@observation) do |form| %>
+    <%= form.hidden_field :assessment_id, value: @assessment.id %>
+    <p>Choose verified catalog recordings that realize this song. Their recording identities remain separate.</p>
+    <% @song_review.recordings.each do |recording| %>
+      <% source = @candidates.find { |candidate| candidate["id"] == recording.mbid } || {} %>
+      <%= hidden_field_tag "association_heads[#{recording.id}]", @song_review.links[recording.id]&.id %>
+      <p><label><%= check_box_tag "recording_ids[]", recording.id, false, id: nil %>
+        <%= song_recording_label(recording, source:) %>
+        <% if (song = @song_review.songs[@song_review.links[recording.id]&.song_id]) %> · <%= song.title %><% end %></label></p>
+    <% end %>
+    <p><%= label_tag do %><%= radio_button_tag :song_id, "", true %> New song<% end %>
+       <%= form.text_field :song_title, aria: { label: "New song title" }, maxlength: 255 %></p>
+    <% @song_review.songs.each_value do |song| %>
+      <p><%= label_tag do %><%= radio_button_tag :song_id, song.id %> <%= song.title %><% end %></p>
+    <% end %>
+    <p><%= form.label :reason, "Evidence for this association or correction" %> <%= form.text_area :reason, maxlength: 500, required: true %></p>
+    <%= button_tag "Confirm song association", name: :operation, value: "associate", class: "primary-action" %>
+    <% if @song_review.songs.any? %><%= button_tag "Remove association", name: :operation, value: "detach", class: "secondary-action" %><% end %>
+  <% end %>
+  <% end %>
+</details>
