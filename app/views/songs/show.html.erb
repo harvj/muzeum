@@ -8,7 +8,7 @@
     <% else %>
       <p>Earliest song publication uncertain · <%= @earliest.map(&:title).uniq.join(", ") %></p>
     <% end %>
-    <ul><% @publications.each do |publication| %><li><%= link_to publication.title, publication.url %> · <%= publication.date %> · <%= publication.reason %></li><% end %></ul>
+    <ul><% @publications.each do |publication| %><li><%= publication.title %> · <%= publication.date %> · <%= publication.reason %> · <%= publication.url %></li><% end %></ul>
   <% else %><p>Song publication precedence has not been established.</p><% end %>
   <h2 class="section-heading">Recordings</h2>
   <ul>

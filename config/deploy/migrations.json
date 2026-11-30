@@ -85,24 +85,24 @@
       "quiesce": true,
       "review": "Adds an empty source identity decision history with a recording foreign key and a source and revision lookup index. No mappings or existing row changes are performed by this migration. Quiesce for the foreign key setup and keep the journal during roll-forward repair."
     },
-    "db/migrate/20261126170000_create_release_configurations.rb": {
-      "sha256": "500080f5572e0682321403a3448e02038595239067e6c35fdd7a2be59979e5a9",
-      "risk": "additive",
-      "quiesce": true,
-      "review": "Adds empty release configuration snapshots and listener selection history with foreign keys and indexes. No backfill, slot rewrite, or changes to existing listening decisions. Retain the tables during recovery."
-    },
-    "db/migrate/20261126173000_create_short_track_inference_decisions.rb": {
-      "sha256": "fdc9236c176313c318bcf1a468b6998093f6a939f02d5e44d506b1b208c3557d",
-      "risk": "additive",
-      "quiesce": true,
-      "review": "Adds an empty short-track inference decision history with foreign keys, indexes, and a decision constraint. No writes to existing observations, catalog memberships, or recording decisions. Retain the journal during recovery."
-    },
-    "db/migrate/20261129122000_add_parent_release_to_releases.rb": {
-      "sha256": "80d2df32919e79b64eae2fae707f5cf4be8c2e6b2b9a7d86fc4a26cea8d0691c",
-      "risk": "additive",
-      "quiesce": true,
-      "review": "Adds a nullable parent release reference with a foreign key and index. No backfill or updates to existing releases, memberships, or listening history. Older code can run with the added column."
-    },
+      "db/migrate/20261126170000_create_release_configurations.rb": {
+        "sha256": "500080f5572e0682321403a3448e02038595239067e6c35fdd7a2be59979e5a9",
+        "risk": "additive",
+        "quiesce": true,
+        "review": "Adds empty release configuration snapshots and listener selection history with foreign keys and indexes. No backfill, slot rewrite, or changes to existing listening decisions. Retain the tables during recovery."
+      },
+      "db/migrate/20261126173000_create_short_track_inference_decisions.rb": {
+        "sha256": "fdc9236c176313c318bcf1a468b6998093f6a939f02d5e44d506b1b208c3557d",
+        "risk": "additive",
+        "quiesce": true,
+        "review": "Adds an empty short-track inference decision history with foreign keys, indexes, and a decision constraint. No writes to existing observations, catalog memberships, or recording decisions. Retain the journal during recovery."
+      },
+      "db/migrate/20261129122000_add_parent_release_to_releases.rb": {
+        "sha256": "80d2df32919e79b64eae2fae707f5cf4be8c2e6b2b9a7d86fc4a26cea8d0691c",
+        "risk": "additive",
+        "quiesce": true,
+        "review": "Adds a nullable parent release reference with a foreign key and index. No backfill or updates to existing releases, memberships, or listening history. Older code can run with the added column."
+      },
     "db/migrate/20261129204000_create_play_exclusions.rb": {
       "sha256": "dc754ebe2ebe6155fbfe63845c78183c7ee8cdbdfa121733522bb5076e2f0100",
       "risk": "additive",
