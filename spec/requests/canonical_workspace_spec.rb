@@ -38,7 +38,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: group.id, due_at: Time.current, state: "imported")
     CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: group.id, due_at: Time.current, state: "incomplete",
       failure: "Original release verification is incomplete. MusicBrainz HTTP 503.")
-    get resolution_surface_path(observation)
+    get resolution_surface_path(observation, candidate: "c30a1f91-eba5-4672-8a4e-cd97ab7b7753")
     timeline = Nokogiri::HTML(response.body).at_css(".investigation-progress")
     expect(timeline.css("[aria-current]").map(&:text)).to eq([ "Investigation incomplete" ])
     expect(timeline.text).to include("Previous completed investigation", "MusicBrainz HTTP 503")
@@ -59,6 +59,41 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     post investigate_resolution_surface_path(observation),
       params: { reassess: "1", assessment_id: refresh_form.at_css('input[name="assessment_id"]')["value"], candidate: }
     expect(response).to redirect_to(resolution_surface_path(observation, candidate:))
+  end
+
+  it "shows the verified Pigs proposal as ready despite supplementary errors from the retained assessment" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "pigs-ready")
+    observation = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { artist_name: "Cypress Hill", album_name: "Cypress Hill", track_name: "Pigs" })
+    surface = RecordingResolution::Ledger.attach!(observation)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    discovery = Rails.root.join("spec/fixtures/musicbrainz/discovery")
+    candidate = JSON.parse(discovery.join("pigs-retained.json").read).fetch("candidates").sole
+    edition = JSON.parse(discovery.join("cypress-hill-original.json").read)
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/pigs_publication_assessment_481.json").read)
+      .merge("candidates" => [ candidate ], "construction_editions" => [ edition ])
+    RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "fixture", digest: SecureRandom.hex(32), evidence:)
+    work = CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: group.id, due_at: Time.current,
+      state: "incomplete", failure: "Original release verification is incomplete. Track listing is empty, exceeds the import limit, or has conflicting positions.")
+
+    get resolution_surface_path(observation, candidate: candidate.fetch("id"))
+    page = Nokogiri::HTML(response.body)
+    timeline = page.at_css(".investigation-progress")
+    expect(timeline.at_css("[aria-current]").text).to eq("Ready for Review")
+    expect(timeline.text).to include("Supplementary research is incomplete", "MusicBrainz HTTP 503")
+    expect(timeline.text).not_to include("Track listing is empty")
+    expect(page.css(".resolution-context ol li").size).to eq(16)
+    expect(page.at_css(".resolution-confirmation")).to be_present
+
+    work.update!(state: "refreshing", lease_token: SecureRandom.uuid, lease_until: 1.minute.from_now,
+      context: { "checked_provider_results" => %w[a b] })
+    get resolution_surface_path(observation, candidate: candidate.fetch("id"))
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css(".investigation-progress [aria-current]").text).to eq("Ready for Review")
+    expect(page.at_css('[data-running="true"]').text.strip).to eq("Investigating · 2")
   end
 
   it "explicitly links the expanded-edition Success source while admitting the unchanged original program" do

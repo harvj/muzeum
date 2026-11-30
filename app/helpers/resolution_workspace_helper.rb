@@ -28,6 +28,46 @@ module ResolutionWorkspaceHelper
     candidates.find { |candidate| scores[candidate["id"]] == ranking.first["score"] && contexts.fetch(candidate).any? } || candidates.first
   end
 
+  def resolution_confirmation(selected, contexts)
+    return unless selected
+
+    mbid = selected.fetch("id")
+    identity = resolution_recording_identity(@assessment, mbid)
+    if contexts.empty? && @may_manage_observation && @assessment_matches_claims && !@release_review&.policy
+      equivalences = CanonicalCatalog::ReviewedRecordingEquivalence.choices(@assessment, mbid)
+      equivalence = equivalences.find { |choice| choice.reference.data["id"] == params[:equivalence_reference] }
+    end
+    if equivalence
+      identity = CanonicalCatalog::RecordingIdentity.review(@assessment, mbid, equivalence.reference.data.fetch("id"))
+      contexts = CanonicalCatalog::ReviewedConstruction.for(@assessment, mbid, source_ids: identity.source_ids)
+    end
+    plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity:, contexts:)
+    membership = plan.recording&.verified_release_membership?
+    comparison = CanonicalCatalog::ReleaseComparison.new(plan.proposals)
+    requested_configuration = comparison.representative_for(params[:edition]) if params[:edition].present? && params[:review_edition].blank?
+    invalid_edition = params[:edition].present? && requested_configuration.nil?
+    ready = @may_manage_observation && @assessment_matches_claims &&
+      (plan.proposals.any? || (membership && !invalid_edition))
+    { plan:, contexts:, equivalences:, equivalence:, membership:, comparison:, selected: requested_configuration, invalid_edition:, ready: }
+  end
+
+  def supplementary_research_details(evidence)
+    histories = evidence.fetch("recording_publications", {}).values
+    failures = histories.flat_map { |history| history.fetch("group_errors", {}).values + [ history["error"], history["optional_error"] ].compact }
+    failures += Array(evidence["release_lookup_errors"]) + Array(evidence["recording_search_failures"])
+    failures << evidence.dig("reason_details", "provider_temporarily_unavailable")
+    statuses = failures.compact.pluck("http_status").compact.uniq.sort
+    details = []
+    details << "Some release appearances could not be checked." if histories.any? { |history| history["appearance_browse_incomplete"] }
+    if histories.any? { |history| history["pending"] || history["optional_error"] || Array(history["pending_groups"]).any? } ||
+        Array(evidence["release_lookup_errors"]).any?
+      details << "Research on other editions or recording candidates is incomplete."
+    end
+    details << "The recording search did not finish." if Array(evidence["recording_search_failures"]).any?
+    details << "MusicBrainz HTTP #{statuses.join(', ')}." if statuses.any?
+    details.join(" ")
+  end
+
   def resolution_edition_options(proposals)
     bases = proposals.map { |item| item.construction.base }
     sequences = bases.map(&:slots)

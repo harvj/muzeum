@@ -197,7 +197,43 @@ RSpec.describe RecordingResolution::ProviderSession do
       .to eq(second.get(:musicbrainz, "/ws/2/release-group/123", params: { fmt: "json" }))
     expect(request).to have_been_requested.once
     expect(second_work.reload.request_count).to eq(0)
+    expect(second_work.investigation_progress_count).to eq(1)
+    expect(work.reload.investigation_progress_count).to eq(1)
     expect(second.diagnostics).to include("discovery" => { "reused" => 1 })
+  end
+
+  it "broadcasts unique successful results and preserves the count across a cooldown and a new lease" do
+    allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
+    first = stub_request(:get, "#{base_url}/release?fmt=json").to_return(body: "{}")
+    second = stub_request(:get, "#{base_url}/release?fmt=json&limit=2").to_return(
+      { status: 503, headers: { "Retry-After" => "15" } }, { status: 200, body: "{}" })
+
+    freeze_time do
+      session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json" })
+      session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json" })
+      travel described_class::SPACING.fetch(:musicbrainz), with_usec: true
+      expect { session.get(:musicbrainz, "/ws/2/release", params: { fmt: "json", limit: 2 }) }
+        .to raise_error(RecordingResolution::ProviderError)
+      expect(work.reload.investigation_progress_count).to eq(1)
+
+      work.update!(state: "pending", lease_token: nil, lease_until: nil, due_at: 15.seconds.from_now)
+      travel 15.seconds, with_usec: true
+      next_lease = SecureRandom.uuid
+      work.update!(state: "refreshing", lease_token: next_lease, lease_until: 2.minutes.from_now)
+      resumed = described_class.new(work, next_lease, catalog: true)
+      resumed.get(:musicbrainz, "/ws/2/release", params: { fmt: "json" })
+      resumed.get(:musicbrainz, "/ws/2/release", params: { fmt: "json", limit: 2 })
+      work.update!(state: "imported", lease_token: nil, lease_until: nil)
+      expect(work.reload.investigation_progress_count).to eq(2)
+    end
+
+    [ 1, 2 ].each do |count|
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(work,
+        target: "research_progress_catalog_import_#{work.id}", partial: "resolution_workspace/investigation_counter",
+        locals: { work:, count: }).once
+    end
+    expect(first).to have_been_requested.once
+    expect(second).to have_been_requested.twice
   end
 
   it "defers an identical in-flight request on a different connection" do
