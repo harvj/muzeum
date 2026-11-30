@@ -19,7 +19,8 @@ module RecordingResolution
         histories[id] = investigate(id, editions, comparisons)
       rescue ProviderError => error
         original_groups = verified_original_groups(id, editions.values)
-        raise unless original_groups.any? || error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
+        verified_work = original_groups.any? || histories.values.any? { |history| Array(history["original_groups"]).any? }
+        raise unless verified_work || error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
 
         histories[id] = { "pending" => true, "error" => research_error(error), "original_groups" => original_groups }
       end
