@@ -184,11 +184,11 @@ RSpec.describe "Listening archive", type: :request do
       first = Nokogiri::HTML(response.body)
       expect(first.at_css(%(a[href="#{archive_summary_path}"]))["data-turbo-prefetch"]).to eq("false")
       expect(first.css("h1")).to be_empty
-      expect(first.css(".play-row th a").map { |link| link["href"] }).to eq(expected.first(50).map { |id| resolution_surface_path(id) })
+      expect(first.css(".play-row th a").map { |link| link["href"].split("?").first }).to eq(expected.first(50).map { |id| resolution_surface_path(id) })
       older = first.at_xpath('//a[text()="Older plays"]')["href"]
       get older
       second = Nokogiri::HTML(response.body)
-      expect(second.css(".play-row th a").map { |link| link["href"] }).to eq(expected.last(50).map { |id| resolution_surface_path(id) })
+      expect(second.css(".play-row th a").map { |link| link["href"].split("?").first }).to eq(expected.last(50).map { |id| resolution_surface_path(id) })
       expect(second.at_css("#archive_dashboard")["data-dashboard-sync-version-value"]).to eq("")
       get dashboard_updates_path, headers: { "Accept" => "text/vnd.turbo-stream.html" }
       expect(response).to have_http_status(:ok)
@@ -228,13 +228,13 @@ RSpec.describe "Listening archive", type: :request do
     get archive_path(q: "Listen", date: "2026-03-08")
     doc = Nokogiri::HTML(response.body)
     expect(doc.css(".play-recording").map { |row| row.text.strip }).to eq([ "Listen late", "Listen previous" ])
-    expect(doc.at_xpath('//a[text()="Previous listening day"]')["href"]).to include("date=2026-03-05", "q=Listen")
-    expect(doc.at_xpath('//a[text()="Next listening day"]')["href"]).to include("date=2026-03-09", "q=Listen")
+    expect(doc.at_xpath('//a[text()="Prev" and @aria-label="Previous listening day"]')["href"]).to include("date=2026-03-05", "q=Listen")
+    expect(doc.at_xpath('//a[text()="Next" and @aria-label="Next listening day"]')["href"]).to include("date=2026-03-09", "q=Listen")
 
     get archive_path(q: "Listen", date: "2026-03-06")
     doc = Nokogiri::HTML(response.body)
     expect(doc.css(".play-recording").map { |row| row.text.strip }).to eq([ "Listen previous" ])
-    expect(doc.at_xpath('//a[text()="Next listening day"]')["href"]).to include("date=2026-03-08")
+    expect(doc.at_xpath('//a[text()="Next" and @aria-label="Next listening day"]')["href"]).to include("date=2026-03-08")
   end
 
   it "remembers Unresolved and returns to a filtered archive after the shared surface is resolved" do
@@ -250,7 +250,7 @@ RSpec.describe "Listening archive", type: :request do
     get archive_path(q: "title", date: "2026-03-09", resolution: "unresolved")
     doc = Nokogiri::HTML(response.body)
     expect(doc.at_css(".plays-resolution-toggle")["aria-pressed"]).to eq("true")
-    links = doc.css(".play-recording a").map { |link| link["href"] }
+    links = doc.css(".play-recording a").map { |link| link["href"].split("?").first }
     expect(links.size).to eq(50)
     expect(links.first).to eq(resolution_surface_path(plays[-2]))
     expect(links).not_to include(resolution_surface_path(plays.last))

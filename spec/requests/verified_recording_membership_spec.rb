@@ -127,7 +127,23 @@ RSpec.describe "Release-backed recording resolution", type: :request do
         expect(assessment.evidence.dig("reassessment", "pending_publication_retries")).to eq([ mbid ])
       end
 
-      get resolution_surface_path(target, candidate: mbid)
+      from_plays = example[:track] == "Crash"
+      if from_plays
+        # The newer Crash day will be emptied by the decision. The older
+        # matching play must become the next item without dropping the filter.
+        older = user.scrobbles.create!(played_at: target.played_at - 3.days,
+          payload: { artist_name: "Another artist", track_name: "Crash again" })
+        get archive_path(q: "Crash", date: target.played_at.to_date, resolution: "unresolved")
+        review = Nokogiri::HTML(response.body).at_css("#archive-play-#{target.id} .table-time a")["href"]
+        get review
+        action = Nokogiri::HTML(response.body).at_css("#recording-resolution-confirmation")["action"]
+        post action, params: confirmation.merge(assessment_id: assessment.id, head: "-1")
+        expect(response).to have_http_status(:see_other)
+        expect(URI.parse(response.location).path).to eq(resolution_surface_path(target))
+        follow_redirect!
+      else
+        get resolution_surface_path(target, candidate: mbid)
+      end
       expect(response.body).to include("Admit 1 new release", "Resolve all #{example[:observations]}")
       document = Nokogiri::HTML(response.body)
       expect(document.at_css(".resolution-release-title").text).to eq("#{edition.fetch('title')} · #{example[:artist]}")
@@ -138,8 +154,18 @@ RSpec.describe "Release-backed recording resolution", type: :request do
       expect(source_ids.size).to eq(example[:file] == "crash" ? 16 : 2)
       expect(source_ids).not_to include("3e70fdcd-c807-48f5-be82-ffe256f0884d")
       selected_source = document.at_css('#recording-resolution-confirmation input[name="construct_release"]')["value"]
-      post decide_resolution_surface_path(target), params: confirmation.merge(assessment_id: assessment.id, construct_release: selected_source)
+      action = document.at_css("#recording-resolution-confirmation")["action"]
+      post action, params: confirmation.merge(assessment_id: assessment.id, construct_release: selected_source)
       expect(flash[:notice]).to eq("Recording decision saved.")
+      if from_plays
+        expect(response).to redirect_to(archive_path(q: "Crash", date: target.played_at.to_date,
+          resolution: "unresolved", restore: "resolved"))
+        follow_redirect!
+        archive = Nokogiri::HTML(response.body)
+        expect(archive.css(".play-row").map { |row| row["id"] }).to eq([ "archive-play-#{older.id}" ])
+      else
+        expect(response).to redirect_to(resolution_surface_path(target))
+      end
       release = Release.sole
       evidence = RecordingResolution::ReleaseTracklist.new(release).revision.evidence
       expect(evidence.fetch("checked_recording_appearances").select { |source| source["supports_base_configuration"] }.pluck("id"))
