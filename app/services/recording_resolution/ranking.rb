@@ -55,6 +55,8 @@ module RecordingResolution
         observed_title = DiscoveryTitle.credit_key(@surface.track)
         title_match = observed_title.present? && observed_title == DiscoveryTitle.credit_key(@candidate["title"])
       end
+      contextual_title = primary_match && @candidate.dig("adaptive_search", "strategy") == "contextual_suffix" &&
+        DiscoveryTitle.match?(DiscoveryTitle.contextual_base(@surface.track), @candidate["title"])
       credited_title = @discovery && !title_match && primary_match && DiscoveryTitle.recording_match?(@surface.track, @candidate["title"], credits)
       interpretation = @discovery && @evidence["title_interpretation"]
       interpreted_title = !!interpretation && primary_match &&
@@ -66,12 +68,14 @@ module RecordingResolution
         "The checked track caption matches; the recording title omits its section prefix"
       elsif interpreted_title && !title_match
         "Recording matches the interpreted title; check the version and release evidence"
+      elsif contextual_title
+        "Contextual title variant; verify the recording and release separately"
       elsif credited_title
         "Recording title and featured artist credit match"
       else
         "Recording title matches after text normalization"
       end
-      factor("title", credited_title || title_match || numbered_caption || interpreted_title, 2, -3, title_explanation, "Recording title differs")
+      factor("title", credited_title || title_match || numbered_caption || interpreted_title || contextual_title, 2, -3, title_explanation, "Recording title differs")
       catalog_match = catalog_artist.present? && artist_ids.include?(catalog_artist)
       artist_match = catalog_match || names.any? { |name| comparable(@surface.artist, name) } unless names.empty? || @surface.artist.blank?
       factor("artist_name", catalog_match ? true : artist_match, 2, -3,

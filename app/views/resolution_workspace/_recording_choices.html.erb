@@ -24,6 +24,14 @@
   <% end %>
   <%= render "recording_confirmation", selected:, confirmation:, navigation:, catalog_rows:, later_publication: resolution_later_publication(@assessment, selected.fetch("id"), contexts) if selected %>
 <% elsif @assessment && !@assessment_request&.active? %>
-  <p>No recording choices are available.</p>
+  <% if (title = @assessment.evidence["contextual_title"]) %>
+    <% if Array(@assessment.evidence["recording_search_failures"]).any? %>
+      <p>MusicBrainz could not complete the recording search for <%= title %>. A verified recording match is still needed.</p>
+    <% else %>
+      <p>The searches found no recording matching the reported artist and either title.</p>
+    <% end %>
+  <% else %>
+    <p>No recording choices are available.</p>
+  <% end %>
   <%= link_to "Review evidence", resolution_surface_path(@observation, **navigation.merge(section: "evidence")) %>
 <% end %>
