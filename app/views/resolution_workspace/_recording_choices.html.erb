@@ -5,19 +5,25 @@
   <% end %>
   <% backed = @candidates.select { |candidate| contexts.fetch(candidate).any? } %>
   <% visible = ((backed | @candidates).first(3) | [selected].compact) %>
+  <% ranks = @ranking.index_by { |rank| rank.fetch("recording_mbid") } %>
+  <% contextual = @candidates.many? && @ranking.any? { |rank| rank.dig("inputs", "relevant_publication", "weight").to_i.positive? } %>
+  <% if contextual %>
+    <% compatible = @candidates.reject { |candidate| ranks.dig(candidate["id"], "inputs", "version", "state") == "contradictory" } %>
+    <% visible = compatible.take_while { |candidate| ranks[candidate["id"]]["score"] == ranks[compatible.first["id"]]["score"] } | [selected].compact %>
+  <% end %>
   <% shared_labels = resolution_shared_candidate_labels(@candidates) %>
   <% associations = contexts.to_h { |candidate, proposals| [candidate, resolution_candidate_association(candidate, proposals, assessment: @assessment)] } %>
   <% associations.clear if associations.values.uniq.size == 1 && backed.empty? %>
   <ul class="resolution-choices">
     <% visible.each do |candidate| %>
-      <%= render "recording_choice", candidate:, association: associations[candidate], show_mbid: shared_labels.include?(candidate), selected:, navigation: %>
+      <%= render "recording_choice", candidate:, association: associations[candidate], show_mbid: shared_labels.include?(candidate), selected:, navigation:, context_rank: (ranks[candidate["id"]] if contextual) %>
     <% end %>
   </ul>
   <% if (remaining = @candidates - visible).any? %>
     <details><summary>More recording choices</summary>
       <ul class="resolution-choices">
         <% remaining.each do |candidate| %>
-          <%= render "recording_choice", candidate:, association: associations[candidate], show_mbid: shared_labels.include?(candidate), selected:, navigation: %>
+          <%= render "recording_choice", candidate:, association: associations[candidate], show_mbid: shared_labels.include?(candidate), selected:, navigation:, context_rank: (ranks[candidate["id"]] if contextual) %>
         <% end %>
       </ul>
     </details>

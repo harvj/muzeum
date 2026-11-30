@@ -236,10 +236,16 @@ module CanonicalCatalog
       end
       return assess_track_provenance if @request.context["provenance_mbid"]
 
+      @local_candidates = RecordingResolution::LocalCandidates.call(surface)
+      identity = RecordingResolution::LocalCandidates.catalog_identity(surface)
+      @canonical_publication = identity.slice(:edition_mbid, :release_group_mbid).stringify_keys
+      shared_publication = RecordingResolution::RetainedPublication.for(surface, identity)
+
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
         if review.policy || reusable_discovery?(reassessment)
-          evidence = review.policy ? review.refresh(@musicbrainz, @session) : reassessment.evidence.dup
+          evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
+          evidence = RecordingResolution::ReleaseReview.new(evidence).refresh(@musicbrainz, @session) if review.policy
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
           evidence["reused_publication_requests"] = (Array(evidence["reused_publication_requests"]) + Array(evidence["requests"])).uniq
           retry_pending_publications(evidence) unless review.policy
@@ -247,8 +253,6 @@ module CanonicalCatalog
         end
       end
 
-      @local_candidates = RecordingResolution::LocalCandidates.call(surface)
-      identity = RecordingResolution::LocalCandidates.catalog_identity(surface)
       unless @request.context["refresh"] == true || RecordingResolution::TitleInterpretation.call(surface.track)
         local_evidence = { "source_claims" => @claims, "candidates" => @local_candidates, "reasons" => [] }
         local_evidence["canonical_artist_mbid"] = identity[:artist_mbid] if identity[:artist_mbid]
@@ -259,6 +263,7 @@ module CanonicalCatalog
       previous = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..).where("evidence ? 'construction_editions'")
         .order(id: :desc).pick(:evidence)
       retained = Array(previous&.fetch("construction_editions", nil))
+      retained = (retained + Array(shared_publication["construction_editions"])).uniq { |edition| edition["id"] }
       interrupted = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
         .order(id: :desc).pick(:evidence)
       failed_endpoint = interrupted&.dig("reason_details", "provider_temporarily_unavailable", "endpoint")
@@ -281,10 +286,11 @@ module CanonicalCatalog
           end
         end
       end
-      if retained.any?
+      if previous
         evidence["reused_publication_requests"] =
           (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
       end
+      evidence = RecordingResolution::RetainedPublication.merge(evidence, shared_publication)
       evidence["retained_recording_lookup"] = @retained_recording_lookup if @retained_recording_lookup
       evidence["discovery_version"] = RecordingResolution::Evaluator::DISCOVERY_VERSION
       investigate_publication(surface, evidence)
@@ -337,7 +343,7 @@ module CanonicalCatalog
     def reusable_discovery?(assessment)
       evidence = assessment.evidence
       !@request.context["retry_failed_investigation"] && !evidence["partial"] &&
-        assessment.version == RecordingResolution::Assessment::INTERPRETATION_VERSION &&
+        RecordingResolution::Assessment::REUSABLE_DISCOVERY_VERSIONS.include?(assessment.version) &&
         evidence["discovery_version"] == RecordingResolution::Evaluator::DISCOVERY_VERSION &&
         evidence.fetch("recording_publications", {}).values.any? { |history| publication_incomplete?(history) } &&
         Array(evidence["recording_search_failures"]).empty? && Array(evidence["candidates"]).any?
@@ -479,6 +485,9 @@ module CanonicalCatalog
     end
 
     def write_assessment(evidence)
+      evidence["contextual_ranking"] = true
+      evidence["canonical_publication"] = @canonical_publication if @canonical_publication.present?
+      evidence["title_interpretation"] ||= RecordingResolution::TitleInterpretation.call(@surface.track)
       if @session.respond_to?(:diagnostics)
         evidence["research_diagnostics"] = @session.diagnostics
       end

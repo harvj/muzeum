@@ -69,7 +69,7 @@ class ResolutionWorkspaceController < ApplicationController
       @adjacent_programs = adjacent_programs_for(@assessment)
     end
     display_evidence = @assessment&.evidence || {}
-    display_evidence = display_evidence.except("verified_recording") if @ranking.first&.fetch("version") == RecordingResolution::Ranking::SOURCE_HINTS_VERSION
+    display_evidence = display_evidence.except("verified_recording") if RecordingResolution::Ranking::SOURCE_HINTS_VERSIONS.include?(@ranking.first&.fetch("version"))
     legacy_candidates = RecordingResolution::Workspace.candidate_evidence(display_evidence).index_by { |candidate| candidate["id"] }
     @candidates = @ranking.filter_map { |rank| legacy_candidates[rank["recording_mbid"]] }.uniq { |candidate| candidate.fetch("id") }
     @catalog_context = RecordingResolution::CatalogContext.new(@candidates)

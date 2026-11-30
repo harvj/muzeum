@@ -892,7 +892,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     decision = RecordingResolution::Decision.sole
     expect(decision).to have_attributes(reason: "Confirmed candidate", assessment_id: assessment.id, actor: "listener", user_id: user.id)
     expect(decision.evidence).to include("reason_code" => "confirmed_candidate", "comment" => "Checked the studio version",
-      "scoring_version" => RecordingResolution::Ranking::SOURCE_HINTS_VERSION, "affected_scope" => "surface")
+      "scoring_version" => RecordingResolution::Ranking::CONTEXT_VERSION, "affected_scope" => "surface")
     get resolution_surface_path(second, section: "history")
     expect(response.body).to include("Confirmed candidate", "Checked the studio version")
     expect(decision.evidence.fetch("candidate_scores").first.fetch("recording_mbid")).to eq(CatalogFixtures::IDS[:studio])

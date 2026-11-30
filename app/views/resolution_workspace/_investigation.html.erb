@@ -12,7 +12,7 @@
     <% visible.each do |candidate| %>
       <% rank = ranks.fetch(candidate.fetch("id")) %>
       <%= render "candidate", candidate:, rank:, expanded: !@release_review&.policy && candidate == selected,
-        recommended: rank == @ranking.first && rank["version"] == RecordingResolution::Ranking::SOURCE_HINTS_VERSION && RecordingResolution::Ranking.recommended?(@ranking) %>
+        recommended: rank == @ranking.first && RecordingResolution::Ranking::SOURCE_HINTS_VERSIONS.include?(rank["version"]) && RecordingResolution::Ranking.recommended?(@ranking) %>
     <% end %>
     <% if (remaining = @candidates - visible).any? %>
       <details><summary>Additional candidates</summary>

@@ -1,0 +1,11 @@
+<% if rank %>
+  <% existing = resolution_recording_identity(@assessment, mbid).recording %>
+  <% support = rank.dig("inputs", "relevant_publication") %>
+  <% if support %>
+    <% edition = support.fetch("provenance").min_by { |item| [item["disputed"] ? 1 : 0, item["date"].to_s] } %>
+    <span class="resolution-association muted"><% if existing %><span class="review-catalog-mark present" aria-hidden="true">✓</span> In your catalog · <% end %><%= [edition["title"], edition["country"], edition["date"], "Track #{edition['position']}"].compact.join(" · ") %><%= " · Disputed program" if edition["disputed"] %></span>
+    <% if support["weight"] >= 3 %><span class="muted"><%= support["explanation"] %></span><% end %>
+  <% elsif existing %>
+    <span class="resolution-association muted"><span class="review-catalog-mark present" aria-hidden="true">✓</span> In your catalog</span>
+  <% end %>
+<% end %>
