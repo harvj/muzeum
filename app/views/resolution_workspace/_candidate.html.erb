@@ -54,7 +54,7 @@ end %>
     <p class="muted">Future exact matches inherit this decision. Individual overrides are preserved.</p>
     <% if identity.aliases&.any? %><p><%= pluralize(identity.aliases.size, "equivalent source ID") %> will be linked.</p><% end %>
     <% if (earliest = publication["earliest_publication"]) %>
-      <p class="compact-meta">Earliest verified publication · <%= earliest["date"] %> · <%= link_to earliest["title"], "https://musicbrainz.org/release/#{earliest['id']}" %></p>
+      <p class="compact-meta">Earliest reported publication · <%= earliest["date"] %> · <%= link_to earliest["title"], "https://musicbrainz.org/release/#{earliest['id']}" %></p>
     <% end %>
     <% if publication["pending"] || publication["appearance_browse_incomplete"] || Array(publication["pending_groups"]).any? || proposals.empty? && @assessment.evidence["pending_original_group"].present? %>
       <p class="muted"><%= proposals.any? ? "Some release appearances could not be checked." : "The available evidence does not verify the original release." %> You can refresh the candidate evidence.</p>
@@ -66,7 +66,7 @@ end %>
         <% data = base.data %>
         <%= hidden_field_tag "construction_heads[#{data['id']}]", CanonicalCatalog::ReviewedConstruction.head(proposal.existing), id: nil %>
         <p class="compact-meta">
-          <strong><%= proposals.one? ? "Proposed original release" : "Original release option" %></strong>
+          <strong><%= resolution_publication_label(mbid, data) || "Verified release option" %></strong>
           · <%= data["title"] %> · <%= data["date"] %> · <%= data["country"].presence || "Country unavailable" %>
           · <%= Array(data["media"]).filter_map { |medium| medium["format"].presence }.uniq.join(" / ").presence || "Format unavailable" %>
           · <%= pluralize(base.slots.size, "track") %>

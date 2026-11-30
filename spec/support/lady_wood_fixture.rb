@@ -28,7 +28,10 @@ module LadyWoodFixture
 
           fixture.fetch("single_browse")
         else
-          raise "Unexpected release group #{params['release-group']}"
+          rows = fixture.fetch("recording_browse").values.flatten.flat_map { |page| page.fetch("releases") }
+          raise "Unexpected release group #{params['release-group']}" unless rows.any? { |row| row.dig("release-group", "id") == params["release-group"] }
+
+          raise RecordingResolution::ProviderError.new("Other release-group evidence unavailable in replay", http_status: 503)
         end
       elsif path.start_with?("/ws/2/recording/")
         fixture.fetch("recordings").fetch(id)

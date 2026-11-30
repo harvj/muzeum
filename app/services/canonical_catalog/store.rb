@@ -52,7 +52,7 @@ module CanonicalCatalog
       artist
     end
 
-    def release(data, slots, comparison: {}, strict_collection: false, checked_editions: [], additional_slots: [], corrected_release: nil, first_publication_compilation: false, standard_program_review: nil)
+    def release(data, slots, comparison: {}, strict_collection: false, checked_editions: [], additional_slots: [], corrected_release: nil, standard_program_review: nil)
       RecordingSourceDecision.lock!
       edition = self.class.mbid!(data["id"])
       title = self.class.name!(data.dig("release-group", "title").presence || data["title"])
@@ -60,8 +60,9 @@ module CanonicalCatalog
       signature = slots.map { |slot| [ slot.fetch(:medium), slot.fetch(:position), slot.fetch(:recording).fetch("id") ] }
       evidence = { "edition_mbid" => edition, "release_group_mbid" => group, "track_count" => slots.size,
         "tracklist_digest" => Digest::SHA256.hexdigest(signature.to_json), "discogs" => comparison }
-      evidence["original_context"] = standard_program_review.present? || Edition.original_context?(data, compilation: first_publication_compilation) if strict_collection
+      evidence["original_context"] = standard_program_review.present? || Edition.original_context?(data) if strict_collection
       evidence["reviewed_standard_program"] = standard_program_review if standard_program_review
+      evidence["musicbrainz_release_group"] = data.fetch("release-group", {}).slice("primary-type", "secondary-types", "first-release-date")
       evidence.merge!(metadata_evidence(data))
       evidence["checked_recording_appearances"] = checked_editions if checked_editions.present?
       release = corrected_release || Release.find_by(ingested_from_release_mbid: edition)
@@ -81,7 +82,9 @@ module CanonicalCatalog
         row.title = title
         row.release_group_mbid = group
         row.primary_type = primary_type(data)
-        row.secondary_type = "live" if Array(data.dig("release-group", "secondary-types")).include?("Live")
+        secondary = Array(data.dig("release-group", "secondary-types"))
+        row.secondary_type = "soundtrack" if secondary.include?("Soundtrack")
+        row.secondary_type = "live" if secondary.include?("Live")
       end
       release.lock!
       existing = release_signature(release)
@@ -176,9 +179,10 @@ module CanonicalCatalog
     end
 
     def primary_type(data)
-      return "compilation" if Array(data.dig("release-group", "secondary-types")).include?("Compilation")
+      primary = data.dig("release-group", "primary-type")
+      return "compilation" if primary == "Album" && Array(data.dig("release-group", "secondary-types")).include?("Compilation")
 
-      { "EP" => "ep", "Single" => "single" }.fetch(data.dig("release-group", "primary-type"), "album")
+      { "EP" => "ep", "Single" => "single" }.fetch(primary, "album")
     end
 
     def attach_credits(entity, credits, join, association)

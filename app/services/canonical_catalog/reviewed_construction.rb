@@ -4,10 +4,9 @@ module CanonicalCatalog
 
     def self.for(assessment, recording_mbid, source_ids: [ recording_mbid ])
       history = assessment&.evidence&.fetch("recording_publications", nil)
-      compilations = source_ids.filter_map { |id| history&.dig(id, "first_publication_compilation_group") }.to_set
       editions = Array(assessment&.evidence&.fetch("construction_editions", nil)).filter_map do |data|
         next if Edition.mispressing?(data)
-        next unless Edition.collection_context?(data, compilation: compilations.include?(data.dig("release-group", "id")))
+        next unless Edition.collection_context?(data)
 
         Edition.new(data, Store.mbid!(data["id"]))
       rescue Store::Unverified
@@ -28,10 +27,9 @@ module CanonicalCatalog
         existing = Release.where(release_group_mbid: group).limit(2).to_a
         next [] if existing.many?
 
-        compilation = compilations.include?(group)
-        verified_bases = Construction.selectable_bases(evidence, compilation:)
+        verified_bases = Construction.selectable_bases(evidence)
         verified_bases.filter_map do |base|
-          construction = Construction.new(evidence, base:, recording_mbid: source_ids, compilation:, verified_bases:)
+          construction = Construction.new(evidence, base:, recording_mbid: source_ids, verified_bases:)
           if (base.slots + construction.additional_slots).any? { |slot| source_ids.include?(slot.dig(:recording, "id")) }
             Proposal.new(construction, existing.first)
           end
@@ -112,7 +110,7 @@ module CanonicalCatalog
       Store.new(request, provenance).release(construction.base.data, construction.base.slots,
         strict_collection: true, checked_editions: construction.appearances,
         standard_program_review: (construction.base.standard_program_review if construction.base.reviewed_standard_program?),
-        additional_slots: construction.additional_slots, corrected_release:, first_publication_compilation: construction.first_publication_compilation)
+        additional_slots: construction.additional_slots, corrected_release:)
     end
   end
 end

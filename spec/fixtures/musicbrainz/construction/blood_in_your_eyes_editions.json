@@ -1,0 +1,1949 @@
+[
+  {
+    "id": "ac8f8f9f-1987-4f07-ae47-0d955422afb2",
+    "title": "Blood in Your Eyes",
+    "date": "2026-11-10",
+    "country": "XW",
+    "status": "Official",
+    "release-group": {
+      "id": "c3c78e6e-6cea-4d04-926c-a7542ef60f41",
+      "title": "Blood in Your Eyes",
+      "first-release-date": "2026-11-10",
+      "primary-type": "Single",
+      "secondary-types": [
+        "Soundtrack"
+      ]
+    },
+    "artist-credit": [
+      {
+        "name": "Tove Lo",
+        "artist": {
+          "name": "Tove Lo",
+          "disambiguation": "",
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "id": "56756959-1e78-429c-b897-e1d056cb0225",
+          "sort-name": "Tove Lo",
+          "type": "Person",
+          "country": "SE"
+        },
+        "joinphrase": ""
+      }
+    ],
+    "media": [
+      {
+        "position": 1,
+        "track-count": 1,
+        "format": "Digital Media",
+        "tracks": [
+          {
+            "id": "7bc2ba61-b576-4991-aa9e-0db9e2775e89",
+            "position": 1,
+            "number": "1",
+            "title": "Blood in Your Eyes",
+            "length": 161219,
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "SE",
+                  "type": "Person",
+                  "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                  "sort-name": "Tove Lo",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Tove Lo",
+                  "disambiguation": ""
+                },
+                "joinphrase": "",
+                "name": "Tove Lo"
+              }
+            ],
+            "recording": {
+              "id": "44852825-b0b8-4587-8292-ac226056afb4",
+              "title": "Blood in Your Eyes",
+              "length": 161000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "disambiguation": "",
+                    "name": "Tove Lo",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "sort-name": "Tove Lo",
+                    "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                    "type": "Person",
+                    "country": "SE"
+                  },
+                  "joinphrase": "",
+                  "name": "Tove Lo"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b54d1eba-5acd-46d2-9ddf-0895fa2f26fe",
+    "title": "Grand Theft Auto VI: The Album",
+    "date": "2026-11-20",
+    "country": "US",
+    "status": "Official",
+    "release-group": {
+      "id": "b942e690-bcc2-4bb2-a1b7-a779b20ad406",
+      "title": "Grand Theft Auto VI: The Album",
+      "first-release-date": "2026-11-20",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Soundtrack"
+      ]
+    },
+    "artist-credit": [
+      {
+        "name": "Various Artists",
+        "artist": {
+          "type": "Other",
+          "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+          "type-id": "ac897045-5043-3294-969b-187360e45d86",
+          "name": "Various Artists",
+          "country": null,
+          "disambiguation": "add compilations to this artist",
+          "sort-name": "Various Artists"
+        },
+        "joinphrase": ""
+      }
+    ],
+    "media": [
+      {
+        "position": 1,
+        "track-count": 18,
+        "format": "CD",
+        "tracks": [
+          {
+            "id": "4229358d-6cac-49ac-b8b7-52c620aed8dd",
+            "position": 1,
+            "number": "1",
+            "title": "Starting From Zero",
+            "length": 189733,
+            "artist-credit": [
+              {
+                "joinphrase": " feat. ",
+                "name": "Justice",
+                "artist": {
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "id": "860b2707-6153-4e3a-aa57-74d2b42c55b5",
+                  "type": "Group",
+                  "sort-name": "Justice",
+                  "country": "FR",
+                  "disambiguation": "French electro house, Gaspard Augé & Xavier de Rosnay",
+                  "name": "Justice"
+                }
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "cacbe57b-02d0-4d21-be86-c8a3a5ea6e1e",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "McDonald, Michael",
+                  "country": "US",
+                  "disambiguation": "R&B & soul singer",
+                  "name": "Michael McDonald"
+                },
+                "name": "Michael McDonald"
+              }
+            ],
+            "recording": {
+              "id": "ef73453d-a856-4568-a6b9-8a5dd3cc8d52",
+              "title": "Starting from Zero",
+              "length": 190000,
+              "artist-credit": [
+                {
+                  "name": "Justice",
+                  "artist": {
+                    "name": "Justice",
+                    "disambiguation": "French electro house, Gaspard Augé & Xavier de Rosnay",
+                    "country": "FR",
+                    "sort-name": "Justice",
+                    "type": "Group",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "id": "860b2707-6153-4e3a-aa57-74d2b42c55b5"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "cacbe57b-02d0-4d21-be86-c8a3a5ea6e1e",
+                    "type": "Person",
+                    "sort-name": "McDonald, Michael",
+                    "disambiguation": "R&B & soul singer",
+                    "country": "US",
+                    "name": "Michael McDonald"
+                  },
+                  "name": "Michael McDonald"
+                }
+              ]
+            }
+          },
+          {
+            "id": "6feb7ebf-4c78-457a-88ce-71999e42b188",
+            "position": 2,
+            "number": "2",
+            "title": "That’s It",
+            "length": 162626,
+            "artist-credit": [
+              {
+                "joinphrase": " feat. ",
+                "artist": {
+                  "disambiguation": "Swedish rapper",
+                  "country": "SE",
+                  "name": "Yung Lean",
+                  "sort-name": "Yung Lean",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "757ed661-fbad-4e45-b1cd-a6b09f06f54a",
+                  "type": "Person"
+                },
+                "name": "Yung Lean"
+              },
+              {
+                "artist": {
+                  "sort-name": "Future",
+                  "country": "US",
+                  "disambiguation": "US rapper Nayvadius Cash",
+                  "name": "Future",
+                  "id": "48262e82-db9f-4a92-b650-dfef979b73ec",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person"
+                },
+                "name": "Future",
+                "joinphrase": " & "
+              },
+              {
+                "name": "Metro Boomin",
+                "artist": {
+                  "name": "Metro Boomin",
+                  "country": "US",
+                  "disambiguation": "American record producer",
+                  "sort-name": "Metro Boomin",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "59db3d82-86ea-451f-881f-dffc8ec387c9"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "bba33322-1e84-4c72-b52d-b650a396555d",
+              "title": "That’s It",
+              "length": 161733,
+              "artist-credit": [
+                {
+                  "name": "Yung Lean",
+                  "artist": {
+                    "sort-name": "Yung Lean",
+                    "country": "SE",
+                    "disambiguation": "Swedish rapper",
+                    "name": "Yung Lean",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "757ed661-fbad-4e45-b1cd-a6b09f06f54a",
+                    "type": "Person"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Future",
+                  "artist": {
+                    "name": "Future",
+                    "disambiguation": "US rapper Nayvadius Cash",
+                    "country": "US",
+                    "sort-name": "Future",
+                    "type": "Person",
+                    "id": "48262e82-db9f-4a92-b650-dfef979b73ec",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                  },
+                  "joinphrase": " & "
+                },
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "disambiguation": "American record producer",
+                    "country": "US",
+                    "name": "Metro Boomin",
+                    "sort-name": "Metro Boomin",
+                    "id": "59db3d82-86ea-451f-881f-dffc8ec387c9",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person"
+                  },
+                  "name": "Metro Boomin"
+                }
+              ]
+            }
+          },
+          {
+            "id": "995cf98e-7281-4995-a450-6f5425cdc245",
+            "position": 3,
+            "number": "3",
+            "title": "AHH YEA",
+            "length": 120866,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Playboi Carti",
+                "artist": {
+                  "name": "Playboi Carti",
+                  "country": "US",
+                  "disambiguation": "",
+                  "sort-name": "Playboi Carti",
+                  "type": "Person",
+                  "id": "2baf3276-ed6a-4349-8d2e-f4601e7b2167",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                }
+              }
+            ],
+            "recording": {
+              "id": "f235fcf8-4044-4216-8416-508a16afe487",
+              "title": "AHH YEA",
+              "length": 121000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "Playboi Carti",
+                  "artist": {
+                    "name": "Playboi Carti",
+                    "disambiguation": "",
+                    "country": "US",
+                    "sort-name": "Playboi Carti",
+                    "type": "Person",
+                    "id": "2baf3276-ed6a-4349-8d2e-f4601e7b2167",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "71467f16-1bf1-4d07-95a0-bcd3a283ebc7",
+            "position": 4,
+            "number": "4",
+            "title": "RHYNO",
+            "length": 180226,
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "e4a51f17-a57b-47b1-b37b-f552d0f8e9e6",
+                  "sort-name": "Scott, Travis",
+                  "name": "Travis Scott",
+                  "disambiguation": "US rapper",
+                  "country": "US"
+                },
+                "name": "Travis Scott",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "1fe52bac-f8d2-42fa-8e62-f406798f3b50",
+              "title": "RHYNO",
+              "length": 180000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "Travis Scott",
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "e4a51f17-a57b-47b1-b37b-f552d0f8e9e6",
+                    "sort-name": "Scott, Travis",
+                    "name": "Travis Scott",
+                    "country": "US",
+                    "disambiguation": "US rapper"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "8078236d-2fde-45ab-845e-a132870d2d4a",
+            "position": 5,
+            "number": "5",
+            "title": "Sexy Magic",
+            "length": 190826,
+            "artist-credit": [
+              {
+                "name": "CA7RIEL & Paco Amoroso",
+                "artist": {
+                  "type": "Group",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "id": "ce106ca8-401d-4860-ace3-dbc3a204bb86",
+                  "name": "CA7RIEL & Paco Amoroso",
+                  "disambiguation": "Argentine duo",
+                  "country": "AR",
+                  "sort-name": "CA7RIEL & Paco Amoroso"
+                },
+                "joinphrase": ", "
+              },
+              {
+                "name": "PinkPantheress",
+                "artist": {
+                  "name": "PinkPantheress",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "sort-name": "PinkPantheress",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "7441014f-f8f5-494f-81db-ff166fbc078d"
+                },
+                "joinphrase": ", "
+              },
+              {
+                "joinphrase": " & ",
+                "name": "Fred again..",
+                "artist": {
+                  "id": "bca46a0c-25c9-42ca-98c2-e64c8a5e337e",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "country": "GB",
+                  "disambiguation": "UK producer, songwriter, multi-instrumentalist and DJ",
+                  "name": "Fred again..",
+                  "sort-name": "Fred again.."
+                }
+              },
+              {
+                "joinphrase": "",
+                "name": "Étienne de Crécy",
+                "artist": {
+                  "name": "Étienne de Crécy",
+                  "country": "FR",
+                  "disambiguation": "",
+                  "sort-name": "Crécy, Étienne de",
+                  "type": "Person",
+                  "id": "f174152d-da33-46bd-8cb4-c8d24b834bf7",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                }
+              }
+            ],
+            "recording": {
+              "id": "bf02a589-aeb8-46af-ba98-cf6a7722a5eb",
+              "title": "Sexy Magic",
+              "length": 195840,
+              "artist-credit": [
+                {
+                  "joinphrase": ", ",
+                  "name": "CA7RIEL & Paco Amoroso",
+                  "artist": {
+                    "id": "ce106ca8-401d-4860-ace3-dbc3a204bb86",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "type": "Group",
+                    "sort-name": "CA7RIEL & Paco Amoroso",
+                    "disambiguation": "Argentine duo",
+                    "country": "AR",
+                    "name": "CA7RIEL & Paco Amoroso"
+                  }
+                },
+                {
+                  "name": "PinkPantheress",
+                  "artist": {
+                    "sort-name": "PinkPantheress",
+                    "name": "PinkPantheress",
+                    "country": "GB",
+                    "disambiguation": "",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "7441014f-f8f5-494f-81db-ff166fbc078d"
+                  },
+                  "joinphrase": ", "
+                },
+                {
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "bca46a0c-25c9-42ca-98c2-e64c8a5e337e",
+                    "name": "Fred again..",
+                    "disambiguation": "UK producer, songwriter, multi-instrumentalist and DJ",
+                    "country": "GB",
+                    "sort-name": "Fred again.."
+                  },
+                  "name": "Fred again..",
+                  "joinphrase": ", "
+                },
+                {
+                  "name": "Étienne de Crécy",
+                  "artist": {
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "f174152d-da33-46bd-8cb4-c8d24b834bf7",
+                    "type": "Person",
+                    "country": "FR",
+                    "disambiguation": "",
+                    "name": "Étienne de Crécy",
+                    "sort-name": "Crécy, Étienne de"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "0f756e50-1bfe-4f66-b8ae-a6db396c151a",
+            "position": 6,
+            "number": "6",
+            "title": "Flower in a Hurricane",
+            "length": 221186,
+            "artist-credit": [
+              {
+                "joinphrase": " feat. ",
+                "artist": {
+                  "sort-name": "Justice",
+                  "name": "Justice",
+                  "country": "FR",
+                  "disambiguation": "French electro house, Gaspard Augé & Xavier de Rosnay",
+                  "type": "Group",
+                  "id": "860b2707-6153-4e3a-aa57-74d2b42c55b5",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+                },
+                "name": "Justice"
+              },
+              {
+                "joinphrase": ", ",
+                "name": "Tame Impala",
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "63aa26c3-d59b-4da4-84ac-716b54f1ef4d",
+                  "name": "Tame Impala",
+                  "disambiguation": "",
+                  "country": "AU",
+                  "sort-name": "Tame Impala"
+                }
+              },
+              {
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "272989c8-5535-492d-a25c-9f58803e027f",
+                  "sort-name": "SZA",
+                  "name": "SZA",
+                  "disambiguation": "",
+                  "country": "US"
+                },
+                "name": "SZA",
+                "joinphrase": " & "
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "f58384a4-2ad2-4f24-89c5-c7b74ae1cce7",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "type": "Group",
+                  "sort-name": "King Gizzard & the Lizard Wizard",
+                  "country": "AU",
+                  "disambiguation": "",
+                  "name": "King Gizzard & the Lizard Wizard"
+                },
+                "name": "King Gizzard & the Lizard Wizard"
+              }
+            ],
+            "recording": {
+              "id": "05d6442f-6b0f-4df6-9a42-7805f6e7bc8c",
+              "title": "Flower in a Hurricane",
+              "length": 221000,
+              "artist-credit": [
+                {
+                  "joinphrase": " feat. ",
+                  "artist": {
+                    "type": "Group",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "id": "860b2707-6153-4e3a-aa57-74d2b42c55b5",
+                    "sort-name": "Justice",
+                    "name": "Justice",
+                    "disambiguation": "French electro house, Gaspard Augé & Xavier de Rosnay",
+                    "country": "FR"
+                  },
+                  "name": "Justice"
+                },
+                {
+                  "joinphrase": ", ",
+                  "name": "Tame Impala",
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "63aa26c3-d59b-4da4-84ac-716b54f1ef4d",
+                    "name": "Tame Impala",
+                    "disambiguation": "",
+                    "country": "AU",
+                    "sort-name": "Tame Impala"
+                  }
+                },
+                {
+                  "joinphrase": " & ",
+                  "artist": {
+                    "disambiguation": "",
+                    "country": "US",
+                    "name": "SZA",
+                    "sort-name": "SZA",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "272989c8-5535-492d-a25c-9f58803e027f",
+                    "type": "Person"
+                  },
+                  "name": "SZA"
+                },
+                {
+                  "name": "King Gizzard & the Lizard Wizard",
+                  "artist": {
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "id": "f58384a4-2ad2-4f24-89c5-c7b74ae1cce7",
+                    "type": "Group",
+                    "sort-name": "King Gizzard & the Lizard Wizard",
+                    "country": "AU",
+                    "disambiguation": "",
+                    "name": "King Gizzard & the Lizard Wizard"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "2013a9b9-d30f-463c-b625-da9b9318c909",
+            "position": 7,
+            "number": "7",
+            "title": "Go Easy",
+            "length": 192306,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Dua Lipa",
+                "artist": {
+                  "sort-name": "Lipa, Dua",
+                  "name": "Dua Lipa",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "6f1a58bf-9b1b-49cf-a44a-6cefad7ae04f"
+                }
+              }
+            ],
+            "recording": {
+              "id": "1b90f94f-36c3-494f-aa2c-1b66f84b80ea",
+              "title": "Go Easy",
+              "length": 192000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "6f1a58bf-9b1b-49cf-a44a-6cefad7ae04f",
+                    "type": "Person",
+                    "sort-name": "Lipa, Dua",
+                    "disambiguation": "",
+                    "country": "GB",
+                    "name": "Dua Lipa"
+                  },
+                  "name": "Dua Lipa",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "14bb94d2-43c0-41f4-9653-3ac37a570651",
+            "position": 8,
+            "number": "8",
+            "title": "Last Thing You Need",
+            "length": 196586,
+            "artist-credit": [
+              {
+                "name": "Morgan Wallen",
+                "artist": {
+                  "sort-name": "Wallen, Morgan",
+                  "name": "Morgan Wallen",
+                  "disambiguation": "country music singer",
+                  "country": "US",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "2077273e-eaa1-4f49-903c-f286ededecb9"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "22a2f1c0-34e9-4f8b-8093-e643ae5ebc03",
+              "title": "Last Thing You Need",
+              "length": 196000,
+              "artist-credit": [
+                {
+                  "name": "Morgan Wallen",
+                  "artist": {
+                    "name": "Morgan Wallen",
+                    "country": "US",
+                    "disambiguation": "country music singer",
+                    "sort-name": "Wallen, Morgan",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "2077273e-eaa1-4f49-903c-f286ededecb9"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "e0febd8d-1f32-4e0d-b0a2-d7e956be7bb3",
+            "position": 9,
+            "number": "9",
+            "title": "X",
+            "length": 191320,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "country": "PR",
+                  "disambiguation": "Jesús Manuel Nieves Cortés, reggaeton singer/producer, formerly Jhay Cortez or Jay el Superdotado",
+                  "name": "JHAYCO",
+                  "sort-name": "Jhayco",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "2b67658e-429f-425a-adf5-345b13112fc1",
+                  "type": "Person"
+                },
+                "name": "JHAYCO"
+              }
+            ],
+            "recording": {
+              "id": "944d8436-e6f4-4494-bf18-711ad3a06366",
+              "title": "X",
+              "length": 191000,
+              "artist-credit": [
+                {
+                  "name": "JHAYCO",
+                  "artist": {
+                    "sort-name": "Jhayco",
+                    "disambiguation": "Jesús Manuel Nieves Cortés, reggaeton singer/producer, formerly Jhay Cortez or Jay el Superdotado",
+                    "country": "PR",
+                    "name": "JHAYCO",
+                    "id": "2b67658e-429f-425a-adf5-345b13112fc1",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "084eff68-d3c0-4050-83a4-82c42af75600",
+            "position": 10,
+            "number": "10",
+            "title": "Suzuki",
+            "length": 113560,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "e665ce26-6ce9-4c42-8f6a-7a361a0ba328",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "type": "Group",
+                  "disambiguation": "",
+                  "country": "MX",
+                  "name": "Fuerza Regida",
+                  "sort-name": "Fuerza Regida"
+                },
+                "name": "Fuerza Regida"
+              }
+            ],
+            "recording": {
+              "id": "342b7f40-6be5-42e3-8256-1e27d26fd5b2",
+              "title": "Suzuki",
+              "length": 111000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "name": "Fuerza Regida",
+                    "country": "MX",
+                    "disambiguation": "",
+                    "sort-name": "Fuerza Regida",
+                    "type": "Group",
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "id": "e665ce26-6ce9-4c42-8f6a-7a361a0ba328"
+                  },
+                  "name": "Fuerza Regida"
+                }
+              ]
+            }
+          },
+          {
+            "id": "13815e2a-b4a5-42b9-bc97-5cf3c493ed04",
+            "position": 11,
+            "number": "11",
+            "title": "Macacoa 2000",
+            "length": 174946,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "name": "Rauw Alejandro",
+                  "disambiguation": "Puerto Rican rapper",
+                  "country": "PR",
+                  "sort-name": "Rauw Alejandro",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "197b70c7-8910-4030-ad03-632d82aa40e3"
+                },
+                "name": "Rauw Alejandro"
+              }
+            ],
+            "recording": {
+              "id": "e568c11d-06fa-4dcd-8949-ac0ba16b104f",
+              "title": "Macacoa 2000",
+              "length": 173882,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "type": "Person",
+                    "id": "197b70c7-8910-4030-ad03-632d82aa40e3",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "sort-name": "Rauw Alejandro",
+                    "name": "Rauw Alejandro",
+                    "country": "PR",
+                    "disambiguation": "Puerto Rican rapper"
+                  },
+                  "name": "Rauw Alejandro"
+                }
+              ]
+            }
+          },
+          {
+            "id": "85c883c6-61d2-46c0-a128-f7299a912b33",
+            "position": 12,
+            "number": "12",
+            "title": "Dance With Me",
+            "length": 148253,
+            "artist-credit": [
+              {
+                "name": "A Boogie Wit da Hoodie",
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "c1708d03-8a66-46eb-848e-fe0d233ffb39",
+                  "sort-name": "Boogie Wit da Hoodie, A",
+                  "name": "A Boogie Wit da Hoodie",
+                  "country": "US",
+                  "disambiguation": ""
+                },
+                "joinphrase": " feat. "
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "65ef3f7a-139a-4008-b888-b104bc1f52cc",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "elkan",
+                  "country": "GB",
+                  "disambiguation": "producer",
+                  "name": "elkan"
+                },
+                "name": "elkan"
+              }
+            ],
+            "recording": {
+              "id": "465bc50d-debd-48d8-999b-385f04a8edbf",
+              "title": "Dance With Me",
+              "length": 148000,
+              "artist-credit": [
+                {
+                  "joinphrase": " feat. ",
+                  "artist": {
+                    "sort-name": "Boogie Wit da Hoodie, A",
+                    "country": "US",
+                    "disambiguation": "",
+                    "name": "A Boogie Wit da Hoodie",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "c1708d03-8a66-46eb-848e-fe0d233ffb39",
+                    "type": "Person"
+                  },
+                  "name": "A Boogie Wit da Hoodie"
+                },
+                {
+                  "artist": {
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "65ef3f7a-139a-4008-b888-b104bc1f52cc",
+                    "type": "Person",
+                    "country": "GB",
+                    "disambiguation": "producer",
+                    "name": "elkan",
+                    "sort-name": "elkan"
+                  },
+                  "name": "elkan",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "d8d682b9-894e-4336-aed9-a68399ad8174",
+            "position": 13,
+            "number": "13",
+            "title": "Bigger",
+            "length": 169506,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Burna Boy",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "78a19169-ac75-4868-b504-7e2e073118e0",
+                  "type": "Person",
+                  "sort-name": "Burna Boy",
+                  "country": "NG",
+                  "disambiguation": "Nigerian rapper, singer-songwriter, and record producer",
+                  "name": "Burna Boy"
+                }
+              }
+            ],
+            "recording": {
+              "id": "ca1f2e88-f7e1-4487-be65-0bea43d956bf",
+              "title": "Bigger",
+              "length": 170000,
+              "artist-credit": [
+                {
+                  "name": "Burna Boy",
+                  "artist": {
+                    "sort-name": "Burna Boy",
+                    "disambiguation": "Nigerian rapper, singer-songwriter, and record producer",
+                    "country": "NG",
+                    "name": "Burna Boy",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "78a19169-ac75-4868-b504-7e2e073118e0",
+                    "type": "Person"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "7aae9cec-ccc7-4e1d-ae00-78eb9c1f9dcf",
+            "position": 14,
+            "number": "14",
+            "title": "COUNT UP",
+            "length": 181373,
+            "artist-credit": [
+              {
+                "artist": {
+                  "sort-name": "Gunna",
+                  "name": "Gunna",
+                  "country": "US",
+                  "disambiguation": "US rapper",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "100b8734-f4f0-4536-9960-47f7c59d1b4c"
+                },
+                "name": "Gunna",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "35b7d4b5-a528-43d5-8f54-46f0acb4d37d",
+              "title": "COUNT UP",
+              "length": 181000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "100b8734-f4f0-4536-9960-47f7c59d1b4c",
+                    "sort-name": "Gunna",
+                    "name": "Gunna",
+                    "disambiguation": "US rapper",
+                    "country": "US"
+                  },
+                  "name": "Gunna"
+                }
+              ]
+            }
+          },
+          {
+            "id": "0d46594c-753b-4a08-9514-3569115c509c",
+            "position": 15,
+            "number": "15",
+            "title": "Let’s Rock",
+            "length": 151440,
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "id": "5ec1ecc6-4535-4911-a27a-e26343f4a189",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Kodak Black",
+                  "disambiguation": "US rapper",
+                  "country": "US",
+                  "sort-name": "Kodak Black"
+                },
+                "name": "Kodak Black",
+                "joinphrase": " & "
+              },
+              {
+                "joinphrase": "",
+                "name": "Don Toliver",
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "a0723a3c-4135-438e-85c5-012712144ede",
+                  "sort-name": "Don Toliver",
+                  "name": "Don Toliver",
+                  "disambiguation": "",
+                  "country": "US"
+                }
+              }
+            ],
+            "recording": {
+              "id": "f0723af9-0ab2-45d9-b662-a8faf0755778",
+              "title": "Let’s Rock",
+              "length": 151000,
+              "artist-credit": [
+                {
+                  "name": "Kodak Black",
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "5ec1ecc6-4535-4911-a27a-e26343f4a189",
+                    "name": "Kodak Black",
+                    "country": "US",
+                    "disambiguation": "US rapper",
+                    "sort-name": "Kodak Black"
+                  },
+                  "joinphrase": " & "
+                },
+                {
+                  "joinphrase": "",
+                  "name": "Don Toliver",
+                  "artist": {
+                    "sort-name": "Don Toliver",
+                    "name": "Don Toliver",
+                    "disambiguation": "",
+                    "country": "US",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "a0723a3c-4135-438e-85c5-012712144ede"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "5abe97b6-ba84-4e72-abd0-d82d37374734",
+            "position": 16,
+            "number": "16",
+            "title": "WAKIN UP FLEX",
+            "length": 116253,
+            "artist-credit": [
+              {
+                "artist": {
+                  "name": "Young Thug",
+                  "country": "US",
+                  "disambiguation": "US rapper",
+                  "sort-name": "Young Thug",
+                  "type": "Person",
+                  "id": "800760de-bdf8-43a2-8fe0-44a2401a5515",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Young Thug",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "2b875d1c-c891-4817-806b-d051766360f0",
+              "title": "WAKIN UP FLEX",
+              "length": 116000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "id": "800760de-bdf8-43a2-8fe0-44a2401a5515",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person",
+                    "disambiguation": "US rapper",
+                    "country": "US",
+                    "name": "Young Thug",
+                    "sort-name": "Young Thug"
+                  },
+                  "name": "Young Thug"
+                }
+              ]
+            }
+          },
+          {
+            "id": "942ea127-282c-469e-9933-16979803322c",
+            "position": 17,
+            "number": "17",
+            "title": "IKYFL",
+            "length": 148440,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Tee Grizzley",
+                "artist": {
+                  "id": "babeb28b-5142-4af9-a3c5-9987315f1fc3",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "disambiguation": "",
+                  "country": "US",
+                  "name": "Tee Grizzley",
+                  "sort-name": "Tee Grizzley"
+                }
+              }
+            ],
+            "recording": {
+              "id": "ae60ffc2-4628-4a8c-98a0-63a5f712851e",
+              "title": "IKYFL",
+              "length": 148000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type": "Person",
+                    "id": "babeb28b-5142-4af9-a3c5-9987315f1fc3",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "name": "Tee Grizzley",
+                    "country": "US",
+                    "disambiguation": "",
+                    "sort-name": "Tee Grizzley"
+                  },
+                  "name": "Tee Grizzley",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "e5b23529-7848-4bb0-9db7-d7f41e488702",
+            "position": 18,
+            "number": "18",
+            "title": "TF?",
+            "length": 162786,
+            "artist-credit": [
+              {
+                "name": "Don Toliver",
+                "artist": {
+                  "name": "Don Toliver",
+                  "country": "US",
+                  "disambiguation": "",
+                  "sort-name": "Don Toliver",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "a0723a3c-4135-438e-85c5-012712144ede"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "b22f3a0a-5e33-4f4b-aa7c-6a9c812cf0a2",
+              "title": "TF?",
+              "length": 163000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "a0723a3c-4135-438e-85c5-012712144ede",
+                    "name": "Don Toliver",
+                    "country": "US",
+                    "disambiguation": "",
+                    "sort-name": "Don Toliver"
+                  },
+                  "name": "Don Toliver"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "position": 2,
+        "track-count": 16,
+        "format": "CD",
+        "tracks": [
+          {
+            "id": "360a57a1-9d12-49a2-b3a8-10bd491cc5cd",
+            "position": 1,
+            "number": "1",
+            "title": "Don’t Chart",
+            "length": 164826,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Cardi B",
+                "artist": {
+                  "country": "US",
+                  "disambiguation": "American rapper",
+                  "name": "Cardi B",
+                  "sort-name": "Cardi B",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "2f3c4d70-0462-40da-bba3-0aec5772c556",
+                  "type": "Person"
+                }
+              }
+            ],
+            "recording": {
+              "id": "3e02e79c-8286-4502-84e8-2ed53fa23389",
+              "title": "Don’t Chart",
+              "length": 164000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "Cardi B",
+                  "artist": {
+                    "sort-name": "Cardi B",
+                    "disambiguation": "American rapper",
+                    "country": "US",
+                    "name": "Cardi B",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "2f3c4d70-0462-40da-bba3-0aec5772c556",
+                    "type": "Person"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "5542caeb-1155-43f3-9755-05c1d94f295f",
+            "position": 2,
+            "number": "2",
+            "title": "GMA",
+            "length": 136026,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "222de19a-bf5b-458a-9279-d8489f187658",
+                  "sort-name": "JT",
+                  "name": "JT",
+                  "disambiguation": "grime MC",
+                  "country": null
+                },
+                "name": "JT"
+              }
+            ],
+            "recording": {
+              "id": "b6097bbe-2ef0-427f-861b-5346112c08bf",
+              "title": "GMA",
+              "length": 136000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "JT",
+                  "artist": {
+                    "sort-name": "JT",
+                    "name": "JT",
+                    "disambiguation": "member of City Girls",
+                    "country": "US",
+                    "type": "Person",
+                    "id": "4b0e0fcf-87ac-4e40-bb3e-50edc88eae20",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "3a4eb6a7-aa00-40ed-8b42-8ba2328ed9fa",
+            "position": 3,
+            "number": "3",
+            "title": "Power Trip",
+            "length": 196746,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "JENNIE",
+                "artist": {
+                  "name": "JENNIE",
+                  "country": null,
+                  "disambiguation": "$uiciderecord$",
+                  "sort-name": "JENNIE",
+                  "type": null,
+                  "type-id": null,
+                  "id": "ef3bfe99-3b8e-46f3-8ccc-8289f40b4285"
+                }
+              }
+            ],
+            "recording": {
+              "id": "f5bc42eb-5c5b-4d4b-9001-92403b32b241",
+              "title": "Power Trip",
+              "length": 197000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "779351de-0da5-4943-928b-495a3c40e8c0",
+                    "name": "JENNIE",
+                    "disambiguation": "BLACKPINK",
+                    "country": "KR",
+                    "sort-name": "JENNIE"
+                  },
+                  "name": "JENNIE",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "9ff553e2-a2ee-44de-af03-03282b3a04c9",
+            "position": 4,
+            "number": "4",
+            "title": "Blood in Your Eyes",
+            "length": 161626,
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                  "name": "Tove Lo",
+                  "country": "SE",
+                  "disambiguation": "",
+                  "sort-name": "Tove Lo"
+                },
+                "name": "Tove Lo",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "44852825-b0b8-4587-8292-ac226056afb4",
+              "title": "Blood in Your Eyes",
+              "length": 161000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "name": "Tove Lo",
+                  "artist": {
+                    "sort-name": "Tove Lo",
+                    "name": "Tove Lo",
+                    "country": "SE",
+                    "disambiguation": "",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "56756959-1e78-429c-b897-e1d056cb0225"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "c19c8f78-f854-48fe-9d06-616c5c374dfd",
+            "position": 5,
+            "number": "5",
+            "title": "Fast Emotion",
+            "length": 173960,
+            "artist-credit": [
+              {
+                "artist": {
+                  "id": "134e6410-6954-45d1-bd4a-0f2d2ad5471d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "Larsson, Zara",
+                  "disambiguation": "",
+                  "country": "SE",
+                  "name": "Zara Larsson"
+                },
+                "name": "Zara Larsson",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "10d03620-5009-4f1f-969c-327d891e88b1",
+              "title": "Fast Emotion",
+              "length": 174000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "sort-name": "Larsson, Zara",
+                    "name": "Zara Larsson",
+                    "disambiguation": "",
+                    "country": "SE",
+                    "type": "Person",
+                    "id": "134e6410-6954-45d1-bd4a-0f2d2ad5471d",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                  },
+                  "name": "Zara Larsson"
+                }
+              ]
+            }
+          },
+          {
+            "id": "6943c29a-db83-455a-be2a-da87a5f8bc42",
+            "position": 6,
+            "number": "6",
+            "title": "Sweet Like Candy",
+            "length": 184866,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Camila Cabello",
+                "artist": {
+                  "type": "Person",
+                  "id": "01b8b5bf-06cb-45da-85fb-61ada72fcd69",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "sort-name": "Cabello, Camila",
+                  "name": "Camila Cabello",
+                  "disambiguation": "",
+                  "country": "US"
+                }
+              }
+            ],
+            "recording": {
+              "id": "4def9f15-0744-4ba0-86b9-cbd1a157b501",
+              "title": "Sweet Like Candy",
+              "length": 185000,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "sort-name": "Cabello, Camila",
+                    "name": "Camila Cabello",
+                    "disambiguation": "",
+                    "country": "US",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "01b8b5bf-06cb-45da-85fb-61ada72fcd69"
+                  },
+                  "name": "Camila Cabello"
+                }
+              ]
+            }
+          },
+          {
+            "id": "5b3d37c7-9473-4ad1-95a8-3d8ea2a36b82",
+            "position": 7,
+            "number": "7",
+            "title": "Only One",
+            "length": 145386,
+            "artist-credit": [
+              {
+                "name": "Fcukers",
+                "artist": {
+                  "id": "5e23e428-d9f5-4679-bd7c-8254d6f0a437",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "type": "Group",
+                  "disambiguation": "",
+                  "country": "US",
+                  "name": "Fcukers",
+                  "sort-name": "Fcukers"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "356026ab-f9ce-4b66-b14b-ac1400aa1f74",
+              "title": "Only One",
+              "length": 145000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                    "id": "5e23e428-d9f5-4679-bd7c-8254d6f0a437",
+                    "type": "Group",
+                    "sort-name": "Fcukers",
+                    "disambiguation": "",
+                    "country": "US",
+                    "name": "Fcukers"
+                  },
+                  "name": "Fcukers",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "0dfb8d33-abf2-4957-b4e5-e58626ca553c",
+            "position": 8,
+            "number": "8",
+            "title": "Sandunguea",
+            "length": 162800,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Arca",
+                  "name": "Arca",
+                  "country": "ES",
+                  "disambiguation": "Venezuelan producer & composer",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "f7625f34-1799-42a4-a1c6-22b5377c767b"
+                },
+                "name": "Arca"
+              }
+            ],
+            "recording": {
+              "id": "a6950d5c-9f58-4fa5-9ac2-46ee3387b200",
+              "title": "Sandunguea",
+              "length": 163000,
+              "artist-credit": [
+                {
+                  "name": "Arca",
+                  "artist": {
+                    "country": "ES",
+                    "disambiguation": "Venezuelan producer & composer",
+                    "name": "Arca",
+                    "sort-name": "Arca",
+                    "id": "f7625f34-1799-42a4-a1c6-22b5377c767b",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "6a49c765-083e-4768-bd15-b2c6b23b3be7",
+            "position": 9,
+            "number": "9",
+            "title": "TRDWFE",
+            "length": 156826,
+            "artist-credit": [
+              {
+                "artist": {
+                  "id": "52494f9b-789d-4467-bcaf-9915e70cc8f6",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "Sawayama, Rina",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "name": "Rina Sawayama"
+                },
+                "name": "Rina Sawayama",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "7b0f229d-0bbf-40f9-9612-58c02ec22b48",
+              "title": "TRDWFE",
+              "length": 157000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type": "Person",
+                    "id": "52494f9b-789d-4467-bcaf-9915e70cc8f6",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "sort-name": "Sawayama, Rina",
+                    "name": "Rina Sawayama",
+                    "country": "GB",
+                    "disambiguation": ""
+                  },
+                  "name": "Rina Sawayama",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "6de5ba57-03cf-401d-9d33-bdd4d46bb080",
+            "position": 10,
+            "number": "10",
+            "title": "All Again",
+            "length": 239560,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Rose Gray",
+                "artist": {
+                  "id": "32a49e9e-2434-49ab-9194-3985d757de40",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "Gray, Rose",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "name": "Rose Gray"
+                }
+              }
+            ],
+            "recording": {
+              "id": "8d8d1edb-094b-405c-a13e-f6d2a51742cd",
+              "title": "All Again",
+              "length": 240000,
+              "artist-credit": [
+                {
+                  "name": "Rose Gray",
+                  "artist": {
+                    "sort-name": "Gray, Rose",
+                    "name": "Rose Gray",
+                    "disambiguation": "",
+                    "country": "GB",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "32a49e9e-2434-49ab-9194-3985d757de40"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "34b1bb35-54dd-44ad-a52c-5e0a8b961c1d",
+            "position": 11,
+            "number": "11",
+            "title": "Crazy for You",
+            "length": 223693,
+            "artist-credit": [
+              {
+                "name": "Lana Del Rey",
+                "artist": {
+                  "type": "Person",
+                  "id": "b7539c32-53e7-4908-bda3-81449c367da6",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Lana Del Rey",
+                  "country": "US",
+                  "disambiguation": "",
+                  "sort-name": "Del Rey, Lana"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "e7b46e30-f971-4a70-bd55-9358d0ab73b7",
+              "title": "Crazy for You",
+              "length": 224000,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type": "Person",
+                    "id": "b7539c32-53e7-4908-bda3-81449c367da6",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "sort-name": "Del Rey, Lana",
+                    "name": "Lana Del Rey",
+                    "country": "US",
+                    "disambiguation": ""
+                  },
+                  "name": "Lana Del Rey",
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "3381512e-50f5-4978-99ca-9c9996170037",
+            "position": 12,
+            "number": "12",
+            "title": "Largate",
+            "length": 200573,
+            "artist-credit": [
+              {
+                "artist": {
+                  "sort-name": "Uchis, Kali",
+                  "name": "Kali Uchis",
+                  "country": "US",
+                  "disambiguation": "",
+                  "type": "Person",
+                  "id": "d0c7656d-8169-4f77-9dbe-b8f24e40105d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Kali Uchis",
+                "joinphrase": " & "
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "aa0a54b3-d37e-4c1d-a53f-b3b94a3dfcad",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "country": "US",
+                  "disambiguation": "American musician",
+                  "name": "Helado Negro",
+                  "sort-name": "Helado Negro"
+                },
+                "name": "Helado Negro"
+              }
+            ],
+            "recording": {
+              "id": "fcefd74f-9cfc-4208-8a14-6d817139d20b",
+              "title": "Largate",
+              "length": 201000,
+              "artist-credit": [
+                {
+                  "name": "Kali Uchis",
+                  "artist": {
+                    "name": "Kali Uchis",
+                    "country": "US",
+                    "disambiguation": "",
+                    "sort-name": "Uchis, Kali",
+                    "type": "Person",
+                    "id": "d0c7656d-8169-4f77-9dbe-b8f24e40105d",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                  },
+                  "joinphrase": " & "
+                },
+                {
+                  "name": "Helado Negro",
+                  "artist": {
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "aa0a54b3-d37e-4c1d-a53f-b3b94a3dfcad",
+                    "type": "Person",
+                    "sort-name": "Helado Negro",
+                    "country": "US",
+                    "disambiguation": "American musician",
+                    "name": "Helado Negro"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "879d2292-73db-4a75-87f9-5d2dfafef24f",
+            "position": 13,
+            "number": "13",
+            "title": "NO ME BUSQUES",
+            "length": 131813,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Omar Apollo",
+                "artist": {
+                  "name": "Omar Apollo",
+                  "disambiguation": "",
+                  "country": "US",
+                  "sort-name": "Apollo, Omar",
+                  "type": "Person",
+                  "id": "0b966a38-5ad9-43c1-b86b-c07079523165",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                }
+              }
+            ],
+            "recording": {
+              "id": "dd523e19-03d7-48dc-8e6b-cd41a8cf6d6f",
+              "title": "NO ME BUSQUES",
+              "length": 132000,
+              "artist-credit": [
+                {
+                  "name": "Omar Apollo",
+                  "artist": {
+                    "type": "Person",
+                    "id": "0b966a38-5ad9-43c1-b86b-c07079523165",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "sort-name": "Apollo, Omar",
+                    "name": "Omar Apollo",
+                    "country": "US",
+                    "disambiguation": ""
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "7a81f543-61d8-4265-ae04-93a554e9a009",
+            "position": 14,
+            "number": "14",
+            "title": "Bright Lights Big City",
+            "length": 211480,
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "id": "f0ed72a3-ae8f-4cf7-b51d-2696a2330230",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Keith Richards",
+                  "country": "GB",
+                  "disambiguation": "Rolling Stones guitarist",
+                  "sort-name": "Richards, Keith"
+                },
+                "name": "Keith Richards",
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "ce2a104f-e065-4ffb-87f1-4196bfaf6851",
+              "title": "Bright Lights, Big City",
+              "length": 210910,
+              "artist-credit": [
+                {
+                  "joinphrase": "",
+                  "artist": {
+                    "sort-name": "Richards, Keith",
+                    "disambiguation": "Rolling Stones guitarist",
+                    "country": "GB",
+                    "name": "Keith Richards",
+                    "id": "f0ed72a3-ae8f-4cf7-b51d-2696a2330230",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person"
+                  },
+                  "name": "Keith Richards"
+                }
+              ]
+            }
+          },
+          {
+            "id": "dbea308d-3548-4766-a0a8-8b1160db0ed2",
+            "position": 15,
+            "number": "15",
+            "title": "Stone Kold Krazy Luuv",
+            "length": 189080,
+            "artist-credit": [
+              {
+                "joinphrase": " & ",
+                "artist": {
+                  "sort-name": "Johnson, Jesse",
+                  "disambiguation": "original guitarist for The Time",
+                  "country": "US",
+                  "name": "Jesse Johnson",
+                  "id": "42de2d5d-1170-4600-966c-c7864b126ecc",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person"
+                },
+                "name": "Jesse Johnson"
+              },
+              {
+                "joinphrase": "",
+                "name": "DāM‐FunK",
+                "artist": {
+                  "disambiguation": "",
+                  "country": "US",
+                  "name": "DāM‐FunK",
+                  "sort-name": "DāM‐FunK",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "6d6d607e-679a-4cdc-a7a0-35e2abe06619",
+                  "type": "Person"
+                }
+              }
+            ],
+            "recording": {
+              "id": "dec64c61-3cbe-4f2b-888f-b409329a1cfe",
+              "title": "Stone Kold Krazy Luuv",
+              "length": 189000,
+              "artist-credit": [
+                {
+                  "name": "Jesse Johnson",
+                  "artist": {
+                    "sort-name": "Johnson, Jesse",
+                    "country": "US",
+                    "disambiguation": "original guitarist for The Time",
+                    "name": "Jesse Johnson",
+                    "id": "42de2d5d-1170-4600-966c-c7864b126ecc",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person"
+                  },
+                  "joinphrase": " & "
+                },
+                {
+                  "name": "DāM‐FunK",
+                  "artist": {
+                    "sort-name": "DāM‐FunK",
+                    "name": "DāM‐FunK",
+                    "disambiguation": "",
+                    "country": "US",
+                    "type": "Person",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "6d6d607e-679a-4cdc-a7a0-35e2abe06619"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          },
+          {
+            "id": "57be8fc5-d130-40ea-bb2e-23a328eede91",
+            "position": 16,
+            "number": "16",
+            "title": "Overtown Lights",
+            "length": 181560,
+            "artist-credit": [
+              {
+                "joinphrase": ", ",
+                "artist": {
+                  "type": "Person",
+                  "id": "5ab6ca23-9e17-43f2-ad92-869d28bdbf11",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Stanley Clarke",
+                  "country": "US",
+                  "disambiguation": "",
+                  "sort-name": "Clarke, Stanley"
+                },
+                "name": "Stanley Clarke"
+              },
+              {
+                "joinphrase": " & ",
+                "artist": {
+                  "id": "fdbffd97-c991-433c-9137-cafee3ded97a",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "name": "Yussef Dayes",
+                  "sort-name": "Dayes, Yussef"
+                },
+                "name": "Yussef Dayes"
+              },
+              {
+                "name": "Robert Glasper",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "6e8f82ea-9e6d-4fdd-9b32-32feef13186b",
+                  "type": "Person",
+                  "sort-name": "Glasper, Robert",
+                  "country": "US",
+                  "disambiguation": "piano",
+                  "name": "Robert Glasper"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "recording": {
+              "id": "23c97f7c-7b58-4387-8ea8-62e8ee9c5dac",
+              "title": "Overtown Lights",
+              "length": 181000,
+              "artist-credit": [
+                {
+                  "joinphrase": ", ",
+                  "artist": {
+                    "sort-name": "Clarke, Stanley",
+                    "disambiguation": "",
+                    "country": "US",
+                    "name": "Stanley Clarke",
+                    "id": "5ab6ca23-9e17-43f2-ad92-869d28bdbf11",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "type": "Person"
+                  },
+                  "name": "Stanley Clarke"
+                },
+                {
+                  "artist": {
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "fdbffd97-c991-433c-9137-cafee3ded97a",
+                    "type": "Person",
+                    "disambiguation": "",
+                    "country": "GB",
+                    "name": "Yussef Dayes",
+                    "sort-name": "Dayes, Yussef"
+                  },
+                  "name": "Yussef Dayes",
+                  "joinphrase": " & "
+                },
+                {
+                  "joinphrase": "",
+                  "name": "Robert Glasper",
+                  "artist": {
+                    "sort-name": "Glasper, Robert",
+                    "name": "Robert Glasper",
+                    "disambiguation": "piano",
+                    "country": "US",
+                    "type": "Person",
+                    "id": "6e8f82ea-9e6d-4fdd-9b32-32feef13186b",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

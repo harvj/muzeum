@@ -110,6 +110,29 @@ module ResolutionWorkspaceHelper
     date.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? Date.iso8601(date).strftime("%B %-d, %Y") : date
   end
 
+  def resolution_publication_label(recording_mbid, edition)
+    appearances = @assessment.evidence.dig("recording_publications", recording_mbid, "verified_publications")
+    appearance = Array(appearances).find { |row| row["id"] == edition["id"] }
+    case appearance&.fetch("precedence")
+    when "earliest" then "Earliest verified publication"
+    when "uncertain" then "Possible original publication · precedence unresolved"
+    when "later" then "Later verified appearance"
+    end
+  end
+
+  def resolution_publication_types(edition)
+    group = edition.fetch("release-group", {})
+    [ group["primary-type"], *Array(group["secondary-types"]) ].compact.uniq.join(" / ").presence
+  end
+
+  def resolution_publication_date(date)
+    precision = case date.to_s
+    when /\A\d{4}\z/ then "year only"
+    when /\A\d{4}-\d{2}\z/ then "month only"
+    end
+    [ resolution_release_date(date), precision ].compact.join(" · ")
+  end
+
   def resolution_shared_candidate_labels(candidates)
     groups = candidates.group_by do |candidate|
       [ candidate.fetch("title"), resolution_candidate_credit(candidate), recording_duration(candidate["length"]) ]
@@ -134,7 +157,7 @@ module ResolutionWorkspaceHelper
       return
     end
 
-    label = [ "Verified original", base.data.fetch("title"), base.data.fetch("date").first(4) ]
+    label = [ resolution_publication_label(mbid, base.data) || "Verified original", base.data.fetch("title"), base.data.fetch("date").first(4) ]
     group = base.data.dig("release-group", "id")
     positions = slots.filter_map do |edition, match|
       match if edition.data.dig("release-group", "id") == group

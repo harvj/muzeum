@@ -12,7 +12,8 @@
             data: { release_proposal_target: "choice", source_editions: comparison.sources(proposal).pluck("id").join(","),
               action: "change->release-proposal#choose" } %>
           <span>
-            <%= resolution_configuration_label(base, standard: base.slots.size == comparison.representatives.first.construction.base.slots.size) %> · <%= resolution_release_date(release.fetch("date")) %>
+            <% distinct_releases = comparison.representatives.map { |choice| choice.construction.base.data.dig("release-group", "id") }.uniq.many? %>
+            <%= [ (release["title"] if distinct_releases), resolution_configuration_label(base, standard: base.slots.size == comparison.representatives.first.construction.base.slots.size), resolution_publication_date(release["date"]), resolution_publication_label(selected_recording_mbid, release) ].compact.join(" · ") %>
           </span>
         </label>
         <%= render "configuration_sources", proposal: %>

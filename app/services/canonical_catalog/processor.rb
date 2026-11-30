@@ -143,7 +143,12 @@ module CanonicalCatalog
       raise Store::Unverified, "Selected recording identity could not be verified" unless data && data["id"] == mbid
 
       assessment = RecordingResolution::Assessment.find_by(id: @request.context["assessment_id"])
-      publication = assessment&.evidence&.dig("recording_publications", mbid, "earliest_publication")
+      history = assessment&.evidence&.dig("recording_publications", mbid) || {}
+      publication = if history.key?("verified_publications")
+        history.fetch("verified_publications").find { |appearance| appearance["precedence"] == "earliest" }&.slice("id", "title", "date")
+      else
+        history["earliest_publication"]
+      end
       locked { @store.recording(data, expected: mbid, publication:) }
       return complete if @request.kind == CatalogImport::RECORDING_METADATA || @request.context.key?("assessment_id")
 
@@ -151,7 +156,7 @@ module CanonicalCatalog
         group = appearance["release-group"]
         classified = appearance["status"].present? && group&.fetch("primary-type", nil).present? &&
           group["first-release-date"].present?
-        next if classified && !Edition.collection_context?(appearance)
+        next if classified && !automatic_collection?(appearance)
 
         id = appearance["id"]
         id if Clients::Musicbrainz::MBID.match?(id.to_s)
@@ -163,7 +168,7 @@ module CanonicalCatalog
       pending = false
       editions = ids.filter_map do |id|
         edition = fetch_edition(id, recording_mbid: mbid)
-        edition if Edition.collection_context?(edition.data)
+        edition if automatic_collection?(edition.data)
       rescue Store::Unverified
         pending = true
         nil
@@ -196,6 +201,14 @@ module CanonicalCatalog
         pending = true
       end
       pending ? complete("incomplete", "Some release memberships remain pending verification.") : complete
+    end
+
+    # The legacy unattended import must not gain new admission authority when
+    # explicit Resolution investigation learns about other kinds of releases.
+    def automatic_collection?(data)
+      group = data.fetch("release-group", {})
+      Edition.collection_context?(data) && group["primary-type"].in?(%w[Album Single EP]) &&
+        Array(group["secondary-types"]).empty?
     end
 
     def fetch_edition(id, recording_mbid: nil)
@@ -428,9 +441,12 @@ module CanonicalCatalog
       previous = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
         .where("evidence ? 'recording_publications'").order(id: :desc).pick(:evidence) || {}
       evidence["additional_recording_publications"] = previous["additional_recording_publications"] if previous.key?("additional_recording_publications")
-      saved = previous.fetch("recording_publications", {}).slice(*ids).reject do |_, history|
-        history["checked_at"].to_s < 1.day.ago.utc.iso8601 || !history.key?("verified_recording") || publication_incomplete?(history) ||
-          (Array(history["original_groups"]).any? && !history.key?("edition_coverage"))
+      saved = {}
+      if previous["discovery_version"] == RecordingResolution::Evaluator::DISCOVERY_VERSION
+        saved = previous.fetch("recording_publications", {}).slice(*ids).reject do |_, history|
+          history["checked_at"].to_s < 1.day.ago.utc.iso8601 || !history.key?("verified_recording") || publication_incomplete?(history) ||
+            (Array(history["original_groups"]).any? && !history.key?("edition_coverage"))
+        end
       end
       # Reuse checked tracklists even if another lookup left the history incomplete.
       retained = (Array(previous["construction_editions"]) + Array(evidence["construction_editions"])).uniq { |edition| edition["id"] }

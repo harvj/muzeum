@@ -23,13 +23,13 @@ end %>
 <% if choosing_release %>
   <% if established %>
     <details><summary>Review a correction to the selected base edition</summary>
-      <%= render "release_comparison", comparison:, selected_edition: %>
+      <%= render "release_comparison", comparison:, selected_edition:, selected_recording_mbid: mbid %>
       <% proposals.each do |choice| %>
         <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids: plan.identity.source_ids || [mbid], comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
       <% end %>
     </details>
   <% else %>
-    <%= render "release_comparison", comparison:, selected_edition: %>
+    <%= render "release_comparison", comparison:, selected_edition:, selected_recording_mbid: mbid %>
   <% end %>
 <% end %>
 <% earliest = @assessment.evidence.dig("recording_publications", mbid, "earliest_publication", "date") %>
@@ -44,7 +44,7 @@ end %>
       <% end %>
     <% end %>
     <% if earliest && groups.none? { |choices| choices.any? { |item| item.construction.base.data["date"] == earliest && item.construction.base.data.dig("release-group", "primary-type") == "Album" } } %>
-      <p class="muted">Earliest verified recording publication · <%= resolution_release_date(earliest) %></p>
+      <p class="muted">Earliest reported recording publication · <%= resolution_release_date(earliest) %></p>
     <% end %>
   <% elsif catalog_releases.any? %>
     <p class="muted">Verified catalog appearances are listed above. Original release evidence is unavailable here.</p>
