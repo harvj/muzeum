@@ -50,7 +50,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in ccff42790707631d666d7abce171ead84f547454 6b4832d1b61c6dca0c1926ed72e5184f6db3a91d; do
+          for revision in ccff42790707631d666d7abce171ead84f547454 979f9eb2f8bd75275000e473f7e08e062ed0c6a5; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -63,7 +63,7 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(basename "$(readlink -f /var/www/muzeum/current)")
-          test "$(cat "$releases/$candidate/REVISION")" = 6b4832d1b61c6dca0c1926ed72e5184f6db3a91d
+          test "$(cat "$releases/$candidate/REVISION")" = 979f9eb2f8bd75275000e473f7e08e062ed0c6a5
           test -L "$releases/$candidate/.env"
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-candidate.tar.gz" "$candidate"
       - uses: actions/upload-artifact@v4

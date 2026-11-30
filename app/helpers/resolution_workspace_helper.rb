@@ -90,13 +90,13 @@ module ResolutionWorkspaceHelper
     end
   end
 
-  def resolution_configuration_label(base, standard: false)
+  def resolution_configuration_label(base, standard: false, include_year: true)
     data = base.data
     adjective = CanonicalCatalog::ConfigurationEvidence.mix(data)
     adjective ||= "standard" if standard && data.dig("release-group", "primary-type") == "Album"
     kind = data.dig("release-group", "primary-type").to_s.downcase
     [ data.dig("release-group", "title").presence || data.fetch("title"),
-      resolution_candidate_credit(data).presence, data.fetch("date").first(4),
+      resolution_candidate_credit(data).presence, (data.fetch("date").first(4) if include_year),
       [ "#{base.slots.size}-track", adjective, kind.presence || "configuration" ].compact.join(" ") ].compact.join(" · ")
   end
 
