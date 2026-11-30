@@ -44,11 +44,11 @@ module ResolutionWorkspaceHelper
     plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity:, contexts:)
     membership = plan.recording&.verified_release_membership?
     comparison = CanonicalCatalog::ReleaseComparison.new(plan.proposals)
-    selected = comparison.representative_for(params[:edition]) if params[:edition].present? && params[:review_edition].blank?
-    invalid_edition = params[:edition].present? && selected.nil?
+    requested_configuration = comparison.representative_for(params[:edition]) if params[:edition].present? && params[:review_edition].blank?
+    invalid_edition = params[:edition].present? && requested_configuration.nil?
     ready = @may_manage_observation && @assessment_matches_claims &&
       (plan.proposals.any? || (membership && !invalid_edition))
-    { plan:, contexts:, equivalences:, equivalence:, membership:, comparison:, selected:, invalid_edition:, ready: }
+    { plan:, contexts:, equivalences:, equivalence:, membership:, comparison:, selected: requested_configuration, invalid_edition:, ready: }
   end
 
   def supplementary_research_details(evidence)
