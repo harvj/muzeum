@@ -21,9 +21,15 @@ module RecordingResolution
     end
 
     # The caller supplies the authenticated listener. Scope and author come from that identity.
-    def self.record!(listener:, scrobble:, scope:, mode:, reason:, recording: nil, assessment: nil, metadata: {}, expected_head: nil)
+    def self.record!(listener:, scrobble:, scope:, mode:, reason:, recording: nil, assessment: nil, metadata: {}, expected_head: nil, song: nil)
       raise ArgumentError, "Invalid listener decision scope" unless %i[surface scrobble].include?(scope)
       raise ArgumentError, "A reason is required" if reason.blank?
+      raise ArgumentError, "Song-only attribution requires a Song and no recording" if mode == "song_only" && (!song || recording)
+      raise ArgumentError, "Unexpected Song attribution" if song && mode != "song_only"
+
+      # v0.9.3 reads this as an explicit unresolved decision and does not fall
+      # through to an inherited mix. The new column refines that same head.
+      stored_mode = mode == "song_only" ? "unresolved" : mode
 
       Decision.transaction do
         user = User.lock.find(listener.id)
@@ -37,7 +43,7 @@ module RecordingResolution
         head = stream.order(id: :desc).first
         raise ActiveRecord::StaleObjectError.new(head || surface, "append decision") unless head&.id == expected_head
 
-        stream.create!(mode:, reason:, recording_id: recording&.id, assessment_id: assessment&.id,
+        stream.create!(mode: stored_mode, song_id: song&.id, reason:, recording_id: recording&.id, assessment_id: assessment&.id,
           predecessor_id: head&.id, actor: "listener", version: VERSION,
           evidence: metadata.merge("observation_id" => scrobble.id))
       end
@@ -65,11 +71,25 @@ module RecordingResolution
       ids = Array(recording_ids).compact.uniq
       return effective(listener).none if ids.empty?
 
-      matching = Scrobble.sanitize_sql_array([ <<~SQL, { listener: listener.id, recordings: ids } ])
+      for_attributions(listener, Decision.where(recording_id: ids))
+        .where("effective_resolution.recording_id IN (?)", ids)
+    end
+
+    def self.for_song(listener, song)
+      ids = song.recordings.ids
+      decisions = Decision.where(song_id: song.id).or(Decision.where(recording_id: ids))
+      for_attributions(listener, decisions).where(
+        "effective_resolution.song_id = :song OR (effective_resolution.song_id IS NULL AND effective_resolution.recording_id IN (:recordings))",
+        song: song.id, recordings: ids)
+    end
+
+    def self.for_attributions(listener, decisions)
+      return Scrobble.none unless listener.id
+
+      matching = Scrobble.sanitize_sql_array([ <<~SQL, { listener: listener.id } ])
         WITH relevant_decisions AS MATERIALIZED (
-          SELECT DISTINCT surface_id, scrobble_id FROM resolution_decisions
-          WHERE recording_id IN (:recordings)
-            AND (user_id = :listener OR (user_id IS NULL AND scrobble_id IS NULL))
+          SELECT DISTINCT surface_id, scrobble_id FROM (#{decisions.select(:surface_id, :scrobble_id, :user_id).to_sql}) decisions
+          WHERE user_id = :listener OR (user_id IS NULL AND scrobble_id IS NULL)
         )
         SELECT scrobble_id FROM relevant_decisions WHERE scrobble_id IS NOT NULL
         UNION
@@ -82,8 +102,8 @@ module RecordingResolution
         WHERE relevant_decisions.scrobble_id IS NULL
       SQL
       effective(listener).joins("JOIN (#{matching}) relevant_plays ON relevant_plays.scrobble_id = scrobbles.id")
-        .where("effective_resolution.recording_id IN (?)", ids)
     end
+    private_class_method :for_attributions
 
     # Keep archive authorization in the query so a previously constructed relation observes revocation.
     def self.effective(listener)
@@ -103,7 +123,8 @@ module RecordingResolution
         #{effective_decision_join(":listener", "scrobbles.id")}
       SQL
       Scrobble.visible_to(listener).joins(join).select("scrobbles.*, effective_resolution.recording_id AS effective_recording_id, " \
-        "effective_resolution.id AS effective_recording_decision_id, effective_resolution.mode AS effective_recording_mode")
+        "effective_resolution.id AS effective_recording_decision_id, effective_resolution.mode AS effective_recording_mode, " \
+        "effective_resolution.song_id AS explicit_song_id")
     end
 
     # Probe only surfaces that have ever had an assignment when building the
@@ -124,9 +145,9 @@ module RecordingResolution
         WHERE exact_surface.lastfm_account_id IN (#{accounts.to_sql})
           AND EXISTS (
             SELECT FROM resolution_decisions d WHERE d.surface_id = exact_surface.id
-              AND (d.user_id = #{user} OR d.user_id IS NULL) AND d.recording_id IS NOT NULL
+              AND (d.user_id = #{user} OR d.user_id IS NULL) AND (d.recording_id IS NOT NULL OR d.song_id IS NOT NULL)
           )
-          AND effective_resolution.recording_id IS NOT NULL
+          AND (effective_resolution.recording_id IS NOT NULL OR effective_resolution.song_id IS NOT NULL)
       SQL
       Scrobble.from(Arel.sql("(#{statement}) assigned_plays")).select("assigned_plays.id")
     end
@@ -134,16 +155,16 @@ module RecordingResolution
     def self.effective_decision_join(user, observation)
       <<~SQL
         LEFT JOIN LATERAL (
-          SELECT id, mode, recording_id FROM (
-            (SELECT id, mode, recording_id, 1 AS priority FROM resolution_decisions
+          SELECT id, mode, recording_id, song_id FROM (
+            (SELECT id, mode, recording_id, song_id, 1 AS priority FROM resolution_decisions
              WHERE surface_id = exact_surface.id AND user_id = #{user} AND scrobble_id = #{observation}
              ORDER BY id DESC LIMIT 1)
             UNION ALL
-            (SELECT id, mode, recording_id, 2 AS priority FROM resolution_decisions
+            (SELECT id, mode, recording_id, song_id, 2 AS priority FROM resolution_decisions
              WHERE surface_id = exact_surface.id AND user_id = #{user} AND scrobble_id IS NULL
              ORDER BY id DESC LIMIT 1)
             UNION ALL
-            (SELECT id, mode, recording_id, 3 AS priority FROM resolution_decisions
+            (SELECT id, mode, recording_id, song_id, 3 AS priority FROM resolution_decisions
              WHERE surface_id = exact_surface.id AND user_id IS NULL AND scrobble_id IS NULL
              ORDER BY id DESC LIMIT 1)
           ) heads WHERE exact_surface.id IS NOT NULL AND mode <> 'inherit' ORDER BY priority LIMIT 1

@@ -29,7 +29,7 @@
             "Partially resolved"
           end %>
           <tr <% if archive %>id="archive-play-<%= play.id %>"<% end %> class="play-row<%= " source-claim" if status %><%= " partially-resolved" if recording && status %>" role="row">
-            <td role="cell" class="table-time"><%= observation ? link_to(browser_time(play.played_at, clock: true), observation, class: "entity-link", data: (archive ? { plays_review: true, turbo_prefetch: false } : {})) : browser_time(play.played_at, clock: true) %></td>
+            <td role="cell" class="table-time"><%= observation ? link_to(browser_time(play.played_at, clock: true), archive_play_path(play, plays_review: (@plays_review_token if archive)), class: "entity-link", data: (archive ? { plays_review: true, turbo_prefetch: false } : {})) : browser_time(play.played_at, clock: true) %></td>
             <td role="cell" class="play-artist"><span class="play-name" data-overflow-name><%= (catalog_artists(recording, badges: !archive).presence if recording && !status) || observed_text(play.payload["artist_name"], "Artist") %></span></td>
             <td role="cell" class="play-length table-number"><%= recording_duration(recording.duration_ms) if recording&.duration_ms %></td>
             <% if archive %>

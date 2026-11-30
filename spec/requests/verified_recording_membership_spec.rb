@@ -134,7 +134,7 @@ RSpec.describe "Release-backed recording resolution", type: :request do
         older = user.scrobbles.create!(played_at: target.played_at - 3.days,
           payload: { artist_name: "Another artist", track_name: "Crash again" })
         get archive_path(q: "Crash", date: target.played_at.to_date, resolution: "unresolved")
-        review = Nokogiri::HTML(response.body).at_css("#archive-play-#{target.id} .table-time a")["href"]
+        review = Nokogiri::HTML(response.body).at_css("#archive-play-#{target.id} .play-recording a[data-plays-review]")["href"]
         get review
         action = Nokogiri::HTML(response.body).at_css("#recording-resolution-confirmation")["action"]
         post action, params: confirmation.merge(assessment_id: assessment.id, head: "-1")

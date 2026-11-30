@@ -108,6 +108,12 @@
       "risk": "additive",
       "quiesce": true,
       "review": "Adds an empty listener-scoped play exclusion journal with foreign keys and a unique listener/observation index. Existing observations, source fingerprints and catalog decisions are unchanged. Retain the journal during roll-forward recovery. Older code does not apply exclusions."
+    },
+    "db/migrate/20261201000000_create_song_attribution.rb": {
+      "sha256": "5aaab9fadebe5f33cf8516e6942461ff8c3ab7ac6e20ba1d5e24753cfa6135c6",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "v0.9.4 Song attribution adds empty journal tables, a nullable reference, and new constraints and indexes. Scan resolution decisions to validate the new song-only constraint. No row rewrite or backfill. Require Muzeum-only quiescence, old-code readback and four-database recovery. See docs/design/v0.9.4/rollback.md."
     }
   }
 }

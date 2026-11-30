@@ -1,0 +1,121 @@
+require "rails_helper"
+require_relative "../support/oidc_flow"
+
+RSpec.describe "Songs and individual plays", type: :request do
+  include OidcFlow
+  before { prepare_oidc }
+  after { restore_oidc }
+
+  it "counts three distinct live performances together and retains a reversible song-only play override" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "song-play-fixture")
+    song = Song.create!(title: "Northbound", artist_credit: "Signal Fires")
+    studio, live_one, live_two = Array.new(3) { Recording.create!(title: "Northbound", mbid: SecureRandom.uuid) }
+    versions = [ {}, { "disambiguation" => "Live at Civic Hall, 2023-04-10" },
+      { "disambiguation" => "Live at Riverside, 2024-06-19" } ]
+    [ studio, live_one, live_two ].zip(versions).each do |recording, source|
+      SongRecordingDecision.record!(listener:, recording:, song:, reason: "Reviewed performance evidence", expected_head: nil,
+        evidence: { "recording" => source })
+      release = Release.create!(title: "Concert program #{recording.id}", catalog_verified_at: Time.current)
+      release.catalog_track_slots.create!(recording:, medium: 1, position: 1, title: recording.title, track_mbid: SecureRandom.uuid)
+    end
+    payload = { "artist_name" => "Signal Fires", "track_name" => "Northbound" }
+    plays = Array.new(3) do |index|
+      Scrobble.create!(user: listener, lastfm_account: account, payload:, played_at: Time.current - index.days)
+    end
+    ledger = RecordingResolution::Ledger
+    first = ledger.record!(listener:, scrobble: plays.first, scope: :surface, mode: "resolved", reason: "Studio", recording: studio)
+    get archive_path(q: "Northbound")
+    target = Nokogiri::HTML(response.body).at_css("#archive-play-#{plays.first.id} .table-time a")["href"]
+    expect(URI.parse(target).path).to eq(archive_play_path(plays.first))
+    get target
+    expect(response.body).to include("Inherited from the scrobbling surface", "Live at Civic Hall", "Live at Riverside", "Back to Plays")
+
+    post attribute_archive_play_path(plays.first), params: { choice: "song_only" }
+    expect(response).to have_http_status(:see_other)
+    individual = RecordingResolution::Decision.order(:id).last
+    expect(individual).to have_attributes(song_id: song.id, recording_id: nil, scrobble_id: plays.first.id, mode: "unresolved")
+    # A rollback release sees this legacy-shaped head as explicitly unresolved.
+    expect(RecordingResolution::Decision.where(scrobble_id: plays.first.id).sole.mode).to eq("unresolved")
+
+    ledger.record!(listener:, scrobble: plays.first, scope: :surface, mode: "resolved", reason: "First concert",
+      recording: live_one, expected_head: first.id)
+    expect(ledger.effective(listener).find(plays.first.id).explicit_song_id).to eq(song.id)
+    expect(ledger.for_recordings(listener, [ live_one.id ]).count(:id)).to eq(2)
+    expect(ledger.for_song(listener, song).count(:id)).to eq(3)
+    get archive_path(q: "Northbound", resolution: "unresolved")
+    expect(response.body).not_to include("archive-play-#{plays.first.id}")
+    get song_path(song)
+    expect(response.body).to include("Recording unspecified · 1 play", "3 plays")
+
+    post attribute_archive_play_path(plays.first), params: { choice: live_two.id, head: individual.id }
+    expect(ledger.effective(listener).find(plays.first.id).effective_recording_id).to eq(live_two.id)
+    override = RecordingResolution::Decision.order(:id).last
+    expect do
+      post attribute_archive_play_path(plays.first), params: { choice: "inherit", head: individual.id }
+    end.not_to change(RecordingResolution::Decision, :count)
+    post attribute_archive_play_path(plays.first), params: { choice: "inherit", head: override.id }
+    expect(ledger.effective(listener).find(plays.first.id).effective_recording_id).to eq(live_one.id)
+    expect(ledger.for_song(listener, song).count(:id)).to eq(3)
+    expect(individual.reload.song_id).to eq(song.id)
+    expect(plays.first.reload.payload).to eq(payload)
+  end
+
+  it "does not reveal a play or allow attribution outside the listener's archive" do
+    finish_oidc
+    stranger = User.create!(lastfm_username: "song-private-fixture")
+    play = stranger.scrobbles.create!(played_at: Time.current, payload: { "track_name" => "Private song" })
+    get archive_play_path(play)
+    expect(response).to have_http_status(:not_found)
+    expect do
+      post attribute_archive_play_path(play), params: { choice: "inherit" }
+    end.not_to change(RecordingResolution::Decision, :count)
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "keeps the earliest Vampire publication independent of any recording mix or play assignment" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "vampire-review")
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/vampire_publications.json").read)
+    payload = evidence.fetch("source_claims").merge("artist_name" => "Desire", "album_name" => "Dream Girl", "track_name" => "Vampire")
+    play = Scrobble.create!(user: listener, lastfm_account: account, payload:, played_at: Time.current)
+    surface = RecordingResolution::Ledger.attach!(play)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, claims: evidence.fetch("source_claims"), version: RecordingResolution::Ledger::VERSION)
+    assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "fixture", digest: SecureRandom.hex(32), evidence:)
+    path = review_song_resolution_surface_path(play)
+    get resolution_surface_path(play, section: "evidence", assessment: assessment.id)
+    expect(response.body).to include("Review shared song identity", "Games People Play", "Admit this publication for song review")
+
+    mbids = evidence.fetch("candidates").pluck("id")
+    expect do
+      mbids.each do |mbid|
+        plan = CanonicalCatalog::ResolutionPlan.new(assessment, mbid, 0)
+        proposal = plan.proposals.find { |option| option.existing.nil? }
+        post path, params: { assessment_id: assessment.id, operation: "admit_recording", recording_mbid: mbid,
+          edition: plan.edition_id(proposal), plan: plan.fingerprint }
+        expect(flash[:notice]).to eq("Song decision saved.")
+      end
+    end.not_to change(RecordingResolution::Decision, :count)
+    recordings = Recording.where(mbid: mbids).to_a
+    post path, params: { assessment_id: assessment.id, operation: "associate", recording_ids: recordings.map(&:id),
+      reason: "Verified publication programs and reviewed musical identity" }
+    song = Song.sole
+    expect(song.recordings.pluck(:mbid)).to match_array(mbids)
+    [
+      [ "Dangerous Drug", "2024-06-14", "https://musicbrainz.org/release/d8d90aba-ddd7-4e0e-9cb1-89261228f20b" ],
+      [ "Vampire", "2024-05-21", "https://www.youtube.com/watch?v=HjulIGgLWRw" ]
+    ].each do |title, date, url|
+      post path, params: { assessment_id: assessment.id, operation: "publication", song_id: song.id,
+        publication_title: title, publication_date: date, publication_url: url, reason: "Source supports the song publication" }
+    end
+    get song_path(song)
+    expect(response.body).to include("Earliest supported song publication · Vampire · 2024-05-21")
+
+    post path, params: { assessment_id: assessment.id, operation: "song_only", song_id: song.id }
+    effective = RecordingResolution::Ledger.effective(listener).find(play.id)
+    expect(effective).to have_attributes(explicit_song_id: song.id, effective_recording_id: nil)
+  end
+end

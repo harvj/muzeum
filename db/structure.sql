@@ -1221,6 +1221,8 @@ CREATE TABLE public.resolution_decisions (
     evidence jsonb NOT NULL,
     mode text NOT NULL,
     created_at timestamp without time zone NOT NULL,
+    song_id bigint,
+    CONSTRAINT resolution_decisions_song_only CHECK (((song_id IS NULL) OR ((mode = 'unresolved'::text) AND (recording_id IS NULL) AND (user_id IS NOT NULL)))),
     CONSTRAINT resolution_decisions_actor_check CHECK ((actor <> ''::text)),
     CONSTRAINT resolution_decisions_check CHECK (((mode = 'resolved'::text) = (recording_id IS NOT NULL))),
     CONSTRAINT resolution_decisions_check1 CHECK (((user_id IS NOT NULL) OR ((scrobble_id IS NULL) AND (mode <> 'inherit'::text) AND (assessment_id IS NOT NULL)))),
@@ -3713,6 +3715,281 @@ ALTER TABLE ONLY public.resolution_work
 
 
 --
+-- Name: song_publications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.song_publications (
+    id bigint NOT NULL,
+    song_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    resolution_assessment_id bigint,
+    title character varying NOT NULL,
+    date character varying NOT NULL,
+    url character varying NOT NULL,
+    reason text NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+--
+-- Name: song_publications_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.song_publications_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+--
+-- Name: song_publications_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.song_publications_id_seq OWNED BY public.song_publications.id;
+
+--
+-- Name: song_recording_decisions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.song_recording_decisions (
+    id bigint NOT NULL,
+    recording_id bigint NOT NULL,
+    song_id bigint,
+    user_id bigint NOT NULL,
+    resolution_assessment_id bigint,
+    predecessor_id bigint,
+    reason text NOT NULL,
+    evidence jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+--
+-- Name: song_recording_decisions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.song_recording_decisions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+--
+-- Name: song_recording_decisions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.song_recording_decisions_id_seq OWNED BY public.song_recording_decisions.id;
+
+--
+-- Name: songs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.songs (
+    id bigint NOT NULL,
+    title character varying NOT NULL,
+    artist_credit character varying NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+--
+-- Name: songs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.songs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+--
+-- Name: songs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.songs_id_seq OWNED BY public.songs.id;
+
+--
+-- Name: song_publications id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_publications ALTER COLUMN id SET DEFAULT nextval('public.song_publications_id_seq'::regclass);
+
+--
+-- Name: song_recording_decisions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions ALTER COLUMN id SET DEFAULT nextval('public.song_recording_decisions_id_seq'::regclass);
+
+--
+-- Name: songs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.songs ALTER COLUMN id SET DEFAULT nextval('public.songs_id_seq'::regclass);
+
+--
+-- Name: song_publications song_publications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_publications
+    ADD CONSTRAINT song_publications_pkey PRIMARY KEY (id);
+
+--
+-- Name: song_recording_decisions song_recording_decisions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions
+    ADD CONSTRAINT song_recording_decisions_pkey PRIMARY KEY (id);
+
+--
+-- Name: songs songs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.songs
+    ADD CONSTRAINT songs_pkey PRIMARY KEY (id);
+
+--
+-- Name: index_resolution_decisions_on_song_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_resolution_decisions_on_song_id ON public.resolution_decisions USING btree (song_id) WHERE (song_id IS NOT NULL);
+
+--
+-- Name: index_song_publications_on_resolution_assessment_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_publications_on_resolution_assessment_id ON public.song_publications USING btree (resolution_assessment_id);
+
+--
+-- Name: index_song_publications_on_song_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_publications_on_song_id ON public.song_publications USING btree (song_id);
+
+--
+-- Name: index_song_publications_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_publications_on_user_id ON public.song_publications USING btree (user_id);
+
+--
+-- Name: index_song_recording_decisions_on_predecessor_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_song_recording_decisions_on_predecessor_id ON public.song_recording_decisions USING btree (predecessor_id);
+
+--
+-- Name: index_song_recording_decisions_on_recording_id_and_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_recording_decisions_on_recording_id_and_id ON public.song_recording_decisions USING btree (recording_id, id);
+
+--
+-- Name: index_song_recording_decisions_on_resolution_assessment_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_recording_decisions_on_resolution_assessment_id ON public.song_recording_decisions USING btree (resolution_assessment_id);
+
+--
+-- Name: index_song_recording_decisions_on_song_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_recording_decisions_on_song_id ON public.song_recording_decisions USING btree (song_id);
+
+--
+-- Name: index_song_recording_decisions_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_song_recording_decisions_on_user_id ON public.song_recording_decisions USING btree (user_id);
+
+--
+-- Name: song_publications retain_song_publications; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_song_publications BEFORE DELETE OR UPDATE ON public.song_publications FOR EACH ROW EXECUTE FUNCTION public.muzeum_preserve_source();
+
+--
+-- Name: song_recording_decisions retain_song_recording_decisions; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_song_recording_decisions BEFORE DELETE OR UPDATE ON public.song_recording_decisions FOR EACH ROW EXECUTE FUNCTION public.muzeum_preserve_source();
+
+--
+-- Name: song_publications retain_truncate_song_publications; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_truncate_song_publications BEFORE TRUNCATE ON public.song_publications FOR EACH STATEMENT EXECUTE FUNCTION public.muzeum_preserve_source();
+
+--
+-- Name: song_recording_decisions retain_truncate_song_recording_decisions; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_truncate_song_recording_decisions BEFORE TRUNCATE ON public.song_recording_decisions FOR EACH STATEMENT EXECUTE FUNCTION public.muzeum_preserve_source();
+
+--
+-- Name: song_recording_decisions fk_rails_0acbc37f6b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions
+    ADD CONSTRAINT fk_rails_0acbc37f6b FOREIGN KEY (recording_id) REFERENCES public.recordings(id);
+
+--
+-- Name: song_recording_decisions fk_rails_0e58ca4aaf; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions
+    ADD CONSTRAINT fk_rails_0e58ca4aaf FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+--
+-- Name: song_publications fk_rails_22eabc2052; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_publications
+    ADD CONSTRAINT fk_rails_22eabc2052 FOREIGN KEY (resolution_assessment_id) REFERENCES public.resolution_assessments(id);
+
+--
+-- Name: song_publications fk_rails_24c65a2fef; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_publications
+    ADD CONSTRAINT fk_rails_24c65a2fef FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+--
+-- Name: song_recording_decisions fk_rails_504d99b367; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions
+    ADD CONSTRAINT fk_rails_504d99b367 FOREIGN KEY (song_id) REFERENCES public.songs(id);
+
+--
+-- Name: song_publications fk_rails_61411f512d; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_publications
+    ADD CONSTRAINT fk_rails_61411f512d FOREIGN KEY (song_id) REFERENCES public.songs(id);
+
+--
+-- Name: song_recording_decisions fk_rails_6227af3a57; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions
+    ADD CONSTRAINT fk_rails_6227af3a57 FOREIGN KEY (resolution_assessment_id) REFERENCES public.resolution_assessments(id);
+
+--
+-- Name: resolution_decisions fk_rails_8e1d624003; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.resolution_decisions
+    ADD CONSTRAINT fk_rails_8e1d624003 FOREIGN KEY (song_id) REFERENCES public.songs(id);
+
+--
+-- Name: song_recording_decisions fk_rails_eab20a5236; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.song_recording_decisions
+    ADD CONSTRAINT fk_rails_eab20a5236 FOREIGN KEY (predecessor_id) REFERENCES public.song_recording_decisions(id);
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -4094,6 +4371,7 @@ ALTER TABLE ONLY public.play_exclusions
     ADD CONSTRAINT fk_rails_dc0493a809 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261201000000'),
 ('20261129204000'),
 ('20261129122000'),
 ('20261126173000'),

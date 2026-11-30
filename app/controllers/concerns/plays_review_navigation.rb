@@ -4,7 +4,7 @@ module PlaysReviewNavigation
   REVIEW_ROUTES = %i[resolution_surface_path investigate_resolution_surface_path decide_resolution_surface_path
     defer_resolution_surface_path release_batch_resolution_surface_path confirm_release_batch_resolution_surface_path
     retain_configuration_resolution_surface_path select_reviewed_configuration_resolution_surface_path
-    admit_adjacent_release_resolution_surface_path].freeze
+    admit_adjacent_release_resolution_surface_path review_song_resolution_surface_path].freeze
 
   included do
     helper_method(*REVIEW_ROUTES, :plays_review_token, :plays_return_path)

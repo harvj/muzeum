@@ -78,3 +78,7 @@ Last.fm may deliver the same studio performance under multiple title spellings, 
 - 2026-11-17: Added persistent user-scoped exact-surface defaults, immutable per-scrobble manual exceptions, cross-user evidence boundaries, and deferred resolution decision journal with explicit action scope.
 
 - 2026-11-17: Initial consolidated recording identity and candidate-resolution policy.
+
+## Song-only resolution
+
+A Song identifies the musical work across studio, live, acoustic, remix, demo, edit, rerecording and other realizations. Recording remains independently identified. Explicit source-backed Song association can be corrected through the relationship journal. Song-only confirmation accepts the Song with Recording unspecified and blocks a more specific inherited assignment. Individual decisions retain precedence over surface decisions and reassessments. The Plays Unresolved filter excludes accepted song-only plays.

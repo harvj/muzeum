@@ -73,3 +73,7 @@ Confirmed inferences are visible as such in private review. Any future combined
 observed-and-inferred metric requires an explicit accounting decision about
 deduplication against later observations, superseded evidence and overlapping
 releases, plus separately labeled observed and inferred contributions.
+
+## Song listening history
+
+Count distinct eligible plays across the current explicit Song attribution and effective recordings associated with the Song. A song-only attribution contributes to Recording unspecified. It contributes no recording duration or recording/release membership count. A change of recording inside the Song transfers recording credit while keeping one Song play. Apply exclusions and archive access rules before aggregation.

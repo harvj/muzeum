@@ -128,3 +128,7 @@ decisions and follow STAT-013.
 
 **Open:** Broader track types, a duration cutoff and any timing tolerance need
 evidence before applying them. Opening or closing tracks lack two anchors.
+
+## Song publication lineage
+
+Song-level supported publication evidence may precede the earliest verified publication of a specific recording. Retain source precision and competing precedence. Song association does not imply recording equivalence, publication membership or what a listener heard. Existing release membership and admission rules continue to apply.
