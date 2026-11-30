@@ -1,0 +1,91 @@
+{
+  "format_version": 1,
+  "application": "muzeum",
+  "revision": "ccff42790707631d666d7abce171ead84f547454",
+  "tree": "6193861b0cbdac53b5f051043ffe7597505b634d",
+  "artifact_sha256": "77885f0afccd53927b95f4d55246fa5e44a5421d43a417d3eb73587811806454",
+  "environment_sha256": "a73ec813e0cc3d26c0c0a59290cb7f34f3a4991fcfc0f43d5f73d25dae91cbf2",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "started_at": "2026-11-30T01:10:12.259Z",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 141
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 755
+    },
+    {
+      "name": "pigs-release-verification-states",
+      "result": "pass",
+      "milliseconds": 810
+    },
+    {
+      "name": "live-investigation-counter",
+      "result": "pass",
+      "milliseconds": 2720
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-pigs-proposal-ready",
+      "sha256": "8aa29b08e5b0ceedc8ba384ed8eca9e4ba7bb82e99df66aa46c61d8e50b9b822"
+    },
+    {
+      "name": "desktop-pigs-release-incomplete",
+      "sha256": "f1e65a1f1ce2d80e136826b2fccb5906068a36d70205c8f1eee8ae49a7227973"
+    },
+    {
+      "name": "desktop-pigs-provider-blocked",
+      "sha256": "250fadb3809026824d8db889f7b9abc3552aae169a71c8c8395be9ab7d525100"
+    },
+    {
+      "name": "mobile-pigs-proposal-ready",
+      "sha256": "9e2a11855e5065c19d20c66c03297c2295393eacd3a0632d6b7939a920899379"
+    },
+    {
+      "name": "mobile-pigs-release-incomplete",
+      "sha256": "d6906fbe2c550593d39cb53b303a6b830f36c54d9861b25e25964a9a5294a114"
+    },
+    {
+      "name": "mobile-pigs-provider-blocked",
+      "sha256": "7e7b2305186460a5a19e52f6ea5cead9daba63e963678aafa8ee87e3622a636b"
+    },
+    {
+      "name": "desktop-live-progress-light",
+      "sha256": "06466d8f783bc94ed6a60c68e008cc7ec84f6c608cf094acc94d5158e21f550e"
+    },
+    {
+      "name": "desktop-live-progress-dark",
+      "sha256": "3f2fd6bf43a63a39e01b79131249dbe836dc84e3b1b924ce3a1274d08942a3e7"
+    },
+    {
+      "name": "mobile-live-progress-light",
+      "sha256": "5a58f7a96495333dca04bdaf4d952338d8bd63952496ba05577fd52cc4592f80"
+    },
+    {
+      "name": "mobile-live-progress-dark",
+      "sha256": "1a247c6fde09ca4cada5ef92dd35e64eb19096d342ac932e8b663416c9b71cf1"
+    },
+    {
+      "name": "mobile-completed-progress",
+      "sha256": "375b889b62892f601fd7fb861401b027c1c291bc48ccfa82b1999eeb6b0f7bbe"
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-11-30T01:10:17.428Z"
+}

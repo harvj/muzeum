@@ -1,0 +1,60 @@
+{
+  "id": 481,
+  "at": "2026-11-30T00:44:09.085937",
+  "verified_editions": [
+    {
+      "id": "5f46a6e4-176a-425b-9981-96348358329f",
+      "date": "1991-08-13",
+      "tracks": [
+        16
+      ]
+    }
+  ],
+  "publication_research": {
+    "01b878bb-030b-452d-bda1-fe190f00ef0d": {
+      "checked_at": "2026-11-30T00:43:57Z",
+      "group_errors": {
+        "763b913e-e9b1-3a58-9725-291239e88d79": {
+          "reason": "Provider unavailable",
+          "endpoint": "/ws/2/release/a2a1aed2-56f9-4323-94b3-3e651baf42fb",
+          "retry_at": "2026-11-30T00:44:00Z",
+          "http_status": 503
+        }
+      },
+      "pending_groups": [
+        "763b913e-e9b1-3a58-9725-291239e88d79"
+      ],
+      "original_groups": [
+        "763b913e-e9b1-3a58-9725-291239e88d79"
+      ],
+      "earliest_publication": null,
+      "appearance_browse_incomplete": true
+    },
+    "02615257-c40f-4da4-afff-4073e383791c": {
+      "checked_at": "2026-11-30T00:44:01Z",
+      "group_errors": {
+        "19c37cd4-e6e4-3bb1-a8a4-e976f9af9521": {
+          "reason": "Track listing is empty, exceeds the import limit, or has conflicting positions"
+        }
+      },
+      "pending_groups": [
+        "19c37cd4-e6e4-3bb1-a8a4-e976f9af9521"
+      ],
+      "original_groups": [],
+      "earliest_publication": {
+        "id": "5077917d-5980-4220-9cd6-3e58add5a86f",
+        "date": "2008-11-24",
+        "title": "Nova en 25 CD : Le Grand Mix"
+      },
+      "appearance_browse_incomplete": false,
+      "first_publication_compilation_group": "19c37cd4-e6e4-3bb1-a8a4-e976f9af9521"
+    },
+    "1be006b9-55fc-4dc4-85bb-f9af00f7166b": {
+      "checked_at": "2026-11-30T00:44:09Z",
+      "pending_groups": [],
+      "original_groups": [],
+      "earliest_publication": null,
+      "appearance_browse_incomplete": true
+    }
+  }
+}
