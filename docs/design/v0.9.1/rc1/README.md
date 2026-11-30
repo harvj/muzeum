@@ -17,3 +17,5 @@ The approved designation is v0.9.1-rc.1. Published v0.9.0 is the production base
 - [Desktop and mobile contextual title probe](chromium/contextual-title.json)
 
 The focused Chromium probe used the retained title and a public MusicBrainz recording response. A separate disposable assessment replayed a 503. Both were review-only. The focused probe intercepted provider responses, and the standard browser suite independently checked Auth and the existing catalog workflows.
+
+Production rc.1 is active. Observation 293215 was inspected read-only. A fresh production refresh remains for owner review.
