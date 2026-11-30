@@ -1211,6 +1211,7 @@ main .play-removal-dialog .resolution-primary { background: var(--ink); color: v
 
 .plays-controls { margin: .45rem .3rem .65rem; }
 .music-sheet .plays-controls .archive-search { margin: 0 0 .45rem; }
+.plays-controls .archive-search:has(.clear-search) input[type="search"] { max-width: min(11rem, 31vw); }
 .plays-dates, .plays-date-form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
 .plays-resolution-toggle[aria-pressed="true"]::before { content: "✓ "; }
 .music-sheet .plays-date-form { margin: 0; }

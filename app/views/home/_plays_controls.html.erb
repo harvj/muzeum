@@ -3,13 +3,13 @@
     <%= hidden_field_tag :date, page.filter_date, id: nil if page.filter_date %>
     <div><%= form.label :q, "Search plays" %><%= form.search_field :q, value: page.query %></div>
     <%= form.submit "Search", class: "catalog-submit" %>
+    <% if page.query.present? %>
+      <%= link_to(page.unresolved? ? "Clear filters" : "Clear search", archive_path(date: page.filter_date, resolution: "all"),
+        class: "utility-link clear-search", data: { turbo_prefetch: false }) %>
+    <% end %>
     <%= form.button(page.unresolved? ? "Unresolved" : "All", name: "resolution",
           value: page.unresolved? ? "all" : "unresolved", class: "secondary-action plays-resolution-toggle",
           aria: { pressed: page.unresolved?, label: "Unresolved only" }) %>
-    <% if page.unresolved? || page.query.present? %>
-      <%= link_to "Clear filters", archive_path(date: page.filter_date, resolution: "all"),
-        class: "utility-link", data: { turbo_prefetch: false } %>
-    <% end %>
   <% end %>
   <nav class="plays-dates" aria-label="Listening days">
     <% filters = page.parameters.slice(:q, :resolution) %>

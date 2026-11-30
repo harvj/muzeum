@@ -5,7 +5,8 @@ export default class extends Controller {
   connect() {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
     const cookie = `plays_time_zone=${encodeURIComponent(zone)}`
-    if (zone && !document.cookie.split("; ").includes(cookie)) {
+    const stored = document.cookie.split("; ")
+    if (zone && !stored.includes(cookie) && !stored.includes(`plays_time_zone=${zone}`)) {
       document.cookie = `${cookie}; Path=/; SameSite=Lax; Max-Age=31536000${location.protocol === "https:" ? "; Secure" : ""}`
       if (!["UTC", "Etc/UTC"].includes(zone) && document.cookie.split("; ").includes(cookie)) {
         Turbo.visit(location.href, { action: "replace" })
