@@ -14,19 +14,47 @@ export default class extends Controller {
       }
     }
 
-    if (new URL(location.href).searchParams.has("restore")) {
-      try {
-        const saved = sessionStorage.getItem("muzeum:plays-scroll")
-        if (saved !== null && Number.isFinite(Number(saved))) {
-          sessionStorage.removeItem("muzeum:plays-scroll")
-          requestAnimationFrame(() => window.scrollTo(0, Number(saved)))
+    if (new URL(location.href).searchParams.has("restore")) this.restore()
+  }
+
+  restore() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("muzeum:plays-scroll"))
+      if (!saved) return
+      sessionStorage.removeItem("muzeum:plays-scroll")
+      if (Number.isFinite(saved)) {
+        requestAnimationFrame(() => window.scrollTo(0, saved))
+        return
+      }
+      if (!Array.isArray(saved.anchors)) return
+      requestAnimationFrame(() => {
+        for (const { id, top } of saved.anchors) {
+          const row = document.getElementById(id)
+          if (row) {
+            window.scrollBy(0, row.getBoundingClientRect().top - top)
+            return
+          }
         }
-      } catch { /* Storage may be unavailable. */ }
-    }
+        const first = this.element.querySelector(".play-row")
+        const top = first ? window.scrollY + first.getBoundingClientRect().top : 0
+        const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom || 0
+        window.scrollTo(0, Math.min(saved.y, Math.max(0, top - Math.max(0, headerBottom))))
+      })
+    } catch { /* Storage may be unavailable. */ }
   }
 
   save(event) {
-    if (!event.target.closest("a[data-plays-review]")) return
-    try { sessionStorage.setItem("muzeum:plays-scroll", window.scrollY) } catch { /* Storage may be unavailable. */ }
+    const link = event.target.closest("a[data-plays-review]")
+    if (!link) return
+    const rows = [...this.element.querySelectorAll(".play-row")]
+    const pivot = rows.findIndex(row => row.getBoundingClientRect().bottom > 0)
+    const index = Math.max(pivot, 0)
+    const anchors = [...rows.slice(index), ...rows.slice(0, index).reverse()]
+      .map(row => ({ id: row.id, top: row.getBoundingClientRect().top }))
+    try {
+      sessionStorage.setItem("muzeum:plays-scroll", JSON.stringify({
+        anchors, y: window.scrollY
+      }))
+    } catch { /* Storage may be unavailable. */ }
   }
 }

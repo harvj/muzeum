@@ -28,7 +28,9 @@ function permits(method, raw) {
   const url = new URL(raw);
   if (url.username || url.password || ![origin, issuer].includes(url.origin)) return false;
   if (['GET', 'HEAD'].includes(method)) return true;
-  if (url.search || url.hash || method !== 'POST') return false;
+  if (url.hash || method !== 'POST') return false;
+  if (url.search && (url.origin !== origin || !/^\/resolution\/\d+\/decide$/.test(url.pathname) ||
+    [...url.searchParams.keys()].join(',') !== 'plays_review')) return false;
   return url.origin === issuer ? ['/login', '/otp-auth', '/authorize'].includes(url.pathname) : (['/session', '/resolution/293200/investigate', '/resolution/293232/decide', '/resolution/293137/decide', '/resolution/293209/decide', '/resolution/293210/decide', '/resolution/293212/decide', '/resolution/293231/decide', '/resolution/294698/decide'].includes(url.pathname) || /^\/archive\/plays\/\d+$/.test(url.pathname) || /^\/releases\/\d+\/track_listening$/.test(url.pathname) || /^\/resolution\/releases\/\d+\/(?:admit-edition-track|investigate-history)$/.test(url.pathname));
 }
 
@@ -332,9 +334,19 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await step('resolve-release-backed-' + title.toLowerCase(), async () => {
         const path = '/resolution/' + id;
         const action = page.locator('#recording-resolution-confirmation').getByRole('button', { name: 'Resolve all ' + count });
+        if (title === 'Crash') await page.goto(origin + '/archive?q=Crash&resolution=unresolved');
+        else {
+          await page.getByRole('searchbox', { name: 'Search plays' }).fill('Heartland');
+          await page.getByRole('button', { name: 'Search', exact: true }).click();
+        }
+        const playLink = page.locator('#archive-play-' + id + ' .table-time a');
+        await playLink.click();
+        await page.waitForURL(url => url.pathname === path);
+        const reviewUrl = new URL(page.url());
+        reviewUrl.searchParams.set('candidate', recordingId);
+        await page.goto(reviewUrl.href);
         for (const { name, width, height } of viewports) {
           await page.setViewportSize({ width, height });
-          await page.goto(origin + path + '?candidate=' + recordingId);
           await action.waitFor();
           await verifyTracklist(page.locator('[aria-label="Original release"] .review-tracks'), title,
             title === 'Crash' ? 1 : 2, title === 'Crash' ? 12 : 11);
@@ -369,7 +381,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         if (title === 'Crash') {
           let send;
           const gate = new Promise(resolve => { send = resolve; });
-          await page.route(origin + path + '/decide', async route => {
+          await page.route(url => url.pathname === path + '/decide', async route => {
             await gate;
             await route.continue();
           }, { times: 1 });
@@ -387,12 +399,22 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         } else {
           await action.click();
         }
+        await page.waitForURL(url => url.pathname === '/archive' && url.searchParams.get('restore') === 'resolved');
         await page.getByText('Recording decision saved.', { exact: true }).waitFor();
-        await page.goto(origin + path + '?section=observations');
-        const table = page.getByRole('table', { name: 'Matching observations' });
-        assert.equal(await table.getByRole('link', { name: title, exact: true }).count(), count);
+        assert.equal(await page.getByRole('searchbox', { name: 'Search plays' }).inputValue(), title);
+        assert.equal(await page.getByRole('button', { name: 'Unresolved only' }).getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('#archive-play-' + id).count(), 0);
       });
     }
+    await step('consecutive-plays-resolutions-preserve-assignments', async () => {
+      await page.getByRole('button', { name: 'Unresolved only' }).click();
+      await page.waitForURL(url => url.searchParams.get('resolution') === 'all');
+      for (const [id, title, count] of [[293209, 'Crash', 19], [293210, 'Heartland', 4]]) {
+        await page.goto(origin + '/resolution/' + id + '?section=observations');
+        const table = page.getByRole('table', { name: 'Matching observations' });
+        assert.equal(await table.getByRole('link', { name: title, exact: true }).count(), count);
+      }
+    });
     await step('same-title-observation-remains-ambiguous', async () => {
       await page.goto(origin + '/resolution/293200?section=evidence');
       await page.getByText('Competing recording identities are possible.', { exact: false }).waitFor();
@@ -642,6 +664,16 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         assert.equal(await page.getByRole('searchbox', { name: 'Search plays' }).inputValue(), 'a');
         assert.equal(await page.getByLabel('Listening date').inputValue(), selectedDate);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        const toolbar = await page.locator('.plays-controls').evaluate(el => {
+          const search = el.querySelector('input[type=search]').getBoundingClientRect();
+          const date = el.querySelector('input[type=date]').getBoundingClientRect();
+          const filter = el.querySelector('.plays-resolution-toggle').getBoundingClientRect();
+          return { overflow: el.scrollWidth > el.clientWidth, searchLeft: search.left,
+            oneRow: Math.abs(search.top - date.top) < 2, dateRight: date.right, filterRight: filter.right };
+        });
+        assert.equal(toolbar.overflow, false);
+        assert.ok(toolbar.filterRight >= toolbar.dateRight);
+        if (name === 'desktop') assert.equal(toolbar.oneRow, true);
         await screenshot(name + '-plays-date-and-unresolved', [trigger]);
         const investigation = page.locator('.play-row .play-recording a[data-plays-review]').first();
         await investigation.click();

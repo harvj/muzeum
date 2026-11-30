@@ -1,4 +1,5 @@
 class ResolutionWorkspaceController < ApplicationController
+  include PlaysReviewNavigation
   before_action :workspace
   before_action :observation, except: :index
   before_action :authorize_management, only: %i[investigate decide defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
@@ -258,7 +259,8 @@ class ResolutionWorkspaceController < ApplicationController
     end
     request&.dispatch
     notice = params[:pending_release_review].present? ? "Recording and release decisions saved." : "Recording decision saved."
-    redirect_to resolution_surface_path(target), notice:, status: :see_other
+    return_path = plays_return_path(confirmed: true) if mode == "resolved"
+    redirect_to(return_path || resolution_surface_path(target), notice:, status: :see_other)
   rescue ActiveRecord::StaleObjectError
     redirect_to resolution_surface_path(@observation), alert: "This assignment changed. Review the current decision and submit again.", status: :see_other
   rescue CanonicalCatalog::Store::Unverified => error
@@ -396,7 +398,7 @@ class ResolutionWorkspaceController < ApplicationController
 
     choices = choices.to_unsafe_h
     saved = batch.confirm!(params[:batch_token], choices, comment: params[:comment].to_s.strip.presence)
-    redirect_to resolution_surface_path(batch.anchor), notice: "Review saved. Confirmed #{view_context.pluralize(saved, 'observation')}.", status: :see_other
+    redirect_to((plays_return_path(confirmed: true) if saved.positive?) || resolution_surface_path(batch.anchor), notice: "Review saved. Confirmed #{view_context.pluralize(saved, 'observation')}.", status: :see_other)
   rescue ArgumentError, ActiveRecord::StaleObjectError
     redirect_to resolution_surface_path(@observation), alert: "Review changed or expired. Open a fresh batch.", status: :see_other
   end

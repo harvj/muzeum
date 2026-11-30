@@ -4,6 +4,7 @@
   <% if @release_review&.policy %>
     <%= form_with url: resolution_surface_path(@observation, anchor: "review-candidates"), method: :get,
       data: { controller: "recording-choice" }, class: "recording-choice-form" do %>
+      <%= hidden_field_tag :plays_review, plays_review_token, id: nil if plays_review_token %>
       <%= hidden_field_tag :section, params[:section], id: nil if params[:section].present? %>
       <%= hidden_field_tag :assessment, navigation[:assessment], id: nil if navigation[:assessment] %>
       <label class="pending-release-choice">

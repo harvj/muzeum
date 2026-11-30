@@ -1209,10 +1209,20 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
 .play-removal-dialog form { display: flex; flex-wrap: wrap; justify-content: end; gap: .65rem; margin-block-start: 1rem; }
 main .play-removal-dialog .resolution-primary { background: var(--ink); color: var(--card); border-color: var(--ink); }
 
-.plays-controls { margin: .45rem .3rem .65rem; }
-.music-sheet .plays-controls .archive-search { margin: 0 0 .45rem; }
+.plays-controls {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: .45rem .3rem .65rem;
+  padding: .3rem;
+  flex-wrap: wrap;
+}
+.music-sheet .plays-controls .archive-search { margin: 0; max-width: 100%; align-items: center; }
 .plays-controls .archive-search:has(.clear-search) input[type="search"] { max-width: min(11rem, 31vw); }
-.plays-dates, .plays-date-form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.plays-actions, .plays-dates, .plays-date-form { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.plays-actions { margin-inline-start: auto; justify-content: flex-end; }
+.plays-dates { justify-content: flex-end; }
+.plays-resolution-toggle { flex: none; }
 .plays-resolution-toggle[aria-pressed="true"]::before { content: "✓ "; }
 .music-sheet .plays-date-form { margin: 0; }
 .plays-date-form input[type="date"], .plays-date-form input[type="submit"] { width: auto; max-width: 100%; }

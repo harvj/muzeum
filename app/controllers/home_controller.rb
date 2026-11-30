@@ -2,8 +2,7 @@ class HomeController < ApplicationController
   def show
     remember_resolution_filter
     load_dashboard
-    session[:plays_context] = @plays_archive.parameters.stringify_keys.merge(
-      "resolution" => (@plays_archive.unresolved? ? "unresolved" : "all"))
+    session[:plays_context] = plays_context
   end
 
   def updates
@@ -91,6 +90,10 @@ class HomeController < ApplicationController
     Scrobble.where(lastfm_account_id: @account.id).where(grant.arel.exists)
   end
 
+  def plays_context
+    @plays_archive.parameters.stringify_keys.merge("resolution" => (@plays_archive.unresolved? ? "unresolved" : "all"))
+  end
+
   def remember_resolution_filter
     resolution = params[:resolution]
     session[:plays_unresolved] = resolution == "unresolved" if resolution.in?(%w[all unresolved])
@@ -103,7 +106,8 @@ class HomeController < ApplicationController
     @plays_archive = PlaysArchive.new(listener: current_user, source: source_observations,
       query: params[:q], date: params[:date], before: params[:before],
       unresolved: params[:resolution] == "unresolved" || (params[:resolution] != "all" && session[:plays_unresolved] == true),
-      zone: zone || Time.find_zone!("UTC"))
+      zone: zone || Time.find_zone!("UTC"), returning_from_resolution: params[:restore] == "resolved")
+    @plays_review_token = Rails.application.message_verifier(:plays_review).generate(plays_context, purpose: current_user.id)
     @query = @plays_archive.query
     @recent = @plays_archive.plays
     @dashboard_version = dashboard_version if @account && !@plays_archive.historical?

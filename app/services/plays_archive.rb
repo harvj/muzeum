@@ -1,7 +1,7 @@
 class PlaysArchive
   attr_reader :query, :date, :before, :plays, :older, :previous_day, :next_day, :day
 
-  def initialize(listener:, source:, query:, date:, before:, unresolved:, zone:)
+  def initialize(listener:, source:, query:, date:, before:, unresolved:, zone:, returning_from_resolution: false)
     @zone = zone
     @query = query.is_a?(String) ? query.strip.first(100) : ""
     @date = parse_date(date)
@@ -22,11 +22,15 @@ class PlaysArchive
     end
 
     @plays, @older = ListeningPage.fetch(through_date(observations), before: @before, cursor_scope: source)
-    if @plays.empty? && @before
+    if @plays.empty? && @before && !(returning_from_resolution && unresolved)
       cursor = source.find(@before)
       @date = [ @date, local_day(cursor.played_at) ].compact.min
       @before = nil
       @plays, @older = ListeningPage.fetch(through_date(observations), before: nil)
+    end
+    if returning_from_resolution && unresolved
+      @date = local_day(@plays.first.played_at) if @date && @plays.any? && local_day(@plays.first.played_at) < @date
+      @date ||= local_day(source.find(@before).played_at) if @before && @plays.empty?
     end
     @day = (local_day(@plays.first.played_at) if @before && @plays.any?) || @date ||
       (@plays.first && local_day(@plays.first.played_at))
