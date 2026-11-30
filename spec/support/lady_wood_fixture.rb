@@ -36,7 +36,9 @@ module LadyWoodFixture
       elsif path.start_with?("/ws/2/recording/")
         fixture.fetch("recordings").fetch(id)
       else
-        fixture.fetch("editions").fetch(id)
+        fixture.fetch("editions").fetch(id) do
+          raise RecordingResolution::ProviderError.new("Edition tracklist unavailable in replay", http_status: 503)
+        end
       end
       { "data" => yield(data) }
     end

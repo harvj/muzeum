@@ -349,7 +349,9 @@ module CanonicalCatalog
         errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values + [ history["error"], history["optional_error"] ].compact }
         status = errors.filter_map { |error| error["http_status"] }.uniq
         detail = errors.filter_map { |error| error["reason"] }.uniq
+        missing = incomplete.flat_map { |history| history.fetch("edition_errors", {}).keys }.uniq.first(3)
         [ "Original release verification is incomplete.", *detail.map { |reason| "#{reason}." },
+          ("Unchecked release editions: #{missing.join(', ')}." if missing.any?),
           ("MusicBrainz HTTP #{status.join(', ')}." if status.any?) ].compact.join(" ")
       end
       if Array(evidence["release_lookup_errors"]).any?
@@ -396,7 +398,7 @@ module CanonicalCatalog
       @reassessment_evidence = evidence
       evidence["reassessment"]["pending_publication_retries"] = ids
       result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids,
-        retained: Array(evidence["construction_editions"]))
+        retained: Array(evidence["construction_editions"]), previous: histories)
       evidence.merge!(result.merge("recording_publications" => merge_publications(histories, result.fetch("recording_publications"))))
     end
 
@@ -456,7 +458,7 @@ module CanonicalCatalog
         evidence["reused_publication_requests"] =
           (Array(evidence["reused_publication_requests"]) + Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
       end
-      result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids - saved.keys, retained:)
+      result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids - saved.keys, retained:, previous: previous.fetch("recording_publications", {}))
       evidence.merge!(result.merge("recording_publications" => saved.merge(result.fetch("recording_publications"))))
     end
 

@@ -56,7 +56,7 @@ RSpec.describe "Lady Wood recording-first replay" do
     provider.unavailable_recording_browse = dont_talk
     histories = RecordingResolution::RecordingOrigins.new(client, provider).call([ cool_girl, dont_talk ], retained: [])
       .fetch("recording_publications")
-    expect(histories.dig(cool_girl, "original_groups")).to eq([ group ])
+    expect(histories.dig(cool_girl, "original_groups")).to contain_exactly(group, LadyWoodFixture::SINGLE)
     expect(histories.dig(cool_girl, "group_errors", LadyWoodFixture::SINGLE, "http_status")).to eq(503)
     expect(histories.dig(dont_talk, "original_groups")).to eq([ group ])
     expect(histories.dig(dont_talk, "appearance_browse_incomplete")).to be(true)
