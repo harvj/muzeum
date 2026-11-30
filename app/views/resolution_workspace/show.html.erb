@@ -3,6 +3,7 @@
 <% selected = resolution_selected_candidate(@candidates, @ranking, contexts, params[:candidate], @current_recording&.mbid) %>
 <% explicit_candidate = @candidates.any? { |candidate| candidate["id"] == params[:candidate] } %>
 <% selected = nil if @release_review&.policy && !explicit_candidate %>
+<% confirmation = resolution_confirmation(selected, contexts.fetch(selected)) if selected && %w[candidates evidence].include?(section) %>
 <% navigation = { assessment: params[:assessment].presence, candidate: params[:candidate].presence }.compact %>
 <% if @assessment_request&.active? && params[:assessment].blank? && !@assessment_request.expired_investigation? %>
   <% check_at = @assessment_request.state == "refreshing" ? @assessment_request.lease_until : @assessment_request.due_at %>
@@ -77,8 +78,8 @@
 <% if section == "candidates" || (section == "evidence" && @release_review&.policy) %>
 <section id="review-candidates" class="resolution-decision" tabindex="-1"
   <% if @release_review&.policy %>data-controller="pending-release-review" data-action="change->pending-release-review#update"<% end %>>
-  <%= render "investigation_status" %>
-  <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows: %>
+  <%= render "investigation_status", ready: confirmation&.fetch(:ready) %>
+  <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows:, confirmation: %>
   <% if @release_review&.policy %>
     <details class="resolution-release-evidence">
       <summary>Release configurations and adjacent programs</summary>
@@ -102,7 +103,7 @@
 <% end %>
 <% if section == "evidence" %>
 <section id="review-evidence">
-  <%= render "investigation_status" %>
+  <%= render "investigation_status", ready: confirmation&.fetch(:ready) unless @release_review&.policy %>
   <%= render "investigation", selected:, review_state: %>
   <% if @adjacent_programs.present? && !@release_review&.policy %>
     <details id="adjacent-programs" open>

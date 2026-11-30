@@ -8,7 +8,9 @@
 <% queue = RecordingResolution::QueueStatus.new(work) if work&.active? && !expired %>
 <% can_retry = @may_manage_observation && CatalogImport.worker_enabled? %>
 <% active_stage = queue&.state.in?([ :queued, :investigating, :retrying ]) && !queue.attention %>
-<% state = if expired || failed
+<% state = if ready
+  :ready
+elsif expired || failed
   :failed
 elsif active_stage
   queue.state
@@ -24,26 +26,39 @@ end %>
 <% if state %>
   <% stages = { queued: "Queued", investigating: "Investigating", retrying: "Waiting to Retry",
     complete: "Investigation Complete", review: "Needs Review" } %>
+  <% if ready %>
+    <% stages.delete(:review) %>
+    <% stages[:ready] = "Ready for Review" %>
+  <% end %>
   <% stages[state] = { attention: "Needs attention", incomplete: "Investigation incomplete",
     failed: (can_retry ? "Failed — Retry" : "Failed") }.fetch(state) unless stages.key?(state) %>
   <div class="investigation-progress" role="status" aria-label="Investigation progress">
     <ul>
       <% stages.each do |stage, label| %>
-        <%= tag.li label, data: { state: stage }, aria: { current: ("true" if stage == state) } %>
+        <% running = stage == :investigating && active_stage && queue.state == :investigating %>
+        <%= tag.li data: { state: stage, running: (true if running) }, aria: { current: ("true" if stage == state) } do %><%= label %><%= render "investigation_counter", work: work, count: work.investigation_progress_count if running %><% end %>
       <% end %>
     </ul>
     <% if @previous_completed_investigation && !historical %>
       <p class="muted">Previous completed investigation <%= browser_time(@previous_completed_investigation.updated_at) %></p>
     <% end %>
-    <% if expired %>
+    <% if ready && (failed || expired || work&.state == "incomplete" || partial) %>
+      <% detail = supplementary_research_details(@assessment.evidence) %>
+      <p class="muted">Supplementary research is incomplete. <%= detail.presence || "The verified release is ready for confirmation." %></p>
+    <% end %>
+    <% if expired && !ready %>
       <p class="muted">The investigation expired.</p>
     <% elsif queue&.attention || (active_stage && queue.phase) %>
       <%= render "investigation_queue_details", queue: %>
     <% elsif state == :attention %>
       <p class="muted"><%= queue&.state == :unavailable ? "The investigation queue could not be checked." : "No investigation attempt is scheduled." %></p>
     <% end %>
-    <% if state == :retrying && work.failure.present? %>
-      <p class="muted"><%= work.failure %></p>
+    <% if active_stage && queue.state == :retrying && work.failure.present? %>
+      <% if ready %>
+        <p class="muted">Supplementary research is waiting to retry.</p>
+      <% else %>
+        <p class="muted"><%= work.failure %></p>
+      <% end %>
     <% elsif state == :failed && !expired %>
       <% if work.failure == "musicbrainz throttled (503)" %>
         <p class="muted">MusicBrainz search unavailable. <%= pluralize(work.attempts, "recording-search attempt") %> failed (HTTP 503).</p>
@@ -55,6 +70,9 @@ end %>
       <% end %>
     <% elsif state == :incomplete %>
       <p class="muted"><%= work&.failure.presence || "Provider evidence unavailable or incomplete." %></p>
+    <% end %>
+    <% if work && (!work.active? || (active_stage && queue.state == :retrying)) && work.investigation_progress_count.positive? %>
+      <p class="muted"><%= pluralize(work.investigation_progress_count, "provider result checked") %>.</p>
     <% end %>
     <% if state.in?([ :failed, :incomplete ]) && @candidates.any? %>
       <p>Retained candidates are shown below.</p>

@@ -86,6 +86,7 @@ module RecordingResolution
       return unless cached
 
       increment_diagnostic("reused")
+      record_progress(key, cached.document)
       remember(provider, path, query, cached.document)
     end
 
@@ -115,7 +116,7 @@ module RecordingResolution
       document["retrieved_at"] = Time.current.iso8601(6)
       document["cache_family"] = "wikimedia" if WIKIMEDIA.include?(provider)
       retain = WIKIMEDIA.include?(provider) ? 7.days : (provider == :discogs ? 30.minutes : (status == 404 ? 15.minutes : 1.day))
-      @work.with_lock do
+      progress = @work.with_lock do
         self.class.assert_lease!(@work, @token, state: @catalog ? "refreshing" : "leased")
         RequestCache.where(expires_at: ...Time.current).delete_all
         RequestCache.upsert({ request_key: key, expires_at: retain.from_now, document: }, unique_by: :request_key)
@@ -126,8 +127,38 @@ module RecordingResolution
         end
         capacity = WIKIMEDIA.include?(provider) ? MAX_WIKIMEDIA_CACHE_ROWS : MAX_CACHE_ROWS
         RequestCache.where(request_key: family.order(expires_at: :desc, request_key: :desc).offset(capacity).select(:request_key)).delete_all
+        check_result(key, document)
       end
+      broadcast_progress(progress) if progress
       remember(provider, path, query, document)
+    end
+
+    def record_progress(key, document)
+      return unless @catalog && @work.kind == Investigation::KIND && document.key?("data")
+      return if Array(@work.context["checked_provider_results"]).include?(key)
+
+      count = @work.with_lock do
+        self.class.assert_lease!(@work, @token, state: "refreshing")
+        check_result(key, document)
+      end
+      broadcast_progress(count) if count
+    end
+
+    def check_result(key, document)
+      return unless @catalog && @work.kind == Investigation::KIND && document.key?("data")
+
+      checked = Array(@work.context["checked_provider_results"])
+      return if checked.include?(key)
+
+      @work.update!(context: @work.context.merge("checked_provider_results" => checked + [ key ]))
+      checked.size + 1
+    end
+
+    def broadcast_progress(count)
+      Turbo::StreamsChannel.broadcast_replace_to(@work, target: ActionView::RecordIdentifier.dom_id(@work, :research_progress),
+        partial: "resolution_workspace/investigation_counter", locals: { work: @work, count: })
+    rescue StandardError => error
+      Rails.logger.warn("Investigation progress broadcast failed for #{@work.id}: #{error.class}")
     end
 
     def canonical_query(params)

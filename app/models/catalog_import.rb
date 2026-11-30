@@ -25,6 +25,10 @@ class CatalogImport < ApplicationRecord
     false
   end
 
+  def investigation_progress_count
+    Array(context["checked_provider_results"]).size
+  end
+
   def investigation_queue_state
     RecordingResolution::QueueStatus.new(self).state
   end

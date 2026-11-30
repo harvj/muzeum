@@ -935,11 +935,11 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "light" } ])
     visit resolution_surface_path(observation)
 
-    expect(page).to have_css(".investigation-progress [aria-current]", exact_text: "Needs Review")
+    expect(page).to have_css(".investigation-progress [aria-current]", exact_text: "Ready for Review")
     [ [ 1280, 800 ], [ 390, 844 ] ].each do |width, height|
       browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: width < 700)
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
-      verify_investigation_state_colors("review")
+      verify_investigation_state_colors("ready")
     end
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1280, height: 800, deviceScaleFactor: 1, mobile: false)
 
@@ -1336,16 +1336,22 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     request.update!(due_at: 1.second.ago)
     CanonicalCatalog::Processor.new(request, session_factory: ->(*) { CatalogFixtures::Session.new }).call do
       Turbo::StreamsChannel.broadcast_refresh_to(request, method: :morph, scroll: :preserve)
-      expect(page).to have_css(state, exact_text: "Investigating")
+      expect(page).to have_css(state, text: "Investigating · 0")
       verify_investigation_state_colors("investigating")
+      stub_request(:get, "https://musicbrainz.org/ws/2/recording?fmt=json").to_return(body: "{}")
+      provider = RecordingResolution::ProviderSession.new(request, request.lease_token, catalog: true)
+      provider.get(:musicbrainz, "/ws/2/recording", params: { fmt: "json" })
+      provider.get(:musicbrainz, "/ws/2/recording", params: { fmt: "json" })
+      expect(page).to have_css(state, text: "Investigating · 1")
       page.execute_script("window.investigationConsumer = document.querySelector(arguments[0]).subscription.consumer; window.investigationConsumer.disconnect()", stream)
       expect(page).to have_no_css("#{stream}[connected]", visible: :all)
     end
     expect(request.reload.state).to eq("incomplete")
-    expect(page).to have_css(state, exact_text: "Investigating")
+    expect(page).to have_css(state, text: "Investigating · 1")
     page.execute_script("window.investigationConsumer.connect()")
     expect(page).to have_css(".resolution-choice", text: "Signals")
     expect(page).to have_css(state, exact_text: "Investigation incomplete")
+    expect(page).to have_text("1 provider result checked.")
     expect(page).to have_css('[aria-label="Original release"]', text: "Refresh the investigation to check missing release evidence.")
     expect(page).to have_no_button("Resolve recording only")
     expect(page).to have_css(".investigation-progress [aria-current]")
@@ -1685,7 +1691,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
         const current = states.find(state => state.getAttribute("aria-current") === "true")
         const transparent = states.filter(state => getComputedStyle(state).backgroundColor === "rgba(0, 0, 0, 0)")
         const muted = getComputedStyle(document.querySelector(".resolution-review .review-observation-meta")).color
-        return states.map(state => state.dataset.state).join(",") === "queued,investigating,retrying,complete,review" &&
+        return states.map(state => state.dataset.state).join(",") === "queued,investigating,retrying,complete," + (active === "ready" ? "ready" : "review") &&
           current.dataset.state === active && transparent.length === 4 && !transparent.includes(current) &&
           transparent.every(state => getComputedStyle(state).color === muted) &&
           !list.querySelector("a, button")
