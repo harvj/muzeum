@@ -543,7 +543,8 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
         await page.setViewportSize({ width, height });
         await page.emulateMedia({ colorScheme: name === 'desktop' ? 'light' : 'dark' });
         await page.goto(origin + '/archive?q=Disposable+play+removal');
-        await page.getByRole('heading', { name: 'Plays', exact: true }).waitFor();
+        await page.getByRole('searchbox', { name: 'Search plays' }).waitFor();
+        assert.equal(await page.getByRole('heading', { name: 'Plays', exact: true }).count(), 0);
         const rows = page.locator('.play-row');
         assert.equal(await rows.count(), 2);
         const trash = rows.first().getByRole('button', { name: 'Remove play of Disposable play removal' });
@@ -551,7 +552,7 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
           assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '0');
           await rows.first().hover();
           assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
-          await page.locator('.plays-heading').hover();
+          await page.locator('.plays-controls').hover();
           await trash.focus();
           assert.equal(await trash.evaluate(el => getComputedStyle(el).opacity), '1');
           await trash.press('Enter');
@@ -621,6 +622,40 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await page.evaluate(() => window.scrollY), position);
       assert.equal(await page.locator(`.play-row .table-time a[href="${play}"]`).count(), 0);
       assert.ok(await page.locator('.listening-day').count() > 0);
+    });
+    await step('plays-date-filter-and-investigation-return', async () => {
+      for (const { name, width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.emulateMedia({ colorScheme: name === 'desktop' ? 'light' : 'dark' });
+        await page.goto(origin + '/archive?q=a');
+        const previous = page.getByRole('link', { name: 'Previous listening day', exact: true });
+        await previous.waitFor();
+        const target = new URL(await previous.getAttribute('href'), origin);
+        await previous.click();
+        await page.waitForURL(url => url.searchParams.get('date') === target.searchParams.get('date'));
+        const selectedDate = await page.getByLabel('Listening date').inputValue();
+        assert.equal(selectedDate, target.searchParams.get('date'));
+        const filter = page.getByRole('button', { name: 'Unresolved only' });
+        await filter.click();
+        await page.waitForURL(url => url.searchParams.get('resolution') === 'unresolved');
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.getByRole('searchbox', { name: 'Search plays' }).inputValue(), 'a');
+        assert.equal(await page.getByLabel('Listening date').inputValue(), selectedDate);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        await screenshot(name + '-plays-date-and-unresolved', [trigger]);
+        const investigation = page.locator('.play-row .play-recording a[data-plays-review]').first();
+        await investigation.click();
+        await page.getByRole('link', { name: 'Back to Plays', exact: true }).click();
+        await page.waitForURL(url => url.pathname === '/archive' && url.searchParams.has('restore'));
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.getByLabel('Listening date').inputValue(), selectedDate);
+        await page.getByRole('link', { name: 'Artists', exact: true }).click();
+        await page.getByRole('link', { name: 'Plays', exact: true }).click();
+        await filter.waitFor();
+        assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+        await filter.click();
+        await page.waitForURL(url => url.searchParams.get('resolution') === 'all');
+      }
     });
     await step('logout-and-private-boundary', async () => {
       await page.goto(origin + '/releases');

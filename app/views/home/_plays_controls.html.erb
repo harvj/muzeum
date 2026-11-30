@@ -1,0 +1,26 @@
+<div class="plays-controls">
+  <%= form_with url: archive_path, method: :get, class: "catalog-filter archive-search" do |form| %>
+    <%= hidden_field_tag :date, page.filter_date, id: nil if page.filter_date %>
+    <div><%= form.label :q, "Search plays" %><%= form.search_field :q, value: page.query %></div>
+    <%= form.submit "Search", class: "catalog-submit" %>
+    <%= form.button(page.unresolved? ? "Unresolved" : "All", name: "resolution",
+          value: page.unresolved? ? "all" : "unresolved", class: "secondary-action plays-resolution-toggle",
+          aria: { pressed: page.unresolved?, label: "Unresolved only" }) %>
+    <% if page.unresolved? || page.query.present? %>
+      <%= link_to "Clear filters", archive_path(date: page.filter_date, resolution: "all"),
+        class: "utility-link", data: { turbo_prefetch: false } %>
+    <% end %>
+  <% end %>
+  <nav class="plays-dates" aria-label="Listening days">
+    <% filters = page.parameters.slice(:q, :resolution) %>
+    <% if page.previous_day %><%= link_to "Previous listening day", archive_path(**filters, date: page.previous_day), class: "utility-link", data: { turbo_prefetch: false } %><% end %>
+    <%= form_with url: archive_path, method: :get, class: "plays-date-form" do |form| %>
+      <% filters.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+      <%= form.label :date, "Listening date", class: "visually-hidden" %>
+      <%= form.date_field :date, value: page.day, required: true %>
+      <%= form.submit "Go", class: "secondary-action" %>
+    <% end %>
+    <% if page.next_day %><%= link_to "Next listening day", archive_path(**filters, date: page.next_day), class: "utility-link", data: { turbo_prefetch: false } %><% end %>
+    <% if page.historical? %><%= link_to "Latest plays", archive_path(**filters), class: "utility-link", data: { turbo_prefetch: false } %><% end %>
+  </nav>
+</div>

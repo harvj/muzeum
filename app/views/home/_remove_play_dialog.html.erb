@@ -8,8 +8,7 @@
   <p id="remove-play-description">This removes one play from your listening history.</p>
   <%= form_with url: archive_path, method: :delete,
     data: { play_removal_target: "form", action: "turbo:submit-start->play-removal#pending turbo:submit-end->play-removal#finished" } do %>
-    <%= hidden_field_tag :q, @query, id: nil %>
-    <%= hidden_field_tag :before, @before, id: nil %>
+    <% @plays_archive.parameters.each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
     <button type="button" class="secondary-action" autofocus data-play-removal-target="cancel" data-action="play-removal#dismiss">Cancel</button>
     <%= button_tag "Remove play", class: "resolution-primary", data: { turbo_submits_with: "Removing…" } %>
     <p role="alert" hidden data-play-removal-target="error">The play could not be removed. Try again.</p>
