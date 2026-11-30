@@ -442,6 +442,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
         expect(page).to have_css(".catalog-table tbody tr", count: section == "recordings" ? 1 : 2)
       end
 
+      browser.manage.add_cookie(name: "plays_time_zone", value: page.evaluate_script("Intl.DateTimeFormat().resolvedOptions().timeZone"))
       visit archive_path(q: "bad days")
       expect(page).to have_css(".play-row", count: 1, text: pending.payload.fetch("track_name"))
       verify_clear_search_style
