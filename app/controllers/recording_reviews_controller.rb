@@ -3,12 +3,15 @@ class RecordingReviewsController < ApplicationController
   rescue_from ArgumentError, ActiveRecord::RecordInvalid, ActiveRecord::StaleObjectError, with: :review_error
 
   def identity
+    @contextual_merge = params[:resolution_return].present?
+    @offered_recordings = offered_recordings if @contextual_merge
+    @selected_recordings = selected_recordings
     @query = params.fetch(:q, @recording.title).to_s.strip.first(100)
     matches = Recording.where("recordings.title ILIKE ?", "%#{Recording.sanitize_sql_like(@query)}%")
       .where.not(id: @recording.id)
     @matches = matches.joins(:admitted_releases).where.not(releases: { catalog_verified_at: nil })
-      .distinct.includes(:admitted_releases).order(:title, :id).limit(30) if @query.present?
-    @review = RecordingReconciliation.preview(selected_recordings)
+      .distinct.includes(:admitted_releases).order(:title, :id).limit(30) if !@contextual_merge && @query.present?
+    @review = RecordingReconciliation.preview(@selected_recordings)
     @duration_options = @review.fetch(:durations)
     @separate_groups = EffectiveRecordingMembership.ids_for(@review.fetch(:members).map(&:id)).uniq.many?
     @head = EffectiveRecordingMembership.find_by(recording: @recording)&.recording_reconciliation
@@ -84,9 +87,24 @@ class RecordingReviewsController < ApplicationController
     @recording = Recording.find(params[:id])
   end
 
-  def selected_recordings
+  def offered_recordings
     ids = Array(params[:with]).first(20).map { |id| Integer(id, 10) }
-    Recording.find([ @recording.id, *ids ].uniq)
+    recordings = Recording.find([ @recording.id, *ids ].uniq)
+    if params[:resolution_return].present? && !recordings.all?(&:verified_release_membership?)
+      raise ActiveRecord::RecordNotFound
+    end
+
+    recordings
+  end
+
+  def selected_recordings
+    offered = @offered_recordings || offered_recordings
+    return offered unless params[:resolution_return].present? && params.key?(:selected)
+
+    ids = Array(params[:selected]).map { |id| Integer(id, 10) }.uniq
+    raise ArgumentError, "Choose recordings from the proposed list" if (ids - offered.map(&:id)).any?
+
+    offered.select { |recording| ids.include?(recording.id) }
   end
 
   def resolution_return_path
@@ -98,7 +116,7 @@ class RecordingReviewsController < ApplicationController
   end
 
   def review_error(error)
-    target = action_name == "describe" ? recording_description_path(@recording) : recording_identity_path(@recording, with: params[:with], resolution_return: params[:resolution_return])
+    target = action_name == "describe" ? recording_description_path(@recording) : recording_identity_path(@recording, with: params[:with], selected: params[:selected], resolution_return: params[:resolution_return])
     redirect_to target, alert: error.is_a?(ArgumentError) ? error.message : "Review the latest catalog state and try again.", status: :see_other
   end
 end
