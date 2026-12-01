@@ -10,3 +10,5 @@ Candidate commit `a6923885639cf26d3ba79631f20f4d73cf036f63`. Published v0.9.3 su
 - The [Vampire publication evidence](../vampire-evidence.md) distinguishes directly verified source data from the controlled replay. MusicBrainz returned HTTP 503 for the detailed album release-group lookup. The replay supplied that group date under controlled conditions. The May publication's mix remains open.
 
 Protected CI passed 466 Rails examples on the exact commit. [Signed Shell preflight](signed-preflight.txt) and [Shell result](shell-result.json) cover the same revision. The [disposable recovery receipt](disposable-recovery.txt) records verified restoration of all four databases before and after migration and a successful switch to the v0.9.3 application after Song decisions were written.
+
+[Production activation receipt](production-activation.md) documents the infrastructure blocker and continued v0.9.3 availability. The candidate is staged for a guarded retry.

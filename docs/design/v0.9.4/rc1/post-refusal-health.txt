@@ -1,0 +1,12 @@
+/up HTTP 200
+/archive denies anonymous access
+/archive/summary denies anonymous access
+/resolution denies anonymous access
+Verified footer Muzeum v0.9.3
+Auth discovery verified
+active
+active
+{
+  "revision": "1e2dde81942e99bcaaf7dc1696398ffb9844a7ce",
+  "health": "passed"
+}
