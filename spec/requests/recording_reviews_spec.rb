@@ -71,5 +71,4 @@ RSpec.describe "Recording identity and description review", type: :request do
     end
     expect(RecordingReconciliation.count).to eq(0)
   end
-
 end
