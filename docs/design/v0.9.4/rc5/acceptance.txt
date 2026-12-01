@@ -1,0 +1,29 @@
+/up HTTP 200
+/archive denies anonymous access
+/archive/summary denies anonymous access
+/resolution denies anonymous access
+Verified footer Muzeum v0.9.4-rc.5
+/archive/plays/293081 denies anonymous access
+/resolution/293081 denies anonymous access
+/resolution/293138 denies anonymous access
+/resolution/293146 denies anonymous access
+/releases/16 denies anonymous access
+/releases/32 denies anonymous access
+/resolution/releases/32/edition-evidence denies anonymous access
+/releases/28 denies anonymous access
+/releases/11 denies anonymous access
+/resolution/releases/11/edition-evidence denies anonymous access
+/resolution/293209 denies anonymous access
+/resolution/293210 denies anonymous access
+/resolution/293212 denies anonymous access
+/resolution/293231 denies anonymous access
+/resolution/293207 denies anonymous access
+/resolution/293224 denies anonymous access
+/resolution/293232 denies anonymous access
+/resolution/293247 denies anonymous access
+/resolution/293248 denies anonymous access
+/resolution/293215 denies anonymous access
+Auth discovery, production seal, v0.9.4-rc.4 rollback seal, and fingerprints verified
+active
+active
+Verified the additive play exclusion journal, two foreign keys, unique owner/observation index and unchanged production exclusions.
