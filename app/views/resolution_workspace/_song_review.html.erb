@@ -1,4 +1,4 @@
-<details>
+<details id="song-review"<%= " open" if params[:section] == "evidence" && params[:song_review] == "1" %>>
   <summary>Review shared song identity</summary>
   <% if @song_review.shared_work.any? %>
     <p>MusicBrainz links multiple recordings to the same work. Review the linked performances before confirming.</p>

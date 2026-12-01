@@ -28,6 +28,26 @@ module ResolutionWorkspaceHelper
     candidates.find { |candidate| scores[candidate["id"]] == ranking.first["score"] && contexts.fetch(candidate).any? } || candidates.first
   end
 
+  def resolution_publication_alternatives(selected, confirmation, compatible, contexts, ranks)
+    return [] unless selected && confirmation && !@release_review&.policy
+
+    selected_groups = confirmation.fetch(:plan).proposals.map { |proposal| publication_group(proposal) }.to_set
+    return [] if selected_groups.empty?
+
+    (compatible - [ selected ]).select do |candidate|
+      mbid = candidate.fetch("id")
+      next false unless ranks.dig(mbid, "inputs", "artist_name", "state") == "positive" && contexts.fetch(candidate).any?
+
+      identity = resolution_recording_identity(@assessment, mbid)
+      plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity:, contexts: contexts.fetch(candidate))
+      plan.proposals.any? { |proposal| !selected_groups.include?(publication_group(proposal)) }
+    end
+  end
+
+  def publication_group(proposal)
+    proposal.construction.base.data.dig("release-group", "id")
+  end
+
   def resolution_confirmation(selected, contexts)
     return unless selected
 

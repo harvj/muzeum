@@ -7,9 +7,12 @@
   <% visible = ((backed | @candidates).first(3) | [selected].compact) %>
   <% ranks = @ranking.index_by { |rank| rank.fetch("recording_mbid") } %>
   <% contextual = @candidates.many? && @ranking.any? { |rank| rank.dig("inputs", "relevant_publication", "weight").to_i.positive? } %>
+  <% publication_alternatives = [] %>
   <% if contextual %>
     <% compatible = @candidates.reject { |candidate| ranks.dig(candidate["id"], "inputs", "version", "state") == "contradictory" } %>
     <% visible = compatible.take_while { |candidate| ranks[candidate["id"]]["score"] == ranks[compatible.first["id"]]["score"] } | [selected].compact %>
+    <% publication_alternatives = resolution_publication_alternatives(selected, confirmation, compatible, contexts, ranks) %>
+    <% visible |= publication_alternatives %>
   <% end %>
   <% shared_labels = resolution_shared_candidate_labels(@candidates) %>
   <% associations = contexts.to_h { |candidate, proposals| [candidate, resolution_candidate_association(candidate, proposals, assessment: @assessment)] } %>
@@ -28,7 +31,12 @@
       </ul>
     </details>
   <% end %>
-  <%= render "recording_confirmation", selected:, confirmation:, navigation:, catalog_rows:, later_publication: resolution_later_publication(@assessment, selected.fetch("id"), contexts) if selected %>
+  <% if publication_alternatives.any? && @may_manage_observation && @assessment_matches_claims %>
+    <p class="muted">Choose a recording to review its verified publications.
+      <%= link_to "Review shared song identity", resolution_surface_path(@observation, **navigation.merge(section: "evidence", song_review: "1", anchor: "song-review")) %>
+    </p>
+  <% end %>
+  <%= render "recording_confirmation", selected:, confirmation:, navigation:, catalog_rows:, publication_alternatives:, later_publication: resolution_later_publication(@assessment, selected.fetch("id"), contexts) if selected %>
 <% elsif @assessment && !@assessment_request&.active? %>
   <% if (title = @assessment.evidence["contextual_title"]) %>
     <% if Array(@assessment.evidence["recording_search_failures"]).any? %>
