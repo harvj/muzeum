@@ -1,0 +1,11 @@
+# Dangerous Drug post-merge Resolution regression
+
+Production reconciliation 1 contains the owner's audio evidence. It maps original recording 653 to survivor 634 and preserves the survivor's 402,946 ms duration. Verified membership slots retain their separate recording identifiers and source data. Dangerous Drug is dated June 14, 2024, and Games People Play is dated March 21, 2025.
+
+Observation 293303 uses retained assessment 724. The album source `4fcf7809-75e8-409f-ad2d-61a76a2c7aca` ranks first with score 10. The earlier source `4d206ebe-ca91-4ae0-bcb7-b64255317846` scores 4. The album source still targets historical recording 653, projecting to effective recording 634. Existing Song 5 is associated with 634. The view checked only the historical recording's Song head and offered Song 5. The submission already checked the whole reconciliation and rejected the redundant association. Two production POSTs returned to Resolution, and no resolution decision was written. The available request logs did not record the submitted form values.
+
+On disposable rc.3 the reproduced submission returned to Resolution with the failure. On rc.4 the view and submission both use the reconciled Song association. The existing Song is shown without a redundant proposal, and a matching previously offered association is accepted idempotently. Competing associations remain subject to validation. The plan fingerprint covers the current reconciliation and verified membership slots. Confirmation still records the selected historical target and source MBID. Mere confirmation of an already reconciled canonical recording does not queue metadata research.
+
+Qualification exercised Plays → merge → Resolution → Resolve all 4 → return to filtered Plays in shared Chromium. The request test confirms from retained assessments for both original source IDs, verifies the release order and both highlighted source slots, verifies credit to both releases, and reverses the reconciliation to recover the original decision targets. The primary confirmation uses the existing appearance and focus treatment.
+
+[Exact revision CI](https://github.com/harvj/muzeum/actions/runs/46758053056) · [Populated encrypted rollback](https://github.com/harvj/muzeum/actions/runs/46758122129)
