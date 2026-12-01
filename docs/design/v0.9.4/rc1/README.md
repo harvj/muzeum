@@ -12,3 +12,5 @@ Candidate commit `a6923885639cf26d3ba79631f20f4d73cf036f63`. Published v0.9.3 su
 Protected CI passed 466 Rails examples on the exact commit. [Signed Shell preflight](signed-preflight.txt) and [Shell result](shell-result.json) cover the same revision. The [disposable recovery receipt](disposable-recovery.txt) records verified restoration of all four databases before and after migration and a successful switch to the v0.9.3 application after Song decisions were written.
 
 [Production activation receipt](production-activation.md) documents the infrastructure blocker and continued v0.9.3 availability. The candidate is staged for a guarded retry.
+
+[Completed production activation](production-resume.md) supersedes the earlier stopped attempt and records the fresh production backup and restoration receipts.

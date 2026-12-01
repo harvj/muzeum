@@ -1,0 +1,26 @@
+[
+  {
+    "snapshot_id": "dbf9318560c4f547278519027257549b962f9d8f54020b24a77a1e404b36cf10",
+    "completed_at": "2026-12-01T02:28:23.225649+00:00",
+    "mode": "production"
+  },
+  {
+    "snapshot_id": "dbf9318560c4f547278519027257549b962f9d8f54020b24a77a1e404b36cf10",
+    "verified_at": "2026-12-01T02:31:20.921598+00:00",
+    "databases_verified": 4,
+    "release_sha": "1e2dde81942e99bcaaf7dc1696398ffb9844a7ce",
+    "mode": "production"
+  },
+  {
+    "snapshot_id": "3c81cbcf3b79a3eb7e412686aa1d00f492991f7402a4a8c6836a63526107e026",
+    "completed_at": "2026-12-01T02:35:11.398052+00:00",
+    "mode": "production"
+  },
+  {
+    "snapshot_id": "3c81cbcf3b79a3eb7e412686aa1d00f492991f7402a4a8c6836a63526107e026",
+    "verified_at": "2026-12-01T02:38:15.622311+00:00",
+    "databases_verified": 4,
+    "release_sha": "a6923885639cf26d3ba79631f20f4d73cf036f63",
+    "mode": "production"
+  }
+]
