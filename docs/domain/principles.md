@@ -74,6 +74,10 @@ These documents supersede contradictory *proposals* in dated P1.0 design notes. 
 
 **DOM-020 — Musical identity is revisable.** Separate assertions about a recording's musical characteristics, provider metadata, listener color decisions, and predictions. Preserve provenance and uncertainty. A listener's current manual choice takes precedence over automatic predictions. Each entity can have a direct color decision. Releases and recordings without a direct palette inherit the ordered palette of their credited artists when the assigned palettes agree. A conflicting palette leaves the entity neutral. This affects presentation only. It creates no new color decision or listening observation.
 
+## Recording-first listening
+
+Recording is the primary unit of listening attribution, the Plays index, and default listening statistics. A Song relates recorded realizations and supports dedicated Song views and queries. Existing rankings and listening histories retain distinct recording identities, and the release membership and artist attribution rules still govern their respective views. Use Song relationships for recording discovery and individual Play attribution. Recording unspecified retains the Song attribution without assigning recording credit. Count each eligible play once within the applicable aggregate.
+
 ## Revision history
 
 - v0.6.0: Clarified that edition evidence supports canonical release construction while recording, publication, and edition dates remain separate assertions.

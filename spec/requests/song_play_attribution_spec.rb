@@ -157,10 +157,14 @@ RSpec.describe "Songs and individual plays", type: :request do
     expect(page.at_css('input[name="choice"][checked]')["value"]).to eq(Recording.find_by!(mbid: choices["Dangerous Drug"]).id.to_s)
     expect(page.at_css('[role="radiogroup"]').text).to include("Dangerous Drug", "Games People Play", "Published")
     album_recording = Recording.find_by!(mbid: choices["Games People Play"])
+    early_recording = Recording.find_by!(mbid: choices["Dangerous Drug"])
+    ledger = RecordingResolution::Ledger
+    expect(ledger.for_recordings(listener, album_recording.id).count(:id)).to eq(1)
+    expect(ledger.for_recordings(listener, early_recording.id).count(:id)).to eq(1)
     expect do
       post attribute_archive_play_path(plays.first), params: { choice: album_recording.id }
     end.not_to change(CatalogImport, :count)
-    ledger = RecordingResolution::Ledger
+    expect(ledger.for_recordings(listener, early_recording.id).count(:id)).to eq(0)
     expect(ledger.for_song(listener, song).count(:id)).to eq(2)
     expect(ledger.for_recordings(listener, album_recording.id).count(:id)).to eq(2)
     expect(ledger.effective(listener).find(plays.last.id).effective_recording_id).to eq(album_recording.id)

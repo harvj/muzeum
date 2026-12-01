@@ -76,4 +76,6 @@ releases, plus separately labeled observed and inferred contributions.
 
 ## Song listening history
 
+Existing Plays, recording rankings and histories remain recording-based. Related recordings keep their independent totals. Release membership and artist statistics retain their established attribution and eligibility rules. Song aggregation belongs to dedicated Song views and explicitly Song-oriented queries. v0.9.4 introduces no Songs navigation or global statistics switch.
+
 Count distinct eligible plays across the current explicit Song attribution and effective recordings associated with the Song. A song-only attribution contributes to Recording unspecified. It contributes no recording duration or recording/release membership count. A change of recording inside the Song transfers recording credit while keeping one Song play. Apply exclusions and archive access rules before aggregation.
