@@ -136,7 +136,17 @@ RSpec.describe "Songs and individual plays", type: :request do
       form = document.at_css("#recording-resolution-confirmation")
       expect(form).to be_present
       song = Song.first
-      expect(form.text).to include("Associate this recording with Vampire") if song
+      if song
+        song_section = form.at_css('section[aria-labelledby="resolution-song-heading"]')
+        expect(song_section.at_css("h2").text).to eq("Song")
+        choice = song_section.at_css('input[name="song_association"]')
+        expect(choice["checked"]).to be_nil
+        expect(song_section.at_css("label")["for"]).to eq(choice["id"])
+        link = song_section.at_css("a")
+        expect(link).to have_attributes(text: "Vampire")
+        expect(link["href"]).to eq(song_path(song))
+        expect(form.at_css('section[aria-label="Resolution preview"]')["class"]).to eq("resolution-context")
+      end
       expect(form.css('input[name="song_association"]')).to be_empty unless song
       plan = CanonicalCatalog::ResolutionPlan.new(assessment, mbid, 1)
       post decide_resolution_surface_path(play), params: { scope: "surface", mode: "resolved",

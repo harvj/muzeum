@@ -109,18 +109,26 @@ end %>
     <%= form.hidden_field :scope, value: "surface" %>
     <%= form.hidden_field :mode, value: "resolved" %>
     <%= form.hidden_field :head, value: @surface_head&.id %>
-    <% if confirmation[:song_options].one? %>
-      <% song = confirmation[:song_options].first %>
-      <p><label><%= check_box_tag :song_association, song.id %> Associate this recording with <%= song.title %></label>
-        <%= entity_link "View Song", song_path(song) %></p>
-    <% elsif confirmation[:song_options].many? %>
-      <fieldset>
-        <legend>Associate this recording with a Song</legend>
-        <% confirmation[:song_options].each do |song| %>
-          <label><%= radio_button_tag :song_association, song.id %> <%= entity_link song.title, song_path(song) %></label>
-        <% end %>
-        <label><%= radio_button_tag :song_association, "", true %> Leave Song association open</label>
-      </fieldset>
+    <% song_options = confirmation.fetch(:song_options) %>
+    <% if song_options.any? %>
+      <section class="resolution-context" aria-labelledby="resolution-song-heading">
+        <h2 class="section-heading" id="resolution-song-heading">Song</h2>
+        <div role="<%= song_options.many? ? "radiogroup" : "group" %>" aria-labelledby="resolution-song-heading">
+          <% song_options.each do |song| %>
+            <% choice_id = "song-association-#{song.id}" %>
+            <% choice_attributes = { id: choice_id, aria: { labelledby: "#{choice_id}-label" } } %>
+            <label class="pending-release-choice" for="<%= choice_id %>">
+              <%= song_options.one? ? check_box_tag(:song_association, song.id, false, **choice_attributes) :
+                radio_button_tag(:song_association, song.id, false, **choice_attributes) %>
+              <span id="<%= choice_id %>-label"><span>Associate this recording with the Song</span>
+                <%= link_to song.title, song_path(song) %></span>
+            </label>
+          <% end %>
+          <% if song_options.many? %>
+            <label class="pending-release-choice"><%= radio_button_tag :song_association, "", true %><span>Leave Song association open</span></label>
+          <% end %>
+        </div>
+      </section>
     <% end %>
     <% if @listener_ranking_token %><%= form.hidden_field :listener_ranking_token, value: @listener_ranking_token %><% end %>
     <% proposals.each do |proposal| %>
@@ -130,7 +138,7 @@ end %>
       <%= hidden_field_tag :construct_release, proposals.first.construction.base.data["id"] %>
     <% end %>
     <%= hidden_field_tag :confirm_recording, "1" if @release_review&.policy %>
-    <section aria-label="Resolution preview">
+    <section aria-label="Resolution preview" <%= tag.attributes(class: "resolution-context") if song_options.any? %>>
       <h2 class="section-heading">Resolution preview</h2>
       <ul class="catalog-list">
         <li><strong>Recording</strong> · <%= selected.fetch("title") %> · <%= resolution_candidate_credit(selected) %><%= recording_variant_label(mbid) %><%= " · Reuse existing" if catalog_recording %>
