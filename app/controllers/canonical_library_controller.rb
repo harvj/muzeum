@@ -9,6 +9,9 @@ class CanonicalLibraryController < ApplicationController
   def index
     @query = params[:q].to_s.strip.first(100)
     records = catalog_scope
+    if @model == Recording
+      records = records.where.not(id: EffectiveRecordingMembership.where.not("recording_id = survivor_id").select(:recording_id))
+    end
     field = @model == Artist ? "name" : "title"
     if @query.present?
       pattern = "%#{@model.sanitize_sql_like(@query)}%"
@@ -41,6 +44,10 @@ class CanonicalLibraryController < ApplicationController
 
   def show
     @entry = with_artist_credits(catalog_scope).find(params[:id])
+    if @entry.is_a?(Recording)
+      @effective_recording = @entry.effective_recording
+      @description = @entry.version_description
+    end
     @archive_available = @public_profile || current_user.user_lastfm_accounts.active.exists?
     unless @public_profile
       @may_import = current_user.managed_archive_grants.exists?
@@ -86,6 +93,8 @@ class CanonicalLibraryController < ApplicationController
         @sibling_tracks.values.flatten.map(&:recording_id)
       @track_counts = recording_plays(track_recording_ids)
         .group("effective_resolution.recording_id").count(:id)
+      projected_ids = EffectiveRecordingMembership.ids_for(track_recording_ids)
+      track_recording_ids.zip(projected_ids).each { |original, effective| @track_counts[original] = @track_counts[effective] if @track_counts.key?(effective) }
       @release_track_max = @track_counts.values_at(*scaled_track_ids).compact.max.to_i
       other_ids = Array(params[:with_release]).first(PAGE).map { |id| Integer(id, exception: false) }.compact
       @activity_releases = catalog_scope.where(id: [ @entry.id, *other_ids ]).order(:id).to_a
@@ -120,7 +129,13 @@ class CanonicalLibraryController < ApplicationController
       @first_release_claim = chronology_revisions
         .where("evidence->'musicbrainz' ? 'first-release-date'")
         .pick(Arel.sql("evidence->'musicbrainz'->>'first-release-date'"))
-      @releases = @entry.admitted_releases.order(:title, :id).includes(release_artists: :artist)
+      member_ids = EffectiveRecordingMembership.members_of(@entry)
+      @releases = if member_ids.one?
+        @entry.admitted_releases
+      else
+        Release.where(id: CatalogTrackSlot.where(recording_id: member_ids).select(:release_id)).where.not(catalog_verified_at: nil)
+      end
+      @releases = @releases.order(:title, :id).includes(release_artists: :artist)
       @releases = @releases.merge(@profile_catalog.releases) if @public_profile
       cursor = @releases.find_by(id: params[:after_appearance]) if params[:after_appearance].present?
       if cursor
@@ -449,6 +464,7 @@ class CanonicalLibraryController < ApplicationController
     else
       ReleaseConfigurationSelection.new(listening_user, records.select(:id)).memberships
     end
+    pairs = EffectiveRecordingMembership.project_pairs(pairs) if @model == Artist
     by_recording = CatalogListening.new(recording_plays(pairs.map(&:last).uniq)).by_recording
     @index_listening = Hash.new(CatalogListening::EMPTY)
     pairs.each do |entity_id, recording_id|
@@ -479,7 +495,7 @@ class CanonicalLibraryController < ApplicationController
     ranking = ReleaseRanking.new(@public_profile&.owner || current_user, releases)
     @release_selection = ReleaseConfigurationSelection.new(listening_user, releases.map(&:id))
     memberships = @release_selection.memberships.group_by(&:first)
-    records = recordings.to_a
+    records = Recording.where(id: EffectiveRecordingMembership.ids_for(recordings.ids)).includes(:artists, :canonical_membership).to_a
     artist_listening = CatalogListening.new(recording_plays(records.map(&:id)))
     stats = artist_listening.by_recording
     @listening_total = stats.values.reduce(CatalogListening::EMPTY, :+)
@@ -490,7 +506,7 @@ class CanonicalLibraryController < ApplicationController
     @recording_rows.sort_by! do |record, totals|
       key = case @recording_sort
       when "title" then record.title.downcase
-      when "length" then -(record.duration_ms || 0)
+      when "length" then -(record.canonical_duration_ms || 0)
       when "recent" then -(totals.last_played&.to_i || 0)
       else -totals.plays
       end
@@ -519,7 +535,7 @@ class CanonicalLibraryController < ApplicationController
 
   def with_artist_credits(records)
     case @section
-    when "recordings" then records.includes(recording_artists: :artist)
+    when "recordings" then records.includes(:canonical_membership, recording_artists: :artist)
     when "releases" then records.includes(release_artists: :artist)
     else records
     end
@@ -541,7 +557,7 @@ class CanonicalLibraryController < ApplicationController
 
   def recording_plays(ids)
     if @profile_catalog
-      @profile_catalog.catalog_plays.where("effective_resolution.recording_id IN (?)", ids.presence || [ nil ])
+      @profile_catalog.catalog_plays.where("effective_resolution.recording_id IN (?)", EffectiveRecordingMembership.ids_for(ids).presence || [ nil ])
     else
       RecordingResolution::Ledger.for_recordings(current_user, ids)
     end

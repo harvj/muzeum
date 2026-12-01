@@ -1,0 +1,23 @@
+<section class="card library-card">
+  <p><%= catalog_link @recording %></p>
+  <h1>Edit version description</h1>
+  <%= form_with url: recording_description_path(@recording), method: :patch do %>
+    <%= hidden_field_tag :head, @history.first&.id %>
+    <%= label_tag :description, "Version description" %>
+    <%= text_field_tag :description, @history.first&.description, maxlength: 120 %>
+    <%= submit_tag "Save description" %>
+  <% end %>
+  <% if @history.any? %>
+    <section class="resolution-context">
+      <h2 class="section-heading">Description history</h2>
+      <ul><% @history.each do |decision| %>
+        <li><%= browser_time(decision.created_at) %> · <%= decision.description || "Description cleared" %>
+          <% if decision != @history.first %>
+            <%= button_to "Restore this description", recording_description_path(@recording), method: :patch,
+              params: { restore: decision.id, head: @history.first.id }, class: "secondary-action" %>
+          <% end %>
+        </li>
+      <% end %></ul>
+    </section>
+  <% end %>
+</section>

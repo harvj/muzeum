@@ -14,7 +14,7 @@
         <% @recording_rows.each do |recording, totals| %>
           <tr>
             <td><%= catalog_link(recording) %></td>
-            <td><%= recording_duration(recording.duration_ms) %></td>
+            <td><%= recording_duration(recording.canonical_duration_ms) %></td>
             <td><%= browser_time(totals.last_played, date_only: true) if totals.last_played %></td>
             <td><%= render "listening_bar", value: totals.plays, maximum: @play_bar_max, label: totals.plays, accessible_label: pluralize(totals.plays, "play"), colors: %></td>
           </tr>

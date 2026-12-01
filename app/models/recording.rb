@@ -1,4 +1,5 @@
 class Recording < ApplicationRecord
+  has_one :canonical_membership, class_name: "EffectiveRecordingMembership"
   has_many :catalog_track_slots, dependent: :restrict_with_exception
   has_many :recording_artists, -> { order(:position, :id) }, dependent: :destroy
   has_many :artists, through: :recording_artists
@@ -16,6 +17,19 @@ class Recording < ApplicationRecord
     # Base and explicitly admitted additional tracks have catalog slots.
     # External appearances and retained configuration snapshots do not.
     admitted_releases.where.not(catalog_verified_at: nil).exists?
+  end
+
+  def effective_recording
+    canonical_membership&.survivor || self
+  end
+
+  def canonical_duration_ms
+    membership = canonical_membership
+    membership ? membership.duration_ms : duration_ms
+  end
+
+  def version_description
+    RecordingDescriptionDecision.where(recording: self).order(id: :desc).pick(:description)
   end
 
   validates :title, presence: true

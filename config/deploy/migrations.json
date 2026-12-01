@@ -114,6 +114,12 @@
       "risk": "additive",
       "quiesce": true,
       "review": "v0.9.4 Song attribution adds empty journal tables, a nullable reference, and new constraints and indexes. Scan resolution decisions to validate the new song-only constraint. No row rewrite or backfill. Require Muzeum-only quiescence, old-code readback and four-database recovery. See docs/design/v0.9.4/rollback.md."
+    },
+    "db/migrate/20261202000000_create_recording_equivalence.rb": {
+      "sha256": "fa50d22ec071eb29fe5e8aba2e7abf9dcf07176b463eef43f10c5218aa20e944",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Adds empty append-only reconciliation and description journals and an indexed effective membership projection. No source rewrites or historical backfill. Require four-database restoration and a reader-compatible rollback artifact before enabling reconciliation writes."
     }
   }
 }

@@ -17,7 +17,13 @@ class SongRecordingDecision < ApplicationRecord
   end
 
   def self.record!(listener:, recording:, song:, reason:, expected_head:, assessment: nil, evidence: {})
-    recording.with_lock do
+    transaction do
+      RecordingSourceDecision.lock!
+      recording.lock!
+      if song && heads.where(recording_id: EffectiveRecordingMembership.members_of(recording) - [ recording.id ])
+          .where.not(song_id: [ nil, song.id ]).exists?
+        raise ArgumentError, "Review the current Song association for the equivalent recordings first"
+      end
       head = where(recording:).order(id: :desc).first
       raise ActiveRecord::StaleObjectError.new(recording, "change Song association") unless head&.id == expected_head
 

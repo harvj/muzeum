@@ -1,5 +1,8 @@
 <% if @candidates.any? %>
   <h2 class="section-heading">Choose a recording</h2>
+  <% if @may_manage_observation && (canonical_choices = @catalog_context.recordings).many? %>
+    <p><%= link_to "Review recording identity", recording_identity_path(canonical_choices.first, with: canonical_choices.drop(1).map(&:id)) %></p>
+  <% end %>
   <% if !selected && @candidates.many? %>
     <p>Competing recording identities are possible. Choose a recording to preview the matching observations, or leave them unresolved.</p>
   <% end %>

@@ -25,7 +25,7 @@ class ReleaseConfigurationSelection
     end
   end
 
-  def memberships(release_ids: @release_ids)
+  def memberships(release_ids: @release_ids, project: true)
     ids = release_ids.is_a?(ActiveRecord::Relation) ? release_ids.ids : release_ids
     selected = @configurations.slice(*ids).transform_values(&:release_configuration).compact
     fallback = ReleaseTrackListeningDecision.included_memberships(@listener, release_ids)
@@ -39,6 +39,7 @@ class ReleaseConfigurationSelection
       ids = snapshot.tracks.filter_map { |track| recordings[track.fetch("source_recording_mbid")]&.id }.uniq
       ids.each { |recording_id| fallback << [ release_id, recording_id ] if admitted.fetch(release_id, []).include?(recording_id) }
     end
-    fallback | additions
+    memberships = fallback | additions
+    project ? EffectiveRecordingMembership.project_pairs(memberships) : memberships
   end
 end

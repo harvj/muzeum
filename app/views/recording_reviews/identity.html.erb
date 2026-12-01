@@ -1,0 +1,83 @@
+<section class="card library-card">
+  <p><%= catalog_link @recording %></p>
+  <h1>Review recording identity</h1>
+  <%= form_with url: recording_identity_path(@recording), method: :get do %>
+    <%= label_tag :q, "Find other canonical recordings" %>
+    <%= search_field_tag :q, @query, maxlength: 100 %>
+    <% (@review[:members] - Array(@matches) - [ @recording ]).each do |recording| %>
+      <%= hidden_field_tag "with[]", recording.id, id: nil %>
+    <% end %>
+    <% @matches&.each do |recording| %>
+      <label class="pending-release-choice"><%= check_box_tag "with[]", recording.id, @review[:members].include?(recording), id: "compare-#{recording.id}" %>
+        <span><%= song_recording_label(recording) %> · <%= recording.admitted_releases.map(&:title).to_sentence %></span></label>
+    <% end %>
+    <%= submit_tag @matches ? "Review selected recordings" : "Search" %>
+  <% end %>
+
+  <section class="resolution-context">
+    <h2 class="section-heading">Recording evidence</h2>
+    <% @review[:members].each do |recording| %>
+      <div>
+        <%= catalog_link recording %> · <%= recording_duration(recording.duration_ms) %> · <%= recording.mbid %>
+        <% if (song = @review[:song_heads].find { |recording_id, _, _| recording_id == recording.id }&.last) %>
+          · <%= link_to "Song", song_path(song) %>
+        <% end %>
+        <ul>
+          <% @slots.fetch(recording.id, []).each do |slot| %>
+            <li><%= catalog_link slot.release %> · Track <%= slot.position %> · <%= recording_duration(slot.duration_ms) %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <p>Same-recording confirmation combines the effective recording’s verified memberships. Each eligible play contributes once to the recording and once to each applicable release. Combined release history counts each play once.</p>
+    <p><%= pluralize(@plays.plays, "eligible play") %> in your archive across these recordings. Estimated time after reconciliation uses the selected duration for each play.</p>
+    <% if @separate_groups %>
+      <ul><% @release_counts.each do |release, before, after| %>
+        <li><%= catalog_link release %> · <%= before %> → <%= pluralize(after, "play") %> from these recordings</li>
+      <% end %></ul>
+    <% end %>
+  </section>
+
+  <% if @song_conflict %>
+    <p>These recordings belong to different Songs. Review their Song associations before reconciling them.</p>
+  <% elsif @separate_groups && RecordingReconciliation.writes_enabled? %>
+    <%= form_with url: recording_identity_path(@recording) do %>
+      <% @review[:members].each do |recording| %><%= hidden_field_tag "with[]", recording.id, id: nil %><% end %>
+      <%= hidden_field_tag :expected, @review[:token] %>
+      <h2 class="section-heading">Surviving Recording</h2>
+      <% @review[:members].each do |recording| %>
+        <label class="pending-release-choice"><%= radio_button_tag :survivor_id, recording.id, recording == @review[:members].first, required: true %>
+          <span><%= song_recording_label(recording) %> · <%= recording.mbid %></span></label>
+      <% end %>
+      <h2 class="section-heading">Canonical duration</h2>
+      <label class="pending-release-choice"><%= radio_button_tag :duration_source_id, "", true %><span>Use the survivor’s current duration</span></label>
+      <% @review[:members].select { |recording| @duration_options[recording.id] }.each do |recording| %>
+        <label class="pending-release-choice"><%= radio_button_tag :duration_source_id, recording.id %>
+          <span><%= recording_duration(@duration_options[recording.id]) %> · <%= recording.mbid %></span></label>
+      <% end %>
+      <%= label_tag :reason, "Evidence that these are the same recording" %>
+      <%= text_area_tag :reason, nil, maxlength: 500, required: true %>
+      <%= submit_tag "Confirm same recording" %>
+    <% end %>
+  <% elsif !RecordingReconciliation.writes_enabled? %>
+    <p>Recording reconciliation is currently read-only.</p>
+  <% end %>
+  <% if @head && RecordingReconciliation.writes_enabled? %>
+    <section class="resolution-context">
+      <h2 class="section-heading">Reverse the latest reconciliation</h2>
+      <p>Existing and later play decisions retain their original recording targets. Reversal restores the previous memberships and durations.</p>
+      <ul><% @reverse_review[:members].each do |member| %>
+        <li><%= catalog_link member %> · <%= pluralize(@reversal_counts.fetch(member.id, 0), "play") %> after reversal</li>
+      <% end %></ul>
+      <ul><% @reversal_releases.each do |release, count| %>
+        <li><%= catalog_link release %> · <%= pluralize(count, "play") %> after reversal from these recordings</li>
+      <% end %></ul>
+      <%= form_with url: reverse_recording_identity_path(@recording) do %>
+        <%= hidden_field_tag :expected, @reverse_review[:token] %>
+        <%= label_tag :reverse_reason, "Reason for reversal" %>
+        <%= text_area_tag :reason, nil, id: "reverse_reason", maxlength: 500, required: true %>
+        <%= submit_tag "Reverse reconciliation" %>
+      <% end %>
+    </section>
+  <% end %>
+</section>

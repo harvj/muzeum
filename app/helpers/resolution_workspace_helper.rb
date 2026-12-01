@@ -15,7 +15,7 @@ module ResolutionWorkspaceHelper
     candidates.map do |candidate|
       mbid = candidate.fetch("id")
       identity = resolution_recording_identity(assessment, mbid)
-      identity.recording ? [ :canonical, identity.recording.id ] : [ :sources, (identity.source_ids || [ mbid ]).sort ]
+      identity.recording ? [ :canonical, identity.recording.effective_recording.id ] : [ :sources, (identity.source_ids || [ mbid ]).sort ]
     end.uniq.size
   end
 

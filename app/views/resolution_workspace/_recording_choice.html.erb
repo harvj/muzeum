@@ -1,6 +1,7 @@
 <li class="resolution-option">
   <% current = candidate == selected %>
   <% mbid = candidate.fetch("id") %>
+  <% description = @catalog_context&.recording_for(mbid)&.version_description %>
   <% context_rank = local_assigns[:context_rank] %>
   <% if @release_review&.policy %>
     <%= form_with url: resolution_surface_path(@observation, anchor: "review-candidates"), method: :get,
@@ -11,7 +12,7 @@
       <label class="pending-release-choice">
         <%= check_box_tag :candidate, mbid, current, id: "recording-choice-#{mbid}",
           data: { action: "change->recording-choice#preview" } %>
-        <span><strong><%= candidate.fetch("title") %></strong>
+        <span><strong><%= candidate.fetch("title") %></strong><%= " · #{description}" if description %>
           <span class="muted"><%= resolution_candidate_credit(candidate) %><%= " · #{recording_duration(candidate['length'])}" if candidate["length"] %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><%= " · #{candidate['disambiguation']}" if context_rank && candidate["disambiguation"].present? %></span>
           <%= render "recording_choice_context", rank: context_rank, mbid: %>
         </span>
@@ -22,7 +23,7 @@
   <%= link_to resolution_surface_path(@observation, **navigation.merge(candidate: mbid, anchor: "review-candidates")),
       class: "resolution-choice", aria: { current: ("true" if current) } do %>
     <span>
-      <strong><%= candidate.fetch("title") %></strong>
+      <strong><%= candidate.fetch("title") %></strong><%= " · #{description}" if description %>
       <span class="muted"><%= resolution_candidate_credit(candidate) %><% if candidate["length"] %> · <%= recording_duration(candidate["length"]) %><% end %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><% if candidate["disambiguation"].present? %> · <%= candidate["disambiguation"] %><% end %></span>
     </span>
     <%= render "recording_choice_context", rank: context_rank, mbid: %>

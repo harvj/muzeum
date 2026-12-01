@@ -1,7 +1,7 @@
 class SongsController < ApplicationController
   def show
     @song = Song.find(params[:id])
-    @recordings = @song.recordings.includes(:artists).order(:title, :id).to_a
+    @recordings = Recording.where(id: EffectiveRecordingMembership.ids_for(@song.recordings.ids)).includes(:artists).order(:title, :id).to_a
     @recording_sources = SongRecordingDecision.heads.where(song: @song).index_by(&:recording_id)
     history = RecordingResolution::Ledger.for_song(current_user, @song)
     @counts = history.reorder(nil).group(Arel.sql("effective_resolution.recording_id")).count(:id)

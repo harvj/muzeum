@@ -11,6 +11,11 @@ Rails.application.routes.draw do
   get "archive/plays/:id", to: "plays#show"
   post "archive/plays/:id/attribution", to: "plays#attribute", as: :attribute_archive_play
   resources :songs, only: :show
+  get "recordings/:id/identity", to: "recording_reviews#identity", as: :recording_identity
+  post "recordings/:id/identity", to: "recording_reviews#reconcile"
+  post "recordings/:id/identity/reverse", to: "recording_reviews#reverse", as: :reverse_recording_identity
+  get "recordings/:id/description", to: "recording_reviews#description", as: :recording_description
+  patch "recordings/:id/description", to: "recording_reviews#describe"
   delete "archive/plays/:id", to: "home#remove_play", as: :archive_play
   get "archive/summary", to: "home#summary", as: :archive_summary
   get "profiles/:profile", to: "public_profiles#show", as: :public_profile

@@ -8,7 +8,7 @@ module CanonicalCatalog
         title = name!(data["title"])
         Recording.transaction do
           RecordingSourceDecision.lock!
-          RecordingSourceDecision.resolve(mbid) || Recording.create_or_find_by!(mbid:) { |recording| recording.title = title }
+          RecordingSourceDecision.resolve_source(mbid) || Recording.create_or_find_by!(mbid:) { |recording| recording.title = title }
         end
       end
 

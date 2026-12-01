@@ -6,6 +6,10 @@ class RecordingSourceDecision < ApplicationRecord
   end
 
   def self.resolve(mbid)
+    resolve_source(mbid)&.effective_recording
+  end
+
+  def self.resolve_source(mbid)
     heads([ mbid ])[mbid]&.recording || Recording.find_by(mbid:)
   end
 

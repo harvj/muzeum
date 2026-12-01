@@ -14,6 +14,11 @@ class CatalogListening
       "scrobbles.id, scrobbles.played_at, effective_resolution.recording_id").distinct
     @plays = Scrobble.from(observations, :scrobbles).joins(
       "JOIN recordings listening_recordings ON listening_recordings.id = scrobbles.recording_id")
+    @duration = "listening_recordings.duration_ms"
+    if EffectiveRecordingMembership.active?
+      @plays = @plays.joins("LEFT JOIN effective_recording_memberships canonical_duration ON canonical_duration.recording_id = scrobbles.recording_id")
+      @duration = "CASE WHEN canonical_duration.recording_id IS NULL THEN listening_recordings.duration_ms ELSE canonical_duration.duration_ms END"
+    end
   end
 
   def total
@@ -57,8 +62,8 @@ class CatalogListening
   private
 
   def metrics
-    "COUNT(DISTINCT scrobbles.id), COALESCE(SUM(listening_recordings.duration_ms) FILTER " \
-      "(WHERE listening_recordings.duration_ms > 0), 0), " \
-      "COUNT(DISTINCT scrobbles.id) FILTER (WHERE listening_recordings.duration_ms > 0), MAX(scrobbles.played_at)"
+    "COUNT(DISTINCT scrobbles.id), COALESCE(SUM(#{@duration}) FILTER " \
+      "(WHERE (#{@duration}) > 0), 0), " \
+      "COUNT(DISTINCT scrobbles.id) FILTER (WHERE (#{@duration}) > 0), MAX(scrobbles.played_at)"
   end
 end

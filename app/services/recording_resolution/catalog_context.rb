@@ -11,6 +11,14 @@ module RecordingResolution
       @artists = Artist.where(mbid: artist_ids).index_by(&:mbid)
     end
 
+    def recording_for(mbid)
+      @recordings[mbid]
+    end
+
+    def recordings
+      @recordings.values.compact.uniq
+    end
+
     def rows(candidate, song: nil, song_pending: false)
       recording = @recordings[candidate["id"]]
       artists = if recording
