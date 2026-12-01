@@ -1,4 +1,4 @@
-name: Muzeum v0.9.5 disposable staging
+name: Muzeum v0.9.5 populated recovery
 on:
   push:
     branches: [verify/v0.9.5-recording-equivalence]
@@ -25,7 +25,7 @@ jobs:
           ruby-version: '3.4.13'
           bundler: '4'
           bundler-cache: true
-      - name: Stage and verify two exact revisions
+      - name: Stage and verify three exact revisions
         shell: bash
         run: |
           set -euo pipefail
@@ -55,12 +55,14 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in de4b25dc6419b20a4b2022d9bfdb7cc61742844d 797105428c1f05d7255215941d405bff337a3005; do
+          for revision in de4b25dc6419b20a4b2022d9bfdb7cc61742844d 5f22f42af586ae8b2966d1d9afdebd42ed49c192 797105428c1f05d7255215941d405bff337a3005; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
           done
 
+      - name: Rehearse populated rollback with writer disabled
+        run: bash ops/capistrano/boot-disposable.sh
       - name: Retain the sealed disposable candidate
         run: |
           set -eu
@@ -68,11 +70,18 @@ jobs:
           candidate=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | tail -1)
           test "$(cat "$releases/$candidate/REVISION")" = 797105428c1f05d7255215941d405bff337a3005
           test -L "$releases/$candidate/.env"
+          reader=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | sed -n '2p')
+          test "$(cat "$releases/$reader/REVISION")" = 5f22f42af586ae8b2966d1d9afdebd42ed49c192
+          tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-rollback-reader.tar.gz" "$reader"
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-candidate.tar.gz" "$candidate"
       - uses: actions/upload-artifact@v4
         with:
           name: muzeum-disposable-candidate
           path: ${{ runner.temp }}/muzeum-disposable-candidate.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muzeum-disposable-rollback-reader
+          path: ${{ runner.temp }}/muzeum-disposable-rollback-reader.tar.gz
       - name: Failure diagnostics
         if: failure()
         run: sudo journalctl -u muzeum-web -u muzeum-worker -n 60 --no-pager
