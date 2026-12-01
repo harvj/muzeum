@@ -6,10 +6,15 @@
         <dt><span class="review-catalog-mark<%= " present" if entries.any? %>" aria-hidden="true"><%= entries.any? ? "✓" : "—" %></span><%= label %></dt>
         <dd><% if entries.any? %><%= safe_join(entries.map { |entry|
         date = release_selection.date(entry).iso if entry.is_a?(Release)
-        safe_join([catalog_link(entry), (tag.span(" · #{date}", class: "compact-meta") if date)].compact)
+        details = if entry.is_a?(Recording)
+          song_recording_details(entry, source: SongRecordingDecision.heads.find_by(recording: entry)&.evidence&.fetch("recording", {}) || {})
+        else
+          date
+        end
+        link = entry.is_a?(Song) ? entity_link(entry.title, song_path(entry)) : catalog_link(entry)
+        safe_join([link, (tag.span(" · #{details}", class: "compact-meta") if details.present?)].compact)
       }, ", ") %><% else %><%= status || "No verified catalog match" %><% end %></dd>
       </div>
     <% end %>
   </dl>
-  <p class="compact-meta">Resolution applies a verified recording to the matching group. If it has no verified catalog release, confirm a supported release together with the recording.
-    The original Last.fm release text is preserved. The edition played stays unverified.</p>
+  <p class="compact-meta">Confirm a Song or a verified recording for the matching group. Individual plays can use another recording of the same Song. Release membership identifies a publication that contains the recording. The edition played remains unverified.</p>

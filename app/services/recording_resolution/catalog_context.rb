@@ -11,17 +11,17 @@ module RecordingResolution
       @artists = Artist.where(mbid: artist_ids).index_by(&:mbid)
     end
 
-    def rows(candidate)
+    def rows(candidate, song: nil, song_pending: false)
       recording = @recordings[candidate["id"]]
       artists = if recording
         recording.recording_artists.map(&:artist).uniq
       else
         @artists.values_at(*credit_ids(candidate)).compact
       end
-      self.class.rows(recording, artists:, worker_enabled: CatalogImport.worker_enabled?)
+      self.class.rows(recording, artists:, song:, song_pending:, worker_enabled: CatalogImport.worker_enabled?)
     end
 
-    def self.rows(recording, artists: recording&.recording_artists&.map(&:artist)&.uniq || [], worker_enabled: CatalogImport.worker_enabled?)
+    def self.rows(recording, song: nil, song_pending: false, artists: recording&.recording_artists&.map(&:artist)&.uniq || [], worker_enabled: CatalogImport.worker_enabled?)
       releases = recording&.admitted_releases&.select(&:catalog_verified_at)&.sort_by { |release| [ release.title, release.id ] } || []
       state = CatalogImport.latest_recording_work(recording.id)&.state if recording
       pending = worker_enabled && state.in?(CatalogImport::ACTIVE)
@@ -32,8 +32,11 @@ module RecordingResolution
       else
         "No verified catalog match"
       end
+      song ||= SongRecordingDecision.heads.find_by(recording:)&.song if recording
+      song_status = song_pending ? "Song association awaiting confirmation" : "Song identity unestablished"
       [
         [ "Artist", artists, nil ],
+        [ "Song", [ song ].compact, song_status ],
         [ "Recording", [ recording ].compact, nil ],
         [ "Release", releases, release_status ]
       ]

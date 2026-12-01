@@ -1,11 +1,11 @@
 <% mbid = selected.fetch("id") %>
 <% plan, contexts, equivalences, equivalence, has_membership = confirmation.values_at(:plan, :contexts, :equivalences, :equivalence, :membership) %>
-<% catalog_releases = catalog_rows[2][1] %>
+<% catalog_releases = catalog_rows.assoc("Release")[1] %>
 <% groups = contexts.group_by { |item| item.construction.base.data.dig("release-group", "id") }.values.sort_by do |choices|
   release = choices.first.construction.base.data
   [release.dig("release-group", "primary-type") == "Album" ? 0 : 1, release.fetch("date"), release.fetch("id")]
 end %>
-<% catalog_recording = plan.recording || catalog_rows[1][1].first %>
+<% catalog_recording = plan.recording || catalog_rows.assoc("Recording")[1].first %>
 <% comparison = confirmation.fetch(:comparison) %>
 <% proposals = comparison.representatives %>
 <% provenance = RecordingResolution::ReleaseProvenance.new(@assessment.evidence, contexts:, releases: catalog_releases, recording_mbid: mbid) %>
@@ -109,6 +109,19 @@ end %>
     <%= form.hidden_field :scope, value: "surface" %>
     <%= form.hidden_field :mode, value: "resolved" %>
     <%= form.hidden_field :head, value: @surface_head&.id %>
+    <% if confirmation[:song_options].one? %>
+      <% song = confirmation[:song_options].first %>
+      <p><label><%= check_box_tag :song_association, song.id %> Associate this recording with <%= song.title %></label>
+        <%= entity_link "View Song", song_path(song) %></p>
+    <% elsif confirmation[:song_options].many? %>
+      <fieldset>
+        <legend>Associate this recording with a Song</legend>
+        <% confirmation[:song_options].each do |song| %>
+          <label><%= radio_button_tag :song_association, song.id %> <%= entity_link song.title, song_path(song) %></label>
+        <% end %>
+        <label><%= radio_button_tag :song_association, "", true %> Leave Song association open</label>
+      </fieldset>
+    <% end %>
     <% if @listener_ranking_token %><%= form.hidden_field :listener_ranking_token, value: @listener_ranking_token %><% end %>
     <% proposals.each do |proposal| %>
       <%= hidden_field_tag "construction_heads[#{proposal.construction.base.data['id']}]", CanonicalCatalog::ReviewedConstruction.head(proposal.existing), id: nil %>

@@ -113,6 +113,59 @@ RSpec.describe "Songs and individual plays", type: :request do
     expect(RecordingResolution::Decision.count).to eq(0)
   end
 
+  it "recognizes an established Song on a second ordinary Vampire resolution" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "vampire-incremental")
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/vampire_publications.json").read)
+    choices = {
+      "Dangerous Drug" => "154a1bc9-eb00-4364-b5ec-0a1934624aa6",
+      "Games People Play" => "70a13081-39af-462d-b12e-a19b4542e1b6"
+    }
+    plays = choices.map do |title, mbid|
+      edition = evidence.fetch("construction_editions").find { |item| item["title"] == title }
+      claims = { "album_mbid" => edition.fetch("id"), "track_mbid" => mbid, "artist_mbid" => nil }
+      play = Scrobble.create!(user: listener, lastfm_account: account, played_at: Time.current,
+        payload: claims.merge("artist_name" => "Desire", "album_name" => title, "track_name" => "Vampire"))
+      surface = RecordingResolution::Ledger.attach!(play)
+      group = RecordingResolution::Group.create!(surface_id: surface.id, claims:, version: RecordingResolution::Ledger::VERSION)
+      assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+        actor: "fixture", digest: SecureRandom.hex(32), evidence: evidence.merge("source_claims" => claims))
+      get resolution_surface_path(play, candidate: mbid, assessment: assessment.id, edition: edition.fetch("id"))
+      document = Nokogiri::HTML(response.body)
+      form = document.at_css("#recording-resolution-confirmation")
+      expect(form).to be_present
+      song = Song.first
+      expect(form.text).to include("Associate this recording with Vampire") if song
+      expect(form.css('input[name="song_association"]')).to be_empty unless song
+      plan = CanonicalCatalog::ResolutionPlan.new(assessment, mbid, 1)
+      post decide_resolution_surface_path(play), params: { scope: "surface", mode: "resolved",
+        assessment_id: assessment.id, recording_mbid: mbid, construct_release: edition.fetch("id"),
+        resolution_plan: plan.fingerprint, song_association: song&.id }
+      expect(flash[:notice]).to eq("Recording decision saved.")
+      play
+    end
+
+    song = Song.sole
+    expect(song.recordings.pluck(:mbid)).to match_array(choices.values)
+    get resolution_surface_path(plays.first)
+    rows = Nokogiri::HTML(response.body).css(".review-catalog-context dt").map { |row| row.text.delete_prefix("✓").strip }
+    expect(rows).to eq(%w[Artist Song Recording Release])
+    get archive_play_path(plays.first)
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css('h1 a')["href"]).to eq(song_path(song))
+    expect(page.at_css('input[name="choice"][checked]')["value"]).to eq(Recording.find_by!(mbid: choices["Dangerous Drug"]).id.to_s)
+    expect(page.at_css('[role="radiogroup"]').text).to include("Dangerous Drug", "Games People Play", "Published")
+    album_recording = Recording.find_by!(mbid: choices["Games People Play"])
+    expect do
+      post attribute_archive_play_path(plays.first), params: { choice: album_recording.id }
+    end.not_to change(CatalogImport, :count)
+    ledger = RecordingResolution::Ledger
+    expect(ledger.for_song(listener, song).count(:id)).to eq(2)
+    expect(ledger.for_recordings(listener, album_recording.id).count(:id)).to eq(2)
+    expect(ledger.effective(listener).find(plays.last.id).effective_recording_id).to eq(album_recording.id)
+  end
+
   it "keeps the earliest Vampire publication independent of any recording mix or play assignment" do
     finish_oidc
     listener = User.find_by!(oidc_subject: @subject)

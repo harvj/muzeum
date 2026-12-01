@@ -258,6 +258,10 @@ class ResolutionWorkspaceController < ApplicationController
           raise CanonicalCatalog::Store::Unverified, "Verify and admit a release containing this recording before resolving these observations."
         end
 
+        if scope == :surface && assessment && params[:recording_mbid].present?
+          RecordingResolution::SongRecognition.new(assessment, params[:recording_mbid])
+            .apply!(listener: current_user, recording:, choice: params[:song_association].to_s.presence)
+        end
         request = CatalogImport.request!(CatalogImport::RECORDING_METADATA, recording.id, context)
       end
     end
