@@ -1,0 +1,37 @@
+{
+  "revision": "27a8fdf8d28abb272b76ebedcd458f670c357825",
+  "artifact_sha256": "e0970d9c3fd7b1b6a4c7857ca1f9c3074d31b50bcc7977a6e85ba6e91ecd142b",
+  "result": "pass",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 129
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 762
+    },
+    {
+      "name": "resolution-visual-baseline",
+      "result": "pass",
+      "milliseconds": 2761
+    },
+    {
+      "name": "individual-play-song-and-live-performances",
+      "result": "pass",
+      "milliseconds": 763
+    },
+    {
+      "name": "vampire-publication-selection",
+      "result": "pass",
+      "milliseconds": 2505
+    },
+    {
+      "name": "vampire-song-only-and-individual-attribution",
+      "result": "pass",
+      "milliseconds": 1981
+    }
+  ]
+}

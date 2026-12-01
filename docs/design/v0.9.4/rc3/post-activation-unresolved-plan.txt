@@ -1,0 +1,7 @@
+Limit  (cost=34.03..258677.95 rows=51 width=314) (actual rows=51 loops=1)
+                                ->  Index Scan Backward using index_scrobbles_on_lastfm_account_id_and_played_at_and_id on scrobbles  (cost=0.42..87788.82 rows=292969 width=314) (actual rows=403 loops=1)
+                    ->  Limit  (cost=24.45..24.45 rows=1 width=60) (actual rows=1 loops=403)
+                                                        ->  Limit  (cost=0.27..8.29 rows=1 width=37) (actual rows=0 loops=362)
+                                                        ->  Limit  (cost=8.30..8.30 rows=1 width=37) (actual rows=1 loops=362)
+                                                        ->  Limit  (cost=7.75..7.76 rows=1 width=37) (actual rows=0 loops=362)
+Execution Time: 77.540 ms

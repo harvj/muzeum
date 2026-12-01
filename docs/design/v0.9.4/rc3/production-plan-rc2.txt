@@ -1,0 +1,21 @@
+all
+Limit  (cost=9.10..28.39 rows=51 width=314) (actual rows=51 loops=1)
+Planning Time: 2.016 ms
+Execution Time: 0.328 ms
+unresolved
+Limit  (cost=7214600.64..7214600.66 rows=7 width=314) (actual rows=51 loops=1)
+        Sort Method: top-N heapsort  Memory: 51kB
+                                      ->  Seq Scan on scrobbles  (cost=0.00..36890.11 rows=292969 width=314) (actual rows=293288 loops=1)
+Planning Time: 2.721 ms
+JIT:
+Execution Time: 4104.197 ms
+previous
+Limit  (cost=34.50..1231206.88 rows=1 width=8) (actual rows=1 loops=1)
+Planning Time: 1.278 ms
+JIT:
+Execution Time: 688.689 ms
+no_match
+Limit  (cost=39189.64..39189.64 rows=1 width=8) (actual rows=0 loops=1)
+                                            ->  Seq Scan on scrobbles  (cost=0.00..38354.96 rows=29 width=314) (actual rows=0 loops=1)
+Planning Time: 1.063 ms
+Execution Time: 378.545 ms

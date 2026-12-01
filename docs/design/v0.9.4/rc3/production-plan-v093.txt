@@ -1,0 +1,19 @@
+all
+Limit  (cost=9.10..28.39 rows=51 width=314) (actual rows=51 loops=1)
+Planning Time: 2.143 ms
+Execution Time: 0.480 ms
+unresolved
+Limit  (cost=34.03..258677.95 rows=51 width=314) (actual rows=51 loops=1)
+                                ->  Index Scan Backward using index_scrobbles_on_lastfm_account_id_and_played_at_and_id on scrobbles  (cost=0.42..87788.82 rows=292969 width=314) (actual rows=403 loops=1)
+Planning Time: 3.187 ms
+JIT:
+Execution Time: 84.965 ms
+previous
+Limit  (cost=34.50..5080.47 rows=1 width=8) (actual rows=1 loops=1)
+Planning Time: 0.931 ms
+Execution Time: 0.232 ms
+no_match
+Limit  (cost=39189.64..39189.64 rows=1 width=8) (actual rows=0 loops=1)
+                                            ->  Seq Scan on scrobbles  (cost=0.00..38354.96 rows=29 width=314) (actual rows=0 loops=1)
+Planning Time: 0.666 ms
+Execution Time: 396.501 ms
