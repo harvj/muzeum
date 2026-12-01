@@ -74,6 +74,35 @@ RSpec.describe "Songs and individual plays", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "keeps the earlier checked publication selectable when the reported album ranks first" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "vampire-publication-choice")
+    evidence = JSON.parse(Rails.root.join("spec/fixtures/recording_resolution/vampire_assessment_715.json").read)
+    claims = evidence.fetch("source_claims")
+    payload = claims.merge("artist_name" => "Desire", "album_name" => "Dream Girl", "track_name" => "Vampire")
+    play = Scrobble.create!(user: listener, lastfm_account: account, payload:, played_at: Time.current)
+    surface = RecordingResolution::Ledger.attach!(play)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, claims:, version: RecordingResolution::Ledger::VERSION)
+    assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "fixture", digest: SecureRandom.hex(32), evidence:)
+
+    get resolution_surface_path(play, assessment: assessment.id)
+    page = Nokogiri::HTML(response.body)
+    choices = page.at_css("ul.resolution-choices")
+    expect(choices.text).to include("Dream Girl", "Dangerous Drug")
+    expect(page.at_css('[aria-label="Publication tracklist"]').text).to include("Dream Girl")
+    expect(page.at_css('a[href*="song_review=1"]').text).to eq("Review shared song identity")
+
+    earlier = evidence.fetch("construction_editions").find { |edition| edition["title"] == "Dangerous Drug" }
+    earlier_mbid = earlier.fetch("media").first.fetch("tracks").find { |track| track["title"] == "Vampire" }.dig("recording", "id")
+    get resolution_surface_path(play, assessment: assessment.id, candidate: earlier_mbid, edition: earlier.fetch("id"))
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css(".release-comparison").text).to include("Publication to confirm", "Dangerous Drug", "The Judge")
+    expect(page.css("input[name=construct_release]").find { |option| option["checked"] }["value"]).to eq(earlier.fetch("id"))
+    expect(RecordingResolution::Decision.count).to eq(0)
+  end
+
   it "keeps the earliest Vampire publication independent of any recording mix or play assignment" do
     finish_oidc
     listener = User.find_by!(oidc_subject: @subject)
@@ -117,5 +146,13 @@ RSpec.describe "Songs and individual plays", type: :request do
     post path, params: { assessment_id: assessment.id, operation: "song_only", song_id: song.id }
     effective = RecordingResolution::Ledger.effective(listener).find(play.id)
     expect(effective).to have_attributes(explicit_song_id: song.id, effective_recording_id: nil)
+
+    album_source = evidence.fetch("construction_editions").find { |edition| edition["title"] == "Games People Play" }
+    album_recording = recordings.find { |recording| recording.admitted_releases.exists?(title: album_source.fetch("title")) }
+    get archive_play_path(play)
+    expect(response.body).to include("Recording unspecified", "Attribute this play")
+    post attribute_archive_play_path(play), params: { choice: album_recording.id }
+    expect(RecordingResolution::Ledger.effective(listener).find(play.id).effective_recording_id).to eq(album_recording.id)
+    expect(RecordingResolution::Ledger.for_song(listener, song).count(:id)).to eq(1)
   end
 end
