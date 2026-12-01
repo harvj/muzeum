@@ -1,0 +1,331 @@
+{
+  "format_version": 1,
+  "application": "muzeum",
+  "revision": "3860ac32dbf6a5a77e2a9d40e5b93821214ed422",
+  "tree": "e4aac1ce924c969429efeefe60ccabe8cade0579",
+  "artifact_sha256": "c43fb85e9d256d78abd1728c47fe6db4ea58313709b9b07a9dbf441af0288b19",
+  "environment_sha256": "29a52ad3f140608c70308af71a16ee3ef70ce0a2a96c87331a4350f2c85f6f2e",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "started_at": "2026-12-01T21:53:28.670Z",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 152
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 802
+    },
+    {
+      "name": "recording-review-and-description-layout",
+      "result": "pass",
+      "milliseconds": 1340
+    },
+    {
+      "name": "contextual-dangerous-drug-merge",
+      "result": "pass",
+      "milliseconds": 952
+    },
+    {
+      "name": "resolution-visual-baseline",
+      "result": "pass",
+      "milliseconds": 2752
+    },
+    {
+      "name": "individual-play-song-and-live-performances",
+      "result": "pass",
+      "milliseconds": 748
+    },
+    {
+      "name": "vampire-publication-selection",
+      "result": "pass",
+      "milliseconds": 2516
+    },
+    {
+      "name": "vampire-direct-play-attribution-and-song-recognition",
+      "result": "pass",
+      "milliseconds": 4051
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "identity-desktop-light",
+      "sha256": "14e3f002f5a708badb834888893920aee261156bc413546c6b4ab66fe9f25d7f"
+    },
+    {
+      "name": "description-desktop-light",
+      "sha256": "1503007d423b38b32e980b8acde6f29db9b79cb0e34f1ce697f1fdc260239a9b"
+    },
+    {
+      "name": "identity-desktop-dark",
+      "sha256": "dc3283d06d9cd3e009fdca81ad77c4ea1e34b51c202aca9ce9d4c7ff528701f9"
+    },
+    {
+      "name": "description-desktop-dark",
+      "sha256": "76eeeba15c2101a8c51799dacd710e42a71cbd41640ab0b74218c666f00091b5"
+    },
+    {
+      "name": "identity-mobile-light",
+      "sha256": "5c5282d358bfe4b176570527ba2420a2d1bd2f74c8110ddd988672666d7d4256"
+    },
+    {
+      "name": "description-mobile-light",
+      "sha256": "bc154a9180701b9f3f3c42344576d66c36229b31c287320bd985adfa8ccdf6af"
+    },
+    {
+      "name": "identity-mobile-dark",
+      "sha256": "d73f329fc8f3f06fedcc208537816c4749b7a5d369ee0e0acb01417ec35faed3"
+    },
+    {
+      "name": "description-mobile-dark",
+      "sha256": "f6bf02dbc829caecab50c80bc79c85eba5d2f347200ac5526ad6d46032c24e55"
+    },
+    {
+      "name": "contextual-merge-desktop-light",
+      "sha256": "8fe4df27233926d620a5159a07bc976d473f839b2e1111c00ec06da5c4cbaa7d"
+    },
+    {
+      "name": "contextual-merge-desktop-dark",
+      "sha256": "1c497a0d5bed1e8954ea4799fa46569c116ed70428bc260f367d323594ac0210"
+    },
+    {
+      "name": "contextual-merge-mobile-light",
+      "sha256": "497af008c00bb647379dff0dd0960583d5195acb25b7fe3a8b45b12ccad6bf50"
+    },
+    {
+      "name": "contextual-merge-mobile-dark",
+      "sha256": "8096d5a2fecdfe6532d4ccc629a4eda4d6b7ab28cf046fb0f7be226467bd8101"
+    },
+    {
+      "name": "contextual-merge-excluded",
+      "sha256": "346b0a27aef49f27d5819d723f0a550501e6a5db9ec8ed552dc2caa0bc51b28e"
+    },
+    {
+      "name": "contextual-merge-complete",
+      "sha256": "a2d6d67b2d22e83e74cc5f899f0170ae898bd56c31e077f7be55763865def225"
+    },
+    {
+      "name": "matrix-desktop-light-new-admission",
+      "sha256": "57ad3b7c1a1dcf0a0727cf1b8efe08e43171a5ad3c3f33a225cd75f3aa05ae8f"
+    },
+    {
+      "name": "matrix-desktop-dark-new-admission",
+      "sha256": "1640eb5817f23a0202e450fa8660e543fbdb498261d83ff174c338672089ae04"
+    },
+    {
+      "name": "matrix-mobile-light-new-admission",
+      "sha256": "d192e077566b4c13c4dc25227cc3325691d212f9268ac0ab6f7c410835defac2"
+    },
+    {
+      "name": "matrix-mobile-dark-new-admission",
+      "sha256": "ae77182c6d6483ce1e8916b3b76e36dbec6903a5eaa251467066d916526a97fc"
+    },
+    {
+      "name": "matrix-desktop-light-release-selection",
+      "sha256": "2c445ad5a164b094dceeb6d546891384d8e7a9be8d84d72ebdb75fa1b6c01611"
+    },
+    {
+      "name": "matrix-desktop-dark-release-selection",
+      "sha256": "59b99b2cbaa40d8493c874b98466114850848d184560c9f5eb957e4dd2f261dd"
+    },
+    {
+      "name": "matrix-mobile-light-release-selection",
+      "sha256": "867545edbcfd6b63202d308f1b05c34e759f6faf801e9a8ea9b0e5487e90029f"
+    },
+    {
+      "name": "matrix-mobile-dark-release-selection",
+      "sha256": "eb5cb86e5b471f74d3c4fd32c5274f6212c85ebf879dde86cd62358abdcf36ff"
+    },
+    {
+      "name": "matrix-desktop-light-existing-canonical",
+      "sha256": "b813677dc323b77e4b4bb4fc5f1eda156db9ac5f572a86f1cce957df886c4feb"
+    },
+    {
+      "name": "matrix-desktop-dark-existing-canonical",
+      "sha256": "2d46c231dbf5287e24fbfed1169259b0118a440940a7c23b4987a74f79aaa08b"
+    },
+    {
+      "name": "matrix-mobile-light-existing-canonical",
+      "sha256": "4c8ac4149d9a4e494605d9c6a1ec67db70595c6949df99d8277b5be5cccc863e"
+    },
+    {
+      "name": "matrix-mobile-dark-existing-canonical",
+      "sha256": "c31b0397a0fd6d83ca229458b39cf9e84f1ab9156c25d28f72c3bb3a740d703b"
+    },
+    {
+      "name": "matrix-desktop-light-incomplete",
+      "sha256": "537226157fffa397a2d204353ae6d3cac77908b42116f677992fc6ef2f6b6a3d"
+    },
+    {
+      "name": "matrix-desktop-dark-incomplete",
+      "sha256": "0765df88450c4c3c7cccc2945aa287c64e3cee6405bd069f7ef4819690389914"
+    },
+    {
+      "name": "matrix-mobile-light-incomplete",
+      "sha256": "d2cd518e9ca39ec3696e84d255d106a85aa7e1f71a4640a9142f66f3dad9b0d3"
+    },
+    {
+      "name": "matrix-mobile-dark-incomplete",
+      "sha256": "9d29e3266194ef26b5338038cb690bb58016a20400e7af450ba07cd44cf458d3"
+    },
+    {
+      "name": "matrix-desktop-light-ambiguous",
+      "sha256": "efaf4f85a3ec8331cf6ad18059f4a714b2e2c0d03a0279bd7df0784b0c51291a"
+    },
+    {
+      "name": "matrix-desktop-dark-ambiguous",
+      "sha256": "d92bd523c958ff10b558ed85cc03659e8e195cc8e090eaf4a0aa566c5a6733e3"
+    },
+    {
+      "name": "matrix-mobile-light-ambiguous",
+      "sha256": "107097894580798664cdeb835927b4ebf1c82604c62ba4cec7960b5a1b4f0ae2"
+    },
+    {
+      "name": "matrix-mobile-dark-ambiguous",
+      "sha256": "e35f038a28cbe1e9b5ce0ba9bf8ce56751dd99dc54013eec0068671698fd6b12"
+    },
+    {
+      "name": "matrix-desktop-light-recording-alternative",
+      "sha256": "61f61ecb57b78736852b3b30813ff89c390ee9685a88eaecd38b186c7c99209e"
+    },
+    {
+      "name": "matrix-desktop-dark-recording-alternative",
+      "sha256": "52e6077e6102a155a072e5509a4d820bc50932f6da014c9db9627d12b0ce6d51"
+    },
+    {
+      "name": "matrix-mobile-light-recording-alternative",
+      "sha256": "e9d8c1eced28342ef4ed9231c2719bd8f8807f0de679e0af43d5c2265c6d85a4"
+    },
+    {
+      "name": "matrix-mobile-dark-recording-alternative",
+      "sha256": "d26eea65cb6f814a23ccb2f0e397e9a68ed4c4cd6a1d112760b3eb1a4a49d046"
+    },
+    {
+      "name": "matrix-desktop-light-play",
+      "sha256": "128bbe01ca7a37b5a962c6d915e55c780a3508e1f7ac7e5a22974f67185498dd"
+    },
+    {
+      "name": "matrix-desktop-dark-play",
+      "sha256": "c75d0d208e721b8f6f5360f13b24462366610d64d02a83d0fe0037c44f07f2ee"
+    },
+    {
+      "name": "matrix-mobile-light-play",
+      "sha256": "1e060e688e2693c10f8e7a3ba7c462fde2adb7ac45fb7af7bf6e26e4d7ade501"
+    },
+    {
+      "name": "matrix-mobile-dark-play",
+      "sha256": "6652242612254ff9ed46137a62af895f65e2065663deb66bfad7966378b78044"
+    },
+    {
+      "name": "matrix-desktop-light-song",
+      "sha256": "bef584e35fd5c0405466ac8bd152557195eaa96774084575ce8622ca508b8d2a"
+    },
+    {
+      "name": "matrix-desktop-dark-song",
+      "sha256": "0e01d276341b268d8fc475585bf583e8f236a33cc45d7ab5d7af3735168ef191"
+    },
+    {
+      "name": "matrix-mobile-light-song",
+      "sha256": "a5425bbd4d811500d481d414f78f7f68a0fe09888bf881d2f21228b3412a9a24"
+    },
+    {
+      "name": "matrix-mobile-dark-song",
+      "sha256": "029ed03ca178329404f1f4027392d978bac4e7d25551c7b1769204d348cb610c"
+    },
+    {
+      "name": "vampire-desktop-light-default",
+      "sha256": "245e99f0ccc116dc7bf763e6db80945f2f0f17079c2479cfca8376d6bdee454c"
+    },
+    {
+      "name": "vampire-desktop-light-picker",
+      "sha256": "e77938a182cace56e07d87ca09d831212bbb2bf78a53339aa5f2b218356516a8"
+    },
+    {
+      "name": "vampire-desktop-dark-default",
+      "sha256": "b4197f4da77842548c5467326ed1509231099cb1f24d74282bc4d248c91282ff"
+    },
+    {
+      "name": "vampire-desktop-dark-picker",
+      "sha256": "3a5091c99ca917a135e216221a4033ad5f68ae517261e12f3c3ba890270a1a3d"
+    },
+    {
+      "name": "vampire-mobile-light-default",
+      "sha256": "37c342137ae32cd32fb6feb035ca1bdae59e89f06322920276c9ba1df690b4a9"
+    },
+    {
+      "name": "vampire-mobile-light-picker",
+      "sha256": "761c77a2484d22524db76c3e30f067a2dd5f9b45e22ef474928a2bbbf8619aeb"
+    },
+    {
+      "name": "vampire-mobile-dark-default",
+      "sha256": "232c2a35d0128f95829595a202b98de3896c7273b1c5417a6b526108ed883a20"
+    },
+    {
+      "name": "vampire-mobile-dark-picker",
+      "sha256": "603b9b49d38aa8932ead51ff4ab27dc1b7611ce47ed9502a1c10312a443e3049"
+    },
+    {
+      "name": "song-association-desktop-light",
+      "sha256": "75dfb2e73f0e70f82631bd3febba3bff5f2bcd63bf49eb1bfaa661fe36bc7d6d"
+    },
+    {
+      "name": "song-association-desktop-dark",
+      "sha256": "cd5c8d1aa0599b281a9b511a2a0fb14f09a1151fdbb06cdb701ef259e81005e9"
+    },
+    {
+      "name": "song-association-mobile-light",
+      "sha256": "d83ba558af304d0947803c459bcb79e32a9d49384be6a7b2d1b820297247a89a"
+    },
+    {
+      "name": "song-association-mobile-dark",
+      "sha256": "f8fa77c7da76f0ff1359aef60480c32754094494d52aa860364c562b1dc018f3"
+    },
+    {
+      "name": "canonical-panel-desktop-light",
+      "sha256": "de436c71b39069f78eeb51105b675fae72cc5c9c097e98c7931591bdf2a77e4a"
+    },
+    {
+      "name": "vampire-direct-play-desktop-light",
+      "sha256": "bed40b1777c51f352f001dd816785644e582a55417458fbf7a8a4be3e718c0ee"
+    },
+    {
+      "name": "canonical-panel-desktop-dark",
+      "sha256": "88458e8a3950deb28743c62d2963ad501b98fc450a6f6891fc3c7c0a3b4ee212"
+    },
+    {
+      "name": "vampire-direct-play-desktop-dark",
+      "sha256": "a2842d4764a1836c339a4b51adf54c1837350c70d1b8f7fac07de46c33178ac2"
+    },
+    {
+      "name": "canonical-panel-mobile-light",
+      "sha256": "eb67d0a62868b3a71ab1f71fd2af8be1eabfb303ad1af772dd824ee422c5d4ef"
+    },
+    {
+      "name": "vampire-direct-play-mobile-light",
+      "sha256": "76f9a90251771476d6aa9c14be3f3eb47d990355f5519a72ae7f0d80c964535d"
+    },
+    {
+      "name": "canonical-panel-mobile-dark",
+      "sha256": "a24e6ab6251758c7f03033b51f8f9872f7fb07ee214b9c187201cb0493448966"
+    },
+    {
+      "name": "vampire-direct-play-mobile-dark",
+      "sha256": "d5ffe81f35eff854056834db7ba9a3da0b00460709048af87824427ac3aac272"
+    }
+  ],
+  "result": "pass",
+  "finished_at": "2026-12-01T21:53:43.231Z"
+}
