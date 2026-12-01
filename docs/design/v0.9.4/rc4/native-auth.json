@@ -1,0 +1,122 @@
+{
+  "revision": "612b751d6edbe9ac6ccaaab9cca2ec7e4be34d1c",
+  "artifact_sha256": "9fab2ada2ab4ca05b45e0d7c30c328213ea048c856ecd84d4b990d395dab7a73",
+  "result": "pass",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 112
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 730
+    },
+    {
+      "name": "desktop-archive-shell",
+      "result": "pass",
+      "milliseconds": 996
+    },
+    {
+      "name": "mobile-archive-shell",
+      "result": "pass",
+      "milliseconds": 205
+    },
+    {
+      "name": "desktop-birthday-evidence-route",
+      "result": "pass",
+      "milliseconds": 742
+    },
+    {
+      "name": "mobile-birthday-evidence-route",
+      "result": "pass",
+      "milliseconds": 508
+    },
+    {
+      "name": "admit-album-with-configurations-and-singles",
+      "result": "pass",
+      "milliseconds": 1773
+    },
+    {
+      "name": "tithe-original-publications",
+      "result": "pass",
+      "milliseconds": 2794
+    },
+    {
+      "name": "complete-midwest-princess-tracklists",
+      "result": "pass",
+      "milliseconds": 614
+    },
+    {
+      "name": "resolve-release-backed-crash",
+      "result": "pass",
+      "milliseconds": 1333
+    },
+    {
+      "name": "resolve-release-backed-heartland",
+      "result": "pass",
+      "milliseconds": 1051
+    },
+    {
+      "name": "consecutive-plays-resolutions-preserve-assignments",
+      "result": "pass",
+      "milliseconds": 358
+    },
+    {
+      "name": "same-title-observation-remains-ambiguous",
+      "result": "pass",
+      "milliseconds": 315
+    },
+    {
+      "name": "refresh-investigation-acknowledges-and-queues",
+      "result": "pass",
+      "milliseconds": 474
+    },
+    {
+      "name": "additional-recording-admission-and-preference",
+      "result": "pass",
+      "milliseconds": 1358
+    },
+    {
+      "name": "success-keeps-timeline-and-original-recording-visible",
+      "result": "pass",
+      "milliseconds": 742
+    },
+    {
+      "name": "explicit-success-equivalence-admits-one-original-reference",
+      "result": "pass",
+      "milliseconds": 1050
+    },
+    {
+      "name": "retained-iron-man-paranoid-program",
+      "result": "pass",
+      "milliseconds": 404
+    },
+    {
+      "name": "review-interpol-history-without-admission",
+      "result": "pass",
+      "milliseconds": 881
+    },
+    {
+      "name": "exclude-one-play-with-cancel-and-filter-preservation",
+      "result": "pass",
+      "milliseconds": 637
+    },
+    {
+      "name": "plays-scrolls-with-the-page-and-preserves-position",
+      "result": "pass",
+      "milliseconds": 621
+    },
+    {
+      "name": "plays-date-filter-and-investigation-return",
+      "result": "pass",
+      "milliseconds": 2318
+    },
+    {
+      "name": "logout-and-private-boundary",
+      "result": "pass",
+      "milliseconds": 1526
+    }
+  ]
+}
