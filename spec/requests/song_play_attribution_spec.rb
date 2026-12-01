@@ -44,8 +44,18 @@ RSpec.describe "Songs and individual plays", type: :request do
     expect(ledger.effective(listener).find(plays.first.id).explicit_song_id).to eq(song.id)
     expect(ledger.for_recordings(listener, [ live_one.id ]).count(:id)).to eq(2)
     expect(ledger.for_song(listener, song).count(:id)).to eq(3)
-    get archive_path(q: "Northbound", resolution: "unresolved")
+    archive_queries = []
+    capture = ->(*args) do
+      sql = args.last.fetch(:sql)
+      archive_queries << sql if sql.include?("effective_resolution") && sql.include?("ORDER BY \"scrobbles\".\"played_at\"")
+    end
+    ActiveSupport::Notifications.subscribed(capture, "sql.active_record") do
+      get archive_path(q: "Northbound", resolution: "unresolved")
+    end
     expect(response.body).not_to include("archive-play-#{plays.first.id}")
+    # Separate null checks make the planner estimate both independently and sort the archive.
+    expect(archive_queries).not_to be_empty
+    expect(archive_queries).to all(include("COALESCE(effective_resolution.recording_id, effective_resolution.song_id) IS NULL"))
     get song_path(song)
     expect(response.body).to include("Recording unspecified · 1 play", "3 plays")
 

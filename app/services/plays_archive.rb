@@ -7,9 +7,11 @@ class PlaysArchive
     @date = parse_date(date)
     @before = before.presence
     @unresolved = unresolved
+    # Use one null test so PostgreSQL estimates one effective attribution per play
+    # and can stop at the page limit on the chronological index.
     observations = if unresolved
       RecordingResolution::Ledger.effective(listener).merge(source).unscope(:select)
-        .where("effective_resolution.recording_id IS NULL AND effective_resolution.song_id IS NULL")
+        .where("COALESCE(effective_resolution.recording_id, effective_resolution.song_id) IS NULL")
     else
       source.visible_to(listener)
     end
