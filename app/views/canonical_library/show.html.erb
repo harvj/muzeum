@@ -6,7 +6,15 @@
     <% case @entry
        when Release, Recording %>
       <p><span class="catalog-credit"><%= catalog_artists(@entry, badges: false).presence || "Artist credits pending" %></span></p>
-      <% if @entry.is_a?(Recording) %><p><span class="catalog-credit">Recording duration <%= recording_duration(@entry.duration_ms) %></span></p><% end %>
+      <% if @entry.is_a?(Recording) %>
+        <% if @description %><p><%= @description %></p><% end %>
+        <% if @effective_recording != @entry %><p>Effective recording · <%= catalog_link(@effective_recording) %></p><% end %>
+        <% if @may_import %>
+          <p><%= link_to "Review recording identity", recording_identity_path(@entry) %> ·
+            <%= link_to "Edit version description", recording_description_path(@entry) %></p>
+        <% end %>
+      <% end %>
+      <% if @entry.is_a?(Recording) %><p><span class="catalog-credit">Recording duration <%= recording_duration(@entry.canonical_duration_ms) %></span></p><% end %>
     <% when Artist %>
       <% if @entry.country.present? %><p><span class="catalog-credit"><%= render "shared/geographic_place", country: @entry.country %></span></p><% end %>
     <% end %>

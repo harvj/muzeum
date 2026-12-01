@@ -29,7 +29,10 @@ module RecordingResolution
     # Ordinary confirmation supplies the first verified recording for a new Song.
     # Existing Song identities require an explicit relationship decision.
     def apply!(listener:, recording:, choice:)
+      group_ids = EffectiveRecordingMembership.members_of(recording)
       head = SongRecordingDecision.heads.find_by(recording:)
+      group_song = SongRecordingDecision.heads.where(recording_id: group_ids).where.not(song_id: nil).first
+      head ||= group_song
       if head
         raise ArgumentError if choice.present?
 

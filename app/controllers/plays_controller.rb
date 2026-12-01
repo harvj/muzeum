@@ -4,7 +4,7 @@ class PlaysController < ApplicationController
 
   def show
     @recording = Recording.includes(:artists, :admitted_releases).find_by(id: @play.effective_recording_id)
-    @song = Song.find_by(id: @play.explicit_song_id || SongRecordingDecision.heads.find_by(recording: @recording)&.song_id)
+    @song = effective_song(@play)
     @surface = RecordingResolution::Workspace.new(current_user).surface(@play)
     @history = RecordingResolution::Ledger.history(current_user).where(surface_id: @surface&.id,
       scrobble_id: [ nil, @play.id ]).order(id: :desc).limit(30).includes(:song)
@@ -13,7 +13,7 @@ class PlaysController < ApplicationController
     @head = RecordingResolution::Ledger.history(current_user).where(surface_id: @surface&.id,
       user_id: current_user.id, scrobble_id: @play.id).order(id: :desc).first
     @versions = if @song
-      @song.recordings.joins(:admitted_releases).where.not(releases: { catalog_verified_at: nil })
+      eligible_recordings(@song).joins(:admitted_releases).where.not(releases: { catalog_verified_at: nil })
         .distinct.includes(:admitted_releases, :artists).order(:title, :id)
     else
       Recording.none
@@ -28,8 +28,7 @@ class PlaysController < ApplicationController
       current_user.lock!
       current_user.managed_archive_grants.lock.find_by!(lastfm_account_id: @play.lastfm_account_id)
       @play = RecordingResolution::Ledger.effective(current_user).find(@play.id)
-      current_song = Song.find_by(id: @play.explicit_song_id ||
-        SongRecordingDecision.heads.find_by(recording_id: @play.effective_recording_id)&.song_id)
+      current_song = effective_song(@play)
       choice = params[:choice].to_s
       mode, attributes = case choice
       when "inherit"
@@ -38,7 +37,7 @@ class PlaysController < ApplicationController
         raise ArgumentError unless current_song
         [ "song_only", { song: current_song } ]
       else
-        recording = current_song&.recordings&.find_by(id: Integer(choice, 10))
+        recording = eligible_recordings(current_song).find_by(id: Integer(choice, 10)) if current_song
         raise ArgumentError unless recording&.verified_release_membership?
 
         [ "resolved", { recording: } ]
@@ -61,6 +60,21 @@ class PlaysController < ApplicationController
   end
 
   private
+
+  def eligible_recordings(song)
+    Recording.where(id: EffectiveRecordingMembership.ids_for(song.recordings.ids))
+  end
+
+  def effective_song(play)
+    return Song.find_by(id: play.explicit_song_id) if play.explicit_song_id
+
+    recording = Recording.find_by(id: play.effective_recording_id)
+    return unless recording
+
+    song_id = SongRecordingDecision.heads.where(recording_id: EffectiveRecordingMembership.members_of(recording))
+      .where.not(song_id: nil).pick(:song_id)
+    Song.find_by(id: song_id)
+  end
 
   def load_play
     @play = RecordingResolution::Ledger.effective(current_user).find(params[:id])

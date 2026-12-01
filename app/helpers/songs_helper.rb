@@ -10,7 +10,7 @@ module SongsHelper
   end
 
   def song_recording_details(recording, source: {})
-    details = []
+    details = [ recording.version_description ]
     details << source["disambiguation"].presence
     Array(source["relationships"]).each do |relation|
       if relation["target_type"] == "place"
@@ -20,7 +20,7 @@ module SongsHelper
         details << relation["begin"].presence
       end
     end
-    details << recording_duration(recording.duration_ms) if recording.duration_ms
+    details << recording_duration(recording.canonical_duration_ms) if recording.canonical_duration_ms
     details.compact.uniq.join(" · ").presence
   end
 end

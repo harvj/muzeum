@@ -17,7 +17,7 @@
         <% unless item.is_a?(Artist) %><td><%= catalog_artists(item).presence || "Pending" %></td><% end %>
         <% case item
            when Release %><td class="table-number"><%= catalog_release_date(item) %></td>
-        <% when Recording %><td class="table-number"><%= recording_duration(item.duration_ms) %></td>
+        <% when Recording %><td class="table-number"><%= recording_duration(item.canonical_duration_ms) %></td>
         <% end %>
         <% if listening %>
           <% totals = listening[item.id] %>

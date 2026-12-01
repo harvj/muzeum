@@ -3990,6 +3990,258 @@ ALTER TABLE ONLY public.song_recording_decisions
     ADD CONSTRAINT fk_rails_eab20a5236 FOREIGN KEY (predecessor_id) REFERENCES public.song_recording_decisions(id);
 
 --
+-- Name: effective_recording_memberships; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.effective_recording_memberships (
+    recording_id bigint NOT NULL,
+    survivor_id bigint NOT NULL,
+    recording_reconciliation_id bigint NOT NULL,
+    duration_ms integer,
+    CONSTRAINT positive_effective_recording_duration CHECK ((duration_ms > 0))
+);
+
+
+--
+-- Name: recording_description_decisions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.recording_description_decisions (
+    id bigint NOT NULL,
+    recording_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    predecessor_id bigint,
+    description character varying(120),
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: recording_description_decisions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.recording_description_decisions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: recording_description_decisions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.recording_description_decisions_id_seq OWNED BY public.recording_description_decisions.id;
+
+
+--
+-- Name: recording_reconciliations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.recording_reconciliations (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    reverses_id bigint,
+    before_memberships jsonb NOT NULL,
+    after_memberships jsonb NOT NULL,
+    evidence jsonb NOT NULL,
+    reason text NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: recording_reconciliations_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.recording_reconciliations_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: recording_reconciliations_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.recording_reconciliations_id_seq OWNED BY public.recording_reconciliations.id;
+
+
+--
+-- Name: recording_description_decisions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_description_decisions ALTER COLUMN id SET DEFAULT nextval('public.recording_description_decisions_id_seq'::regclass);
+
+
+--
+-- Name: recording_reconciliations id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reconciliations ALTER COLUMN id SET DEFAULT nextval('public.recording_reconciliations_id_seq'::regclass);
+
+
+--
+-- Name: recording_description_decisions recording_description_decisions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_description_decisions
+    ADD CONSTRAINT recording_description_decisions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: recording_reconciliations recording_reconciliations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reconciliations
+    ADD CONSTRAINT recording_reconciliations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: index_effective_recording_memberships_on_recording_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_effective_recording_memberships_on_recording_id ON public.effective_recording_memberships USING btree (recording_id);
+
+
+--
+-- Name: index_effective_recording_memberships_on_survivor_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_effective_recording_memberships_on_survivor_id ON public.effective_recording_memberships USING btree (survivor_id);
+
+
+--
+-- Name: index_recording_description_decisions_on_predecessor_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_recording_description_decisions_on_predecessor_id ON public.recording_description_decisions USING btree (predecessor_id);
+
+
+--
+-- Name: index_recording_description_decisions_on_recording_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_recording_description_decisions_on_recording_id ON public.recording_description_decisions USING btree (recording_id);
+
+
+--
+-- Name: index_recording_description_decisions_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_recording_description_decisions_on_user_id ON public.recording_description_decisions USING btree (user_id);
+
+
+--
+-- Name: index_recording_reconciliations_on_reverses_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_recording_reconciliations_on_reverses_id ON public.recording_reconciliations USING btree (reverses_id);
+
+
+--
+-- Name: index_recording_reconciliations_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_recording_reconciliations_on_user_id ON public.recording_reconciliations USING btree (user_id);
+
+
+--
+-- Name: recording_description_decisions retain_recording_description_decisions; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_recording_description_decisions BEFORE DELETE OR UPDATE ON public.recording_description_decisions FOR EACH ROW EXECUTE FUNCTION public.muzeum_preserve_source();
+
+
+--
+-- Name: recording_reconciliations retain_recording_reconciliations; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_recording_reconciliations BEFORE DELETE OR UPDATE ON public.recording_reconciliations FOR EACH ROW EXECUTE FUNCTION public.muzeum_preserve_source();
+
+
+--
+-- Name: recording_description_decisions retain_truncate_recording_description_decisions; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_truncate_recording_description_decisions BEFORE TRUNCATE ON public.recording_description_decisions FOR EACH STATEMENT EXECUTE FUNCTION public.muzeum_preserve_source();
+
+
+--
+-- Name: recording_reconciliations retain_truncate_recording_reconciliations; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER retain_truncate_recording_reconciliations BEFORE TRUNCATE ON public.recording_reconciliations FOR EACH STATEMENT EXECUTE FUNCTION public.muzeum_preserve_source();
+
+
+--
+-- Name: recording_description_decisions fk_rails_045b445a99; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_description_decisions
+    ADD CONSTRAINT fk_rails_045b445a99 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: recording_reconciliations fk_rails_29b28f352e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reconciliations
+    ADD CONSTRAINT fk_rails_29b28f352e FOREIGN KEY (reverses_id) REFERENCES public.recording_reconciliations(id);
+
+
+--
+-- Name: effective_recording_memberships fk_rails_34e8e2505f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.effective_recording_memberships
+    ADD CONSTRAINT fk_rails_34e8e2505f FOREIGN KEY (survivor_id) REFERENCES public.recordings(id);
+
+
+--
+-- Name: recording_description_decisions fk_rails_44483db683; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_description_decisions
+    ADD CONSTRAINT fk_rails_44483db683 FOREIGN KEY (recording_id) REFERENCES public.recordings(id);
+
+
+--
+-- Name: effective_recording_memberships fk_rails_77bdd2ee8a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.effective_recording_memberships
+    ADD CONSTRAINT fk_rails_77bdd2ee8a FOREIGN KEY (recording_id) REFERENCES public.recordings(id);
+
+
+--
+-- Name: recording_description_decisions fk_rails_dca8d27390; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_description_decisions
+    ADD CONSTRAINT fk_rails_dca8d27390 FOREIGN KEY (predecessor_id) REFERENCES public.recording_description_decisions(id);
+
+
+--
+-- Name: recording_reconciliations fk_rails_f5657278dc; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.recording_reconciliations
+    ADD CONSTRAINT fk_rails_f5657278dc FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: effective_recording_memberships fk_rails_ff8084f250; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.effective_recording_memberships
+    ADD CONSTRAINT fk_rails_ff8084f250 FOREIGN KEY (recording_reconciliation_id) REFERENCES public.recording_reconciliations(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -4371,6 +4623,7 @@ ALTER TABLE ONLY public.play_exclusions
     ADD CONSTRAINT fk_rails_dc0493a809 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202000000'),
 ('20261201000000'),
 ('20261129204000'),
 ('20261129122000'),

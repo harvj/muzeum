@@ -38,7 +38,6 @@ The album and single each show 150 contributed observations. Their combined hist
 
 ## Open questions
 
-- How to reconcile conflicting provider durations when maintaining the canonical recording.
 - Treatment of unresolved recording identity in aggregate totals.
 - Whether releases with identical song collections but different ordering should be merged for ranking.
 - Presentation of partial/incomplete listening sessions and confidence of release credit.
@@ -79,3 +78,7 @@ releases, plus separately labeled observed and inferred contributions.
 Existing Plays, recording rankings and histories remain recording-based. Related recordings keep their independent totals. Release membership and artist statistics retain their established attribution and eligibility rules. Song aggregation belongs to dedicated Song views and explicitly Song-oriented queries. v0.9.4 introduces no Songs navigation or global statistics switch.
 
 Count distinct eligible plays across the current explicit Song attribution and effective recordings associated with the Song. A song-only attribution contributes to Recording unspecified. It contributes no recording duration or recording/release membership count. A change of recording inside the Song transfers recording credit while keeping one Song play. Apply exclusions and archive access rules before aggregation.
+
+## Reconciled recording sets
+
+After selecting the effective Play decision, project its retained Recording target onto the current survivor. Count that Play once per applicable Recording and Song result. Apply each listener’s release configuration and additional-recording preferences to the existing source memberships before projecting and taking the union. Both releases can count the same eligible Play individually. Combined counts and estimated duration use the distinct Play union. The survivor’s canonical duration is the default, and an explicit choice can select another supported duration from the set. Retain source and track durations. Reversal restores the preceding identity and duration projection while every Play decision retains its selected Recording.

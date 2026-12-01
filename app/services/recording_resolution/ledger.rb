@@ -71,13 +71,16 @@ module RecordingResolution
       ids = Array(recording_ids).compact.uniq
       return effective(listener).none if ids.empty?
 
-      for_attributions(listener, Decision.where(recording_id: ids))
+      ids = EffectiveRecordingMembership.ids_for(ids).uniq
+      source_ids = EffectiveRecordingMembership.source_ids_for(ids)
+      for_attributions(listener, Decision.where(recording_id: source_ids))
         .where("effective_resolution.recording_id IN (?)", ids)
     end
 
     def self.for_song(listener, song)
-      ids = song.recordings.ids
-      decisions = Decision.where(song_id: song.id).or(Decision.where(recording_id: ids))
+      ids = EffectiveRecordingMembership.ids_for(song.recordings.ids).uniq
+      source_ids = EffectiveRecordingMembership.source_ids_for(ids)
+      decisions = Decision.where(song_id: song.id).or(Decision.where(recording_id: source_ids))
       for_attributions(listener, decisions).where(
         "effective_resolution.song_id = :song OR (effective_resolution.song_id IS NULL AND effective_resolution.recording_id IN (:recordings))",
         song: song.id, recordings: ids)
@@ -153,8 +156,13 @@ module RecordingResolution
     end
 
     def self.effective_decision_join(user, observation)
-      <<~SQL
-        LEFT JOIN LATERAL (
+      projection = if EffectiveRecordingMembership.active?
+        "SELECT head.id, head.mode, COALESCE(membership.survivor_id, head.recording_id) AS recording_id, head.song_id " \
+          "FROM (%s) head LEFT JOIN effective_recording_memberships membership ON membership.recording_id = head.recording_id"
+      else
+        "%s"
+      end
+      head = <<~SQL
           SELECT id, mode, recording_id, song_id FROM (
             (SELECT id, mode, recording_id, song_id, 1 AS priority FROM resolution_decisions
              WHERE surface_id = exact_surface.id AND user_id = #{user} AND scrobble_id = #{observation}
@@ -168,8 +176,8 @@ module RecordingResolution
              WHERE surface_id = exact_surface.id AND user_id IS NULL AND scrobble_id IS NULL
              ORDER BY id DESC LIMIT 1)
           ) heads WHERE exact_surface.id IS NOT NULL AND mode <> 'inherit' ORDER BY priority LIMIT 1
-        ) effective_resolution ON true
       SQL
+      "LEFT JOIN LATERAL (#{format(projection, head)}) effective_resolution ON true"
     end
     private_class_method :effective_decision_join
   end

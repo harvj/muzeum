@@ -23,7 +23,7 @@ class PublicProfileCatalog
   end
 
   def releases
-    Release.where.not(catalog_verified_at: nil).where(id: CatalogTrackSlot.where(recording_id: played_recording_ids).select(:release_id))
+    Release.where.not(catalog_verified_at: nil).where(id: CatalogTrackSlot.where(recording_id: EffectiveRecordingMembership.source_ids_for(played_recording_ids)).select(:release_id))
   end
 
   def recordings

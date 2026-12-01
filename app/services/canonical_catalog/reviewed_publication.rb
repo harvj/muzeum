@@ -101,7 +101,7 @@ module CanonicalCatalog
       return if RecordingSourceDecision.resolve(row.fetch("source"))
       return if CatalogTrackSlot.exists?(source_recording_mbid: row.fetch("source"))
 
-      RecordingSourceDecision.revise!(source: source.fetch(:recording), recording: RecordingSourceDecision.resolve(target),
+      RecordingSourceDecision.revise!(source: source.fetch(:recording), recording: RecordingSourceDecision.resolve_source(target),
         expected_head: nil, actor: "listener:#{listener.id}", reason: "Reviewed publication and recording evidence",
         assessment_id: assessment.id, sources: @review.fetch("sources"), comparison: row)
     end
