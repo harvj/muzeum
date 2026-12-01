@@ -19,6 +19,21 @@ module ResolutionWorkspaceHelper
     end.uniq.size
   end
 
+  def resolution_merge_choices(candidates)
+    candidates.filter_map do |candidate|
+      recording = @catalog_context.recording_for(candidate.fetch("id"))
+      recording.effective_recording if recording&.admitted_releases&.any?(&:catalog_verified_at)
+    end.uniq
+  end
+
+  def resolution_effective_choices(candidates, selected)
+    groups = candidates.group_by do |candidate|
+      recording = @catalog_context.recording_for(candidate.fetch("id"))
+      recording&.canonical_membership ? [ :effective, recording.effective_recording.id ] : [ :source, candidate.fetch("id") ]
+    end
+    groups.values.map { |group| group.include?(selected) ? selected : group.first }
+  end
+
   def resolution_selected_candidate(candidates, ranking, contexts, requested, current)
     selected = candidates.find { |candidate| candidate["id"] == requested }
     selected ||= candidates.find { |candidate| candidate["id"] == current }

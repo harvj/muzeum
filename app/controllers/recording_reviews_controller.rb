@@ -52,7 +52,7 @@ class RecordingReviewsController < ApplicationController
     duration = params[:duration_source_id].presence&.then { |value| Integer(value, 10) } || survivor
     RecordingReconciliation.reconcile!(user: current_user, recordings: selected_recordings, survivor_id: survivor,
       duration_source_id: duration, reason: params[:reason].to_s.strip, expected: params[:expected])
-    redirect_to recording_path(survivor), notice: "Recording identity reconciled.", status: :see_other
+    redirect_to resolution_return_path || recording_path(survivor), notice: "Recording identity reconciled.", status: :see_other
   end
 
   def reverse
@@ -89,8 +89,16 @@ class RecordingReviewsController < ApplicationController
     Recording.find([ @recording.id, *ids ].uniq)
   end
 
+  def resolution_return_path
+    token = params[:resolution_return].presence
+    return unless token
+
+    observation, options = Rails.application.message_verifier(:recording_merge_return).verified(token, purpose: current_user.id)
+    resolution_surface_path(observation, **options.symbolize_keys, anchor: "review-candidates") if observation
+  end
+
   def review_error(error)
-    target = action_name == "describe" ? recording_description_path(@recording) : recording_identity_path(@recording)
+    target = action_name == "describe" ? recording_description_path(@recording) : recording_identity_path(@recording, with: params[:with], resolution_return: params[:resolution_return])
     redirect_to target, alert: error.is_a?(ArgumentError) ? error.message : "Review the latest catalog state and try again.", status: :see_other
   end
 end

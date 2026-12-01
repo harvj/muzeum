@@ -2,6 +2,7 @@
   <p><%= catalog_link @recording %></p>
   <h1>Review recording identity</h1>
   <%= form_with url: recording_identity_path(@recording), method: :get do %>
+    <%= hidden_field_tag :resolution_return, params[:resolution_return], id: nil if params[:resolution_return].present? %>
     <%= label_tag :q, "Find other canonical recordings" %>
     <%= search_field_tag :q, @query, maxlength: 100 %>
     <% (@review[:members] - Array(@matches) - [ @recording ]).each do |recording| %>
@@ -44,6 +45,7 @@
     <%= form_with url: recording_identity_path(@recording) do %>
       <% @review[:members].each do |recording| %><%= hidden_field_tag "with[]", recording.id, id: nil %><% end %>
       <%= hidden_field_tag :expected, @review[:token] %>
+      <%= hidden_field_tag :resolution_return, params[:resolution_return], id: nil if params[:resolution_return].present? %>
       <h2 class="section-heading">Surviving Recording</h2>
       <% @review[:members].each do |recording| %>
         <label class="pending-release-choice"><%= radio_button_tag :survivor_id, recording.id, recording == @review[:members].first, required: true %>
