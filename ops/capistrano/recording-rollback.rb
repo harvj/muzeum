@@ -2,7 +2,7 @@ abort "Disposable database required" unless ENV.fetch("DATABASE_URL").include?("
   ENV.fetch("DATABASE_URL").include?("/muzeum_recovery_")
 
 if ARGV.fetch(0) == "seed"
-  listener = User.create!(lastfm_username: "populated-recording-recovery")
+  listener = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "populated-recording-recovery", lastfm_username: "populated-recording-recovery")
   LastfmAccount.associate!(listener, "populated-recording-recovery")
   song = Song.create!(title: "Dangerous Drug", artist_credit: "Desire")
   recordings = [ 402_000, 400_000 ].map.with_index do |duration, index|
