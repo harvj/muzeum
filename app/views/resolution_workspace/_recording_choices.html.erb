@@ -1,23 +1,21 @@
 <% if @candidates.any? %>
   <h2 class="section-heading">Choose a recording</h2>
-  <% if @may_manage_observation && (canonical_choices = @catalog_context.recordings).many? %>
-    <p><%= link_to "Review recording identity", recording_identity_path(canonical_choices.first, with: canonical_choices.drop(1).map(&:id)) %></p>
-  <% end %>
-  <% if !selected && @candidates.many? %>
+  <% candidates = resolution_effective_choices(@candidates, selected) %>
+  <% if !selected && candidates.many? %>
     <p>Competing recording identities are possible. Choose a recording to preview the matching observations, or leave them unresolved.</p>
   <% end %>
-  <% backed = @candidates.select { |candidate| contexts.fetch(candidate).any? } %>
-  <% visible = ((backed | @candidates).first(3) | [selected].compact) %>
+  <% backed = candidates.select { |candidate| contexts.fetch(candidate).any? } %>
+  <% visible = ((backed | candidates).first(3) | [selected].compact) %>
   <% ranks = @ranking.index_by { |rank| rank.fetch("recording_mbid") } %>
-  <% contextual = @candidates.many? && @ranking.any? { |rank| rank.dig("inputs", "relevant_publication", "weight").to_i.positive? } %>
+  <% contextual = candidates.many? && @ranking.any? { |rank| rank.dig("inputs", "relevant_publication", "weight").to_i.positive? } %>
   <% publication_alternatives = [] %>
   <% if contextual %>
-    <% compatible = @candidates.reject { |candidate| ranks.dig(candidate["id"], "inputs", "version", "state") == "contradictory" } %>
+    <% compatible = candidates.reject { |candidate| ranks.dig(candidate["id"], "inputs", "version", "state") == "contradictory" } %>
     <% visible = compatible.take_while { |candidate| ranks[candidate["id"]]["score"] == ranks[compatible.first["id"]]["score"] } | [selected].compact %>
     <% publication_alternatives = resolution_publication_alternatives(selected, confirmation, compatible, contexts, ranks) %>
     <% visible |= publication_alternatives %>
   <% end %>
-  <% shared_labels = resolution_shared_candidate_labels(@candidates) %>
+  <% shared_labels = resolution_shared_candidate_labels(candidates) %>
   <% associations = contexts.to_h { |candidate, proposals| [candidate, resolution_candidate_association(candidate, proposals, assessment: @assessment)] } %>
   <% associations.clear if associations.values.uniq.size == 1 && backed.empty? %>
   <ul class="resolution-choices">
@@ -25,7 +23,7 @@
       <%= render "recording_choice", candidate:, association: associations[candidate], show_mbid: shared_labels.include?(candidate), selected:, navigation:, context_rank: (ranks[candidate["id"]] if contextual) %>
     <% end %>
   </ul>
-  <% if (remaining = @candidates - visible).any? %>
+  <% if (remaining = candidates - visible).any? %>
     <details><summary>More recording choices</summary>
       <ul class="resolution-choices">
         <% remaining.each do |candidate| %>
@@ -33,6 +31,13 @@
         <% end %>
       </ul>
     </details>
+  <% end %>
+  <% if @may_manage_observation && (canonical_choices = resolution_merge_choices(candidates)).many? %>
+    <% return_context = Rails.application.message_verifier(:recording_merge_return).generate(
+      [@observation.id, navigation.merge(assessment: navigation[:assessment] || (@assessment.id if @assessment.evidence["partial"]),
+        section: params[:section].presence, plays_review: plays_review_token).compact.stringify_keys],
+      purpose: current_user.id, expires_in: 2.hours) %>
+    <p><%= link_to "Merge recordings", recording_identity_path(canonical_choices.first, with: canonical_choices.drop(1).map(&:id), resolution_return: return_context) %></p>
   <% end %>
   <% if publication_alternatives.any? && @may_manage_observation && @assessment_matches_claims %>
     <p class="muted">Choose a recording to review its verified publications.
