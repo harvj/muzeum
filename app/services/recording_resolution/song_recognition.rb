@@ -26,15 +26,20 @@ module RecordingResolution
       end.uniq.sort_by(&:id)
     end
 
+    def self.association_head(recording)
+      return unless recording
+
+      SongRecordingDecision.heads.find_by(recording:) ||
+        SongRecordingDecision.heads.where(recording_id: EffectiveRecordingMembership.members_of(recording)).where.not(song_id: nil).first
+    end
+
     # Ordinary confirmation supplies the first verified recording for a new Song.
     # Existing Song identities require an explicit relationship decision.
     def apply!(listener:, recording:, choice:)
-      group_ids = EffectiveRecordingMembership.members_of(recording)
-      head = SongRecordingDecision.heads.find_by(recording:)
-      group_song = SongRecordingDecision.heads.where(recording_id: group_ids).where.not(song_id: nil).first
-      head ||= group_song
-      if head
-        raise ArgumentError if choice.present?
+      if (head = self.class.association_head(recording))
+        if choice.present? && !(recording.canonical_membership && head.song_id.to_s == choice)
+          raise ActiveRecord::StaleObjectError.new(head, "confirm Song association")
+        end
 
         return
       end
