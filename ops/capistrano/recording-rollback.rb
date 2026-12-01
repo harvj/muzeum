@@ -40,7 +40,7 @@ else
   abort "Changed memberships" unless memberships.size == 2 && memberships.map(&:last).uniq == [first.id]
   abort "Changed release totals" unless memberships.map { |_, id| ledger.for_recordings(listener, id).count(:id) } == [2, 2]
   abort "Duplicate union" unless ledger.for_recordings(listener, memberships.map(&:last)).count(:id) == 2
-  abort "Changed decision targets" unless ResolutionDecision.order(:id).pluck(:recording_id) == [first.id, other.id]
+  abort "Changed decision targets" unless RecordingResolution::Decision.order(:id).pluck(:recording_id) == [first.id, other.id]
   abort "Changed source slots" unless CatalogTrackSlot.order(:id).pluck(:recording_id, :duration_ms) == [[first.id, 402_000], [other.id, 400_000]]
   puts "Writer disabled; Recording 2 plays / 800000 ms; Song 2; both releases 2 each; union 2; source slots and historical decision targets intact."
 end
