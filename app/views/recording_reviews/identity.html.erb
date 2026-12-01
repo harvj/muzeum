@@ -1,18 +1,42 @@
 <section class="card library-card">
   <p><%= catalog_link @recording %></p>
   <h1>Review recording identity</h1>
-  <%= form_with url: recording_identity_path(@recording), method: :get do %>
-    <%= hidden_field_tag :resolution_return, params[:resolution_return], id: nil if params[:resolution_return].present? %>
-    <%= label_tag :q, "Find other canonical recordings" %>
-    <%= search_field_tag :q, @query, maxlength: 100 %>
-    <% (@review[:members] - Array(@matches) - [ @recording ]).each do |recording| %>
-      <%= hidden_field_tag "with[]", recording.id, id: nil %>
+  <% if @contextual_merge %>
+    <section class="resolution-context">
+      <h2 class="section-heading">Proposed recordings</h2>
+      <% selected_ids = @selected_recordings.map(&:id) %>
+      <% @offered_recordings.each do |recording| %>
+        <% included = @selected_recordings.include?(recording) %>
+        <% duration = recording_duration(recording.canonical_duration_ms) %>
+        <% publications = recording.admitted_releases.select(&:catalog_verified_at).map(&:title).to_sentence %>
+        <p>
+          <%= catalog_link recording %> · <%= duration %>
+          <% if (description = recording.version_description).present? %> · <%= description %><% end %>
+          · <%= publications %>
+          <% unless included && selected_ids.one? %>
+            <% revised = included ? selected_ids - [recording.id] : selected_ids + [recording.id] %>
+            <%= link_to(included ? "Exclude" : "Include",
+              recording_identity_path(@recording, with: @offered_recordings.drop(1).map(&:id), selected: revised, resolution_return: params[:resolution_return]),
+              aria: { label: "#{included ? 'Exclude' : 'Include'} #{recording.title}, #{duration}, #{publications}" }) %>
+          <% end %>
+          <% unless included %> · Excluded<% end %>
+        </p>
+      <% end %>
+    </section>
+  <% else %>
+    <%= form_with url: recording_identity_path(@recording), method: :get do %>
+      <%= hidden_field_tag :resolution_return, params[:resolution_return], id: nil if params[:resolution_return].present? %>
+      <%= label_tag :q, "Find other canonical recordings" %>
+      <%= search_field_tag :q, @query, maxlength: 100 %>
+      <% (@review[:members] - Array(@matches) - [ @recording ]).each do |recording| %>
+        <%= hidden_field_tag "with[]", recording.id, id: nil %>
+      <% end %>
+      <% @matches&.each do |recording| %>
+        <label class="pending-release-choice"><%= check_box_tag "with[]", recording.id, @review[:members].include?(recording), id: "compare-#{recording.id}" %>
+          <span><%= song_recording_label(recording) %> · <%= recording.admitted_releases.map(&:title).to_sentence %></span></label>
+      <% end %>
+      <%= submit_tag @matches ? "Review selected recordings" : "Search" %>
     <% end %>
-    <% @matches&.each do |recording| %>
-      <label class="pending-release-choice"><%= check_box_tag "with[]", recording.id, @review[:members].include?(recording), id: "compare-#{recording.id}" %>
-        <span><%= song_recording_label(recording) %> · <%= recording.admitted_releases.map(&:title).to_sentence %></span></label>
-    <% end %>
-    <%= submit_tag @matches ? "Review selected recordings" : "Search" %>
   <% end %>
 
   <section class="resolution-context">
@@ -43,7 +67,12 @@
     <p>These recordings belong to different Songs. Review their Song associations before reconciling them.</p>
   <% elsif @separate_groups && RecordingReconciliation.writes_enabled? %>
     <%= form_with url: recording_identity_path(@recording) do %>
-      <% @review[:members].each do |recording| %><%= hidden_field_tag "with[]", recording.id, id: nil %><% end %>
+      <% if @contextual_merge %>
+        <% @offered_recordings.drop(1).each do |recording| %><%= hidden_field_tag "with[]", recording.id, id: nil %><% end %>
+        <% @selected_recordings.each do |recording| %><%= hidden_field_tag "selected[]", recording.id, id: nil %><% end %>
+      <% else %>
+        <% @review[:members].each do |recording| %><%= hidden_field_tag "with[]", recording.id, id: nil %><% end %>
+      <% end %>
       <%= hidden_field_tag :expected, @review[:token] %>
       <%= hidden_field_tag :resolution_return, params[:resolution_return], id: nil if params[:resolution_return].present? %>
       <h2 class="section-heading">Surviving Recording</h2>
@@ -61,6 +90,8 @@
       <%= text_area_tag :reason, nil, maxlength: 500, required: true %>
       <%= submit_tag "Confirm same recording" %>
     <% end %>
+  <% elsif @contextual_merge && !@separate_groups %>
+    <p>Select at least two distinct recordings to continue.</p>
   <% elsif !RecordingReconciliation.writes_enabled? %>
     <p>Recording reconciliation is currently read-only.</p>
   <% end %>

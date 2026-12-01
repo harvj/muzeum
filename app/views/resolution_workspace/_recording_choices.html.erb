@@ -37,7 +37,13 @@
       [@observation.id, navigation.merge(assessment: navigation[:assessment] || (@assessment.id if @assessment.evidence["partial"]),
         section: params[:section].presence, plays_review: plays_review_token).compact.stringify_keys],
       purpose: current_user.id, expires_in: 2.hours) %>
-    <p><%= link_to "Merge recordings", recording_identity_path(canonical_choices.first, with: canonical_choices.drop(1).map(&:id), resolution_return: return_context) %></p>
+    <%= button_to recording_identity_path(canonical_choices.first), method: :get, class: "secondary-action",
+      params: { with: canonical_choices.drop(1).map(&:id), resolution_return: return_context } do %>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 14 6 10.5A5 5 0 0 0 7.5 7V2m0 0L5 4.5M7.5 2 10 4.5M9.5 10.5l4 3.5"/>
+      </svg>
+      Merge <%= pluralize(canonical_choices.size, "recording") %>
+    <% end %>
   <% end %>
   <% if publication_alternatives.any? && @may_manage_observation && @assessment_matches_claims %>
     <p class="muted">Choose a recording to review its verified publications.

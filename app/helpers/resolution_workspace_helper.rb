@@ -23,7 +23,7 @@ module ResolutionWorkspaceHelper
     candidates.filter_map do |candidate|
       recording = @catalog_context.recording_for(candidate.fetch("id"))
       recording.effective_recording if recording&.admitted_releases&.any?(&:catalog_verified_at)
-    end.uniq
+    end.uniq.first(21)
   end
 
   def resolution_effective_choices(candidates, selected)
