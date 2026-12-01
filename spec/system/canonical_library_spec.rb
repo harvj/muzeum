@@ -1536,7 +1536,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
-  it "shows the three separate stored bad days identities before confirmation on desktop and mobile" do
+  it "shows established bad days identities and the unestablished Song on desktop and mobile" do
     edition = JSON.parse(Rails.root.join("spec/fixtures/musicbrainz/releases/blue_lips.json").read)
     track = edition.fetch("media").flat_map { |medium| medium.fetch("tracks") }.find { |slot| slot["title"] == "bad days" }
     candidate = track.fetch("recording").merge("releases" => [ edition.slice("id", "title", "date") ])
@@ -1560,8 +1560,9 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile:)
       visit resolution_surface_path(play)
       within(".review-catalog-context") do
-        expect(all("dt").map { |label| label.text.delete_prefix("✓").strip }).to eq(%w[Artist Recording Release])
+        expect(all("dt").map { |label| label.text.sub(/\A[✓—]/, "").strip }).to eq(%w[Artist Song Recording Release])
         expect(page).to have_css(".review-catalog-mark.present", count: 3)
+        expect(page).to have_text("Song identity unestablished")
         expect(page).to have_link(artist.name, href: artist_path(artist))
         expect(page).to have_link(recording.title, href: recording_path(recording))
         expect(page).to have_link(release.title, href: release_path(release))
