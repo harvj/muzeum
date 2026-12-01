@@ -138,7 +138,7 @@ end %>
       <%= hidden_field_tag :construct_release, proposals.first.construction.base.data["id"] %>
     <% end %>
     <%= hidden_field_tag :confirm_recording, "1" if @release_review&.policy %>
-    <section aria-label="Resolution preview"<%= tag.attributes(class: "resolution-context") if song_options.any? %>>
+    <section aria-label="Resolution preview" <%= tag.attributes(class: "resolution-context") if song_options.any? %>>
       <h2 class="section-heading">Resolution preview</h2>
       <ul class="catalog-list">
         <li><strong>Recording</strong> · <%= selected.fetch("title") %> · <%= resolution_candidate_credit(selected) %><%= recording_variant_label(mbid) %><%= " · Reuse existing" if catalog_recording %>
