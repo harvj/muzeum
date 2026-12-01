@@ -3,6 +3,7 @@ abort "Disposable database required" unless ENV.fetch("DATABASE_URL").include?("
 
 if ARGV.fetch(0) == "seed"
   listener = User.create!(lastfm_username: "populated-recording-recovery")
+  LastfmAccount.associate!(listener, "populated-recording-recovery")
   song = Song.create!(title: "Dangerous Drug", artist_credit: "Desire")
   recordings = [ 402_000, 400_000 ].map.with_index do |duration, index|
     recording = Recording.create!(title: song.title, mbid: SecureRandom.uuid, duration_ms: duration)
@@ -10,7 +11,7 @@ if ARGV.fetch(0) == "seed"
     release.catalog_track_slots.create!(recording:, title: recording.title, position: 1, medium: 1,
       duration_ms: duration, track_mbid: SecureRandom.uuid, source_recording_mbid: recording.mbid)
     SongRecordingDecision.record!(listener:, recording:, song:, expected_head: nil, reason: "Disposable verified Song")
-    play = listener.scrobbles.create!(played_at: Time.current - index.days,
+    play = listener.scrobbles.create!(lastfm_account: listener.source_account, played_at: Time.current - index.days,
       payload: { "track_name" => recording.title, "artist_name" => song.artist_credit, "album_name" => release.title })
     RecordingResolution::Ledger.record!(listener:, scrobble: play, scope: :scrobble, mode: "resolved",
       recording:, reason: "Retain the historical recording target")
