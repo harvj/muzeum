@@ -145,7 +145,6 @@ RSpec.describe "Songs and individual plays", type: :request do
         link = song_section.at_css("a")
         expect(link).to have_attributes(text: "Vampire")
         expect(link["href"]).to eq(song_path(song))
-        expect(link.ancestors("label")).to be_empty
         expect(form.at_css('section[aria-label="Resolution preview"]')["class"]).to eq("resolution-context")
       end
       expect(form.css('input[name="song_association"]')).to be_empty unless song

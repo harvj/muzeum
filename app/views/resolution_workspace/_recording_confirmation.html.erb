@@ -116,13 +116,13 @@ end %>
         <div role="<%= song_options.many? ? "radiogroup" : "group" %>" aria-labelledby="resolution-song-heading">
           <% song_options.each do |song| %>
             <% choice_id = "song-association-#{song.id}" %>
-            <% choice_attributes = { id: choice_id, aria: { labelledby: "#{choice_id}-label #{choice_id}-title" } } %>
-            <div class="pending-release-choice">
+            <% choice_attributes = { id: choice_id, aria: { labelledby: "#{choice_id}-label" } } %>
+            <label class="pending-release-choice" for="<%= choice_id %>">
               <%= song_options.one? ? check_box_tag(:song_association, song.id, false, **choice_attributes) :
                 radio_button_tag(:song_association, song.id, false, **choice_attributes) %>
-              <span><%= label_tag choice_id, "Associate this recording with the Song", id: "#{choice_id}-label" %>
-                <%= tag.span entity_link(song.title, song_path(song)), id: "#{choice_id}-title" %></span>
-            </div>
+              <span id="<%= choice_id %>-label"><span>Associate this recording with the Song</span>
+                <%= link_to song.title, song_path(song) %></span>
+            </label>
           <% end %>
           <% if song_options.many? %>
             <label class="pending-release-choice"><%= radio_button_tag :song_association, "", true %><span>Leave Song association open</span></label>
