@@ -88,7 +88,9 @@
       <% end %>
       <%= label_tag :reason, "Evidence that these are the same recording" %>
       <%= text_area_tag :reason, nil, maxlength: 500, required: true %>
-      <%= submit_tag "Confirm same recording" %>
+      <div class="resolution-actions">
+        <%= button_tag "Confirm same recording", type: "submit", class: "resolution-primary" %>
+      </div>
     <% end %>
   <% elsif @contextual_merge && !@separate_groups %>
     <p>Select at least two distinct recordings to continue.</p>

@@ -63,7 +63,15 @@ module CanonicalCatalog
           artists(proposal).map { |artist, existing| [ artist["id"], existing&.id ] }, recordings ]
       end
       memberships = recording.admitted_releases.where.not(catalog_verified_at: nil).reorder(:id).pluck(:id) if recording
-      Digest::SHA256.hexdigest([ @assessment.id, @mbid, identity.signature, recording&.id, observation_count, memberships, proposals_state ].to_json)
+      state = [ @assessment.id, @mbid, identity.signature, recording&.id, observation_count, memberships, proposals_state ]
+      if recording&.canonical_membership
+        ids = EffectiveRecordingMembership.members_of(recording)
+        state << EffectiveRecordingMembership.where(recording_id: ids).order(:recording_id)
+          .pluck(:recording_id, :survivor_id, :recording_reconciliation_id)
+        state << CatalogTrackSlot.joins(:release).where(recording_id: ids).where.not(releases: { catalog_verified_at: nil })
+          .order(:id).pluck(:id, :release_id, :source_recording_mbid)
+      end
+      Digest::SHA256.hexdigest(state.to_json)
     end
   end
 end
