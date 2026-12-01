@@ -8,8 +8,16 @@ end %>
 <% catalog_recording = plan.recording || catalog_rows.assoc("Recording")[1].first %>
 <% comparison = confirmation.fetch(:comparison) %>
 <% proposals = comparison.representatives %>
-<% provenance = RecordingResolution::ReleaseProvenance.new(@assessment.evidence, contexts:, releases: catalog_releases, recording_mbid: mbid) %>
+<% reconciliation_ids = EffectiveRecordingMembership.members_of(plan.recording) if plan.recording&.canonical_membership %>
+<% recording_ids = plan.identity.source_ids || [mbid] %>
+<% if reconciliation_ids %>
+  <% recording_ids |= Recording.where(id: reconciliation_ids).pluck(:mbid) | CatalogTrackSlot.where(recording_id: reconciliation_ids).distinct.pluck(:source_recording_mbid).compact %>
+<% end %>
+<% provenance = RecordingResolution::ReleaseProvenance.new(@assessment.evidence, contexts:, releases: catalog_releases, recording_mbid: mbid, reconciled: reconciliation_ids.present?) %>
 <% established = provenance.established.any? %>
+<% if reconciliation_ids && provenance.established.many? %>
+  <p class="compact-meta">Verified publications in date order</p>
+<% end %>
 <% selected_edition = confirmation[:selected]&.then { |choice| plan.edition_id(choice) } %>
 <% default_edition = comparison.default_for(mbid)&.then { |choice| plan.edition_id(choice) } %>
 <% invalid_edition = confirmation.fetch(:invalid_edition) %>
@@ -19,13 +27,13 @@ end %>
 <% if invalid_edition %>
   <p role="alert" data-release-proposal-target="warning">The selected edition is no longer in this review. Choose a current edition before confirming.</p>
 <% end %>
-<%= render "release_provenance", provenance:, mbid:, recording_ids: plan.identity.source_ids || [mbid] if established && !@release_review&.policy %>
+<%= render "release_provenance", provenance:, mbid:, recording_ids: recording_ids if established && !@release_review&.policy %>
 <% if choosing_release %>
   <% if established %>
     <details><summary>Review a correction to the selected base edition</summary>
       <%= render "release_comparison", comparison:, selected_edition:, selected_recording_mbid: mbid %>
       <% proposals.each do |choice| %>
-        <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids: plan.identity.source_ids || [mbid], comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
+        <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids:, comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
       <% end %>
     </details>
   <% else %>
@@ -43,7 +51,7 @@ end %>
     <% shown_groups = proposals.any? ? [proposals] : groups.map { |choices| CanonicalCatalog::ReleaseComparison.new(choices).representatives } %>
     <% shown_groups.each do |choices| %>
       <% choices.each do |choice| %>
-        <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids: plan.identity.source_ids || [mbid], comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
+        <%= render "release_proposal_tracklist", choice:, mbid:, recording_ids:, comparison:, choosing_release:, shown_edition: selected_edition || default_edition %>
       <% end %>
     <% end %>
     <% if earliest && groups.none? { |choices| choices.any? { |item| item.construction.base.data["date"] == earliest && item.construction.base.data.dig("release-group", "primary-type") == "Album" } } %>
@@ -64,7 +72,7 @@ end %>
     <% end %>
   <% end %>
 </section>
-  <%= render "release_provenance", provenance:, mbid:, recording_ids: plan.identity.source_ids || [mbid] %>
+  <%= render "release_provenance", provenance:, mbid:, recording_ids: %>
 <% end %>
 <% confirmable = can_confirm && (has_membership || proposals.any? || @release_review&.policy) && (!invalid_edition || proposals.any?) %>
 <% if can_confirm && !has_membership && proposals.empty? && !@release_review&.policy %>

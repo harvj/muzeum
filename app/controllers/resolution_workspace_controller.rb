@@ -262,7 +262,9 @@ class ResolutionWorkspaceController < ApplicationController
           RecordingResolution::SongRecognition.new(assessment, params[:recording_mbid])
             .apply!(listener: current_user, recording:, choice: params[:song_association].to_s.presence)
         end
-        request = CatalogImport.request!(CatalogImport::RECORDING_METADATA, recording.id, context)
+        unless recording.canonical_membership
+          request = CatalogImport.request!(CatalogImport::RECORDING_METADATA, recording.id, context)
+        end
       end
     end
     request&.dispatch

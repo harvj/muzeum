@@ -83,7 +83,7 @@ module ResolutionWorkspaceHelper
     invalid_edition = params[:edition].present? && requested_configuration.nil?
     ready = @may_manage_observation && @assessment_matches_claims &&
       (plan.proposals.any? || (membership && !invalid_edition))
-    song_options = if ready && !SongRecordingDecision.heads.exists?(recording: plan.recording)
+    song_options = if ready && !RecordingResolution::SongRecognition.association_head(plan.recording)
       RecordingResolution::SongRecognition.new(@assessment, mbid).candidates
     else
       []

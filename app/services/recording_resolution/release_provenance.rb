@@ -23,11 +23,17 @@ module RecordingResolution
       end
     end
 
-    def initialize(evidence, contexts:, releases:, recording_mbid: nil)
+    def initialize(evidence, contexts:, releases:, recording_mbid: nil, reconciled: false)
       @established = (releases + contexts.filter_map(&:existing)).uniq(&:id).filter_map do |release|
         ReleaseTracklist.new(release)
       rescue ArgumentError
         nil
+      end
+      if reconciled
+        @established.sort_by! do |tracklist|
+          release = tracklist.release
+          [ release.release_year || Float::INFINITY, release.release_month || 0, release.release_day || 0, release.id ]
+        end
       end
       groups = (established.map { |tracklist| tracklist.release.release_group_mbid } +
         contexts.map { |proposal| proposal.construction.base.data.dig("release-group", "id") }).compact.uniq
