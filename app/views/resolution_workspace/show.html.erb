@@ -46,8 +46,8 @@
   </dl>
   <p class="review-observation-meta"><%= pluralize(@observations_count, "matching observation") %></p>
 </section>
-<% if selected || @current_recording %>
-  <% catalog_rows = selected ? @catalog_context.rows(selected) : RecordingResolution::CatalogContext.rows(@current_recording) %>
+<% if selected || @current_recording || @current_song %>
+  <% catalog_rows = selected ? @catalog_context.rows(selected, song: @current_song, song_pending: confirmation&.fetch(:song_options)&.any?) : RecordingResolution::CatalogContext.rows(@current_recording, song: @current_song) %>
   <%= render "catalog_panel", catalog_rows: %>
 <% end %>
 </div>
@@ -90,7 +90,7 @@
       <summary>Release configurations and adjacent programs</summary>
       <% if selected %>
         <% provenance = RecordingResolution::ReleaseProvenance.new(@assessment.evidence, contexts: contexts.fetch(selected),
-          releases: catalog_rows[2][1], recording_mbid: selected.fetch("id")) %>
+          releases: catalog_rows.assoc("Release")[1], recording_mbid: selected.fetch("id")) %>
         <%= render "other_recording_appearances", provenance: %>
       <% end %>
       <%= render "reviewed_release_programs", review: @release_review,

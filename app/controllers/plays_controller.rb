@@ -3,7 +3,7 @@ class PlaysController < ApplicationController
   before_action :load_play
 
   def show
-    @recording = Recording.find_by(id: @play.effective_recording_id)
+    @recording = Recording.includes(:artists, :admitted_releases).find_by(id: @play.effective_recording_id)
     @song = Song.find_by(id: @play.explicit_song_id || SongRecordingDecision.heads.find_by(recording: @recording)&.song_id)
     @surface = RecordingResolution::Workspace.new(current_user).surface(@play)
     @history = RecordingResolution::Ledger.history(current_user).where(surface_id: @surface&.id,
@@ -12,13 +12,22 @@ class PlaysController < ApplicationController
     @recording_sources = @song ? SongRecordingDecision.heads.where(song: @song).index_by(&:recording_id) : {}
     @head = RecordingResolution::Ledger.history(current_user).where(surface_id: @surface&.id,
       user_id: current_user.id, scrobble_id: @play.id).order(id: :desc).first
-    @versions = @song ? @song.recordings.includes(:artists).order(:title, :id) : Recording.none
+    @versions = if @song
+      @song.recordings.joins(:admitted_releases).where.not(releases: { catalog_verified_at: nil })
+        .distinct.includes(:admitted_releases, :artists).order(:title, :id)
+    else
+      Recording.none
+    end
+    @artists = (@recording || @versions.first)&.artists || []
+    releases = (@versions.to_a + [ @recording ].compact).flat_map(&:admitted_releases).select(&:catalog_verified_at).uniq
+    @release_selection = ReleaseConfigurationSelection.new(current_user, releases.map(&:id))
   end
 
   def attribute
     RecordingResolution::Decision.transaction do
       current_user.lock!
       current_user.managed_archive_grants.lock.find_by!(lastfm_account_id: @play.lastfm_account_id)
+      @play = RecordingResolution::Ledger.effective(current_user).find(@play.id)
       current_song = Song.find_by(id: @play.explicit_song_id ||
         SongRecordingDecision.heads.find_by(recording_id: @play.effective_recording_id)&.song_id)
       choice = params[:choice].to_s
@@ -34,8 +43,17 @@ class PlaysController < ApplicationController
 
         [ "resolved", { recording: } ]
       end
+      expected_head = params[:head].presence&.then { |value| Integer(value, 10) }
+      current_head = RecordingResolution::Decision.where(user_id: current_user.id, scrobble_id: @play.id).order(id: :desc).first
+      raise ActiveRecord::StaleObjectError.new(@play, "attribute play") unless current_head&.id == expected_head
+      unchanged = (mode == "resolved" && attributes[:recording].id == @play.effective_recording_id) ||
+        (mode == "song_only" && @play.explicit_song_id == current_song.id)
+      next if unchanged
+
+      raise ArgumentError if mode == "inherit" && (!current_head || current_head.mode == "inherit")
+
       RecordingResolution::Ledger.record!(listener: current_user, scrobble: @play, scope: :scrobble, mode:,
-        reason: "Individual play attribution", expected_head: params[:head].presence&.then { |value| Integer(value, 10) }, **attributes)
+        reason: "Individual play attribution", expected_head:, **attributes)
     end
     redirect_to archive_play_path(@play, plays_review: plays_review_token), notice: "Play attribution saved.", status: :see_other
   rescue ActiveRecord::StaleObjectError, ArgumentError

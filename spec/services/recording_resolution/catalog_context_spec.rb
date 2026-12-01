@@ -16,9 +16,9 @@ RSpec.describe RecordingResolution::CatalogContext do
     expect {
       context = described_class.new([ candidate, unknown ])
       rows = context.rows(candidate)
-      expect(rows.map(&:second)).to eq([ [ artist ], [ recording ], [ release ] ])
+      expect(rows.map(&:second)).to eq([ [ artist ], [], [ recording ], [ release ] ])
       expect(rows.last[1]).not_to include(unrelated)
-      expect(context.rows(unknown).map(&:second)).to eq([ [ artist ], [], [] ])
+      expect(context.rows(unknown).map(&:second)).to eq([ [ artist ], [], [], [] ])
     }.not_to change { [ Artist.count, Recording.count, Release.count ] }
     expect(CanonicalCatalog::Store.recording!(candidate.merge("title" => "Provider caption"))).to eq(recording)
   end
