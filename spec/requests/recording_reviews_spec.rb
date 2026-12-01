@@ -21,14 +21,41 @@ RSpec.describe "Recording identity and description review", type: :request do
       recording
     end
     first, other = recordings
-    get recording_identity_path(first, with: [ other.id ])
+    source_slots = CatalogTrackSlot.order(:id).map(&:attributes)
+    play = Scrobble.create!(user: listener, lastfm_account: listener.source_account, played_at: Time.current,
+      payload: { "artist_name" => "Desire", "track_name" => "Dangerous Drug", "album_name" => "Games People Play" })
+    surface = RecordingResolution::Ledger.attach!(play)
+    claims = play.payload.slice(*RecordingResolution::PilotRunner::CLAIM_FIELDS)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims:)
+    candidates = evidence.fetch("construction_editions").flat_map { |edition| edition.fetch("media") }
+      .flat_map { |medium| medium.fetch("tracks") }.pluck("recording").select { |source| recordings.map(&:mbid).include?(source["id"]) }
+      .uniq { |source| source["id"] }
+    assessment = RecordingResolution::Assessment.create!(group_id: group.id,
+      version: RecordingResolution::Assessment::INTERPRETATION_VERSION, digest: SecureRandom.hex(32), actor: "fixture",
+      evidence: { "source_claims" => claims, "candidates" => candidates })
+    get resolution_surface_path(play, assessment: assessment.id, candidate: other.mbid)
+    expect(response).to have_http_status(:ok)
+    page = Nokogiri::HTML(response.body)
+    link = page.css("#review-candidates a").find { |item| item.text == "Merge recordings" }
+    expect(link).to be_present
+    expect(page.css("#review-candidates .resolution-option, #review-candidates a").to_a.index(link))
+      .to be > page.css("#review-candidates .resolution-option, #review-candidates a").to_a.rindex { |node| node.matches?(".resolution-option") }
+    expect(page.css("#review-candidates .resolution-option").size).to eq(2)
+    get link["href"]
     expect(response).to have_http_status(:ok)
     form = Nokogiri::HTML(response.body)
     token = form.at_css('input[name="expected"]')["value"]
     expect(form.at_css('input[name="survivor_id"][checked]')["value"]).to eq(first.id.to_s)
     post recording_identity_path(first), params: { with: [ other.id ], survivor_id: first.id, duration_source_id: other.id,
-      expected: token, reason: "Owner listening comparison confirms the same mix" }
-    expect(response).to redirect_to(recording_path(first))
+      expected: token, resolution_return: form.at_css('input[name="resolution_return"]')["value"],
+      reason: "Owner listening comparison confirms the same mix" }
+    expect(response).to redirect_to(resolution_surface_path(play, assessment: assessment.id, candidate: other.mbid, anchor: "review-candidates"))
+    follow_redirect!
+    page = Nokogiri::HTML(response.body)
+    expect(page.css("#review-candidates .resolution-option").size).to eq(1)
+    expect(page.css("a").map(&:text)).to include("Dangerous Drug", "Games People Play")
+    expect(response.body).not_to include("Merge recordings")
+    expect(CatalogTrackSlot.order(:id).map(&:attributes)).to eq(source_slots)
     get recording_path(other)
     expect(response.body).to include("Effective recording")
     get recording_identity_path(first)
