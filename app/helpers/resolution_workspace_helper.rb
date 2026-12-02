@@ -70,10 +70,13 @@ module ResolutionWorkspaceHelper
     identity = resolution_recording_identity(@assessment, mbid)
     if contexts.empty? && @may_manage_observation && @assessment_matches_claims && !@release_review&.policy
       equivalences = CanonicalCatalog::ReviewedRecordingEquivalence.choices(@assessment, mbid)
-      equivalence = equivalences.find { |choice| choice.reference.data["id"] == params[:equivalence_reference] }
+    end
+    if @may_manage_observation && @assessment_matches_claims && !@release_review&.policy
+      catalog_equivalences = CanonicalCatalog::ReviewedRecordingEquivalence.catalog_choices(@assessment, mbid) unless identity.recording
+      equivalence = (Array(equivalences) + Array(catalog_equivalences)).find { |choice| choice.key == params[:equivalence_reference] }
     end
     if equivalence
-      identity = CanonicalCatalog::RecordingIdentity.review(@assessment, mbid, equivalence.reference.data.fetch("id"))
+      identity.use_reviewed_equivalence(equivalence)
       contexts = CanonicalCatalog::ReviewedConstruction.for(@assessment, mbid, source_ids: identity.source_ids)
     end
     plan = CanonicalCatalog::ResolutionPlan.new(@assessment, mbid, @affected_count, identity:, contexts:)
@@ -88,7 +91,7 @@ module ResolutionWorkspaceHelper
     else
       []
     end
-    { song_options:, plan:, contexts:, equivalences:, equivalence:, membership:, comparison:, selected: requested_configuration, invalid_edition:, ready: }
+    { song_options:, plan:, contexts:, equivalences:, catalog_equivalences:, equivalence:, membership:, comparison:, selected: requested_configuration, invalid_edition:, ready: }
   end
 
   def supplementary_research_details(evidence)

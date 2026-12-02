@@ -89,6 +89,27 @@ end %>
   <p role="status">Resolution requires a verified canonical release containing this recording.</p>
   <%= link_to "Review evidence", resolution_surface_path(@observation, **navigation.merge(section: "evidence")) %>
 <% end %>
+<% if confirmation[:catalog_equivalences].present? %>
+  <section class="resolution-context" aria-labelledby="catalog-equivalence-heading">
+    <h2 class="section-heading" id="catalog-equivalence-heading">Reuse an existing recording</h2>
+    <% confirmation[:catalog_equivalences].each do |choice| %>
+      <% release = choice.catalog_slot.release %>
+      <% source = choice.source_edition.data %>
+      <p><%= catalog_link(choice.recording) %> · <%= recording_duration(choice.recording.canonical_duration_ms) %>
+        · <%= catalog_link(release) %>
+        <% if choice.date %>· <%= resolution_release_date(choice.date) %><% end %>
+        <% if choice.same_song %>· Shared Song evidence<% end %>
+        <% if choice.shared_isrc? %>· Shared ISRC<% end %>
+      </p>
+      <p class="compact-meta">Selected source: <%= source.fetch("title") %> · <%= resolution_release_date(source["date"]) %> ·
+        <%= recording_duration(choice.source["length"]) %></p>
+      <% unless equivalence == choice %>
+        <p><%= link_to "Review using this recording",
+          resolution_surface_path(@observation, **navigation.merge(candidate: mbid, equivalence_reference: choice.key, anchor: "review-candidates")) %></p>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
 <% if equivalences.present? %>
   <section aria-label="Review recording equivalence">
     <h2 class="section-heading">Review recording equivalence</h2>
@@ -117,9 +138,14 @@ end %>
     data: { controller: "resolve-submission", action: "turbo:submit-start->resolve-submission#start turbo:submit-end->resolve-submission#finish turbo:before-cache@document->resolve-submission#finish" } do |form| %>
     <%= form.hidden_field :recording_mbid, value: mbid %>
     <% if equivalence %>
-      <%= hidden_field_tag :equivalence_reference, equivalence.reference.data.fetch("id") %>
+      <%= hidden_field_tag :equivalence_reference, equivalence.key %>
       <p><label><%= check_box_tag :confirm_equivalence, "1", false, required: true %>
-        Link the selected source recording to track <%= equivalence.position %> of the designated edition. The full reference tracklist will be used as published.</label></p>
+        <% if equivalence.is_a?(CanonicalCatalog::ReviewedRecordingEquivalence::CatalogChoice) %>
+          Link the selected source identity to this existing recording.
+        <% else %>
+          Link the selected source recording to track <%= equivalence.position %> of the designated edition. The full reference tracklist will be used as published.
+        <% end %>
+      </label></p>
     <% end %>
     <%= form.hidden_field :assessment_id, value: @assessment.id %>
     <%= hidden_field_tag :latest_release_review, "1" if @release_review&.policy || (proposals.any? && params[:assessment].blank?) %>
