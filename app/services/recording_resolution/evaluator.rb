@@ -6,7 +6,7 @@ module RecordingResolution
 
     attr_reader :evidence
 
-    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [], retained_candidates: [])
+    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [], retained_candidates: [], retry_editions: [])
       @session = session
       @discogs = DiscogsEvidence.new(discogs, expanded: workspace) if discogs
       @workspace = workspace
@@ -19,6 +19,7 @@ module RecordingResolution
       @retained = retained
       @search_failures = search_failures
       @retained_candidates = retained_candidates
+      @retry_editions = retry_editions
       @musicbrainz = Clients::Musicbrainz.new
     end
 
@@ -98,9 +99,9 @@ module RecordingResolution
         end
         related = !edition || !matching_slot ||
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
-        search = related && !(claimed_edition_id && credited_slot?(surface, edition))
+        search = @retry_editions.any? || related && !(claimed_edition_id && credited_slot?(surface, edition))
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))
-        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?))
+        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?, retry_ids: @retry_editions))
         evidence["review_tracklists"] = discovery.tracklists if discovery.tracklists.any?
         evidence["release_lookup_errors"] = discovery.release_errors if discovery.release_errors.any?
         if discovery.construction_editions.any?

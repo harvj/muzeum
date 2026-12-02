@@ -73,6 +73,34 @@ RSpec.describe "Release-backed recording resolution", type: :request do
     expect(RecordingResolution::Decision.count).to eq(0)
   end
 
+  it "retries an unavailable album tracklist independently of pending recording-origin research" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "album-discovery-retry")
+    example = ReleaseMembershipFixture::CASES.find { |item| item[:track] == "Crash" }
+    plays, displayed, edition, studio, provider = seed_release_membership_case(user, example)
+    alternate = studio.merge("id" => SecureRandom.uuid, "disambiguation" => "2011 5.1 mix")
+    evidence = displayed.evidence.merge("candidates" => [ alternate ], "search" => { "count" => 166, "returned" => 25 },
+      "construction_editions" => [],
+      "recording_publications" => { alternate["id"] => { "pending" => true } },
+      "release_lookup_errors" => [ { "edition_mbid" => edition["id"], "message" => "Temporarily unavailable", "http_status" => 503 } ],
+      "discovery_version" => RecordingResolution::Evaluator::DISCOVERY_VERSION)
+    previous = RecordingResolution::Assessment.create!(group_id: displayed.group_id, version: "workspace-evidence-v4",
+      digest: SecureRandom.hex(32), actor: "fixture", evidence:)
+
+    post investigate_resolution_surface_path(plays.first), params: { reassess: "1", assessment_id: previous.id }
+    request = CatalogImport.latest(RecordingResolution::Investigation::KIND, displayed.group_id)
+    expect { CanonicalCatalog::Processor.new(request, session_factory: ->(*) { provider }).call }
+      .not_to change { [ Recording.count, Release.count, RecordingResolution::Decision.count ] }
+
+    fresh = RecordingResolution::Assessment.where(group_id: previous.group_id).order(id: :desc).first!
+    expect(provider.paths).to include("/ws/2/release/#{edition.fetch('id')}", "/ws/2/recording/#{studio.fetch('id')}")
+    expect(provider.paths).not_to include("/ws/2/recording")
+    expect(fresh.evidence.fetch("candidates").pluck("id")).to include(studio["id"], alternate["id"])
+    expect(fresh.evidence.dig("recording_publications", studio["id"], "original_groups")).to include(edition.dig("release-group", "id"))
+    expect(previous.reload.evidence).to eq(evidence)
+  end
+
   it "runs discovery for old retained evidence even when its interpretation version still matches" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)

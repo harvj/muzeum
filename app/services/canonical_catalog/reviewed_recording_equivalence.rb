@@ -11,7 +11,7 @@ module CanonicalCatalog
       def date = catalog_slot.appearance_date || EffectiveReleaseDate.for(catalog_slot.release).iso
     end
 
-    DISTINCT_VERSION = /\b(clean|explicit|mix|version|rerecord(?:ed|ing)?|mono|stereo)\b/i
+    DISTINCT_VERSION = /\b(clean|explicit|mix|version|rehearsal|surround|atmos|rerecord(?:ed|ing)?|mono|stereo)\b/i
     CATALOG_LIMIT = 24
 
     def self.catalog_choices(assessment, source_id)

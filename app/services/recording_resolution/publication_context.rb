@@ -32,7 +32,8 @@ module RecordingResolution
     def support(appearances, local_context)
       independent = appearances.reject { |appearance| appearance["disputed"] }
       designated = local_context.present? && local_context["edition_mbid"] == @canonical["edition_mbid"]
-      mastering_year = TitleInterpretation.mastering_year(@interpretation)
+      mastering_year = TitleInterpretation.mastering_year(@interpretation) ||
+        TitleInterpretation.mastering_year(TitleInterpretation.call(@album))
       matching_year = mastering_year && independent.any? { |appearance| appearance["date"].to_s.first(4) == mastering_year.to_s }
       return [ 4, "Verified on the reported mastering year’s edition and the designated album" ] if matching_year && designated
       return [ 3, "Verified on an edition from the reported mastering year" ] if matching_year
