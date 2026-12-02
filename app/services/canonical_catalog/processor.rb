@@ -248,7 +248,6 @@ module CanonicalCatalog
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) +
             RecordingResolution::ReviewRelease.retained_editions(evidence)).uniq { |data| data["id"] }
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
-          evidence["credit_publication_qualification"] = true
           investigate_publication(surface, evidence)
           return complete_assessment(evidence)
         end
@@ -351,10 +350,17 @@ module CanonicalCatalog
 
     def retained_qualification?(assessment)
       evidence = assessment.evidence
+      histories = evidence.fetch("recording_publications", {})
       @request.context["manual_mbid"].blank? && @request.context["release_mbid"].blank? &&
-        !RecordingResolution::ReleaseReview.new(evidence).policy && !evidence["partial"] && !evidence["credit_publication_qualification"] &&
-        Array(evidence["candidates"]).any? && evidence.fetch("review_tracklists", {}).values.any? { |row| row["state"] == "complete" } &&
-        evidence.fetch("recording_publications", {}).values.none? { |history| Array(history["original_groups"]).any? }
+        !RecordingResolution::ReleaseReview.new(evidence).policy && !evidence["partial"] &&
+        Array(evidence["candidates"]).any? &&
+        (Array(evidence["construction_editions"]).any? ||
+          evidence.fetch("review_tracklists", {}).values.any? { |row| row["state"] == "complete" }) &&
+        evidence["discovery_version"] == RecordingResolution::Evaluator::DISCOVERY_VERSION &&
+        histories.values.any? do |history|
+          history["verified_recording"].present? && !publication_incomplete?(history) &&
+            !RecordingResolution::RecordingOrigins.current?(history)
+        end
     end
 
     def reusable_discovery?(assessment)
@@ -427,7 +433,7 @@ module CanonicalCatalog
 
     def merge_publications(previous, fresh)
       previous.merge(fresh) do |_, retained, updated|
-        next updated unless publication_incomplete?(updated)
+        next updated unless publication_incomplete?(updated) && RecordingResolution::RecordingOrigins.current?(retained)
 
         retained.merge(updated).merge("original_groups" => Array(retained["original_groups"]) | Array(updated["original_groups"]),
           "edition_coverage" => retained.fetch("edition_coverage", {}).merge(updated.fetch("edition_coverage", {})))
@@ -469,19 +475,28 @@ module CanonicalCatalog
       saved = {}
       if previous["discovery_version"] == RecordingResolution::Evaluator::DISCOVERY_VERSION
         saved = previous.fetch("recording_publications", {}).slice(*ids).reject do |_, history|
-          history["checked_at"].to_s < 1.day.ago.utc.iso8601 || !history.key?("verified_recording") || publication_incomplete?(history) ||
+          !RecordingResolution::RecordingOrigins.current?(history) || history["checked_at"].to_s < 1.day.ago.utc.iso8601 || !history.key?("verified_recording") || publication_incomplete?(history) ||
             (Array(history["original_groups"]).any? && !history.key?("edition_coverage"))
         end
       end
       # Reuse checked tracklists even if another lookup left the history incomplete.
       retained = (Array(previous["construction_editions"]) + Array(evidence["construction_editions"])).uniq { |edition| edition["id"] }
+      origins = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session)
+      prior_histories = previous.fetch("recording_publications", {}).merge(evidence.fetch("recording_publications", {}))
+      (ids - saved.keys).each do |id|
+        history = prior_histories.fetch(id, {})
+        next if RecordingResolution::RecordingOrigins.current?(history) || publication_incomplete?(history)
+
+        rebuilt = origins.from_retained(id, history, retained)
+        saved[id] = rebuilt if rebuilt
+      end
       evidence["recording_publications"] = saved
       evidence["construction_editions"] = retained
       if saved.any?
         evidence["reused_publication_requests"] =
           (Array(evidence["reused_publication_requests"]) + Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
       end
-      result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids - saved.keys, retained:, previous: previous.fetch("recording_publications", {}))
+      result = origins.call(ids - saved.keys, retained:, previous: prior_histories)
       evidence.merge!(result.merge("recording_publications" => saved.merge(result.fetch("recording_publications"))))
     end
 
