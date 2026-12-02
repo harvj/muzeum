@@ -44,8 +44,13 @@ end %>
 <% unless established || @release_review&.policy %>
 <% multiple_publications = proposals.map { |choice| publication_group(choice) }.uniq.many? %>
 <% competing_recordings = local_assigns[:publication_alternatives].present? %>
-<% original_supported = proposals.present? && proposals.all? { |choice| resolution_publication_label(mbid, choice.construction.base.data) == "Earliest verified publication" } %>
-<% heading = multiple_publications || competing_recordings || !original_supported ? "Publication tracklist" : "Original release" %>
+<% appearance_only = proposals.any? do |choice|
+  edition = choice.construction.base.data
+  label = resolution_publication_label(mbid, edition)
+  label == "Later verified appearance" ||
+    (Array(edition.dig("release-group", "secondary-types")).include?("Compilation") && label != "Earliest verified publication")
+end %>
+<% heading = multiple_publications || competing_recordings || appearance_only ? "Publication tracklist" : "Original release" %>
 <section class="resolution-context" aria-label="<%= heading %>">
   <h2 class="section-heading"><%= heading %></h2>
   <% if groups.any? %>
