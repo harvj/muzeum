@@ -303,7 +303,7 @@ a.utility-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3p
   background: var(--heading-paint,
     linear-gradient(to bottom right, transparent calc(50% - .5px), var(--muted) 50%, transparent calc(50% + .5px))) var(--surface-accent);
 }
-.catalog-heading > p { padding-inline-start: calc(1cap + .35em); line-height: 1.45rem; }
+.catalog-heading-copy > p { padding-inline-start: calc(1cap + .35em); line-height: 1.45rem; }
 .catalog-heading p > .catalog-credit { font-size: 1rem; }
 .catalog-release-date { margin-inline-start: .45em; font-size: .66em; font-weight: 400; letter-spacing: normal; color: color-mix(in srgb, var(--art-foreground, var(--ink)) 78%, var(--muted)); white-space: nowrap; }
 .release-tracks { table-layout: fixed; }
@@ -392,6 +392,7 @@ a:hover { text-decoration: none; }
 
   header[data-art-treatment] :where(.harvj-wordmark, .entity-link, .account-nav > .controls > label),
   :is(main[data-art-treatment], main[data-art-treatment] > .catalog-entity-frame) > .intro > :is(h1, p),
+  main[data-art-treatment] .catalog-heading-copy > :is(h1, p),
   main[data-art-treatment] .archive-heading,
   footer[data-art-treatment] > .footer-release {
     text-shadow: var(--art-text-shadow, none);
@@ -399,8 +400,9 @@ a:hover { text-decoration: none; }
 
   header[data-art-treatment] :is(.harvj-wordmark, .entity-link):not(:hover, :focus-visible, :active),
   header[data-art-treatment] .account-nav > .controls > label,
-  main[data-art-treatment] :is(.intro > h1, .archive-heading) { color: var(--art-foreground, var(--ink)); }
+  main[data-art-treatment] :is(.intro > h1, .catalog-heading-copy > h1, .archive-heading) { color: var(--art-foreground, var(--ink)); }
   :is(main[data-art-treatment], main[data-art-treatment] > .catalog-entity-frame) > .intro > p,
+  main[data-art-treatment] .catalog-heading-copy > p,
   footer[data-art-treatment] > .footer-release { color: var(--art-foreground, var(--muted)); }
   :is(main[data-art-treatment], main[data-art-treatment] > .catalog-entity-frame) > .intro a:not(:hover, :focus-visible, :active) { color: var(--art-foreground, var(--ink)); }
   body > header :is(.harvj-wordmark, .entity-link):is(:hover, :focus-visible, :active) {
@@ -531,7 +533,20 @@ main .review-candidate.recommended { border-color: #378c48; }
 }
 }
 
-.catalog-heading > .entity-heading-label { margin-block: 0 .2rem; }
+.catalog-heading:has(> .catalog-heading-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.catalog-heading-copy { flex: 1 1 19rem; min-inline-size: 0; }
+.catalog-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .35rem .9rem;
+  margin-inline-start: auto;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.catalog-heading-actions a { display: inline-flex; align-items: center; gap: .35em; }
+.catalog-heading-actions svg { flex: none; }
+.catalog-heading-copy > .entity-heading-label { margin-block: 0 .2rem; }
 .entity-heading-label > span { display: block; }
 .entity-history > p { margin-block: .25rem; }
 .catalog-entity-frame { display: block; overflow-anchor: none; }
