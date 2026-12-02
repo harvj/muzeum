@@ -96,6 +96,85 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(page.at_css('[data-running="true"]').text.strip).to eq("Investigating · 2")
   end
 
+  it "explicitly reuses an earlier canonical recording for a checked later publication" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "publication-equivalence")
+    artist = Artist.create!(name: "Desire", mbid: SecureRandom.uuid)
+    credit = [ { "name" => artist.name, "artist" => { "id" => artist.mbid, "name" => artist.name } } ]
+    recording = Recording.create!(title: "Dangerous Drug", mbid: SecureRandom.uuid, duration_ms: 402946)
+    recording.recording_artists.create!(artist:, position: 1)
+    earlier = Release.create!(title: "Dangerous Drug", primary_type: :single, release_year: 2024,
+      catalog_verified_at: Time.current, release_group_mbid: SecureRandom.uuid)
+    earlier.catalog_track_slots.create!(recording:, title: recording.title, medium: 1, position: 1,
+      track_mbid: SecureRandom.uuid, source_recording_mbid: recording.mbid, source_artist_credit: credit, duration_ms: recording.duration_ms)
+    alternate = Recording.create!(title: recording.title, mbid: SecureRandom.uuid, duration_ms: 400125)
+    alternate.recording_artists.create!(artist:, position: 1)
+    earlier.catalog_track_slots.create!(recording: alternate, title: alternate.title, medium: 1, position: 2,
+      track_mbid: SecureRandom.uuid, source_recording_mbid: alternate.mbid, source_artist_credit: credit)
+    RecordingDescriptionDecision.record!(user:, recording: alternate, expected: nil, description: "Alternate mix")
+
+    source = { "id" => SecureRandom.uuid, "title" => recording.title, "length" => 400125, "artist-credit" => credit }
+    lead_track = source.merge("id" => SecureRandom.uuid, "title" => "Opening track")
+    group_mbid = SecureRandom.uuid
+    edition = { "id" => SecureRandom.uuid, "title" => "Games People Play", "date" => "2025-03-21", "status" => "Official", "artist-credit" => credit,
+      "release-group" => { "id" => group_mbid, "title" => "Games People Play", "primary-type" => "Album", "first-release-date" => "2025-03-21" },
+      "media" => [ { "position" => 1, "track-count" => 2, "tracks" => [ lead_track, source ].map.with_index(1) do |data, position|
+        { "id" => SecureRandom.uuid, "position" => position, "number" => position.to_s,
+          "title" => data["title"], "length" => data["length"], "recording" => data }
+      end } ] }
+    play = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { artist_name: artist.name, album_name: edition["title"], track_name: recording.title })
+    surface = RecordingResolution::Ledger.attach!(play)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "fixture", digest: SecureRandom.hex(32), evidence: { "candidates" => [ source ],
+        "construction_editions" => [ edition ], "recording_publications" => { source["id"] => { "original_groups" => [ group_mbid ] } } })
+
+    choices = CanonicalCatalog::ReviewedRecordingEquivalence.catalog_choices(assessment, source["id"])
+    expect(choices.map(&:recording)).to eq([ recording ])
+    expect(choices.first.source_slot[:position]).to eq(2)
+    [ [ "EP", [] ], [ "Album", [ "Compilation" ] ] ].each do |type, secondary|
+      alternate_publication = assessment.evidence.deep_dup
+      alternate_publication["construction_editions"].first.fetch("release-group")
+        .merge!("primary-type" => type, "secondary-types" => secondary)
+      comparison = CanonicalCatalog::ReviewedRecordingEquivalence.catalog_choices(double(evidence: alternate_publication), source["id"])
+      expect(comparison.map(&:recording)).to eq([ recording ])
+    end
+    [ "live at rehearsal", "live at the arena", "clean", "explicit", "album mix", "single edit", "rerecorded" ].each do |variant|
+      versioned = assessment.evidence.deep_dup
+      versioned["construction_editions"].first.dig("media", 0, "tracks", 1, "recording")["disambiguation"] = variant
+      expect(CanonicalCatalog::ReviewedRecordingEquivalence.catalog_choices(double(evidence: versioned), source["id"])).to be_empty
+    end
+    expect(CanonicalCatalog::ReviewedRecordingEquivalence.catalog_choices(assessment, recording.mbid)).to be_empty
+    get resolution_surface_path(play, candidate: source["id"])
+    expect(response.body).to include("Reuse an existing recording", "Review using this recording")
+    get resolution_surface_path(play, candidate: source["id"], equivalence_reference: choices.first.key)
+    form = Nokogiri::HTML(response.body).at_css("#recording-resolution-confirmation")
+    expect(form.text).to include("Link the selected source identity to this existing recording.")
+    fields = Rack::Utils.parse_nested_query(Rack::Utils.build_query(form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }))
+    expect do
+      post decide_resolution_surface_path(play), params: fields
+    end.not_to change(RecordingSourceDecision, :count)
+    expect do
+      post decide_resolution_surface_path(play), params: fields.merge(confirm_equivalence: "1")
+    end.to change(RecordingSourceDecision, :count).by(1)
+    expect(RecordingSourceDecision.resolve_source(source["id"])).to eq(recording)
+    expect(Recording.exists?(mbid: source["id"])).to be(false)
+    later = Release.find_by!(ingested_from_release_mbid: edition["id"])
+    expect(later.catalog_track_slots.find_by!(source_recording_mbid: source["id"]).recording).to eq(recording)
+    expect(recording.admitted_releases).to include(earlier, later)
+    memberships = ReleaseConfigurationSelection.new(user, [ earlier.id, later.id ]).memberships
+    ledger = RecordingResolution::Ledger
+    expect(memberships).to include([ earlier.id, recording.id ], [ later.id, recording.id ])
+    expect(ledger.for_recordings(user, memberships.map(&:last)).pluck(:id)).to eq([ play.id ])
+    expect(RecordingResolution::Ledger.effective(user).find(play.id).effective_recording_id).to eq(recording.id)
+    expect(CanonicalCatalog::ReviewedRecordingEquivalence.catalog_choices(assessment, source["id"])).to be_empty
+    get resolution_surface_path(play, candidate: source["id"])
+    expect(response.body).not_to include("Review using this recording", 'name="confirm_equivalence"')
+    expect(CanonicalCatalog::RecordingIdentity.new(assessment, source["id"]).recording).to eq(recording)
+  end
+
   it "explicitly links the expanded-edition Success source while admitting the unchanged original program" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)
