@@ -2,12 +2,37 @@ module RecordingResolution
   # Publication evidence is keyed by recording identity. The observed album and
   # the edition that contributed recording-match evidence are never inputs.
   class RecordingOrigins
+    # Bump when publication qualification or origin derivation changes.
+    CONCLUSION_VERSION = 1
+    DERIVATION = { "publication" => CONCLUSION_VERSION, "discovery" => Evaluator::DISCOVERY_VERSION }.freeze
     BROWSE_PAGE = 25
     OPTIONAL_EDITIONS_PER_GROUP = 5
 
     def initialize(musicbrainz, session)
       @musicbrainz = musicbrainz
       @session = session
+    end
+
+    def self.current?(history)
+      history["derivation"] == DERIVATION
+    end
+
+    def from_retained(recording_id, history, editions)
+      return unless history.dig("verified_recording", "id") == recording_id
+
+      groups = verified_original_groups(recording_id, editions)
+      return if groups.empty?
+
+      result = history.slice("checked_at", "appearances", "verified_recording", "appearance_browse_incomplete",
+        "pending", "pending_groups", "optional_error", "group_errors", "edition_errors")
+      result["original_groups"] = groups
+      result["edition_coverage"] = {}
+      result["derivation"] = DERIVATION
+      verified = verified_publications(recording_id, result, editions)
+      result["verified_publications"] = verified
+      earliest = verified.find { |row| row["precedence"] == "earliest" }
+      result["earliest_publication"] = earliest&.slice("id", "title", "date")
+      result
     end
 
     def call(recording_ids, retained:, previous: {})
@@ -29,6 +54,7 @@ module RecordingResolution
         compare_editions(**options, editions:)
       end
       histories.each do |id, history|
+        history["derivation"] = DERIVATION
         verified = verified_publications(id, history, editions.values)
         history["verified_publications"] = verified if verified.any?
         groups = Array(history["original_groups"])
