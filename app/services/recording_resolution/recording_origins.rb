@@ -144,7 +144,7 @@ module RecordingResolution
       # Use supported intervals. An imprecise date has no implied January 1.
       earliest = dated.min_by do |row|
         window = publication_window(row.fetch("date"))
-        [ window.end, window.begin, row.fetch("id") ]
+        [ window.end.jd, -window.begin.jd, row.fetch("id") ]
       end
       history = {
         "checked_at" => Time.current.iso8601, "appearances" => appearances, "earliest_publication" => (earliest&.slice("id", "title", "date") unless browse_incomplete),
@@ -268,7 +268,7 @@ module RecordingResolution
       official = references.select { |row| publication_date?(row["date"]) }
       remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by do |row|
         window = publication_window(row.fetch("date"))
-        [ window.end, window.begin, row.fetch("id") ]
+        [ window.end.jd, -window.begin.jd, row.fetch("id") ]
       end
       missing = remaining.reject { |row| editions.key?(row["id"]) || failed.include?(row["id"]) }
       failure = nil
