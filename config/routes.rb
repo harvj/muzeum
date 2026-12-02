@@ -46,6 +46,10 @@ Rails.application.routes.draw do
   post "resolution/releases/:id/admit-edition-track", to: "canonical_library#admit_edition_track",
     as: :admit_edition_track_release, defaults: { section: :releases }
   resources :resolution_surfaces, path: "resolution", controller: "resolution_workspace", only: %i[index show] do
+    post :search_publication_sources, on: :member
+    get :contribution, on: :member
+    post :prepare_contribution, on: :member
+    post :resume_contribution, on: :member
     post :investigate, on: :member
     post :retain_configuration, on: :member
     post :select_reviewed_configuration, on: :member

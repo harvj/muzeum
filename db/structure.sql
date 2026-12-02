@@ -4242,6 +4242,84 @@ ALTER TABLE ONLY public.effective_recording_memberships
 
 
 --
+-- Name: musicbrainz_contribution_drafts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.musicbrainz_contribution_drafts (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    scrobble_id bigint NOT NULL,
+    fields jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: musicbrainz_contribution_drafts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.musicbrainz_contribution_drafts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: musicbrainz_contribution_drafts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.musicbrainz_contribution_drafts_id_seq OWNED BY public.musicbrainz_contribution_drafts.id;
+
+
+--
+-- Name: musicbrainz_contribution_drafts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.musicbrainz_contribution_drafts ALTER COLUMN id SET DEFAULT nextval('public.musicbrainz_contribution_drafts_id_seq'::regclass);
+
+
+--
+-- Name: musicbrainz_contribution_drafts musicbrainz_contribution_drafts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.musicbrainz_contribution_drafts
+    ADD CONSTRAINT musicbrainz_contribution_drafts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: index_musicbrainz_contribution_drafts_on_scrobble_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_musicbrainz_contribution_drafts_on_scrobble_id ON public.musicbrainz_contribution_drafts USING btree (scrobble_id);
+
+
+--
+-- Name: index_musicbrainz_contribution_drafts_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_musicbrainz_contribution_drafts_on_user_id ON public.musicbrainz_contribution_drafts USING btree (user_id);
+
+
+--
+-- Name: musicbrainz_contribution_drafts fk_rails_19ee2c9246; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.musicbrainz_contribution_drafts
+    ADD CONSTRAINT fk_rails_19ee2c9246 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: musicbrainz_contribution_drafts fk_rails_eae1cfd5e9; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.musicbrainz_contribution_drafts
+    ADD CONSTRAINT fk_rails_eae1cfd5e9 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -4623,6 +4701,7 @@ ALTER TABLE ONLY public.play_exclusions
     ADD CONSTRAINT fk_rails_dc0493a809 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202190000'),
 ('20261202000000'),
 ('20261201000000'),
 ('20261129204000'),

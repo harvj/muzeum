@@ -18,7 +18,7 @@ module RecordingResolution
       Group.find_by(surface_id: surface.id, version: VERSION, claims: @claims)
     end
 
-    def request(refresh: false, manual_mbid: nil, release_mbid: nil, provenance_mbid: nil, provenance_assessment_id: nil, reassessment: nil, automatic: false)
+    def request(refresh: false, manual_mbid: nil, release_mbid: nil, provenance_mbid: nil, provenance_assessment_id: nil, reassessment: nil, automatic: false, contribution_draft: nil)
       return unless self.class.enabled? || (refresh && !automatic && CatalogImport.worker_enabled?)
       return if manual_mbid.nil? && @observation.payload.values_at("artist_name", "track_name").any?(&:blank?)
 
@@ -53,6 +53,7 @@ module RecordingResolution
 
         context = { "observation_id" => @observation.id, "requester_id" => @listener.id, "refresh" => refresh,
           "manual_mbid" => manual_mbid, "release_mbid" => release_mbid }
+        context["contribution_draft_id"] = contribution_draft.id if contribution_draft
         context["reassessment_id"] = reassessment.id if reassessment
         context["retry_failed_investigation"] = true if refresh && previous&.state == "failed"
         if provenance_mbid

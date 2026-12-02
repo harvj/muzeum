@@ -3,7 +3,7 @@ module RecordingResolution
   # the edition that contributed recording-match evidence are never inputs.
   class RecordingOrigins
     # Bump when publication qualification or origin derivation changes.
-    CONCLUSION_VERSION = 1
+    CONCLUSION_VERSION = 2
     DERIVATION = { "publication" => CONCLUSION_VERSION, "discovery" => Evaluator::DISCOVERY_VERSION }.freeze
     BROWSE_PAGE = 25
     OPTIONAL_EDITIONS_PER_GROUP = 5
@@ -187,7 +187,8 @@ module RecordingResolution
         failed_ids = previous.fetch("edition_errors", {}).keys
         legacy_endpoint = previous.dig("group_errors", group, "endpoint")
         failed_ids << legacy_endpoint.delete_prefix("/ws/2/release/") if legacy_endpoint&.start_with?("/ws/2/release/")
-        checked = original_editions(metadata, references | refs, editions, linked_ids:, failed_ids:) do |edition_id, error|
+        retained_refs = editions.values.select { |edition| edition.dig("release-group", "id") == group }
+        checked = original_editions(metadata, references | refs | retained_refs, editions, linked_ids:, failed_ids:) do |edition_id, error|
           detail = remember_group_error(history, group, error)
           (history["edition_errors"] ||= {})[edition_id] = detail.merge("endpoint" => "/ws/2/release/#{edition_id}")
         end
@@ -221,7 +222,8 @@ module RecordingResolution
 
     def original_editions(group, references, editions, linked_ids:, failed_ids:)
       refs = references.select do |row|
-        row["date"] == group["first-release-date"] &&
+        (row["date"] == group["first-release-date"] ||
+          editions.key?(row["id"]) && CanonicalCatalog::Edition.launch_date_compatible?(row["date"], group["first-release-date"])) &&
           (group["title"].blank? || DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), group["title"]))
       end
       raise CanonicalCatalog::Store::Unverified, "No qualifying original edition was found in the checked release group" if refs.empty?

@@ -1,8 +1,10 @@
 class ResolutionWorkspaceController < ApplicationController
   include PlaysReviewNavigation
+  content_security_policy(only: %i[contribution search_publication_sources]) { |policy| policy.form_action :self, "https://musicbrainz.org" }
+  rate_limit to: 5, within: 1.minute, only: :search_publication_sources
   before_action :workspace
   before_action :observation, except: :index
-  before_action :authorize_management, only: %i[investigate decide review_song defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
+  before_action :authorize_management, only: %i[contribution search_publication_sources prepare_contribution resume_contribution investigate decide review_song defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
 
   def index
     @filter = params[:filter].presence_in(RecordingResolution::Workspace::FILTERS)
@@ -118,6 +120,56 @@ class ResolutionWorkspaceController < ApplicationController
     recording_ids = @scrobbles.map(&:effective_recording_id) + @history.map(&:recording_id) + [ @inherited_head&.recording_id ]
     @recordings = Recording.where(id: recording_ids.compact.uniq).index_by(&:id)
     @next_history = @history.pop && @history.last.id if @history.size > 20
+  end
+
+  def contribution
+    @draft = contribution_drafts.find(params[:draft]) if params[:draft].present?
+    @fields = @draft&.fields || @observation.payload.slice("album_name", "artist_name").transform_keys { |key| key == "album_name" ? "title" : "artist" }
+    @returned_mbid = params[:release_mbid].to_s if @draft && Clients::Musicbrainz::MBID.match?(params[:release_mbid].to_s)
+    set_contribution_context
+    render :contribution
+  end
+
+  def search_publication_sources
+    @draft = contribution_drafts.find(params[:draft]) if params[:draft].present?
+    artist, album = @observation.payload.values_at("artist_name", "album_name")
+    @fields = @draft&.fields || { "title" => album, "artist" => artist }
+    @external_publication_search = PublicationEvidence::Search.call(artist:, album:)
+    set_contribution_context
+    render :contribution
+  end
+
+  def prepare_contribution
+    input = params.expect(contribution: %i[title artist artist_mbid additional_credits release_group type format date source note tracklist])
+    @seed = Musicbrainz::ReleaseSeed.new(input.to_h)
+    @fields = @seed.fields
+    if @seed.errors.any?
+      set_contribution_context
+      return render :contribution, status: :unprocessable_content
+    end
+
+    draft = contribution_drafts.create!(fields: @fields)
+    redirect_to contribution_resolution_surface_path(@observation, draft: draft.id), status: :see_other
+  end
+
+  def resume_contribution
+    draft = contribution_drafts.find(params[:draft])
+    value = params[:release_mbid].to_s.strip
+    match = %r{\Ahttps://musicbrainz\.org/release/([0-9a-f-]+)\z}i.match(value)
+    mbid = (match ? match[1] : value).downcase
+    unless Clients::Musicbrainz::MBID.match?(mbid)
+      return redirect_to contribution_resolution_surface_path(@observation, draft: draft.id),
+        alert: "Enter a MusicBrainz release URL or identifier.", status: :see_other
+    end
+
+    work = RecordingResolution::Investigation.new(current_user, @observation).request(
+      refresh: true, release_mbid: mbid, contribution_draft: draft)
+    if work&.context&.fetch("contribution_draft_id", nil) == draft.id
+      redirect_to resolution_surface_path(@observation), notice: "MusicBrainz verification requested.", status: :see_other
+    else
+      redirect_to contribution_resolution_surface_path(@observation, draft: draft.id, release_mbid: mbid),
+        alert: "Verification is unavailable or another investigation is running. You can try again here.", status: :see_other
+    end
   end
 
   def investigate
@@ -501,6 +553,24 @@ class ResolutionWorkspaceController < ApplicationController
     end
 
     RecordingResolution::Ranking.call(surface, assessment.evidence, source_hints: true)
+  end
+
+  def contribution_drafts
+    MusicbrainzContributionDraft.where(user: current_user, scrobble: @observation)
+  end
+
+  def set_contribution_context
+    @contribution_track = @observation.payload["track_name"]
+    @contribution_artist = @observation.payload["artist_name"]
+    assessment = @workspace.assessments(@workspace.surface(@observation)).first
+    @existing_contribution_candidates = RecordingResolution::Workspace.candidates(assessment).first(8)
+    artist_ids = Artist.where(name: @contribution_artist).where.not(mbid: nil).distinct.limit(2).pluck(:mbid)
+    @fields["artist_mbid"] = artist_ids.first if !@draft && artist_ids.one? && @fields["artist"] == @contribution_artist &&
+      @fields["artist_mbid"].blank?
+    @editor_seed = Musicbrainz::ReleaseSeed.new(@fields) if @draft
+    if @editor_seed
+      @editor_callback = "#{request.base_url}#{contribution_resolution_surface_path(@observation, draft: @draft.id)}"
+    end
   end
 
   def authorize_management

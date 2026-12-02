@@ -136,3 +136,7 @@ evidence before applying them. Opening or closing tracks lack two anchors.
 ## Song publication lineage
 
 Song-level supported publication evidence may precede the earliest verified publication of a specific recording. Retain source precision and competing precedence. Song association does not imply recording equivalence, publication membership or what a listener heard. Existing release membership and admission rules continue to apply.
+
+### Core program and launch chronology
+
+The earliest verified regional edition and the reviewed core program can differ. Select the core using the checked program and attributable corroboration. Preserve the edition-specific dates and ordered programs as source evidence. A verified bonus track remains a separate optional membership and follows the listener's existing release inclusion preference. A release-group date can corroborate an imprecisely dated edition within the same supported interval, but it cannot establish the recording's membership or remove uncertainty about precedence.

@@ -279,12 +279,14 @@ module CanonicalCatalog
       retained_candidates = release_interrupted && @request.context["manual_mbid"].blank? ?
         Array(interrupted["candidates"]) : []
       contextual = retained_contextual_candidates(surface, identity[:artist_mbid] || @claims["artist_mbid"])
-      if contextual
+      contribution = @request.context["contribution_draft_id"].present?
+      retained_candidates = Array(interrupted&.fetch("candidates", nil)) if contribution
+      if contextual && !contribution
         retained_candidates, @retained_recording_lookup = contextual
       end
       @evaluator = RecordingResolution::Evaluator.new(@session, discogs: nil, workspace: true,
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
-        catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, retry_editions: pending_album_editions(interrupted || {}), search_failures: Array(@request.context["recording_search_failures"]))
+        catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, retry_editions: pending_album_editions(interrupted || {}), search_failures: Array(@request.context["recording_search_failures"]), contribution:)
       evidence = @evaluator.call(surface, @claims) do |recording_evidence|
         if (manual = @request.context["manual_mbid"]).present?
           result = @musicbrainz.verify_recording(@session, manual, catalog: true)
@@ -433,8 +435,17 @@ module CanonicalCatalog
 
       @reassessment_evidence = evidence
       evidence["reassessment"]["pending_publication_retries"] = ids
-      result = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session).call(ids,
-        retained: Array(evidence["construction_editions"]), previous: histories)
+      origins = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session)
+      retained = Array(evidence["construction_editions"])
+      histories = histories.dup
+      ids.each do |id|
+        previous = histories.fetch(id)
+        next if RecordingResolution::RecordingOrigins.current?(previous)
+
+        histories[id] = origins.from_retained(id, previous, retained) || previous
+      end
+      evidence["recording_publications"] = histories
+      result = origins.call(ids, retained:, previous: histories)
       evidence.merge!(result.merge("recording_publications" => merge_publications(histories, result.fetch("recording_publications"))))
     end
 
