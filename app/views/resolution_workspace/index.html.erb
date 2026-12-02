@@ -5,7 +5,7 @@
   <%= form_with url: resolution_surfaces_path, method: :get, class: "catalog-filter" do |form| %>
     <div><%= form.label :filter, "Show surfaces" %>
       <%= form.select :filter, [["All surfaces", ""]] + RecordingResolution::Workspace::FILTERS.map { |filter| [filter.humanize, filter] }, selected: @filter %></div>
-    <%= form.submit "Filter", class: "catalog-submit" %>
+    <%= form.submit "Filter", class: "primary-action" %>
   <% end %>
   <% if @rows.any? %>
     <%= dense_table("Observed recording surfaces") do %>

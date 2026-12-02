@@ -2,7 +2,7 @@
   <%= form_with url: archive_path, method: :get, id: "plays-search", class: "catalog-filter archive-search" do |form| %>
     <%= hidden_field_tag :date, page.filter_date, id: nil if page.filter_date %>
     <div><%= form.label :q, "Search plays", class: "visually-hidden" %><%= form.search_field :q, value: page.query %></div>
-    <%= form.submit "Search", class: "catalog-submit" %>
+    <%= form.submit "Search", class: "primary-action" %>
     <% if page.query.present? %>
       <%= link_to(page.unresolved? ? "Clear filters" : "Clear search", archive_path(date: page.filter_date, resolution: "all"),
         class: "utility-link clear-search", data: { turbo_prefetch: false }) %>

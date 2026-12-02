@@ -28,6 +28,62 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     end
   end
 
+  it "uses compact accessible primary controls in both appearances and viewport sizes" do
+    user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "primary-buttons", lastfm_username: "primary-buttons")
+    recording = Recording.create!(id: 633, title: "Example Recording", mbid: SecureRandom.uuid)
+    sign_in(user)
+    visit recording_description_path(recording)
+    browser = page.driver.browser
+
+    [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
+      browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
+      %w[light dark].each do |mode|
+        visit recording_description_path(recording)
+        page.execute_script("document.documentElement.dataset.appearance = arguments[0]", mode)
+        save = find_button("Save description")
+        expect(save[:class]).to eq("primary-action")
+        capture_resolution("description-button-#{size}-#{mode}", full: true)
+        style = page.evaluate_script(<<~JS, save)
+          ((button) => {
+          const style = getComputedStyle(button);
+          const reference = document.createElement("span");
+          reference.style.backgroundColor = "var(--ink)";
+          reference.style.color = "var(--card)";
+          button.after(reference);
+          const palette = getComputedStyle(reference);
+          const result = {
+            accent: style.backgroundColor === palette.backgroundColor && style.color === palette.color,
+            compact: button.getBoundingClientRect().width < button.form.getBoundingClientRect().width,
+            pointer: style.cursor === "pointer",
+            fits: document.documentElement.scrollWidth <= innerWidth,
+            background: style.backgroundColor
+          };
+          reference.remove();
+          return result;
+          })(arguments[0])
+        JS
+        expect(style).to include("accent" => true, "compact" => true, "pointer" => true, "fits" => true)
+
+        find_field("Version description").send_keys(:tab)
+        expect(save).to match_css(":focus-visible")
+        expect(page.evaluate_script("getComputedStyle(arguments[0]).outlineStyle", save)).not_to eq("none")
+        browser.action.move_to(save.native).perform
+        expect(page.evaluate_script("getComputedStyle(arguments[0]).backgroundColor", save)).not_to eq(style.fetch("background"))
+
+        page.execute_script("arguments[0].disabled = true", save)
+        expect(find_button("Save description", disabled: true)).to eq(save)
+        expect(page.evaluate_script("getComputedStyle(arguments[0]).cursor", save)).to eq("default")
+        expect(page.evaluate_script("Number(getComputedStyle(arguments[0]).opacity)", save)).to be < 1
+        expect(page.evaluate_script("getComputedStyle(arguments[0]).backgroundColor", save)).to eq(style.fetch("background"))
+      end
+    end
+
+    visit recording_description_path(recording)
+    fill_in "Version description", with: "Saved from the primary control"
+    click_button "Save description"
+    expect(page).to have_text("Recording description saved.")
+  end
+
   it "reviews a Queen of the Clouds interlude without changing observed listening in both layouts" do
     user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "queen-short-track", lastfm_username: "queen-short-track")
     release, = queen_short_track_fixture(user)

@@ -35,7 +35,7 @@
         <label class="pending-release-choice"><%= check_box_tag "with[]", recording.id, @review[:members].include?(recording), id: "compare-#{recording.id}" %>
           <span><%= song_recording_label(recording) %> · <%= recording.admitted_releases.map(&:title).to_sentence %></span></label>
       <% end %>
-      <%= submit_tag @matches ? "Review selected recordings" : "Search" %>
+      <%= submit_tag (@matches ? "Review selected recordings" : "Search"), class: "primary-action" %>
     <% end %>
   <% end %>
 
@@ -111,7 +111,7 @@
         <%= hidden_field_tag :expected, @reverse_review[:token] %>
         <%= label_tag :reverse_reason, "Reason for reversal" %>
         <%= text_area_tag :reason, nil, id: "reverse_reason", maxlength: 500, required: true %>
-        <%= submit_tag "Reverse reconciliation" %>
+        <%= submit_tag "Reverse reconciliation", class: "primary-action" %>
       <% end %>
     </section>
   <% end %>

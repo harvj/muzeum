@@ -45,7 +45,7 @@
       <%= form.label :rationale, "Musical rationale (required for three colors)" %>
       <%= form.text_area :rationale, value: decision&.rationale, maxlength: 1000, data: { identity_palette_target: "rationale" } %>
       <div class="catalog-actions">
-        <%= form.submit "Save colors" %>
+        <%= form.submit "Save colors", class: "primary-action" %>
         <% if decision&.colors.present? %>
           <%= form.button(entry.is_a?(Artist) ? "Clear direct colors" : "Use inherited colors",
             name: "musical_identity[inherit]", value: "1", formnovalidate: true) %>

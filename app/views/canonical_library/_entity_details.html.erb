@@ -18,7 +18,7 @@
     <% if @import_request&.active? && !CatalogImport.worker_enabled? %><p>Background imports are paused in this environment.</p><% end %>
     <% if @import_request&.failure.present? %><p><%= @import_request.failure %></p><% end %>
     <%= button_to (@import_request&.state == "failed" ? "Retry import" : "Import"),
-        catalog_import_path(@entry), method: :post if @may_import %>
+        catalog_import_path(@entry), method: :post, class: "primary-action" if @may_import %>
     <% if @revision %>
       <h3 class="section-heading">Metadata provenance</h3>
       <p>MusicBrainz · <%= browser_time(@revision.created_at) %></p>

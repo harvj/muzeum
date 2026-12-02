@@ -20,7 +20,7 @@
       <p class="muted">Associate a public username to begin. No Last.fm password is needed.</p>
       <%= form_with url: lastfm_account_path, method: :patch do |form| %>
         <%= form.label :lastfm_username, "Last.fm username" %>
-        <div class="field-row"><%= form.text_field :lastfm_username, required: true, maxlength: 64, autocomplete: "off" %><%= form.button "Associate" %></div>
+        <div class="field-row field-row--stack-button"><%= form.text_field :lastfm_username, required: true, maxlength: 64, autocomplete: "off" %><%= form.button "Associate", class: "primary-action" %></div>
       <% end %>
     <% end %>
   </section>
@@ -36,7 +36,7 @@
       <% if @run.last_error %><p class="error" role="alert"><%= lastfm_import_error(@run) %></p><% end %>
     <% else %><p class="muted">No import started. Progress will be saved after each page.</p><% end %>
     <% if @account&.state == "active" && (!@run || @run.paused? || @run.failed?) %>
-      <%= button_to "Retry synchronization", imports_path %>
+      <%= button_to "Retry synchronization", imports_path, class: "primary-action" %>
       <% if @run&.failed? %><%= button_to "Restart recorded interval", imports_path(restart: "1") %><% end %>
     <% elsif @account && @account.state != "active" %>
       <p class="muted">Synchronization needs operator review. Existing observations remain available.</p>
