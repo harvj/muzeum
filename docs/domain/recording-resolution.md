@@ -88,3 +88,7 @@ An ordinary verified recording confirmation may establish its own Song when the 
 ## Reconciliation of existing Recordings
 
 An authorized operator may explicitly reconcile an evidence-backed set of existing Recordings through the catalog reconciliation journal. Keep Recordings, source identifiers and slot evidence available. A Song association never confers recording equivalence. Conflicting Song associations require separate review. Each active set has one survivor. Successive reconciliations are reversible from the latest applicable decision. Reversal restores the preceding projection without changing any Play decision target. Version descriptions are optional, independently journaled Muzeum metadata. They do not replace source disambiguation or title.
+
+### Featured credit evidence
+
+Interpret featured credit separately from recording title and version. Match the observed lead to credited identity using verified identifiers when available. Verify named guests against distinct credit entries and their aliases. Interpret separators in the context of candidate credit names so an artist name containing a conjunction can stay intact. Preserve the exact reported strings, ordered credits and join phrases. Missing and contradictory credit evidence remain distinct. A supported credit presentation does not establish recording equivalence or release membership.

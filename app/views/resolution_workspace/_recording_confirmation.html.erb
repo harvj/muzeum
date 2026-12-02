@@ -65,7 +65,17 @@ end %>
       The verified <%= resolution_release_date(original["date"]) %> tracklist uses another source recording. The evidence has not established that they represent the same recording.</p>
   <% else %>
     <% publication = @assessment.evidence.dig("recording_publications", mbid) %>
-    <% if publication && publication["verified_recording"].present? && !publication["pending"] && !publication["optional_error"] && !publication["appearance_browse_incomplete"] && Array(publication["pending_groups"]).empty? %>
+    <% publication_errors = Array(publication&.fetch("edition_errors", nil)&.values) + Array(publication&.fetch("group_errors", nil)&.values) %>
+    <% credit_state = @ranking.find { |rank| rank["recording_mbid"] == mbid }&.dig("inputs", "featured_credit", "state") %>
+    <% if publication_errors.any? %>
+      <% publication_errors.pluck("reason", "http_status").uniq.each do |reason, status| %>
+        <p class="muted"><%= reason %><%= " (HTTP #{status})" if status %>.</p>
+      <% end %>
+    <% elsif credit_state == "unavailable" %>
+      <p>The retained credits do not yet verify all reported featured artists.</p>
+    <% elsif credit_state == "contradictory" %>
+      <p>The retained recording credits conflict with the reported featured artists.</p>
+    <% elsif publication && publication["verified_recording"].present? && !publication["pending"] && !publication["optional_error"] && !publication["appearance_browse_incomplete"] && Array(publication["pending_groups"]).empty? %>
       <p>No qualifying original release was found for this recording in the sources checked.</p>
     <% else %>
       <p>The available evidence does not verify an original release and its tracklist. Refresh the investigation to check missing release evidence.</p>

@@ -5,7 +5,7 @@ module RecordingResolution
       @album = surface.album
       @canonical = evidence["canonical_publication"] || {}
       @editions = ReleaseProvenance.editions(evidence).select do |edition|
-        edition.data["status"] == "Official" && !CanonicalCatalog::Edition.mispressing?(edition.data) &&
+        CanonicalCatalog::Edition.publication_state(edition.data) == :eligible && !CanonicalCatalog::Edition.mispressing?(edition.data) &&
           DiscoveryTitle.release_context?(@album, edition.data)
       end
     end
