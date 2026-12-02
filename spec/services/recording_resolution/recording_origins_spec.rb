@@ -79,6 +79,8 @@ RSpec.describe RecordingResolution::RecordingOrigins do
 
   it "keeps year-only and precise publication assertions without giving the year-only release precedence" do
     album = narrow_stairs_editions.find { |row| row["id"] == NarrowStairsFixture::ORIGINAL }
+    album["date"] = "2008-12-31"
+    album.fetch("release-group")["first-release-date"] = album["date"]
     recording = NarrowStairsFixture::RECORDING
     single = album.merge("id" => SecureRandom.uuid, "title" => "Undated day single", "date" => "2008",
       "release-group" => { "id" => SecureRandom.uuid, "title" => "Undated day single", "primary-type" => "Single",

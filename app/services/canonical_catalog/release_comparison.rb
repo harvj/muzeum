@@ -40,7 +40,7 @@ module CanonicalCatalog
       end
       (standard.presence || supported).min_by do |proposal|
         date = EffectiveReleaseDate.new(proposal.construction.base.data.fetch("date"))
-        [ date.last_day&.jd || Float::INFINITY, date.first_day&.jd || Float::INFINITY ]
+        [ date.last_day&.jd || Float::INFINITY, -(date.first_day&.jd || 0) ]
       end || representatives.first
     end
 
