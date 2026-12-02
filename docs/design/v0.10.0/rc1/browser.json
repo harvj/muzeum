@@ -1,0 +1,96 @@
+{
+  "revision": "83b7772a3eae0c4f6a30d007af8a4c311ef22279",
+  "tree": "01d1095e2331d1d5062a8431cf5b9b74e442fcf2",
+  "artifact_sha256": "2c719ff3e6abbccb2d16a400cf377a818fb90261fa412a170bcabfec4b3584f7",
+  "result": "pass",
+  "steps": [
+    {
+      "name": "anonymous-landing",
+      "result": "pass",
+      "milliseconds": 129
+    },
+    {
+      "name": "native-password-totp-oidc",
+      "result": "pass",
+      "milliseconds": 807
+    },
+    {
+      "name": "retained-credit-publication-cases",
+      "result": "pass",
+      "milliseconds": 827
+    },
+    {
+      "name": "compact-primary-description-action",
+      "result": "pass",
+      "milliseconds": 630
+    },
+    {
+      "name": "complementary-studio-discovery",
+      "result": "pass",
+      "milliseconds": 424
+    },
+    {
+      "name": "musicbrainz-contribution-preparation",
+      "result": "pass",
+      "milliseconds": 711
+    },
+    {
+      "name": "publication-aware-recording-reuse",
+      "result": "pass",
+      "milliseconds": 735
+    },
+    {
+      "name": "recording-detail-action-layout",
+      "result": "pass",
+      "milliseconds": 1358
+    },
+    {
+      "name": "recording-review-and-description-layout",
+      "result": "pass",
+      "milliseconds": 1472
+    },
+    {
+      "name": "contextual-dangerous-drug-merge",
+      "result": "pass",
+      "milliseconds": 1538
+    },
+    {
+      "name": "resolution-visual-baseline",
+      "result": "pass",
+      "milliseconds": 3167
+    },
+    {
+      "name": "individual-play-song-and-live-performances",
+      "result": "pass",
+      "milliseconds": 730
+    },
+    {
+      "name": "vampire-publication-selection",
+      "result": "pass",
+      "milliseconds": 2502
+    },
+    {
+      "name": "vampire-direct-play-attribution-and-song-recognition",
+      "result": "pass",
+      "milliseconds": 4169
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "musicbrainz-contribution-desktop-light",
+      "sha256": "9a2063cbf8ada0e8d0166d4a2eb6821e2e2370e415c0b6b75de1e075f5f2ba8e"
+    },
+    {
+      "name": "musicbrainz-contribution-desktop-dark",
+      "sha256": "221c16084370760cadbb0e75cccaf8ee9777eb61fe36cd2b4ca5537f0b963dd7"
+    },
+    {
+      "name": "musicbrainz-contribution-mobile-light",
+      "sha256": "7125366390d26df7cd424eb8cc916829832c9aa82ab9d591f8d387fd90bcae46"
+    },
+    {
+      "name": "musicbrainz-contribution-mobile-dark",
+      "sha256": "914356f3f36d3941e8db588184551fef3d17fbb0f4543aa25fdf25f6998b748c"
+    }
+  ]
+}
