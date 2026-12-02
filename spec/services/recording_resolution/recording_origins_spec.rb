@@ -221,7 +221,7 @@ RSpec.describe RecordingResolution::RecordingOrigins do
       { "data" => project.call("release-count" => 2, "release-offset" => 1, "releases" => []) }
     end
     evidence = described_class.new(client, provider).call([ id ], retained: [])
-    expect(evidence["recording_publications"]).to eq(id => { "pending" => true })
+    expect(evidence["recording_publications"]).to eq(id => { "pending" => true, "derivation" => described_class::DERIVATION })
   end
 
   it "uses the actual result count as the next browse offset" do
