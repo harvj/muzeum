@@ -14,6 +14,18 @@ module CanonicalCatalog
         (!review.key?("ordered_recording_mbids") || slots.pluck(:source_recording_mbid) == review["ordered_recording_mbids"])
     end
 
+    PUBLICATION_SOURCES = JSON.parse(Rails.root.join("config/reviewed_publication_sources.json").read).freeze
+
+    def self.publication_corroboration(data)
+      source = PUBLICATION_SOURCES[data["id"]]
+      return unless source && source.values_at("title", "date", "artist_mbids", "ordered_titles") == [
+        data["title"], data["date"], Array(data["artist-credit"]).map { |credit| credit.dig("artist", "id") },
+        Array(data["media"]).flat_map { |medium| Array(medium["tracks"]).pluck("title") }
+      ]
+
+      source
+    end
+
     attr_reader :data, :slots
 
     def initialize(data, mbid, recording_mbid: nil)
@@ -46,11 +58,28 @@ module CanonicalCatalog
     end
 
     def self.collection_context?(data)
+      collection_reference?(data) && publication_state(data) == :eligible
+    end
+
+    def self.collection_reference?(data)
       group = data["release-group"] || {}
       comparable_title = group["title"].blank? || RecordingResolution::DiscoveryTitle.match?(
         RecordingResolution::DiscoveryTitle.album_base(data["title"]), group["title"])
-      comparable_title && Clients::Musicbrainz::MBID.match?(group["id"].to_s) && data["status"] == "Official" && data["date"].present? &&
-        group["first-release-date"].present?
+      comparable_title && Clients::Musicbrainz::MBID.match?(group["id"].to_s) &&
+        data["date"].present? && group["first-release-date"].present?
+    end
+
+    def self.publication_state(data)
+      status = data["status"].presence
+      return :eligible if %w[Official Withdrawn].include?(status)
+      return :eligible if publication_corroboration(data)
+      return :conflicting_status if status
+
+      return :eligible if data["title"].present? && data["date"].present? && Array(data["artist-credit"]).any? do |credit|
+        Clients::Musicbrainz::MBID.match?(credit.dig("artist", "id").to_s)
+      end
+
+      :missing_status
     end
 
     private

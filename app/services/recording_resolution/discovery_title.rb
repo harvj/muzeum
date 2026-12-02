@@ -3,7 +3,7 @@ module RecordingResolution
     EDITION_SUFFIX = /\s+\((deluxe(?: edition)?|expanded(?: edition)?|anniversary edition|bonus track edition|remaster(?:ed)?)\)\z/i
 
     def self.key(value)
-      value.to_s.unicode_normalize.tr("‘’ʼ", "'''").downcase.squish
+      value.to_s.unicode_normalize.delete("\u200B\uFEFF").tr("‘’ʼ", "'''").downcase.squish
     end
 
     def self.match?(first, second)
@@ -21,16 +21,46 @@ module RecordingResolution
     end
 
     def self.recording_match?(observed, title, credits)
-      return true if match?(observed, title)
+      recording_comparison(observed, title, credits) == :match
+    end
 
-      base, guest = featured_credit(observed)
-      return false unless guest && credit_key(base).present? && credit_key(base) == credit_key(featured_credit(title)&.first || title)
+    def self.recording_comparison(observed, title, credits)
+      base, guests = featured_credit(observed)
+      return match?(observed, title) ? :match : :different_title unless guests
+      return :different_title unless credit_key(base) == credit_key(featured_credit(title)&.first || title)
 
-      guest_key = credit_key(guest)
-      guest_key.present? && Array(credits).drop(1).any? do |credit|
-        [ credit["name"], credit.dig("artist", "name") ].any? { |name| credit_key(name) == guest_key }
+      entries = Array(credits).drop(1).first(16).group_by do |credit|
+        credit.dig("artist", "id").presence || credit_key(credit["name"])
+      end
+      names = entries.values.map do |group|
+        group.flat_map do |credit|
+          [ credit["name"], credit.dig("artist", "name"), *Array(credit.dig("artist", "aliases")).pluck("name") ]
+        end.compact.map { |name| key(name) }.reject(&:empty?).uniq
+      end.reject(&:empty?)
+      separators = %w[and with feat featuring]
+      separators.concat(Array(credits).drop(1).map { |credit| key(credit["joinphrase"]) }.reject(&:empty?))
+      separator = /\A(?:\s*[,;&+×\/]\s*(?:and\s+)?|\s+(?:#{Regexp.union(separators)})\s+)/
+      rest = key(guests)
+      return :match if guest_sequence?(rest, names, separator)
+      return :missing_credit if names.empty? || names.flatten.any? { |name| rest.start_with?(name) }
+
+      :conflicting_credit
+    end
+
+    def self.guest_sequence?(text, names, separator)
+      names.each_with_index.any? do |aliases, index|
+        aliases.sort_by { |name| -name.length }.any? do |name|
+          next false unless text.start_with?(name)
+          next true if text == name
+
+          remaining = text.delete_prefix(name)
+          next false unless separator.match?(remaining)
+
+          guest_sequence?(remaining.sub(separator, ""), names.each_with_index.filter_map { |entry, i| entry unless i == index }, separator)
+        end
       end
     end
+    private_class_method :guest_sequence?
 
     def self.contextual_base(title)
       suffix = /\s+(?:\(from\s+[^()\[\]]+\)|\[from\s+[^()\[\]]+\])\z/i.match(title.to_s)

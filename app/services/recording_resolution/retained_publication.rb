@@ -17,7 +17,7 @@ module RecordingResolution
       entries.each do |evidence|
         verified = ReleaseProvenance.editions(evidence).select do |edition|
           data = edition.data
-          data.dig("release-group", "id") == group && data["status"] == "Official"
+          data.dig("release-group", "id") == group && CanonicalCatalog::Edition.publication_state(data) == :eligible
         end
         verified.each { |edition| editions[edition.data.fetch("id")] ||= edition.data }
         endpoints = verified.map { |edition| "/ws/2/release/#{edition.data.fetch('id')}" }

@@ -286,7 +286,12 @@ module Clients
 
     def project_credits(credits)
       Array(credits).map do |credit|
-        credit.slice("name", "joinphrase").merge("artist" => credit.fetch("artist").slice("id", "name", "country"))
+        artist = credit.fetch("artist")
+        projected = artist.slice("id", "name", "country")
+        if artist["aliases"].is_a?(Array)
+          projected["aliases"] = artist["aliases"].first(20).map { |name| name.slice("name") }
+        end
+        credit.slice("name", "joinphrase").merge("artist" => projected)
       end
     end
 

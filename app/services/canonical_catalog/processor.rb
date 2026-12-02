@@ -180,7 +180,7 @@ module CanonicalCatalog
         unless matches.any? { |edition| Edition.original_context?(edition.data) }
           original_date = matches.first.data.dig("release-group", "first-release-date")
           originals = @musicbrainz.collection_editions(@session, group, limit: MAX_EDITIONS).select do |row|
-            row["status"] == "Official" && row["date"] == original_date
+            row["date"] == original_date
           end
           if originals.size > remaining_editions
             raise Store::Unverified, "Original tracklists exceed the evidence budget"
@@ -243,6 +243,15 @@ module CanonicalCatalog
 
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
+        if retained_qualification?(reassessment)
+          evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
+          evidence["construction_editions"] = (Array(evidence["construction_editions"]) +
+            RecordingResolution::ReviewRelease.retained_editions(evidence)).uniq { |data| data["id"] }
+          evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
+          evidence["credit_publication_qualification"] = true
+          investigate_publication(surface, evidence)
+          return complete_assessment(evidence)
+        end
         if review.policy || reusable_discovery?(reassessment)
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence = RecordingResolution::ReleaseReview.new(evidence).refresh(@musicbrainz, @session) if review.policy
@@ -338,6 +347,14 @@ module CanonicalCatalog
         return [ candidates, { "assessment_id" => assessment.id, "requests" => requests } ]
       end
       nil
+    end
+
+    def retained_qualification?(assessment)
+      evidence = assessment.evidence
+      @request.context["manual_mbid"].blank? && @request.context["release_mbid"].blank? &&
+        !RecordingResolution::ReleaseReview.new(evidence).policy && !evidence["partial"] && !evidence["credit_publication_qualification"] &&
+        Array(evidence["candidates"]).any? && evidence.fetch("review_tracklists", {}).values.any? { |row| row["state"] == "complete" } &&
+        evidence.fetch("recording_publications", {}).values.none? { |history| Array(history["original_groups"]).any? }
     end
 
     def reusable_discovery?(assessment)
