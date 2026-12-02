@@ -6,13 +6,14 @@ module RecordingResolution
 
     attr_reader :evidence
 
-    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [], retained_candidates: [], retry_editions: [])
+    def initialize(session, discogs:, workspace: false, discover: workspace, review_alternative: false, review_release: nil, catalog_identity: {}, origins: true, adaptive: false, retained: [], search_failures: [], retained_candidates: [], retry_editions: [], contribution: false)
       @session = session
       @discogs = DiscogsEvidence.new(discogs, expanded: workspace) if discogs
       @workspace = workspace
       @discover = discover
       @review_alternative = review_alternative
       @review_release = review_release
+      @contribution = contribution
       @catalog_identity = catalog_identity
       @origins = origins
       @adaptive = adaptive
@@ -34,7 +35,7 @@ module RecordingResolution
       evidence["title_interpretation"] = TitleInterpretation.call(surface.track) if @workspace
       @recording_search_unavailable = @search_failures.any?
       evidence["recording_search_failures"] = @search_failures.dup if @recording_search_unavailable
-      page = if @retained_candidates.any?
+      page = if @contribution || @retained_candidates.any?
         { "recordings" => @retained_candidates, "count" => @retained_candidates.size, "offset" => 0 }
       else
         recording_page(surface, claims)
@@ -77,7 +78,7 @@ module RecordingResolution
         ids = relevant.pluck("id").compact.uniq
         edition_id = ids.first if ids.one?
       end
-      if edition_id && surface.album.present?
+      if edition_id && surface.album.present? && !@contribution
         edition = @retained.find { |item| item["id"] == edition_id } ||
           @musicbrainz.edition(@session, edition_id, catalog: @workspace)
       end
@@ -93,7 +94,7 @@ module RecordingResolution
       end
       evidence["slots"] = edition_slots(edition)
       contextual_candidate = candidates.any? { |candidate| candidate.dig("adaptive_search", "strategy") == "contextual_suffix" }
-      if @discover && !contextual_candidate
+      if @discover && (!contextual_candidate || @review_release)
         matching_slot = evidence["slots"].any? do |slot|
           TitleInterpretation.slot_match?(surface.track, slot["title"], evidence["title_interpretation"], credits: slot["artist-credit"])
         end
@@ -101,7 +102,7 @@ module RecordingResolution
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
         search = @retry_editions.any? || related && !(claimed_edition_id && credited_slot?(surface, edition))
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))
-        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?, retry_ids: @retry_editions))
+        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?, retry_ids: @retry_editions, contribution: @contribution))
         evidence["review_tracklists"] = discovery.tracklists if discovery.tracklists.any?
         evidence["release_lookup_errors"] = discovery.release_errors if discovery.release_errors.any?
         if discovery.construction_editions.any?

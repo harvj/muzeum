@@ -103,3 +103,7 @@ The authoritative, living domain rules are [principles](domain/principles.md), [
 10. **P2.0 — Temporal musical knowledge and shelf queries (future, exploratory).** Represent recording contributors, instruments, roles, time-bounded musical events and coordinated/overlapping passages with provenance and annotation coverage. Enable queries such as "my favorite songs with dual guitar solos" and "how many scrobbles of recordings with two guitar solos?" without claiming complete playback or treating missing annotations as negative evidence. Design and sequence only after the near-term canonical library is useful; no implementation authorization implied.
 
 The primary security boundary is the local issuer/subject profile and its authenticated session. Last.fm association grants access to a public archive and does not prove source-account ownership. Identical same-second deliveries lack upstream durable event IDs; report this limitation rather than inventing certainty. Unresolved observed names are never canonical MusicBrainz artist/album/track entities.
+
+### v0.10.0 — Publication intelligence and contribution
+
+Build on published v0.9.7 with [optional MusicBrainz contribution and publication evidence review](v0.10.0/publication-intelligence.md). Keep MusicBrainz retrieval, release chronology, and canonical program selection independently testable.

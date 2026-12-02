@@ -1,0 +1,94 @@
+<section class="resolution-context">
+  <p><%= link_to "Back to Resolution", resolution_surface_path(@observation) %></p>
+  <h1>Prepare a MusicBrainz contribution</h1>
+  <p><%= @contribution_track %> · <%= @contribution_artist %></p>
+  <p>Check for existing identities before adding a release. An incomplete investigation can leave matching MusicBrainz entries undiscovered.</p>
+
+  <h2 class="section-heading">Check existing identities</h2>
+  <ul>
+    <% { "artist" => @fields["artist"], "release" => @fields["title"], "release_group" => @fields["title"], "recording" => @contribution_track, "work" => @contribution_track }.each do |kind, query| %>
+      <% if query.present? %>
+        <li><%= link_to "Search MusicBrainz for the #{kind.tr("_", " ")}", "https://musicbrainz.org/search?#{ { query:, type: kind, method: "indexed" }.to_query }",
+          target: "_blank", rel: "noopener noreferrer" %></li>
+      <% end %>
+    <% end %>
+    <% @existing_contribution_candidates.each do |candidate| %>
+      <li><%= link_to candidate["title"], "https://musicbrainz.org/recording/#{candidate.fetch('id')}", target: "_blank", rel: "noopener noreferrer" %>
+        · <%= resolution_candidate_credit(candidate) %></li>
+    <% end %>
+  </ul>
+
+  <h2 class="section-heading">Publication evidence</h2>
+  <div class="resolution-actions">
+    <%= button_to "Search Apple’s US storefront", search_publication_sources_resolution_surface_path(@observation),
+      params: { draft: @draft&.id }.compact, class: "secondary-action", form: { data: { turbo: false } } %>
+  </div>
+  <% if @external_publication_search %>
+    <% if @external_publication_search["state"] == "checked" && @external_publication_search["results"].any? %>
+      <ul>
+        <% @external_publication_search["results"].each do |source| %>
+          <li><%= link_to source["title"], source["url"], target: "_blank", rel: "noopener noreferrer" %> · <%= source["artist"] %></li>
+        <% end %>
+      </ul>
+      <p class="compact-meta">Apple US storefront checked <%= @external_publication_search["retrieved_at"] %>. Verify the edition and publication details on the source page.</p>
+    <% elsif @external_publication_search["state"] == "checked" %>
+      <p>No matching edition was returned by Apple’s US storefront.</p>
+    <% else %>
+      <p>The storefront lookup could not be completed. You can enter evidence from a publication you have inspected.</p>
+    <% end %>
+  <% end %>
+  <% if @seed&.errors&.any? %>
+    <ul role="alert"><% @seed.errors.each do |error| %><li><%= error %></li><% end %></ul>
+  <% end %>
+  <%= form_with url: prepare_contribution_resolution_surface_path(@observation), scope: :contribution, data: { turbo: false } do |form| %>
+    <% { title: "Release title", artist: "Credited artist", artist_mbid: "Existing artist MBID",
+      release_group: "Existing release group MBID", date: "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)" }.each do |field, label| %>
+      <div>
+        <%= form.label field, label %>
+        <%= form.text_field field, value: @fields[field.to_s], required: field.in?(%i[title artist]), maxlength: 255 %>
+      </div>
+    <% end %>
+    <div><%= form.label :additional_credits, "Additional artist credits" %>
+      <p id="contribution-credit-help">One collaborator per line. Separate the exact join phrase, credited name, and optional artist MBID with vertical bars. Include any spaces that belong in the join phrase.</p>
+      <%= form.text_area :additional_credits, value: @fields["additional_credits"], maxlength: 1000,
+        aria: { describedby: "contribution-credit-help" } %></div>
+    <div><%= form.label :type, "Publication type" %>
+      <%= form.select :type, Musicbrainz::ReleaseSeed::TYPES, selected: @fields["type"], include_blank: "Unspecified" %></div>
+    <div><%= form.label :format, "Format" %>
+      <%= form.select :format, Musicbrainz::ReleaseSeed::FORMATS, selected: @fields["format"], include_blank: "Unspecified" %></div>
+    <div><%= form.label :source, "Publication source URL" %>
+      <%= form.url_field :source, value: @fields["source"], maxlength: 2048 %></div>
+    <div><%= form.label :note, "Evidence for the edit note" %>
+      <%= form.text_area :note, value: @fields["note"], maxlength: 1000 %></div>
+    <div><%= form.label :tracklist, "Ordered tracklist" %>
+      <p id="contribution-tracklist-help">Enter one track title per line. Separate optional duration (minutes:seconds) and an existing recording MBID with a vertical bar surrounded by spaces.</p>
+      <%= form.text_area :tracklist, value: @fields["tracklist"], required: true, rows: 6,
+        maxlength: 16000, aria: { describedby: "contribution-tracklist-help" } %></div>
+    <div class="resolution-actions"><%= form.submit "Save for review", class: "primary-action" %></div>
+  <% end %>
+
+  <% if @editor_seed && @editor_seed.errors.empty? %>
+    <h2 class="section-heading">Review the prepared release</h2>
+    <p><strong><%= @fields["title"] %></strong> · <%= @fields["artist"] %></p>
+    <ol>
+      <% @editor_seed.tracks.each do |track| %>
+        <li><%= [ track[:title], track[:duration], track[:recording] ].compact.join(" · ") %></li>
+      <% end %>
+    </ol>
+    <p>MusicBrainz opens in a new tab. Review the proposed edit and submit it under your MusicBrainz account.</p>
+    <form action="<%= Musicbrainz::ReleaseSeed::EDITOR %>" method="post" target="_blank" rel="noopener noreferrer" data-turbo="false">
+      <% @editor_seed.parameters(return_url: @editor_callback).each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <div class="resolution-actions"><%= button_tag "Open MusicBrainz editor", class: "primary-action" %></div>
+    </form>
+    <h2 class="section-heading">Resume investigation</h2>
+    <p>Paste the release URL if MusicBrainz did not return it. If the edit is pending or the release is temporarily unavailable, try again when its tracklist is available.</p>
+    <%= form_with url: resume_contribution_resolution_surface_path(@observation), data: { turbo: false } do |form| %>
+      <%= form.hidden_field :draft, value: @draft.id %>
+      <%= form.label :release_mbid, "MusicBrainz release URL or MBID" %>
+      <%= form.text_field :release_mbid, value: @returned_mbid, required: true, maxlength: 120 %>
+      <div class="resolution-actions"><%= form.submit "Verify release and resume", class: "primary-action" %></div>
+    <% end %>
+  <% end %>
+</section>

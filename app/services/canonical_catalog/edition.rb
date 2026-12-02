@@ -54,7 +54,16 @@ module CanonicalCatalog
     end
 
     def self.original_context?(data)
-      collection_context?(data) && data["date"] == data.dig("release-group", "first-release-date")
+      collection_context?(data) && launch_date_compatible?(data["date"], data.dig("release-group", "first-release-date"))
+    end
+
+    def self.launch_date_compatible?(edition_date, launch_date)
+      return false if edition_date.blank? || launch_date.blank?
+
+      edition = EffectiveReleaseDate.new(edition_date)
+      launch = EffectiveReleaseDate.new(launch_date)
+      edition_date.length <= launch_date.length && edition.first_day && launch.first_day &&
+        edition.first_day <= launch.last_day && launch.first_day <= edition.last_day
     end
 
     def self.collection_context?(data)

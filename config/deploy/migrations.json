@@ -120,6 +120,12 @@
       "risk": "additive",
       "quiesce": true,
       "review": "Adds empty append-only reconciliation and description journals and an indexed effective membership projection. No source rewrites or historical backfill. Require four-database restoration and a reader-compatible rollback artifact before enabling reconciliation writes."
+    },
+    "db/migrate/20261202190000_create_musicbrainz_contribution_drafts.rb": {
+      "sha256": "3b6be388fbcc6102a7bb8390c0e5a8e7e054a1097f35c6e745d876911f53d53b",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Adds an empty, listener-scoped draft table with foreign keys and indexes. No existing data writes or backfill. Retain populated drafts during application rollback. Verify the v0.9.7 reader and encrypted four-database recovery."
     }
   }
 }

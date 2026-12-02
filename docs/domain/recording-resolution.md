@@ -96,3 +96,7 @@ An authorized operator may explicitly reconcile an evidence-backed set of existi
 ### Featured credit evidence
 
 Interpret featured credit separately from recording title and version. Match the observed lead to credited identity using verified identifiers when available. Verify named guests against distinct credit entries and their aliases. Interpret separators in the context of candidate credit names so an artist name containing a conjunction can stay intact. Preserve the exact reported strings, ordered credits and join phrases. Missing and contradictory credit evidence remain distinct. A supported credit presentation does not establish recording equivalence or release membership.
+
+### MusicBrainz contribution
+
+An incomplete investigation establishes a limit on checked evidence. Listener-initiated external research can identify a publication to investigate or support an editorial contribution. Preserve the source, attribution, edition, and date precision of each claim. A prepared draft and a returned MusicBrainz release identifier are leads for verification. Normal recording identity, complete ordered edition evidence, and explicit confirmation govern canonical admission.

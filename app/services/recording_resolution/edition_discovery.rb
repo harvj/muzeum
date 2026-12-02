@@ -12,7 +12,7 @@ module RecordingResolution
       @artist_mbid = artist_mbid
     end
 
-    def call(surface, candidates, checked:, attempted:, search:, review_alternative: false, preferred: nil, origins: true, retained: [], recovering: false, retry_ids: [])
+    def call(surface, candidates, checked:, attempted:, search:, review_alternative: false, preferred: nil, origins: true, retained: [], recovering: false, retry_ids: [], contribution: false)
       @recovering = recovering
       @interpretation = TitleInterpretation.call(surface.track)
       @pending_original_group = nil
@@ -21,12 +21,32 @@ module RecordingResolution
       @construction_editions = {}
       results = ([ checked ].compact + retained.select { |edition| DiscoveryTitle.release_context?(surface.album, edition) }).uniq { |edition| edition["id"] }
       results.each { |edition| retain(edition.fetch("id"), edition) }
+      contributed = contribution && preferred && (retained.find { |edition| edition["id"] == preferred } || lookup(preferred))
+      if contributed
+        begin
+          CanonicalCatalog::Edition.new(contributed, preferred)
+          retain(preferred, contributed)
+          results = (results + [ contributed ]).uniq { |edition| edition["id"] }
+        rescue CanonicalCatalog::Store::Unverified => error
+          @release_errors << { "edition_mbid" => preferred, "message" => error.message }
+        end
+      end
       @retry_ids = (retry_ids - @tracklists.keys - [ attempted ]).first(1)
       @retry_ids.each do |id|
         edition = lookup(id, album: surface.album)
         results << edition if edition
       end
-      found = results.flat_map { |edition| appearances(surface, edition) }
+      found = results.flat_map do |edition|
+        appearances(surface, edition, require_album_context: !(contribution && edition["id"] == preferred))
+      end
+      if contribution
+        unless found.any? { |row| row.dig("release_discovery", "id") == preferred } ||
+            release_errors.any? { |error| error["edition_mbid"] == preferred }
+          message = contributed ? "The checked edition has no matching credited track" : "The release is not available for verification yet"
+          @release_errors << { "edition_mbid" => preferred, "message" => message }
+        end
+        return found
+      end
       if surface.album.present? && search && (found.empty? || retained.empty? || @retry_ids.any?)
         related_editions(surface, candidates, attempted || checked&.fetch("id", nil), results:) do |edition|
           next if results.any? { |result| result["id"] == edition["id"] }
@@ -211,10 +231,10 @@ module RecordingResolution
       end
     end
 
-    def appearances(surface, edition)
+    def appearances(surface, edition, require_album_context: true)
       id = edition["id"]
       return [] unless Clients::Musicbrainz::MBID.match?(id.to_s)
-      return [] unless DiscoveryTitle.release_context?(surface.album, edition)
+      return [] if require_album_context && !DiscoveryTitle.release_context?(surface.album, edition)
 
       media = Array(edition["media"])
       return [] unless media.sum { |medium| Array(medium["tracks"]).size } <= MAX_SLOTS
@@ -229,8 +249,15 @@ module RecordingResolution
           next unless recording && Clients::Musicbrainz::MBID.match?(recording["id"].to_s) &&
             caption_matches?(surface, slot, recording) && artist_matches?(surface, recording)
 
+          relationship = if !require_album_context
+            "contributed_edition"
+          elsif DiscoveryTitle.displayed_edition?(surface.album, edition)
+            "matching_catalog_caption"
+          else
+            "related_catalog_title"
+          end
           appearance = edition.slice("id", "title", "disambiguation", "date", "country", "release-group").merge(
-            "relationship" => (DiscoveryTitle.displayed_edition?(surface.album, edition) ? "matching_catalog_caption" : "related_catalog_title"),
+            "relationship" => relationship,
             "medium" => medium["position"], "position" => slot["position"], "track_mbid" => slot["id"],
             "track_title" => slot["title"], "track_length" => slot["length"])
           recording.merge("release_discovery" => appearance, "releases" => [ edition.slice("id", "title", "date", "country") ])
