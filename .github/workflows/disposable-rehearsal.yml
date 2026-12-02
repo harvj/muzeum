@@ -1,7 +1,7 @@
 name: Muzeum v0.9.5 populated recovery
 on:
   push:
-    branches: [verify/v0.9.6-rc.3]
+    branches: [verify/v0.9.7-rc.1]
 permissions:
   contents: read
 jobs:
@@ -55,7 +55,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in de4b25dc6419b20a4b2022d9bfdb7cc61742844d 5f22f42af586ae8b2966d1d9afdebd42ed49c192 79f0f868822bfab6bb73de8b169920f86003a031; do
+          for revision in de4b25dc6419b20a4b2022d9bfdb7cc61742844d 5f22f42af586ae8b2966d1d9afdebd42ed49c192 43d8173c91fc3dec0ffeb8626581a0349f7a3231; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -68,7 +68,7 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | tail -1)
-          test "$(cat "$releases/$candidate/REVISION")" = 79f0f868822bfab6bb73de8b169920f86003a031
+          test "$(cat "$releases/$candidate/REVISION")" = 43d8173c91fc3dec0ffeb8626581a0349f7a3231
           test -L "$releases/$candidate/.env"
           reader=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | sed -n '2p')
           test "$(cat "$releases/$reader/REVISION")" = 5f22f42af586ae8b2966d1d9afdebd42ed49c192
