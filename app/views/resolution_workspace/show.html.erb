@@ -135,7 +135,7 @@
               <% end %>
             <% end %>
           </ol>
-          <%= button_to "Admit this release", admit_adjacent_release_resolution_surface_path(@observation),
+          <%= button_to "Admit this release", admit_adjacent_release_resolution_surface_path(@observation), class: "primary-action",
             params: { assessment_id: @assessment.id, recording_mbid: mbid, edition_mbid: edition.fetch("id") } %>
         </details>
       <% end %>

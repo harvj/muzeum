@@ -10,6 +10,6 @@
     <%= form.text_field :end_date, value: dates["end_date"], maxlength: 10 %>
     <%= form.label :source, "Source or reason the date is unknown" %>
     <%= form.text_area :source, maxlength: 1000, required: true %>
-    <%= form.submit "Save recording date" %>
+    <%= form.submit "Save recording date", class: "primary-action" %>
   <% end %>
 <% end %>
