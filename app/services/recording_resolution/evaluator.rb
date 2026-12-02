@@ -374,7 +374,8 @@ module RecordingResolution
         tracks.map do |track|
           { "medium" => medium["position"], "position" => track["position"], "track_mbid" => track["id"],
             "number" => track["number"], "length" => track["length"] || track.dig("recording", "length"),
-            "title" => track["title"], "recording_mbid" => track.dig("recording", "id") }
+            "title" => track["title"], "recording_mbid" => track.dig("recording", "id"),
+            "artist-credit" => track["artist-credit"].presence || track.dig("recording", "artist-credit") }.compact
         end
       end
     end

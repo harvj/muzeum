@@ -107,6 +107,8 @@ module CanonicalCatalog
         edition.data.slice("id", "title", "date", "country", "status", "packaging", "barcode", "label-info", "release-events",
           "disambiguation", "edition_relationships", "genres", "tags").merge(
           "media" => Array(edition.data["media"]).map { |medium| medium.slice("position", "format", "track-count") },
+          "publication_qualification" => CanonicalCatalog::Edition.publication_state(edition.data).to_s,
+          "publication_corroboration" => CanonicalCatalog::Edition.publication_corroboration(edition.data),
           "supports_base_configuration" => supports_configuration,
           "source_variants" => changed_sources,
           "track_count" => edition.slots.size,

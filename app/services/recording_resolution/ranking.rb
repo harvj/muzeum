@@ -54,6 +54,10 @@ module RecordingResolution
       primary = credits.first || {}
       primary_match = (catalog_artist.present? && primary.dig("artist", "id") == catalog_artist) ||
         [ primary["name"], primary.dig("artist", "name") ].any? { |name| comparable(@surface.artist, name) }
+      featured = DiscoveryTitle.featured_credit(@surface.track)
+      if featured && catalog_artist.present? && primary.dig("artist", "id").present?
+        primary_match = primary.dig("artist", "id") == catalog_artist
+      end
       title_match = comparable(@surface.track, @candidate["title"])
       if @candidate["adaptive_search"] && !title_match && primary_match
         observed_title = DiscoveryTitle.credit_key(@surface.track)
@@ -61,7 +65,9 @@ module RecordingResolution
       end
       contextual_title = primary_match && @candidate.dig("adaptive_search", "strategy") == "contextual_suffix" &&
         DiscoveryTitle.match?(DiscoveryTitle.contextual_base(@surface.track), @candidate["title"])
-      credited_title = @discovery && !title_match && primary_match && DiscoveryTitle.recording_match?(@surface.track, @candidate["title"], credits)
+      credit_comparison = DiscoveryTitle.recording_comparison(@surface.track, @candidate["title"], credits) if @discovery && primary_match
+      credited_title = credit_comparison == :match && !title_match
+      title_match = false if credit_comparison.in?([ :missing_credit, :conflicting_credit ])
       interpretation = @discovery && @evidence["title_interpretation"]
       interpreted_title = !!interpretation && primary_match &&
         TitleInterpretation.recording_title_match?(interpretation, @candidate["title"])
@@ -79,7 +85,13 @@ module RecordingResolution
       else
         "Recording title matches after text normalization"
       end
-      factor("title", credited_title || title_match || numbered_caption || interpreted_title || contextual_title, 2, -3, title_explanation, "Recording title differs")
+      if credit_comparison.in?([ :missing_credit, :conflicting_credit ])
+        missing = credit_comparison == :missing_credit
+        factor("title", missing ? nil : false, 2, -3, title_explanation, "Featured artists differ from the credited recording")
+        factor("featured_credit", missing ? nil : false, 0, 0, nil, "Featured artists differ from the credited recording")
+      else
+        factor("title", credited_title || title_match || numbered_caption || interpreted_title || contextual_title, 2, -3, title_explanation, "Recording title differs")
+      end
       catalog_match = catalog_artist.present? && artist_ids.include?(catalog_artist)
       artist_match = catalog_match || names.any? { |name| comparable(@surface.artist, name) } unless names.empty? || @surface.artist.blank?
       factor("artist_name", catalog_match ? true : artist_match, 2, -3,
@@ -93,6 +105,14 @@ module RecordingResolution
           entry["recording_mbid"] == id && (entry["title"] == @surface.track ||
             credited_title && DiscoveryTitle.recording_match?(@surface.track, entry["title"], credits))
         end
+      if featured && credited_title && !slot
+        slot = ReleaseProvenance.editions(@evidence).any? do |edition|
+          DiscoveryTitle.release_context?(@surface.album, edition.data) && edition.slots.any? do |checked|
+            checked[:source_recording_mbid] == id &&
+              DiscoveryTitle.recording_match?(@surface.track, checked[:title], checked[:source_artist_credit])
+          end
+        end
+      end
       factor("edition_slot", slot ? true : nil, 4, 0, "A checked MusicBrainz edition contains this track slot", nil)
 
       observed_versions = versions(credited_title ? DiscoveryTitle.featured_credit(@surface.track).first : @surface.track)

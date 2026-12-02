@@ -43,7 +43,7 @@ module RecordingResolution
 
     def verified_publications(id, history, editions)
       appearances = editions.select do |data|
-        next false unless data["status"] == "Official" && publication_date?(data["date"]) && includes?(data, id)
+        next false unless CanonicalCatalog::Edition.publication_state(data) == :eligible && publication_date?(data["date"]) && includes?(data, id)
 
         CanonicalCatalog::Edition.new(data, data.fetch("id"), recording_mbid: id)
       rescue CanonicalCatalog::Store::Unverified
@@ -58,7 +58,7 @@ module RecordingResolution
       end.uniq
       incomplete = history["pending"] || history["appearance_browse_incomplete"] || Array(history["pending_groups"]).any?
       unchecked_earlier = Array(history["appearances"]).any? do |row|
-        row["status"].in?(%w[Official Withdrawn]) && !windows.key?(row["id"]) &&
+        CanonicalCatalog::Edition.publication_state(row) == :eligible && !windows.key?(row["id"]) &&
           publication_date?(row["date"]) && publication_window(row["date"]).begin <= earliest_end &&
           !appearances.any? { |data| data["date"] == row["date"] && data.dig("release-group", "id") == row.dig("release-group", "id") }
       end
@@ -71,7 +71,9 @@ module RecordingResolution
         else
           "earliest"
         end
-        data.slice("id", "title", "date", "artist-credit", "release-group").merge("precedence" => precedence)
+        data.slice("id", "title", "date", "status", "artist-credit", "release-group").merge(
+          "precedence" => precedence, "qualification" => "eligible",
+          "publication_corroboration" => CanonicalCatalog::Edition.publication_corroboration(data)).compact
       end
     end
 
@@ -112,7 +114,7 @@ module RecordingResolution
       end
       linked = Array(recording["releases"])
       appearances = (appearances + linked).uniq { |row| row["id"] }
-      dated = appearances.select { |row| %w[Official Withdrawn].include?(row["status"]) && publication_date?(row["date"]) }
+      dated = appearances.select { |row| CanonicalCatalog::Edition.publication_state(row) == :eligible && publication_date?(row["date"]) }
       # A year or month alone cannot establish an earlier day than an
       # independently dated appearance inside that period.
       earliest = dated.reject do |row|
@@ -131,7 +133,7 @@ module RecordingResolution
         next
       end
       groups = appearances.select do |row|
-        CanonicalCatalog::Edition.collection_context?(row) && !CanonicalCatalog::Edition.mispressing?(row)
+        CanonicalCatalog::Edition.collection_reference?(row) && !CanonicalCatalog::Edition.mispressing?(row)
       end
         .group_by { |row| row.dig("release-group", "id") }
       groups.sort_by { |group, refs| [ refs.pluck("date").min, group ] }.each do |group, refs|
@@ -193,7 +195,7 @@ module RecordingResolution
 
     def original_editions(group, references, editions, linked_ids:, failed_ids:)
       refs = references.select do |row|
-        row["status"] == "Official" && row["date"] == group["first-release-date"] &&
+        row["date"] == group["first-release-date"] &&
           (group["title"].blank? || DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), group["title"]))
       end
       raise CanonicalCatalog::Store::Unverified, "No qualifying original edition was found in the checked release group" if refs.empty?
@@ -237,7 +239,7 @@ module RecordingResolution
 
     def compare_editions(group:, references:, originals:, editions:, failed:)
       original_ids = originals.pluck("id")
-      official = references.select { |row| row["status"] == "Official" && publication_date?(row["date"]) }
+      official = references.select { |row| publication_date?(row["date"]) }
       remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by { |row| row.values_at("date", "id") }
       missing = remaining.reject { |row| editions.key?(row["id"]) || failed.include?(row["id"]) }
       failure = nil
@@ -267,12 +269,19 @@ module RecordingResolution
 
     def verified_edition(id, group, editions)
       data = editions[id] || @musicbrainz.edition(@session, id, catalog: true)
-      unless data && data.dig("release-group", "id") == group && CanonicalCatalog::Edition.collection_context?(data)
-        raise CanonicalCatalog::Store::Unverified
+      unless data && data.dig("release-group", "id") == group && CanonicalCatalog::Edition.collection_reference?(data)
+        raise CanonicalCatalog::Store::Unverified, "Release edition identity or publication metadata is incomplete"
       end
 
       CanonicalCatalog::Edition.new(data, id)
       editions[id] = data
+      case CanonicalCatalog::Edition.publication_state(data)
+      when :missing_status
+        raise CanonicalCatalog::Store::Unverified, "Publication status is missing and other publication evidence is insufficient"
+      when :conflicting_status
+        raise CanonicalCatalog::Store::Unverified, "Provider publication status conflicts with admission; review the publication evidence"
+      end
+      data
     end
 
     def includes?(edition, id)
