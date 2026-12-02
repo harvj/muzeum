@@ -5,6 +5,9 @@ module RecordingResolution
     MASTERING = /\A(?:(?<before>(?:19|20)\d{2})\s+)?(?:digitally\s+)?remaster(?:ed)?(?:\s+version)?(?:\s+(?<after>(?:19|20)\d{2}))?\z/i
     VERSION_WORDS = {
       "live" => /live(?:(?:\s+(?:at|from|in|on)\s+|[,;:]\s*).+)?/i,
+      "surround mix" => /(?:(?:19|20)\d{2}\s+)?(?:5\.1|7\.1|surround|Dolby Atmos)(?:\s+(?:surround|mix|version))*/i,
+      "stereo mix" => /(?:(?:19|20)\d{2}\s+)?(?:alternate\s+|original\s+)?stereo(?:\s+(?:re)?mix)?/i,
+      "rehearsal" => /rehearsal(?:[,:]\s*.+|\s+.+)?/i,
       "instrumental" => /instrumental(?:\s+(?:mix|version))?/i,
       "acoustic" => /acoustic(?:\s+version)?/i,
       "demo" => /demo(?:\s+version)?/i,

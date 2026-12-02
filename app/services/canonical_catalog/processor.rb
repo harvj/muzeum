@@ -243,7 +243,7 @@ module CanonicalCatalog
 
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
-        if retained_qualification?(reassessment)
+        if retained_qualification?(reassessment) && pending_album_editions(reassessment.evidence).empty?
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) +
             RecordingResolution::ReviewRelease.retained_editions(evidence)).uniq { |data| data["id"] }
@@ -251,7 +251,7 @@ module CanonicalCatalog
           investigate_publication(surface, evidence)
           return complete_assessment(evidence)
         end
-        if review.policy || reusable_discovery?(reassessment)
+        if review.policy || (reusable_discovery?(reassessment) && pending_album_editions(reassessment.evidence).empty?)
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence = RecordingResolution::ReleaseReview.new(evidence).refresh(@musicbrainz, @session) if review.policy
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
@@ -272,7 +272,7 @@ module CanonicalCatalog
         .order(id: :desc).pick(:evidence)
       retained = Array(previous&.fetch("construction_editions", nil))
       retained = (retained + Array(shared_publication["construction_editions"])).uniq { |edition| edition["id"] }
-      interrupted = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
+      interrupted = reassessment&.evidence || RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
         .order(id: :desc).pick(:evidence)
       failed_endpoint = interrupted&.dig("reason_details", "provider_temporarily_unavailable", "endpoint")
       release_interrupted = failed_endpoint.to_s.start_with?("/ws/2/release/") || interrupted&.fetch("release_lookup_errors", nil).present?
@@ -284,7 +284,7 @@ module CanonicalCatalog
       end
       @evaluator = RecordingResolution::Evaluator.new(@session, discogs: nil, workspace: true,
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
-        catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, search_failures: Array(@request.context["recording_search_failures"]))
+        catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, retry_editions: pending_album_editions(interrupted || {}), search_failures: Array(@request.context["recording_search_failures"]))
       evidence = @evaluator.call(surface, @claims) do |recording_evidence|
         if (manual = @request.context["manual_mbid"]).present?
           result = @musicbrainz.verify_recording(@session, manual, catalog: true)
@@ -361,6 +361,13 @@ module CanonicalCatalog
           history["verified_recording"].present? && !publication_incomplete?(history) &&
             !RecordingResolution::RecordingOrigins.current?(history)
         end
+    end
+
+    def pending_album_editions(evidence)
+      Array(evidence["release_lookup_errors"]).filter_map do |failure|
+        id = failure["edition_mbid"]
+        id if Clients::Musicbrainz::MBID.match?(id.to_s)
+      end.uniq
     end
 
     def reusable_discovery?(assessment)
