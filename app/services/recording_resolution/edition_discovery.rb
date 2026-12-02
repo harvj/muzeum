@@ -184,7 +184,8 @@ module RecordingResolution
       end
       refs = refs.reject { |row| row["id"] == attempted || (@recovering && @tracklists.key?(row["id"])) }
       remaining = MAX_LOOKUPS - @retry_ids.size - (attempted ? 1 : 0)
-      mastering_year = TitleInterpretation.mastering_year(@interpretation)
+      mastering_year = TitleInterpretation.mastering_year(@interpretation) ||
+        TitleInterpretation.mastering_year(TitleInterpretation.call(surface.album))
       prioritize_original = @recovering && @interpretation.nil?
       refs.sort_by do |row|
         [ (@retry_ids.any? && row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? row["date"] : "9999"),

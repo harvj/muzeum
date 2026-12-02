@@ -117,8 +117,10 @@ module RecordingResolution
 
       observed_versions = versions(credited_title ? DiscoveryTitle.featured_credit(@surface.track).first : @surface.track)
       candidate_versions = versions([ @candidate["title"], @candidate["disambiguation"] ].join(" "))
-      distinct = TitleInterpretation.descriptor(@candidate["disambiguation"].to_s)
-      candidate_versions |= [ distinct["name"] ] if distinct&.fetch("kind") == "version"
+      candidate_descriptors = Array(TitleInterpretation.call(@candidate["title"])&.fetch("descriptors"))
+      candidate_descriptors << TitleInterpretation.descriptor(@candidate["disambiguation"].to_s)
+      candidate_descriptors = candidate_descriptors.compact.select { |item| item["kind"] == "version" }
+      candidate_versions |= candidate_descriptors.pluck("name")
       version_match = if observed_versions.any? && candidate_versions.any?
         observed_versions == candidate_versions
       elsif candidate_versions.any? || @candidate["video"] == true
@@ -126,10 +128,7 @@ module RecordingResolution
       end
       if interpretation
         observed_versions = musical_versions(interpretation)
-        candidate_descriptors = Array(TitleInterpretation.call(@candidate["title"])&.fetch("descriptors"))
-        candidate_descriptors << TitleInterpretation.descriptor(@candidate["disambiguation"].to_s)
-        candidate_versions = candidate_descriptors.compact.select { |item| item["kind"] == "version" }
-        version_match = structured_version_match(interpretation, observed_versions, candidate_versions)
+        version_match = structured_version_match(interpretation, observed_versions, candidate_descriptors)
         if observed_versions.any? && version_match.nil?
           factor("reported_version_unconfirmed", false, 0, 0, nil, "Catalog evidence does not confirm the reported version")
         end
