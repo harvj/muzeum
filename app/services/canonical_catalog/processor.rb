@@ -356,7 +356,11 @@ module CanonicalCatalog
         Array(evidence["candidates"]).any? &&
         (Array(evidence["construction_editions"]).any? ||
           evidence.fetch("review_tracklists", {}).values.any? { |row| row["state"] == "complete" }) &&
-        (histories.empty? || histories.values.any? { |history| !RecordingResolution::RecordingOrigins.current?(history) })
+        evidence["discovery_version"] == RecordingResolution::Evaluator::DISCOVERY_VERSION &&
+        histories.values.any? do |history|
+          history["verified_recording"].present? && !publication_incomplete?(history) &&
+            !RecordingResolution::RecordingOrigins.current?(history)
+        end
     end
 
     def reusable_discovery?(assessment)
@@ -481,7 +485,7 @@ module CanonicalCatalog
       prior_histories = previous.fetch("recording_publications", {}).merge(evidence.fetch("recording_publications", {}))
       (ids - saved.keys).each do |id|
         history = prior_histories.fetch(id, {})
-        next if RecordingResolution::RecordingOrigins.current?(history)
+        next if RecordingResolution::RecordingOrigins.current?(history) || publication_incomplete?(history)
 
         rebuilt = origins.from_retained(id, history, retained)
         saved[id] = rebuilt if rebuilt
