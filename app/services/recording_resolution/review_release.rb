@@ -28,6 +28,26 @@ module RecordingResolution
       medium.slice("position", "format").merge("tracks" => tracks)
     end
 
+    # A compact tracklist omits track MBIDs and credits. Recover the full
+    # same-retrieval document only when its checked projection still matches.
+    def self.retained_editions(evidence)
+      requests = Array(evidence["requests"]) + Array(evidence["reused_publication_requests"])
+      tracklists = evidence.fetch("review_tracklists", {}).select { |_, row| row["state"] == "complete" }
+      return [] if tracklists.empty?
+
+      RequestCache.where("document->'data'->>'id' IN (?)", tracklists.keys.first(10)).limit(20).filter_map do |entry|
+        document = entry.document
+        data = document.fetch("data")
+        id = data.fetch("id")
+        row = tracklists.fetch(id)
+        next unless row["retrieved_at"].present? && row["retrieved_at"] == document["retrieved_at"] &&
+          requests.any? { |request| request["endpoint"] == "/ws/2/release/#{id}" && request["retrieved_at"] == document["retrieved_at"] } &&
+          project(data) == row.except("provider", "retrieved_at")
+
+        data
+      end
+    end
+
     def self.from_local(release)
       fields = ReleaseTracklist.new(release).assessment_fields
       fields.fetch("edition").merge("state" => "complete", "media" => grouped_slots(fields["slots"]),

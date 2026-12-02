@@ -49,7 +49,7 @@ module RecordingResolution
       missing = []
       fetched = planned.filter_map do |id|
         data = client.edition(session, id, catalog: true)
-        raise CanonicalCatalog::Store::Unverified unless data && data["status"] == "Official"
+        raise CanonicalCatalog::Store::Unverified unless data && CanonicalCatalog::Edition.publication_state(data) == :eligible
 
         edition = CanonicalCatalog::Edition.new(data, id)
         if policy.fetch("configurations").include?(id)
@@ -91,7 +91,7 @@ module RecordingResolution
     private
 
     def matches_group?(edition)
-      edition && edition.data.dig("release-group", "id") == group && edition.data["status"] == "Official"
+      edition && edition.data.dig("release-group", "id") == group && CanonicalCatalog::Edition.publication_state(edition.data) == :eligible
     end
   end
 end

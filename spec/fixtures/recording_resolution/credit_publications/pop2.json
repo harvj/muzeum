@@ -1,0 +1,3326 @@
+{
+  "canonical_artist_mbid": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+  "contextual_ranking": true,
+  "discovery_version": "workspace-discovery-v6",
+  "source_claims": {
+    "album_mbid": "5414958b-12e2-4a6e-b335-26002cd8bdee",
+    "track_mbid": "cd42dd08-7538-4482-abe0-91f1848e3dbd",
+    "artist_mbid": "260b6184-8828-48eb-945c-bc4cb6fc34ca"
+  },
+  "candidates": [
+    {
+      "id": "5e23ac37-06f4-42ff-b7f3-f76b44ef4111",
+      "isrcs": [
+        "GBAHS1701223"
+      ],
+      "title": "Out of My Head",
+      "video": null,
+      "length": 235737,
+      "releases": [
+        {
+          "id": "68044f0d-d9f9-4833-91a2-e9be86f6c82d",
+          "title": "Number 1 Angel / Pop 2",
+          "release-group": {
+            "id": "eeec2ae3-106d-47fa-b7da-6a2fe67f57cc",
+            "title": "Number 1 Angel / Pop 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation",
+              "Mixtape/Street"
+            ]
+          }
+        },
+        {
+          "id": "bcf821ed-e187-4a7d-a0c5-8ab0306206ea",
+          "date": "2024-06-05",
+          "title": "Pop 2",
+          "country": "BH",
+          "release-group": {
+            "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+            "title": "Pop 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Mixtape/Street"
+            ]
+          },
+          "disambiguation": "clean, BRAT cover"
+        },
+        {
+          "id": "5414958b-12e2-4a6e-b335-26002cd8bdee",
+          "date": "2017-12-15",
+          "title": "Pop 2",
+          "country": "XW",
+          "release-group": {
+            "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+            "title": "Pop 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Mixtape/Street"
+            ]
+          },
+          "disambiguation": "clean"
+        }
+      ],
+      "artist-credit": [
+        {
+          "name": "Charli XCX",
+          "artist": {
+            "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+            "name": "Charli xcx"
+          },
+          "joinphrase": " feat. "
+        },
+        {
+          "name": "Tove Lo",
+          "artist": {
+            "id": "56756959-1e78-429c-b897-e1d056cb0225",
+            "name": "Tove Lo"
+          },
+          "joinphrase": " and "
+        },
+        {
+          "name": "ALMA",
+          "artist": {
+            "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+            "name": "ALMA"
+          }
+        }
+      ],
+      "disambiguation": "clean",
+      "first-release-date": "2017-12-15"
+    },
+    {
+      "id": "f626e50f-d91a-4dcb-86d3-e81bed93dbf6",
+      "isrcs": [
+        "GBAHS1701200"
+      ],
+      "title": "Out of My Head",
+      "video": null,
+      "length": 235737,
+      "releases": [
+        {
+          "id": "78c71ecc-7a6b-4dc3-8c16-b0047f302656",
+          "date": "2025-09-12",
+          "title": "In Focus: SOPHIE",
+          "country": "XW",
+          "release-group": {
+            "id": "c89e314a-23a3-4e0f-bedc-05c6b515e89d",
+            "title": "In Focus: SOPHIE",
+            "primary-type": "Broadcast",
+            "secondary-types": [
+              "DJ-mix"
+            ]
+          },
+          "disambiguation": "Split Tracks"
+        },
+        {
+          "id": "21dda44c-e040-416d-ab81-9d4c664f3d16",
+          "date": "2024-06-05",
+          "title": "Pop 2",
+          "country": "XW",
+          "release-group": {
+            "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+            "title": "Pop 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Mixtape/Street"
+            ]
+          },
+          "disambiguation": "explicit, BRAT cover"
+        },
+        {
+          "id": "14eb69a2-32a4-4a3b-b66e-b7a2c17a2b2e",
+          "date": "2023-07-14",
+          "title": "Pop 2",
+          "country": "GB",
+          "release-group": {
+            "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+            "title": "Pop 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Mixtape/Street"
+            ]
+          },
+          "disambiguation": "5 year anniversary"
+        },
+        {
+          "id": "a37ef171-cdf1-456a-96be-4a38b74ce225",
+          "date": "2017-12-15",
+          "title": "Pop 2",
+          "country": "XW",
+          "release-group": {
+            "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+            "title": "Pop 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Mixtape/Street"
+            ]
+          },
+          "disambiguation": "explicit"
+        },
+        {
+          "id": "27e74083-56ab-4725-a3f2-24fadf49c2a1",
+          "date": "2017-12-08",
+          "title": "Out of My Head",
+          "country": "XW",
+          "release-group": {
+            "id": "fb7e429d-fb83-4e29-ba9f-b6e2f00c3071",
+            "title": "Out of My Head",
+            "primary-type": "Single"
+          }
+        }
+      ],
+      "artist-credit": [
+        {
+          "name": "Charli XCX",
+          "artist": {
+            "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+            "name": "Charli xcx"
+          },
+          "joinphrase": " feat. "
+        },
+        {
+          "name": "Tove Lo",
+          "artist": {
+            "id": "56756959-1e78-429c-b897-e1d056cb0225",
+            "name": "Tove Lo"
+          },
+          "joinphrase": " + "
+        },
+        {
+          "name": "ALMA",
+          "artist": {
+            "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+            "name": "ALMA"
+          }
+        }
+      ],
+      "disambiguation": "explicit",
+      "adaptive_search": {
+        "query": "artist:\"Charli xcx\" AND recording:\"out of my head\"",
+        "title": "out of my head",
+        "strategy": "alternate_title"
+      },
+      "first-release-date": "2017-12-08"
+    }
+  ],
+  "construction_editions": [
+    {
+      "id": "5414958b-12e2-4a6e-b335-26002cd8bdee",
+      "date": "2017-12-15",
+      "tags": [],
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "id": "e61d8187-fdde-452b-b18f-9e99fb95f17a",
+              "title": "Backseat",
+              "length": 238093,
+              "number": "1",
+              "position": 1,
+              "recording": {
+                "id": "90083d62-91e1-414c-982b-73cff932df75",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 1
+                  },
+                  {
+                    "name": "dance-pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "synth-pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701199"
+                ],
+                "title": "Backseat",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+                    "name": "dance-pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+                    "name": "synth-pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 238093,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Carly Rae Jepsen",
+                    "artist": {
+                      "id": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+                      "name": "Carly Rae Jepsen",
+                      "country": "CA"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Carly Rae Jepsen",
+                  "artist": {
+                    "id": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+                    "name": "Carly Rae Jepsen",
+                    "country": "CA"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "cb452511-8280-4857-9a4b-8123318523ef",
+              "title": "Out of My Head",
+              "length": 235737,
+              "number": "2",
+              "position": 2,
+              "recording": {
+                "id": "5e23ac37-06f4-42ff-b7f3-f76b44ef4111",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701223"
+                ],
+                "title": "Out of My Head",
+                "video": false,
+                "genres": [],
+                "length": 235737,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Tove Lo",
+                    "artist": {
+                      "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                      "name": "Tove Lo",
+                      "country": "SE"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "ALMA",
+                    "artist": {
+                      "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+                      "name": "ALMA",
+                      "country": "FI"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Tove Lo",
+                  "artist": {
+                    "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                    "name": "Tove Lo",
+                    "country": "SE"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "ALMA",
+                  "artist": {
+                    "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+                    "name": "ALMA",
+                    "country": "FI"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "46256cd9-88d6-410c-abae-b6d8435681f9",
+              "title": "Lucky",
+              "length": 215600,
+              "number": "3",
+              "position": 3,
+              "recording": {
+                "id": "f0c71701-47a2-4ae1-a1cc-802ee804b012",
+                "tags": [
+                  {
+                    "name": "ambient pop",
+                    "count": 2
+                  },
+                  {
+                    "name": "art pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701201"
+                ],
+                "title": "Lucky",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b",
+                    "name": "ambient pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 215600,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "ef95543e-d48b-46b8-add9-65dfe967876a",
+              "title": "Tears",
+              "length": 253960,
+              "number": "4",
+              "position": 4,
+              "recording": {
+                "id": "e71085c4-bdb5-452a-a7d3-c50bd837a92f",
+                "tags": [
+                  {
+                    "name": "art pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701202"
+                ],
+                "title": "Tears",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 253960,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Caroline Polachek",
+                    "artist": {
+                      "id": "d8f43dc5-4613-48ac-8c23-a62b82f8c67a",
+                      "name": "Caroline Polachek",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Caroline Polachek",
+                  "artist": {
+                    "id": "d8f43dc5-4613-48ac-8c23-a62b82f8c67a",
+                    "name": "Caroline Polachek",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "be9d016e-e39e-4a25-b760-a73b9f535c2b",
+              "title": "I Got It",
+              "length": 231573,
+              "number": "5",
+              "position": 5,
+              "recording": {
+                "id": "19210c78-825b-43f2-8638-4c59b8c48220",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701224"
+                ],
+                "title": "I Got It",
+                "video": false,
+                "genres": [],
+                "length": 231573,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Brooke Candy",
+                    "artist": {
+                      "id": "4298f9c0-4311-4411-9153-da73775b0b0c",
+                      "name": "Brooke Candy",
+                      "country": "US"
+                    },
+                    "joinphrase": ", "
+                  },
+                  {
+                    "name": "CupcakKe",
+                    "artist": {
+                      "id": "43e5ae21-3048-4d4b-a274-5d3cb7ab33bd",
+                      "name": "cupcakKe",
+                      "country": "US"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "Pabllo Vittar",
+                    "artist": {
+                      "id": "d9550ac2-7bcf-4655-a3fe-24922e254a74",
+                      "name": "Pabllo Vittar",
+                      "country": "BR"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Brooke Candy",
+                  "artist": {
+                    "id": "4298f9c0-4311-4411-9153-da73775b0b0c",
+                    "name": "Brooke Candy",
+                    "country": "US"
+                  },
+                  "joinphrase": ", "
+                },
+                {
+                  "name": "CupcakKe",
+                  "artist": {
+                    "id": "43e5ae21-3048-4d4b-a274-5d3cb7ab33bd",
+                    "name": "cupcakKe",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Pabllo Vittar",
+                  "artist": {
+                    "id": "d9550ac2-7bcf-4655-a3fe-24922e254a74",
+                    "name": "Pabllo Vittar",
+                    "country": "BR"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "ef48d678-aa55-48d7-9b9e-912dde037096",
+              "title": "Femmebot",
+              "length": 218253,
+              "number": "6",
+              "position": 6,
+              "recording": {
+                "id": "57dd64a3-aee3-4026-b0e2-fd9330ca7643",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701226"
+                ],
+                "title": "Femmebot",
+                "video": false,
+                "genres": [],
+                "length": 218253,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Dorian Electra",
+                    "artist": {
+                      "id": "aefba883-dfc2-45ee-bce4-1dd903b13341",
+                      "name": "Dorian Electra",
+                      "country": "US"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "Mykki Blanco",
+                    "artist": {
+                      "id": "d4fa908d-9513-4d20-a04e-e605282e7a64",
+                      "name": "Mykki Blanco",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Dorian Electra",
+                  "artist": {
+                    "id": "aefba883-dfc2-45ee-bce4-1dd903b13341",
+                    "name": "Dorian Electra",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Mykki Blanco",
+                  "artist": {
+                    "id": "d4fa908d-9513-4d20-a04e-e605282e7a64",
+                    "name": "Mykki Blanco",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "f7d4734d-9183-4815-aee1-75cbbbb27d29",
+              "title": "Delicious",
+              "length": 272707,
+              "number": "7",
+              "position": 7,
+              "recording": {
+                "id": "82280199-b0d6-4ba3-a667-0cdf52945d4e",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701227"
+                ],
+                "title": "Delicious",
+                "video": false,
+                "genres": [],
+                "length": 272707,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Tommy Cash",
+                    "artist": {
+                      "id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+                      "name": "Tommy Cash",
+                      "country": "EE"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Tommy Cash",
+                  "artist": {
+                    "id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+                    "name": "Tommy Cash",
+                    "country": "EE"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "b84cbd7f-7802-433a-9001-d89fbdc5f019",
+              "title": "Unlock It",
+              "length": 232933,
+              "number": "8",
+              "position": 8,
+              "recording": {
+                "id": "9cf2d5e6-acc7-4c80-ae79-093c48a7aab9",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701228"
+                ],
+                "title": "Unlock It",
+                "video": false,
+                "genres": [],
+                "length": 232933,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Kim Petras",
+                    "artist": {
+                      "id": "54fc0558-12b5-4854-9d57-9441bcd73a72",
+                      "name": "Kim Petras",
+                      "country": "US"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "Jay Park",
+                    "artist": {
+                      "id": "3dda8202-ce15-4031-862a-77bc6759d15e",
+                      "name": "Jay Park",
+                      "country": "KR"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Kim Petras",
+                  "artist": {
+                    "id": "54fc0558-12b5-4854-9d57-9441bcd73a72",
+                    "name": "Kim Petras",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Jay Park",
+                  "artist": {
+                    "id": "3dda8202-ce15-4031-862a-77bc6759d15e",
+                    "name": "Jay Park",
+                    "country": "KR"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "8f679def-3a88-4b96-996a-7839ba714903",
+              "title": "Porsche",
+              "length": 206787,
+              "number": "9",
+              "position": 9,
+              "recording": {
+                "id": "98b98a4b-8b5b-419b-a286-f14dfa068f7e",
+                "tags": [
+                  {
+                    "name": "alternative pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701207"
+                ],
+                "title": "Porsche",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "d3ebe947-7c03-43f5-b333-09379881b0f6",
+                    "name": "alternative pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 206786,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "MØ",
+                    "artist": {
+                      "id": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+                      "name": "MØ",
+                      "country": "DK"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "MØ",
+                  "artist": {
+                    "id": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+                    "name": "MØ",
+                    "country": "DK"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "277994bf-f447-4ba7-87af-dc658f3b47fc",
+              "title": "Track 10",
+              "length": 326907,
+              "number": "10",
+              "position": 10,
+              "recording": {
+                "id": "a5810c9f-cd1d-4549-9254-0502b85d9f51",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701225"
+                ],
+                "title": "Track 10",
+                "video": false,
+                "genres": [],
+                "length": 326907,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          ],
+          "position": 1,
+          "track-count": 10,
+          "extra-track-layout": false
+        }
+      ],
+      "title": "Pop 2",
+      "genres": [],
+      "status": "Official",
+      "barcode": "190295690731",
+      "country": "XW",
+      "packaging": null,
+      "relations": [],
+      "artist-credit": [
+        {
+          "name": "Charli XCX",
+          "artist": {
+            "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+            "name": "Charli xcx",
+            "country": "GB"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "release-group": {
+        "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+        "title": "Pop 2",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Mixtape/Street"
+        ],
+        "first-release-date": "2017-12-15"
+      },
+      "disambiguation": "clean",
+      "release-events": [
+        {
+          "country_codes": [
+            "XW"
+          ]
+        }
+      ],
+      "edition_relationships": []
+    },
+    {
+      "id": "bcf821ed-e187-4a7d-a0c5-8ab0306206ea",
+      "date": "2024-06-05",
+      "tags": [],
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "id": "b12d6067-f5ac-4355-b614-c4d2f1a06fb5",
+              "title": "Backseat",
+              "length": 238093,
+              "number": "1",
+              "position": 1,
+              "recording": {
+                "id": "90083d62-91e1-414c-982b-73cff932df75",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 1
+                  },
+                  {
+                    "name": "dance-pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "synth-pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701199"
+                ],
+                "title": "Backseat",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+                    "name": "dance-pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+                    "name": "synth-pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 238093,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Carly Rae Jepsen",
+                    "artist": {
+                      "id": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+                      "name": "Carly Rae Jepsen",
+                      "country": "CA"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Carly Rae Jepsen",
+                  "artist": {
+                    "id": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+                    "name": "Carly Rae Jepsen",
+                    "country": "CA"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "38aa0248-f687-48bb-8ea1-32aff3f402c7",
+              "title": "Out of My Head",
+              "length": 235569,
+              "number": "2",
+              "position": 2,
+              "recording": {
+                "id": "5e23ac37-06f4-42ff-b7f3-f76b44ef4111",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701223"
+                ],
+                "title": "Out of My Head",
+                "video": false,
+                "genres": [],
+                "length": 235737,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Tove Lo",
+                    "artist": {
+                      "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                      "name": "Tove Lo",
+                      "country": "SE"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "ALMA",
+                    "artist": {
+                      "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+                      "name": "ALMA",
+                      "country": "FI"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Tove Lo",
+                  "artist": {
+                    "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                    "name": "Tove Lo",
+                    "country": "SE"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "ALMA",
+                  "artist": {
+                    "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+                    "name": "ALMA",
+                    "country": "FI"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "e62d2cb0-fe5d-451a-a8f4-2eddc0a7f5ca",
+              "title": "Lucky",
+              "length": 215600,
+              "number": "3",
+              "position": 3,
+              "recording": {
+                "id": "f0c71701-47a2-4ae1-a1cc-802ee804b012",
+                "tags": [
+                  {
+                    "name": "ambient pop",
+                    "count": 2
+                  },
+                  {
+                    "name": "art pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701201"
+                ],
+                "title": "Lucky",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b",
+                    "name": "ambient pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 215600,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "cda7531e-c71f-4859-939b-330144c4248a",
+              "title": "Tears",
+              "length": 253960,
+              "number": "4",
+              "position": 4,
+              "recording": {
+                "id": "e71085c4-bdb5-452a-a7d3-c50bd837a92f",
+                "tags": [
+                  {
+                    "name": "art pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701202"
+                ],
+                "title": "Tears",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 253960,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Caroline Polachek",
+                    "artist": {
+                      "id": "d8f43dc5-4613-48ac-8c23-a62b82f8c67a",
+                      "name": "Caroline Polachek",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Caroline Polachek",
+                  "artist": {
+                    "id": "d8f43dc5-4613-48ac-8c23-a62b82f8c67a",
+                    "name": "Caroline Polachek",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "b2445765-afc3-4a2f-b470-27eec7bc8432",
+              "title": "I Got It",
+              "length": 230701,
+              "number": "5",
+              "position": 5,
+              "recording": {
+                "id": "19210c78-825b-43f2-8638-4c59b8c48220",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701224"
+                ],
+                "title": "I Got It",
+                "video": false,
+                "genres": [],
+                "length": 231573,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Brooke Candy",
+                    "artist": {
+                      "id": "4298f9c0-4311-4411-9153-da73775b0b0c",
+                      "name": "Brooke Candy",
+                      "country": "US"
+                    },
+                    "joinphrase": ", "
+                  },
+                  {
+                    "name": "CupcakKe",
+                    "artist": {
+                      "id": "43e5ae21-3048-4d4b-a274-5d3cb7ab33bd",
+                      "name": "cupcakKe",
+                      "country": "US"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "Pabllo Vittar",
+                    "artist": {
+                      "id": "d9550ac2-7bcf-4655-a3fe-24922e254a74",
+                      "name": "Pabllo Vittar",
+                      "country": "BR"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Brooke Candy",
+                  "artist": {
+                    "id": "4298f9c0-4311-4411-9153-da73775b0b0c",
+                    "name": "Brooke Candy",
+                    "country": "US"
+                  },
+                  "joinphrase": ", "
+                },
+                {
+                  "name": "cupcakKe",
+                  "artist": {
+                    "id": "43e5ae21-3048-4d4b-a274-5d3cb7ab33bd",
+                    "name": "cupcakKe",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Pabllo Vittar",
+                  "artist": {
+                    "id": "d9550ac2-7bcf-4655-a3fe-24922e254a74",
+                    "name": "Pabllo Vittar",
+                    "country": "BR"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "2f64acd9-2e75-47d6-b632-a2849c8e612b",
+              "title": "Femmebot",
+              "length": 217585,
+              "number": "6",
+              "position": 6,
+              "recording": {
+                "id": "57dd64a3-aee3-4026-b0e2-fd9330ca7643",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701226"
+                ],
+                "title": "Femmebot",
+                "video": false,
+                "genres": [],
+                "length": 218253,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Dorian Electra",
+                    "artist": {
+                      "id": "aefba883-dfc2-45ee-bce4-1dd903b13341",
+                      "name": "Dorian Electra",
+                      "country": "US"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "Mykki Blanco",
+                    "artist": {
+                      "id": "d4fa908d-9513-4d20-a04e-e605282e7a64",
+                      "name": "Mykki Blanco",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Dorian Electra",
+                  "artist": {
+                    "id": "aefba883-dfc2-45ee-bce4-1dd903b13341",
+                    "name": "Dorian Electra",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Mykki Blanco",
+                  "artist": {
+                    "id": "d4fa908d-9513-4d20-a04e-e605282e7a64",
+                    "name": "Mykki Blanco",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "ac40713e-8c0a-48c1-999e-dbe198cbadc0",
+              "title": "Delicious",
+              "length": 272207,
+              "number": "7",
+              "position": 7,
+              "recording": {
+                "id": "82280199-b0d6-4ba3-a667-0cdf52945d4e",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701227"
+                ],
+                "title": "Delicious",
+                "video": false,
+                "genres": [],
+                "length": 272707,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Tommy Cash",
+                    "artist": {
+                      "id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+                      "name": "Tommy Cash",
+                      "country": "EE"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Tommy Cash",
+                  "artist": {
+                    "id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+                    "name": "Tommy Cash",
+                    "country": "EE"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "01ffd537-0f8b-47e4-b40b-ada996a52962",
+              "title": "Unlock It",
+              "length": 232933,
+              "number": "8",
+              "position": 8,
+              "recording": {
+                "id": "9cf2d5e6-acc7-4c80-ae79-093c48a7aab9",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701228"
+                ],
+                "title": "Unlock It",
+                "video": false,
+                "genres": [],
+                "length": 232933,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Kim Petras",
+                    "artist": {
+                      "id": "54fc0558-12b5-4854-9d57-9441bcd73a72",
+                      "name": "Kim Petras",
+                      "country": "US"
+                    },
+                    "joinphrase": " and "
+                  },
+                  {
+                    "name": "Jay Park",
+                    "artist": {
+                      "id": "3dda8202-ce15-4031-862a-77bc6759d15e",
+                      "name": "Jay Park",
+                      "country": "KR"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Kim Petras",
+                  "artist": {
+                    "id": "54fc0558-12b5-4854-9d57-9441bcd73a72",
+                    "name": "Kim Petras",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Jay Park",
+                  "artist": {
+                    "id": "3dda8202-ce15-4031-862a-77bc6759d15e",
+                    "name": "Jay Park",
+                    "country": "KR"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "66a4daa1-afb8-40fa-a212-cbd2270173b1",
+              "title": "Porsche",
+              "length": 206786,
+              "number": "9",
+              "position": 9,
+              "recording": {
+                "id": "98b98a4b-8b5b-419b-a286-f14dfa068f7e",
+                "tags": [
+                  {
+                    "name": "alternative pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701207"
+                ],
+                "title": "Porsche",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "d3ebe947-7c03-43f5-b333-09379881b0f6",
+                    "name": "alternative pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 206786,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "MØ",
+                    "artist": {
+                      "id": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+                      "name": "MØ",
+                      "country": "DK"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "MØ",
+                  "artist": {
+                    "id": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+                    "name": "MØ",
+                    "country": "DK"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "3a754425-ea8f-4202-8502-5182567a6885",
+              "title": "Track 10",
+              "length": 326233,
+              "number": "10",
+              "position": 10,
+              "recording": {
+                "id": "a5810c9f-cd1d-4549-9254-0502b85d9f51",
+                "tags": [],
+                "isrcs": [
+                  "GBAHS1701225"
+                ],
+                "title": "Track 10",
+                "video": false,
+                "genres": [],
+                "length": 326907,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "clean",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          ],
+          "position": 1,
+          "track-count": 10,
+          "extra-track-layout": false
+        }
+      ],
+      "title": "Pop 2",
+      "genres": [],
+      "status": "Official",
+      "barcode": "190295690731",
+      "country": "BH",
+      "packaging": "None",
+      "relations": [],
+      "artist-credit": [
+        {
+          "name": "Charli XCX",
+          "artist": {
+            "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+            "name": "Charli xcx",
+            "country": "GB"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "release-group": {
+        "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+        "title": "Pop 2",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Mixtape/Street"
+        ],
+        "first-release-date": "2017-12-15"
+      },
+      "disambiguation": "clean, BRAT cover",
+      "release-events": [
+        {
+          "country_codes": [
+            "BH"
+          ]
+        },
+        {
+          "country_codes": [
+            "BY"
+          ]
+        },
+        {
+          "country_codes": [
+            "BN"
+          ]
+        },
+        {
+          "country_codes": [
+            "BF"
+          ]
+        },
+        {
+          "country_codes": [
+            "CA"
+          ]
+        },
+        {
+          "country_codes": [
+            "EG"
+          ]
+        },
+        {
+          "country_codes": [
+            "IN"
+          ]
+        },
+        {
+          "country_codes": [
+            "JO"
+          ]
+        },
+        {
+          "country_codes": [
+            "LB"
+          ]
+        },
+        {
+          "country_codes": [
+            "NP"
+          ]
+        },
+        {
+          "country_codes": [
+            "OM"
+          ]
+        },
+        {
+          "country_codes": [
+            "QA"
+          ]
+        },
+        {
+          "country_codes": [
+            "SA"
+          ]
+        },
+        {
+          "country_codes": [
+            "KR"
+          ]
+        },
+        {
+          "country_codes": [
+            "TN"
+          ]
+        },
+        {
+          "country_codes": [
+            "AE"
+          ]
+        },
+        {
+          "country_codes": [
+            "UZ"
+          ]
+        },
+        {
+          "country_codes": [
+            "YE"
+          ]
+        }
+      ],
+      "edition_relationships": []
+    },
+    {
+      "id": "a37ef171-cdf1-456a-96be-4a38b74ce225",
+      "date": "2017-12-15",
+      "tags": [
+        {
+          "name": "best of 2017",
+          "count": 1
+        }
+      ],
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "id": "6eb25825-8655-406b-ab3c-957ed1c5d85a",
+              "title": "Backseat",
+              "length": 238093,
+              "number": "1",
+              "position": 1,
+              "recording": {
+                "id": "90083d62-91e1-414c-982b-73cff932df75",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 1
+                  },
+                  {
+                    "name": "dance-pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "synth-pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701199"
+                ],
+                "title": "Backseat",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+                    "name": "dance-pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+                    "name": "synth-pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 238093,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Carly Rae Jepsen",
+                    "artist": {
+                      "id": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+                      "name": "Carly Rae Jepsen",
+                      "country": "CA"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Carly Rae Jepsen",
+                  "artist": {
+                    "id": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+                    "name": "Carly Rae Jepsen",
+                    "country": "CA"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "9f8758d6-8b95-439e-a115-6846c519abcd",
+              "title": "Out of My Head",
+              "length": 235737,
+              "number": "2",
+              "position": 2,
+              "recording": {
+                "id": "f626e50f-d91a-4dcb-86d3-e81bed93dbf6",
+                "tags": [
+                  {
+                    "name": "contemporary r&b",
+                    "count": 1
+                  },
+                  {
+                    "name": "dance-pop",
+                    "count": 2
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "synth-pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701200"
+                ],
+                "title": "Out of My Head",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "4bb4043a-0ee5-4b84-93fa-6ba4567a6ba0",
+                    "name": "contemporary r&b",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+                    "name": "dance-pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+                    "name": "synth-pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 235737,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Tove Lo",
+                    "artist": {
+                      "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                      "name": "Tove Lo",
+                      "country": "SE"
+                    },
+                    "joinphrase": " + "
+                  },
+                  {
+                    "name": "ALMA",
+                    "artist": {
+                      "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+                      "name": "ALMA",
+                      "country": "FI"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "explicit",
+                "first-release-date": "2017-12-08",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Tove Lo",
+                  "artist": {
+                    "id": "56756959-1e78-429c-b897-e1d056cb0225",
+                    "name": "Tove Lo",
+                    "country": "SE"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "ALMA",
+                  "artist": {
+                    "id": "d4fac2da-2ebb-429e-abc2-f7e89f044a38",
+                    "name": "ALMA",
+                    "country": "FI"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "e0cab8c9-1104-402e-9b56-2c2d2c2d72c1",
+              "title": "Lucky",
+              "length": 215600,
+              "number": "3",
+              "position": 3,
+              "recording": {
+                "id": "f0c71701-47a2-4ae1-a1cc-802ee804b012",
+                "tags": [
+                  {
+                    "name": "ambient pop",
+                    "count": 2
+                  },
+                  {
+                    "name": "art pop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701201"
+                ],
+                "title": "Lucky",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b",
+                    "name": "ambient pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 215600,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "ab791921-486a-42c8-9a0f-2d99747bade4",
+              "title": "Tears",
+              "length": 253960,
+              "number": "4",
+              "position": 4,
+              "recording": {
+                "id": "e71085c4-bdb5-452a-a7d3-c50bd837a92f",
+                "tags": [
+                  {
+                    "name": "art pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701202"
+                ],
+                "title": "Tears",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 253960,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Caroline Polachek",
+                    "artist": {
+                      "id": "d8f43dc5-4613-48ac-8c23-a62b82f8c67a",
+                      "name": "Caroline Polachek",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Caroline Polachek",
+                  "artist": {
+                    "id": "d8f43dc5-4613-48ac-8c23-a62b82f8c67a",
+                    "name": "Caroline Polachek",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "d866b71d-de15-436c-b5ee-ea4103889ffa",
+              "title": "I Got It",
+              "length": 231573,
+              "number": "5",
+              "position": 5,
+              "recording": {
+                "id": "133d19b2-2e35-4056-901b-9d7cbc1ce60c",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 1
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 1
+                  },
+                  {
+                    "name": "industrial hip hop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701203"
+                ],
+                "title": "I Got It",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "5f216b90-4ed2-4297-a243-d623db4c8235",
+                    "name": "industrial hip hop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 231573,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Brooke Candy",
+                    "artist": {
+                      "id": "4298f9c0-4311-4411-9153-da73775b0b0c",
+                      "name": "Brooke Candy",
+                      "country": "US"
+                    },
+                    "joinphrase": " + "
+                  },
+                  {
+                    "name": "cupcakKe",
+                    "artist": {
+                      "id": "43e5ae21-3048-4d4b-a274-5d3cb7ab33bd",
+                      "name": "cupcakKe",
+                      "country": "US"
+                    },
+                    "joinphrase": " + "
+                  },
+                  {
+                    "name": "Pabllo Vittar",
+                    "artist": {
+                      "id": "d9550ac2-7bcf-4655-a3fe-24922e254a74",
+                      "name": "Pabllo Vittar",
+                      "country": "BR"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "explicit",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Brooke Candy",
+                  "artist": {
+                    "id": "4298f9c0-4311-4411-9153-da73775b0b0c",
+                    "name": "Brooke Candy",
+                    "country": "US"
+                  },
+                  "joinphrase": ", "
+                },
+                {
+                  "name": "CupcakKe",
+                  "artist": {
+                    "id": "43e5ae21-3048-4d4b-a274-5d3cb7ab33bd",
+                    "name": "cupcakKe",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Pabllo Vittar",
+                  "artist": {
+                    "id": "d9550ac2-7bcf-4655-a3fe-24922e254a74",
+                    "name": "Pabllo Vittar",
+                    "country": "BR"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "78b02914-a045-4607-8df6-d0c9eec1ee03",
+              "title": "Femmebot",
+              "length": 218253,
+              "number": "6",
+              "position": 6,
+              "recording": {
+                "id": "75e0a5e4-0a3f-405e-a35a-25427c0ced21",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 2
+                  },
+                  {
+                    "name": "dance-pop",
+                    "count": 3
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701204"
+                ],
+                "title": "Femmebot",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+                    "name": "dance-pop",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 1,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 218253,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Dorian Electra",
+                    "artist": {
+                      "id": "aefba883-dfc2-45ee-bce4-1dd903b13341",
+                      "name": "Dorian Electra",
+                      "country": "US"
+                    },
+                    "joinphrase": " + "
+                  },
+                  {
+                    "name": "Mykki Blanco",
+                    "artist": {
+                      "id": "d4fa908d-9513-4d20-a04e-e605282e7a64",
+                      "name": "Mykki Blanco",
+                      "country": "US"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "explicit",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Dorian Electra",
+                  "artist": {
+                    "id": "aefba883-dfc2-45ee-bce4-1dd903b13341",
+                    "name": "Dorian Electra",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Mykki Blanco",
+                  "artist": {
+                    "id": "d4fa908d-9513-4d20-a04e-e605282e7a64",
+                    "name": "Mykki Blanco",
+                    "country": "US"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "5c015948-d675-4bed-a7ab-db83b8be8255",
+              "title": "Delicious",
+              "length": 272707,
+              "number": "7",
+              "position": 7,
+              "recording": {
+                "id": "ad22051e-0b90-433f-9154-734d9bd9c050",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 1
+                  },
+                  {
+                    "name": "dance-pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 2
+                  },
+                  {
+                    "name": "pop rap",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701205"
+                ],
+                "title": "Delicious",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+                    "name": "dance-pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "da2fc3b4-b97d-491a-ac0f-8a731bee7237",
+                    "name": "pop rap",
+                    "count": 1,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 272706,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Tommy Cash",
+                    "artist": {
+                      "id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+                      "name": "Tommy Cash",
+                      "country": "EE"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "explicit",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Tommy Cash",
+                  "artist": {
+                    "id": "18a9ae86-24b8-4ef1-959b-7bb5e5a5fee7",
+                    "name": "Tommy Cash",
+                    "country": "EE"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "43bb0538-5449-489b-8493-42ec92b8759b",
+              "title": "Unlock It",
+              "length": 232933,
+              "number": "8",
+              "position": 8,
+              "recording": {
+                "id": "12bff874-5516-49bb-9bf2-3dbc57a995c2",
+                "tags": [
+                  {
+                    "name": "bubblegum bass",
+                    "count": 3
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701206"
+                ],
+                "title": "Unlock It",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 3,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 232933,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "Kim Petras",
+                    "artist": {
+                      "id": "54fc0558-12b5-4854-9d57-9441bcd73a72",
+                      "name": "Kim Petras",
+                      "country": "US"
+                    },
+                    "joinphrase": " + "
+                  },
+                  {
+                    "name": "Jay Park",
+                    "artist": {
+                      "id": "3dda8202-ce15-4031-862a-77bc6759d15e",
+                      "name": "Jay Park",
+                      "country": "KR"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "Kim Petras",
+                  "artist": {
+                    "id": "54fc0558-12b5-4854-9d57-9441bcd73a72",
+                    "name": "Kim Petras",
+                    "country": "US"
+                  },
+                  "joinphrase": " and "
+                },
+                {
+                  "name": "Jay Park",
+                  "artist": {
+                    "id": "3dda8202-ce15-4031-862a-77bc6759d15e",
+                    "name": "Jay Park",
+                    "country": "KR"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "4fd8d207-83a0-47c6-a964-13b97615083e",
+              "title": "Porsche",
+              "length": 206787,
+              "number": "9",
+              "position": 9,
+              "recording": {
+                "id": "98b98a4b-8b5b-419b-a286-f14dfa068f7e",
+                "tags": [
+                  {
+                    "name": "alternative pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "electropop",
+                    "count": 2
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701207"
+                ],
+                "title": "Porsche",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "d3ebe947-7c03-43f5-b333-09379881b0f6",
+                    "name": "alternative pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+                    "name": "electropop",
+                    "count": 2,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 206786,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": " feat. "
+                  },
+                  {
+                    "name": "MØ",
+                    "artist": {
+                      "id": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+                      "name": "MØ",
+                      "country": "DK"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": " feat. "
+                },
+                {
+                  "name": "MØ",
+                  "artist": {
+                    "id": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+                    "name": "MØ",
+                    "country": "DK"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            },
+            {
+              "id": "bee64577-9505-4b2c-8f1c-7fd6953e653e",
+              "title": "Track 10",
+              "length": 326907,
+              "number": "10",
+              "position": 10,
+              "recording": {
+                "id": "958bd8d1-4229-456a-b2f4-403f46bcf2bc",
+                "tags": [
+                  {
+                    "name": "art pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "bubblegum bass",
+                    "count": 2
+                  },
+                  {
+                    "name": "glitch pop",
+                    "count": 1
+                  },
+                  {
+                    "name": "hyperpop",
+                    "count": 1
+                  }
+                ],
+                "isrcs": [
+                  "GBAHS1701208"
+                ],
+                "title": "Track 10",
+                "video": false,
+                "genres": [
+                  {
+                    "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+                    "name": "art pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+                    "name": "bubblegum bass",
+                    "count": 2,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "997baf8b-203b-4567-a475-1c1fe348d206",
+                    "name": "glitch pop",
+                    "count": 1,
+                    "disambiguation": ""
+                  },
+                  {
+                    "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+                    "name": "hyperpop",
+                    "count": 1,
+                    "disambiguation": ""
+                  }
+                ],
+                "length": 326000,
+                "artist-credit": [
+                  {
+                    "name": "Charli XCX",
+                    "artist": {
+                      "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                      "name": "Charli xcx",
+                      "country": "GB"
+                    },
+                    "joinphrase": ""
+                  }
+                ],
+                "disambiguation": "explicit",
+                "first-release-date": "2017-12-15",
+                "edit_recording_mbids": []
+              },
+              "artist-credit": [
+                {
+                  "name": "Charli XCX",
+                  "artist": {
+                    "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+                    "name": "Charli xcx",
+                    "country": "GB"
+                  },
+                  "joinphrase": ""
+                }
+              ]
+            }
+          ],
+          "position": 1,
+          "track-count": 10,
+          "extra-track-layout": false
+        }
+      ],
+      "title": "Pop 2",
+      "genres": [],
+      "status": "Official",
+      "barcode": "190295698201",
+      "country": "XW",
+      "packaging": "None",
+      "relations": [],
+      "artist-credit": [
+        {
+          "name": "Charli XCX",
+          "artist": {
+            "id": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+            "name": "Charli xcx",
+            "country": "GB"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "release-group": {
+        "id": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7",
+        "title": "Pop 2",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Mixtape/Street"
+        ],
+        "first-release-date": "2017-12-15"
+      },
+      "disambiguation": "explicit",
+      "release-events": [
+        {
+          "country_codes": [
+            "XW"
+          ]
+        }
+      ],
+      "edition_relationships": []
+    }
+  ],
+  "review_tracklists": {
+    "5414958b-12e2-4a6e-b335-26002cd8bdee": {
+      "id": "5414958b-12e2-4a6e-b335-26002cd8bdee",
+      "date": "2017-12-15",
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "title": "Backseat",
+              "length": 238093,
+              "number": "1",
+              "position": 1,
+              "recording_mbid": "90083d62-91e1-414c-982b-73cff932df75"
+            },
+            {
+              "title": "Out of My Head",
+              "length": 235737,
+              "number": "2",
+              "position": 2,
+              "recording_mbid": "5e23ac37-06f4-42ff-b7f3-f76b44ef4111"
+            },
+            {
+              "title": "Lucky",
+              "length": 215600,
+              "number": "3",
+              "position": 3,
+              "recording_mbid": "f0c71701-47a2-4ae1-a1cc-802ee804b012"
+            },
+            {
+              "title": "Tears",
+              "length": 253960,
+              "number": "4",
+              "position": 4,
+              "recording_mbid": "e71085c4-bdb5-452a-a7d3-c50bd837a92f"
+            },
+            {
+              "title": "I Got It",
+              "length": 231573,
+              "number": "5",
+              "position": 5,
+              "recording_mbid": "19210c78-825b-43f2-8638-4c59b8c48220"
+            },
+            {
+              "title": "Femmebot",
+              "length": 218253,
+              "number": "6",
+              "position": 6,
+              "recording_mbid": "57dd64a3-aee3-4026-b0e2-fd9330ca7643"
+            },
+            {
+              "title": "Delicious",
+              "length": 272707,
+              "number": "7",
+              "position": 7,
+              "recording_mbid": "82280199-b0d6-4ba3-a667-0cdf52945d4e"
+            },
+            {
+              "title": "Unlock It",
+              "length": 232933,
+              "number": "8",
+              "position": 8,
+              "recording_mbid": "9cf2d5e6-acc7-4c80-ae79-093c48a7aab9"
+            },
+            {
+              "title": "Porsche",
+              "length": 206787,
+              "number": "9",
+              "position": 9,
+              "recording_mbid": "98b98a4b-8b5b-419b-a286-f14dfa068f7e"
+            },
+            {
+              "title": "Track 10",
+              "length": 326907,
+              "number": "10",
+              "position": 10,
+              "recording_mbid": "a5810c9f-cd1d-4549-9254-0502b85d9f51"
+            }
+          ],
+          "position": 1
+        }
+      ],
+      "state": "complete",
+      "title": "Pop 2",
+      "country": "XW",
+      "provider": "musicbrainz",
+      "countries": [
+        "XW"
+      ],
+      "retrieved_at": null,
+      "disambiguation": "clean",
+      "release_group_mbid": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7"
+    },
+    "a37ef171-cdf1-456a-96be-4a38b74ce225": {
+      "id": "a37ef171-cdf1-456a-96be-4a38b74ce225",
+      "date": "2017-12-15",
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "title": "Backseat",
+              "length": 238093,
+              "number": "1",
+              "position": 1,
+              "recording_mbid": "90083d62-91e1-414c-982b-73cff932df75"
+            },
+            {
+              "title": "Out of My Head",
+              "length": 235737,
+              "number": "2",
+              "position": 2,
+              "recording_mbid": "f626e50f-d91a-4dcb-86d3-e81bed93dbf6"
+            },
+            {
+              "title": "Lucky",
+              "length": 215600,
+              "number": "3",
+              "position": 3,
+              "recording_mbid": "f0c71701-47a2-4ae1-a1cc-802ee804b012"
+            },
+            {
+              "title": "Tears",
+              "length": 253960,
+              "number": "4",
+              "position": 4,
+              "recording_mbid": "e71085c4-bdb5-452a-a7d3-c50bd837a92f"
+            },
+            {
+              "title": "I Got It",
+              "length": 231573,
+              "number": "5",
+              "position": 5,
+              "recording_mbid": "133d19b2-2e35-4056-901b-9d7cbc1ce60c"
+            },
+            {
+              "title": "Femmebot",
+              "length": 218253,
+              "number": "6",
+              "position": 6,
+              "recording_mbid": "75e0a5e4-0a3f-405e-a35a-25427c0ced21"
+            },
+            {
+              "title": "Delicious",
+              "length": 272707,
+              "number": "7",
+              "position": 7,
+              "recording_mbid": "ad22051e-0b90-433f-9154-734d9bd9c050"
+            },
+            {
+              "title": "Unlock It",
+              "length": 232933,
+              "number": "8",
+              "position": 8,
+              "recording_mbid": "12bff874-5516-49bb-9bf2-3dbc57a995c2"
+            },
+            {
+              "title": "Porsche",
+              "length": 206787,
+              "number": "9",
+              "position": 9,
+              "recording_mbid": "98b98a4b-8b5b-419b-a286-f14dfa068f7e"
+            },
+            {
+              "title": "Track 10",
+              "length": 326907,
+              "number": "10",
+              "position": 10,
+              "recording_mbid": "958bd8d1-4229-456a-b2f4-403f46bcf2bc"
+            }
+          ],
+          "position": 1
+        }
+      ],
+      "state": "complete",
+      "title": "Pop 2",
+      "country": "XW",
+      "provider": "musicbrainz",
+      "countries": [
+        "XW"
+      ],
+      "retrieved_at": "2026-12-01T23:43:20.380624Z",
+      "disambiguation": "explicit",
+      "release_group_mbid": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7"
+    },
+    "bcf821ed-e187-4a7d-a0c5-8ab0306206ea": {
+      "id": "bcf821ed-e187-4a7d-a0c5-8ab0306206ea",
+      "date": "2024-06-05",
+      "media": [
+        {
+          "format": "Digital Media",
+          "tracks": [
+            {
+              "title": "Backseat",
+              "length": 238093,
+              "number": "1",
+              "position": 1,
+              "recording_mbid": "90083d62-91e1-414c-982b-73cff932df75"
+            },
+            {
+              "title": "Out of My Head",
+              "length": 235569,
+              "number": "2",
+              "position": 2,
+              "recording_mbid": "5e23ac37-06f4-42ff-b7f3-f76b44ef4111"
+            },
+            {
+              "title": "Lucky",
+              "length": 215600,
+              "number": "3",
+              "position": 3,
+              "recording_mbid": "f0c71701-47a2-4ae1-a1cc-802ee804b012"
+            },
+            {
+              "title": "Tears",
+              "length": 253960,
+              "number": "4",
+              "position": 4,
+              "recording_mbid": "e71085c4-bdb5-452a-a7d3-c50bd837a92f"
+            },
+            {
+              "title": "I Got It",
+              "length": 230701,
+              "number": "5",
+              "position": 5,
+              "recording_mbid": "19210c78-825b-43f2-8638-4c59b8c48220"
+            },
+            {
+              "title": "Femmebot",
+              "length": 217585,
+              "number": "6",
+              "position": 6,
+              "recording_mbid": "57dd64a3-aee3-4026-b0e2-fd9330ca7643"
+            },
+            {
+              "title": "Delicious",
+              "length": 272207,
+              "number": "7",
+              "position": 7,
+              "recording_mbid": "82280199-b0d6-4ba3-a667-0cdf52945d4e"
+            },
+            {
+              "title": "Unlock It",
+              "length": 232933,
+              "number": "8",
+              "position": 8,
+              "recording_mbid": "9cf2d5e6-acc7-4c80-ae79-093c48a7aab9"
+            },
+            {
+              "title": "Porsche",
+              "length": 206786,
+              "number": "9",
+              "position": 9,
+              "recording_mbid": "98b98a4b-8b5b-419b-a286-f14dfa068f7e"
+            },
+            {
+              "title": "Track 10",
+              "length": 326233,
+              "number": "10",
+              "position": 10,
+              "recording_mbid": "a5810c9f-cd1d-4549-9254-0502b85d9f51"
+            }
+          ],
+          "position": 1
+        }
+      ],
+      "state": "complete",
+      "title": "Pop 2",
+      "country": "BH",
+      "provider": "musicbrainz",
+      "countries": [
+        "BH",
+        "BY",
+        "BN",
+        "BF",
+        "CA",
+        "EG",
+        "IN",
+        "JO",
+        "LB",
+        "NP",
+        "OM",
+        "QA",
+        "SA",
+        "KR",
+        "TN",
+        "AE",
+        "UZ",
+        "YE"
+      ],
+      "retrieved_at": null,
+      "disambiguation": "clean, BRAT cover",
+      "release_group_mbid": "bc8868e9-dda3-477d-ab89-b62d82cd7ea7"
+    }
+  },
+  "recording_publications": {}
+}

@@ -95,7 +95,7 @@ module CanonicalCatalog
       gaps = []
       retained[id] = reference.data
       references = provider_result(gaps, []) { @client.collection_editions(@session, @group, limit: 25) }
-      missing = references.select { |edition| edition["status"] == "Official" && !retained.key?(edition["id"]) && Clients::Musicbrainz::MBID.match?(edition["id"].to_s) }
+      missing = references.select { |edition| !retained.key?(edition["id"]) && Clients::Musicbrainz::MBID.match?(edition["id"].to_s) }
       missing.sort_by! { |edition| [ -Array(edition["media"]).sum { |medium| medium["track-count"].to_i }, edition["date"].to_s, edition["id"] ] }
       gaps << "More editions are available than this investigation can check." if missing.size > EDITION_LOOKUPS
       missing.first(EDITION_LOOKUPS).each do |row|

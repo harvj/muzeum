@@ -94,7 +94,7 @@ module RecordingResolution
 
       title = group["title"].presence || DiscoveryTitle.album_base(context["title"])
       references = @musicbrainz.collection_editions(@session, group.fetch("id"), limit: MAX_ORIGINAL_LOOKUPS).select do |row|
-        row["status"] == "Official" && row["date"] == group["first-release-date"] &&
+        row["date"] == group["first-release-date"] &&
           DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), title)
       end
       references = references.reject { |row| @construction_editions.key?(row["id"]) }
