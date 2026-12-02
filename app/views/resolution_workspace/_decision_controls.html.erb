@@ -15,7 +15,7 @@
     <%= form.hidden_field :assessment_id, value: assessment_id, id: nil %>
     <%= form.label :comment, "Deferral comment (optional)", for: "resolution-defer-comment" %>
     <%= form.text_field :comment, id: "resolution-defer-comment", maxlength: 500 %>
-    <%= form.submit "Defer review", class: "catalog-submit" %>
+    <%= form.submit "Defer review", class: "secondary-action" %>
   <% end %>
   <% if head && head.mode != "inherit" %>
     <%= button_to "Return to inheritance", decide_resolution_surface_path(@observation),

@@ -11,7 +11,7 @@
       <div><%= form.label :sort, "Sort" %><%= form.select :sort, [["Listening time", ""], ["Release date, newest first", "release_date"]], selected: params[:sort] %></div>
     <% end %>
     <div class="catalog-filter-actions">
-      <%= form.submit "Search", class: "catalog-submit" %>
+      <%= form.submit "Search", class: "primary-action" %>
       <%= link_to "Clear search", catalog_index_path(@section), class: "utility-link clear-search" if @query.present? || @release_month&.iso || params[:sort].present? %>
     </div>
   <% end %>

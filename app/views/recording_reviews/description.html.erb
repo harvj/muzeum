@@ -5,7 +5,7 @@
     <%= hidden_field_tag :head, @history.first&.id %>
     <%= label_tag :description, "Version description" %>
     <%= text_field_tag :description, @history.first&.description, maxlength: 120 %>
-    <%= submit_tag "Save description" %>
+    <div class="resolution-actions"><%= submit_tag "Save description", class: "primary-action" %></div>
   <% end %>
   <% if @history.any? %>
     <section class="resolution-context">
