@@ -47,6 +47,51 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     end
   end
 
+  it "discovers the same studio recording from an album, a remaster, or a compilation without requiring the reported release" do
+    album = narrow_stairs_editions.find { |row| row["id"] == NarrowStairsFixture::ORIGINAL }
+    recording = NarrowStairsFixture::RECORDING
+    remaster = album.merge("id" => SecureRandom.uuid, "title" => "Narrow Stairs (2011 Remaster)", "date" => "2011-01-25")
+    compilation = album.merge("id" => SecureRandom.uuid, "title" => "Greatest Hits", "date" => "2012-01-25",
+      "release-group" => { "id" => SecureRandom.uuid, "title" => "Greatest Hits", "first-release-date" => "2012-01-25",
+        "primary-type" => "Album", "secondary-types" => [ "Compilation" ] })
+    [ album, remaster, compilation ].each do |edition|
+      surface = RecordingResolution::RealCorpusEvaluation::Observation.new(
+        artist: "Death Cab for Cutie", album: edition.fetch("title"), track: "No Sunlight")
+      omitted = album.dig("media", 0, "tracks", 2, "recording").merge("id" => SecureRandom.uuid, "disambiguation" => "2011 5.1 mix")
+      discover = RecordingResolution::EditionDiscovery.new(client, provider)
+      allow(client).to receive(:release_candidates).with(provider, artist: surface.artist,
+        title: RecordingResolution::DiscoveryTitle.album_base(surface.album), artist_mbid: nil).and_return([])
+      allow(client).to receive(:collection_editions).with(provider, edition.dig("release-group", "id"), limit: 25).and_return([ edition ])
+      allow(client).to receive(:edition).with(provider, edition.fetch("id"), catalog: true).and_return(edition)
+      hits = discover.call(surface, [ omitted ], checked: nil, attempted: nil, search: true, origins: false, recovering: true,
+        retry_ids: [ edition.fetch("id") ])
+      expect(hits.pluck("id")).to include(recording)
+      evidence = checked_history([ recording ], { recording => [ album, compilation ] }, [ album, compilation ])
+      recording_rank = RecordingResolution::Ranking.call(surface, evidence.merge("contextual_ranking" => true,
+        "candidates" => [ omitted, hits.find { |row| row["id"] == recording } ]), source_hints: true)
+      expect(recording_rank.first["recording_mbid"]).to eq(recording)
+      expect(recording_rank.find { |row| row["recording_mbid"] == omitted["id"] }.dig("inputs", "version", "state")).to eq("contradictory")
+      proposals = CanonicalCatalog::ReviewedConstruction.for(double(evidence:), recording)
+      expect(CanonicalCatalog::ReleaseComparison.new(proposals).default_for(recording).construction.base.data["id"]).to eq(album["id"])
+      expect(Release.count).to eq(0)
+    end
+  end
+
+  it "keeps year-only and precise publication assertions without giving the year-only release precedence" do
+    album = narrow_stairs_editions.find { |row| row["id"] == NarrowStairsFixture::ORIGINAL }
+    recording = NarrowStairsFixture::RECORDING
+    single = album.merge("id" => SecureRandom.uuid, "title" => "Undated day single", "date" => "2008",
+      "release-group" => { "id" => SecureRandom.uuid, "title" => "Undated day single", "primary-type" => "Single",
+        "first-release-date" => "2008" })
+    evidence = checked_history([ recording ], { recording => [ single, album ] }, [ album, single ])
+    history = evidence.dig("recording_publications", recording)
+    expect(history.dig("earliest_publication", "date")).to eq(album["date"])
+    expect(history.fetch("verified_publications").pluck("id", "precedence"))
+      .to contain_exactly([ single["id"], "uncertain" ], [ album["id"], "uncertain" ])
+    proposals = CanonicalCatalog::ReviewedConstruction.for(double(evidence:), recording)
+    expect(CanonicalCatalog::ReleaseComparison.new(proposals).default_for(recording).construction.base.data["id"]).to eq(album["id"])
+  end
+
   it "keeps a verified earlier single date separate from the original album date" do
     editions = narrow_stairs_editions
     recording = NarrowStairsFixture::RECORDING

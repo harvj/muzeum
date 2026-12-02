@@ -34,10 +34,14 @@ module CanonicalCatalog
 
     def default_for(recording_mbid)
       supported = representatives.select { |proposal| slots(proposal).any? { |slot| slot[:source_recording_mbid] == recording_mbid } }
-      supported.find do |proposal|
+      standard = supported.select do |proposal|
         data = proposal.construction.base.data
         ConfigurationEvidence.mix(data).nil? && !data["disambiguation"].to_s.match?(/\b(?:clean|edited|deluxe|expanded)\b/i)
-      end || supported.first || representatives.first
+      end
+      (standard.presence || supported).min_by do |proposal|
+        date = EffectiveReleaseDate.new(proposal.construction.base.data.fetch("date"))
+        [ date.last_day&.jd || Float::INFINITY, date.first_day&.jd || Float::INFINITY ]
+      end || representatives.first
     end
 
     def changes_for(proposal)

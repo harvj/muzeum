@@ -141,11 +141,11 @@ module RecordingResolution
       linked = Array(recording["releases"])
       appearances = (appearances + linked).uniq { |row| row["id"] }
       dated = appearances.select { |row| CanonicalCatalog::Edition.publication_state(row) == :eligible && publication_date?(row["date"]) }
-      # A year or month alone cannot establish an earlier day than an
-      # independently dated appearance inside that period.
-      earliest = dated.reject do |row|
-        dated.any? { |other| other["date"].start_with?(row["date"] + "-") }
-      end.min_by { |row| [ row["date"], row["id"] ] }
+      # Use supported intervals. An imprecise date has no implied January 1.
+      earliest = dated.min_by do |row|
+        window = publication_window(row.fetch("date"))
+        [ window.end, window.begin, row.fetch("id") ]
+      end
       history = {
         "checked_at" => Time.current.iso8601, "appearances" => appearances, "earliest_publication" => (earliest&.slice("id", "title", "date") unless browse_incomplete),
         "original_groups" => [], "pending_groups" => [], "verified_recording" => recording.except("releases"),
@@ -266,7 +266,10 @@ module RecordingResolution
     def compare_editions(group:, references:, originals:, editions:, failed:)
       original_ids = originals.pluck("id")
       official = references.select { |row| publication_date?(row["date"]) }
-      remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by { |row| row.values_at("date", "id") }
+      remaining = official.reject { |row| original_ids.include?(row["id"]) }.sort_by do |row|
+        window = publication_window(row.fetch("date"))
+        [ window.end, window.begin, row.fetch("id") ]
+      end
       missing = remaining.reject { |row| editions.key?(row["id"]) || failed.include?(row["id"]) }
       failure = nil
       missing.first(OPTIONAL_EDITIONS_PER_GROUP).each do |row|

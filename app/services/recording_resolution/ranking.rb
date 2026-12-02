@@ -117,6 +117,8 @@ module RecordingResolution
 
       observed_versions = versions(credited_title ? DiscoveryTitle.featured_credit(@surface.track).first : @surface.track)
       candidate_versions = versions([ @candidate["title"], @candidate["disambiguation"] ].join(" "))
+      distinct = TitleInterpretation.descriptor(@candidate["disambiguation"].to_s)
+      candidate_versions |= [ distinct["name"] ] if distinct&.fetch("kind") == "version"
       version_match = if observed_versions.any? && candidate_versions.any?
         observed_versions == candidate_versions
       elsif candidate_versions.any? || @candidate["video"] == true
