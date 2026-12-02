@@ -49,7 +49,12 @@ module CanonicalCatalog
     end
 
     def self.review(assessment, mbid, reference)
-      choice = ReviewedRecordingEquivalence.choices(assessment, mbid).find { |item| item.reference.data["id"] == reference }
+      choices = if reference.to_s.start_with?("catalog-")
+        ReviewedRecordingEquivalence.catalog_choices(assessment, mbid)
+      else
+        ReviewedRecordingEquivalence.choices(assessment, mbid)
+      end
+      choice = choices.find { |item| item.key == reference }
       raise Store::Unverified, "The selected recording equivalence is no longer supported." unless choice
 
       identity = new(assessment, mbid)
@@ -59,6 +64,16 @@ module CanonicalCatalog
 
     def use_reviewed_equivalence(choice)
       @reviewed_equivalence = choice
+      if choice.is_a?(ReviewedRecordingEquivalence::CatalogChoice)
+        @recording = choice.recording
+        @target = choice.target.merge("id" => recording.mbid)
+        @aliases = [ choice.source ]
+        @source_ids = [ choice.source.fetch("id"), recording.mbid ]
+        @signature = [ "publication_review", signature, choice.key, choice.source_edition.data.fetch("id"),
+          choice.source_slot[:track_mbid], choice.catalog_slot.track_mbid, choice.catalog_slot.evidence_recording_mbid,
+          recording.id, choice.target, choice.same_song ]
+        return
+      end
       @target = choice.target
       @recording = Recording.find_by(mbid: target.fetch("id"))
       @aliases = [ choice.source ]
@@ -74,7 +89,12 @@ module CanonicalCatalog
     def apply!(assessment, user)
       record = recording || Store.recording!(target)
       aliases.each do |source|
-        provenance = if reviewed_equivalence
+        provenance = if reviewed_equivalence.is_a?(ReviewedRecordingEquivalence::CatalogChoice)
+          choice = reviewed_equivalence
+          { appearance_edition_mbid: choice.source_edition.data.fetch("id"), appearance_track_mbid: choice.source_slot[:track_mbid],
+            canonical_release_id: choice.catalog_slot.release_id, canonical_track_mbid: choice.catalog_slot.track_mbid,
+            canonical_slot_recording_mbid: choice.catalog_slot.evidence_recording_mbid }
+        elsif reviewed_equivalence
           { reference_edition_mbid: reviewed_equivalence.reference.data.fetch("id"),
             appearance_edition_mbid: reviewed_equivalence.source_edition.data.fetch("id"), sequence_position: reviewed_equivalence.position }
         else
