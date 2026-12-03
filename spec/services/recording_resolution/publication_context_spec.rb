@@ -52,6 +52,13 @@ RSpec.describe RecordingResolution::PublicationContext do
     expect(live_rank.dig("inputs", "version", "state")).to eq("contradictory")
   end
 
+  it "uses the original program of a numbered anniversary deluxe edition as recording evidence" do
+    title = "Example Album (25th Anniversary Deluxe Edition)"
+    expect(RecordingResolution::DiscoveryTitle.album_base(title)).to eq("Example Album")
+    expect(RecordingResolution::DiscoveryTitle.release_context?(title, { "title" => "Example Album" })).to be(true)
+    expect(RecordingResolution::DiscoveryTitle.album_base("Example Album (Live in Prague)")).to eq("Example Album (Live in Prague)")
+  end
+
   it "ignores incomplete tracklists and does not turn a live subtitle into a mastering qualifier" do
     row = cases.first
     edition = row.dig("evidence", "construction_editions").first.deep_dup

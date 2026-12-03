@@ -94,7 +94,9 @@ module RecordingResolution
         DiscoveryTitle.recording_match?(surface.track, candidate["title"], candidate["artist-credit"]) &&
           artist_matches?(surface, candidate)
       end
-      needs_slot = found.empty? && !matching_candidate
+      edition_qualified = DiscoveryTitle.album_base(surface.album) != surface.album
+      launch_unchecked = edition_qualified && @construction_editions.values.none? { |edition| CanonicalCatalog::Edition.original_context?(edition) }
+      needs_slot = (found.empty? && !matching_candidate) || launch_unchecked
       return found unless origins || needs_slot
 
       known_editions = @construction_editions.keys

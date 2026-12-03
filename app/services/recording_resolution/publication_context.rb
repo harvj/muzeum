@@ -35,7 +35,8 @@ module RecordingResolution
           end
 
           { "id" => data["id"], "title" => data["title"], "date" => data["date"], "country" => data["country"],
-            "position" => position, "duration_ms" => slot[:duration_ms], "disputed" => disputed }
+            "position" => position, "duration_ms" => slot[:duration_ms], "disputed" => disputed,
+            "launch_program" => CanonicalCatalog::Edition.original_context?(data) }
         end
       end
     end
@@ -50,6 +51,9 @@ module RecordingResolution
       return [ 3, "Verified on an edition from the reported mastering year" ] if matching_year
       if designated && independent.any? { |appearance| appearance["id"] != @canonical["edition_mbid"] }
         return [ 3, "Verified on the designated album and another checked edition" ]
+      end
+      if DiscoveryTitle.album_base(@album) != @album && independent.any? { |appearance| appearance["launch_program"] }
+        return [ 3, "Verified track on the album’s launch program" ]
       end
       return [ 2, "Verified track on the reported album" ] if independent.any?
       return [ 1, "Verified track on a disputed regional program" ] if appearances.any?
