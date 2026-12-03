@@ -11,9 +11,11 @@
   <% publication_alternatives = [] %>
   <% if contextual %>
     <% compatible = candidates.reject { |candidate| ranks.dig(candidate["id"], "inputs", "version", "state") == "contradictory" } %>
-    <% visible = compatible.take_while { |candidate| ranks[candidate["id"]]["score"] == ranks[compatible.first["id"]]["score"] } | [selected].compact %>
-    <% publication_alternatives = resolution_publication_alternatives(selected, confirmation, compatible, contexts, ranks) %>
-    <% visible |= publication_alternatives %>
+    <% if compatible.any? %>
+      <% visible = compatible.take_while { |candidate| ranks[candidate["id"]]["score"] == ranks[compatible.first["id"]]["score"] } | [selected].compact %>
+      <% publication_alternatives = resolution_publication_alternatives(selected, confirmation, compatible, contexts, ranks) %>
+      <% visible |= publication_alternatives %>
+    <% end %>
   <% end %>
   <% shared_labels = resolution_shared_candidate_labels(candidates) %>
   <% associations = contexts.to_h { |candidate, proposals| [candidate, resolution_candidate_association(candidate, proposals, assessment: @assessment)] } %>

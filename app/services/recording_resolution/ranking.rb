@@ -14,6 +14,10 @@ module RecordingResolution
       end.sort_by { |row| [ -row.fetch("score"), row.fetch("recording_mbid") ] }
     end
 
+    def self.incompatible_versions_only?(ranks)
+      ranks.present? && ranks.all? { |rank| rank.dig("inputs", "version", "state") == "contradictory" }
+    end
+
     def self.recommended?(ranks)
       first, second = ranks
       if first&.dig("inputs", "recording_identifier", "state") == "positive" &&

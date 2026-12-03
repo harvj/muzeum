@@ -1,7 +1,7 @@
 module RecordingResolution
   class Evaluator
     VERSION = "recording-evidence-v2"
-    DISCOVERY_VERSION = "workspace-discovery-v7".freeze
+    DISCOVERY_VERSION = "workspace-discovery-v9".freeze
     VERSION_MARKER = /\b(live|remix|remixed|acoustic|demo|alternate|edit|instrumental|take)\b/i
 
     attr_reader :evidence
@@ -79,8 +79,14 @@ module RecordingResolution
         edition_id = ids.first if ids.one?
       end
       if edition_id && surface.album.present? && !@contribution
-        edition = @retained.find { |item| item["id"] == edition_id } ||
-          @musicbrainz.edition(@session, edition_id, catalog: @workspace)
+        begin
+          edition = @retained.find { |item| item["id"] == edition_id } ||
+            @musicbrainz.edition(@session, edition_id, catalog: @workspace)
+        rescue ProviderError => error
+          raise unless @discover && !error.terminal && !error.deferred
+
+          evidence["release_lookup_errors"] = [ { "edition_mbid" => edition_id, "message" => error.message, "http_status" => error.http_status } ]
+        end
       end
       if claimed_edition_id && edition &&
           (edition["id"] != claimed_edition_id || !DiscoveryTitle.release_context?(surface.album, edition))
@@ -94,17 +100,21 @@ module RecordingResolution
       end
       evidence["slots"] = edition_slots(edition)
       contextual_candidate = candidates.any? { |candidate| candidate.dig("adaptive_search", "strategy") == "contextual_suffix" }
-      if @discover && (!contextual_candidate || @review_release)
+      version_conflict = Ranking.incompatible_versions_only?(Ranking.call(surface, evidence, source_hints: true)) if @discover
+      if @discover && (!contextual_candidate || @review_release || version_conflict)
         matching_slot = evidence["slots"].any? do |slot|
           TitleInterpretation.slot_match?(surface.track, slot["title"], evidence["title_interpretation"], credits: slot["artist-credit"])
         end
         related = !edition || !matching_slot ||
           DiscoveryTitle.album_base(surface.album) != surface.album || surface.album.to_s.match?(VERSION_MARKER)
-        search = @retry_editions.any? || related && !(claimed_edition_id && credited_slot?(surface, edition))
+        search = version_conflict || @retry_editions.any? || related && !(claimed_edition_id && credited_slot?(surface, edition))
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))
-        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?, retry_ids: @retry_editions, contribution: @contribution))
+        merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?, version_conflict:, retry_ids: @retry_editions, contribution: @contribution))
         evidence["review_tracklists"] = discovery.tracklists if discovery.tracklists.any?
-        evidence["release_lookup_errors"] = discovery.release_errors if discovery.release_errors.any?
+        errors = Array(evidence["release_lookup_errors"]) + discovery.release_errors
+        evidence["release_lookup_errors"] = errors if errors.any?
+        unresolved = @retry_editions.reject { |id| discovery.tracklists.dig(id, "state").in?([ "complete", "missing" ]) }
+        evidence["pending_album_editions"] = unresolved if unresolved.any?
         if discovery.construction_editions.any?
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) + discovery.construction_editions.values)
             .uniq { |edition| edition["id"] }
@@ -252,7 +262,8 @@ module RecordingResolution
 
       interpretation = evidence["title_interpretation"]
       reported_version = interpretation && !TitleInterpretation.mastering_only?(interpretation)
-      credible = Ranking.call(surface, evidence, source_hints: true).any? do |rank|
+      ranking_evidence = evidence.merge("contextual_ranking" => true)
+      credible = Ranking.call(surface, ranking_evidence, source_hints: true).any? do |rank|
         version = rank.dig("inputs", "version", "state")
         rank.dig("inputs", "title", "state") == "positive" && rank.dig("inputs", "artist_name", "state") == "positive" &&
           (reported_version ? version == "positive" : version != "contradictory")

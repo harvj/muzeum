@@ -23,15 +23,14 @@
       <noscript><button type="submit">Update recording preview</button></noscript>
     <% end %>
   <% else %>
-  <%= link_to resolution_surface_path(@observation, **navigation.merge(candidate: mbid, anchor: "review-candidates")),
-      class: "resolution-choice", aria: { current: ("true" if current) } do %>
+  <%= render "recording_choice_link", current:,
+      url: resolution_surface_path(@observation, **navigation.merge(candidate: mbid, anchor: "review-candidates")) do %>
     <span>
       <%= recording_identity_title(effective, tag.strong(title)) %>
       <span class="muted"><%= resolution_candidate_credit(candidate) %><% if duration %> · <%= recording_duration(duration) %><% end %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><% if candidate["disambiguation"].present? %> · <%= candidate["disambiguation"] %><% end %></span>
     </span>
     <%= render "recording_choice_context", rank: context_rank, mbid: %>
     <% if association && !context_rank&.dig("inputs", "relevant_publication") %><span class="resolution-association muted"><%= association %></span><% end %>
-    <% if current %><span class="resolution-selected"><span aria-hidden="true">✓</span> Selected</span><% end %>
   <% end %>
   <% end %>
   <% if show_mbid && Clients::Musicbrainz::MBID.match?(mbid) %>

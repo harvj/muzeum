@@ -2,7 +2,7 @@
   <p><%= link_to "Resolution", resolution_surfaces_path %> / <%= link_to @entry.title, release_path(@entry) %></p>
   <h1><%= @entry.title %> · Release investigation</h1>
   <% if @reference_track_count %>
-    <p class="muted">Original <%= @reference_track_count %>-track configuration · <%= catalog_release_date(@entry) %>
+    <p class="muted">Original <%= @reference_track_count %>-track configuration · <%= resolution_release_date(@reference_edition_date) %>
       <% if @entry.catalog_country.present? %> · Source edition <%= render "shared/geographic_place", country: @entry.catalog_country %><% end %></p>
   <% end %>
 

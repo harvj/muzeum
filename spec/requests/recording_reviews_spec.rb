@@ -66,7 +66,12 @@ RSpec.describe "Recording identity and description review", type: :request do
     button = page.at_css("#review-candidates button.secondary-action")
     expect(button.text.squish).to eq("Merge 3 recordings")
     expect(button.parent["method"]).to eq("get")
-    expect(page.css("#review-candidates .resolution-option").size).to eq(4)
+    ordinary_rows = ->(document) do
+      document.css("#review-candidates .resolution-option").reject do |row|
+        row.ancestors('section[aria-label="Attribute plays to an existing recording"]').any?
+      end
+    end
+    expect(ordinary_rows.call(page).size).to eq(4)
     expect(page.css("#review-candidates .resolution-option a").any? { |choice| choice["href"].include?(external.fetch("id")) }).to be(true)
     get button.parent["action"], params: { with: button.parent.css('input[name="with[]"]').map { |input| input["value"] },
       resolution_return: button.parent.at_css('input[name="resolution_return"]')["value"] }
@@ -89,7 +94,7 @@ RSpec.describe "Recording identity and description review", type: :request do
     expect(response).to redirect_to(resolution_surface_path(play, assessment: assessment.id, candidate: other.mbid, plays_review:, anchor: "review-candidates"))
     follow_redirect!
     page = Nokogiri::HTML(response.body)
-    expect(page.css("#review-candidates .resolution-option").size).to eq(3)
+    expect(ordinary_rows.call(page).size).to eq(3)
     expect(page.css("a").map(&:text)).to include("Dangerous Drug", "Games People Play")
     expect(page.at_css("#review-candidates button.secondary-action").text.squish).to eq("Merge 2 recordings")
     expect(third.reload.effective_recording).to eq(third)

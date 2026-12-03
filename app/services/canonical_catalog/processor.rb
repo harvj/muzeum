@@ -195,7 +195,7 @@ module CanonicalCatalog
         pending ||= edition.slots.none? { |slot| slot.dig(:recording, "id") == mbid }
         locked do
           @store.release(edition.data, edition.slots, strict_collection: true,
-            checked_editions: construction.appearances)
+            checked_editions: construction.appearances, chronology_assertions: construction.chronology_assertions)
         end
       rescue Store::Unverified
         pending = true
@@ -242,8 +242,13 @@ module CanonicalCatalog
       shared_publication = RecordingResolution::RetainedPublication.for(surface, identity)
 
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
+        @previous_publication_evidence = reassessment.evidence
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
-        retry_album = qualified_album_unchecked?(surface, reassessment.evidence)
+        prior_ranks = RecordingResolution::Ranking.call(surface, reassessment.evidence, source_hints: true)
+        version_conflict = surface.album.present? && RecordingResolution::Ranking.incompatible_versions_only?(prior_ranks)
+        retry_album = version_conflict || qualified_album_unchecked?(surface, reassessment.evidence) ||
+          (surface.album.present? && reassessment.evidence["discovery_version"] != RecordingResolution::Evaluator::DISCOVERY_VERSION &&
+            Array(reassessment.evidence["construction_editions"]).none? { |edition| RecordingResolution::DiscoveryTitle.release_context?(surface.album, edition) })
         if !retry_album && retained_qualification?(reassessment) && pending_album_editions(reassessment.evidence).empty?
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) +
@@ -280,6 +285,10 @@ module CanonicalCatalog
       release_interrupted = failed_endpoint.to_s.start_with?("/ws/2/release/") || interrupted&.fetch("release_lookup_errors", nil).present?
       retained_candidates = release_interrupted && @request.context["manual_mbid"].blank? ?
         Array(interrupted["candidates"]) : []
+      if version_conflict && @request.context.values_at("manual_mbid", "release_mbid", "contribution_draft_id").none?(&:present?)
+        retained_candidates = Array(reassessment.evidence["candidates"])
+        retained |= Array(reassessment.evidence["construction_editions"])
+      end
       contextual = retained_contextual_candidates(surface, identity[:artist_mbid] || @claims["artist_mbid"])
       contribution = @request.context["contribution_draft_id"].present?
       retained_candidates = Array(interrupted&.fetch("candidates", nil)) if contribution
@@ -375,10 +384,8 @@ module CanonicalCatalog
     end
 
     def pending_album_editions(evidence)
-      Array(evidence["release_lookup_errors"]).filter_map do |failure|
-        id = failure["edition_mbid"]
-        id if Clients::Musicbrainz::MBID.match?(id.to_s)
-      end.uniq
+      ids = Array(evidence["pending_album_editions"]) | Array(evidence["release_lookup_errors"]).pluck("edition_mbid")
+      ids.select { |id| Clients::Musicbrainz::MBID.match?(id.to_s) }
     end
 
     def reusable_discovery?(assessment)
@@ -447,6 +454,11 @@ module CanonicalCatalog
       if Array(evidence["recording_search_failures"]).any?
         message = [ "Recording search was incomplete. Useful evidence was retained.", message ].compact.join(" ")
       end
+      ranks = RecordingResolution::Ranking.call(@surface, evidence, source_hints: true)
+      if RecordingResolution::Ranking.incompatible_versions_only?(ranks)
+        evidence["version_coverage_gap"] = true
+        message = [ "The available recordings differ from the reported version. A matching recording still needs verification.", message ].compact.join(" ")
+      end
       complete(message ? "incomplete" : "imported", message) { write_assessment(evidence) }
     end
 
@@ -491,7 +503,7 @@ module CanonicalCatalog
         histories[id] = origins.from_retained(id, previous, retained) || previous
       end
       evidence["recording_publications"] = histories
-      result = origins.call(ids, retained:, previous: histories)
+      result = origins.call(ids, retained:, previous: histories, album: @surface.album)
       evidence.merge!(result.merge("recording_publications" => merge_publications(histories, result.fetch("recording_publications"))))
     end
 
@@ -520,7 +532,11 @@ module CanonicalCatalog
       end
       # A checked track caption can identify a split movement even when its
       # recording title omits the section prefix used in the source.
-      caption_ids = RecordingResolution::Ranking.call(surface, evidence, source_hints: true).filter_map do |rank|
+      caption_ranks = RecordingResolution::Ranking.call(surface, evidence, source_hints: true)
+      incompatible = caption_ranks.filter_map do |rank|
+        rank["recording_mbid"] if rank.dig("inputs", "version", "state") == "contradictory"
+      end
+      caption_ids = caption_ranks.filter_map do |rank|
         inputs = rank.fetch("inputs")
         appearance = inputs.dig("catalog_release_appearance", "provenance")
         if (appearance&.fetch("relationship", nil) == "matching_catalog_caption" ||
@@ -537,7 +553,8 @@ module CanonicalCatalog
           RecordingResolution::DiscoveryTitle.release_context?(surface.album, edition)
         end
       end
-      ids = (caption_ids | (matched_ids & ids) | (album_references & ids) | ids).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
+      ordered = caption_ids | (matched_ids & ids) | (album_references & ids) | ids
+      ids = ((ordered - incompatible) + (ordered & incompatible)).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
       ids |= Array(evidence["manually_verified_mbid"])
       if @request.context["contribution_draft_id"]
         ids |= Array(evidence["candidates"]).filter_map do |candidate|
@@ -558,7 +575,8 @@ module CanonicalCatalog
       # Reuse checked tracklists even if another lookup left the history incomplete.
       retained = (Array(previous["construction_editions"]) + Array(evidence["construction_editions"])).uniq { |edition| edition["id"] }
       origins = RecordingResolution::RecordingOrigins.new(@musicbrainz, @session)
-      prior_histories = previous.fetch("recording_publications", {}).merge(evidence.fetch("recording_publications", {}))
+      prior_histories = (@previous_publication_evidence || {}).fetch("recording_publications", {})
+        .merge(previous.fetch("recording_publications", {})).merge(evidence.fetch("recording_publications", {}))
       (ids - saved.keys).each do |id|
         history = prior_histories.fetch(id, {})
         next if RecordingResolution::RecordingOrigins.current?(history) || publication_incomplete?(history)
@@ -572,7 +590,7 @@ module CanonicalCatalog
         evidence["reused_publication_requests"] =
           (Array(evidence["reused_publication_requests"]) + Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
       end
-      result = origins.call(ids - saved.keys, retained:, previous: prior_histories)
+      result = origins.call(ids - saved.keys, retained:, previous: prior_histories, album: surface.album)
       evidence.merge!(result.merge("recording_publications" => saved.merge(result.fetch("recording_publications"))))
     end
 

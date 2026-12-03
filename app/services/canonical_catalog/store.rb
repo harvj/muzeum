@@ -56,14 +56,14 @@ module CanonicalCatalog
       artist
     end
 
-    def release(data, slots, comparison: {}, strict_collection: false, checked_editions: [], additional_slots: [], corrected_release: nil, standard_program_review: nil)
+    def release(data, slots, comparison: {}, strict_collection: false, checked_editions: [], chronology_assertions: [], additional_slots: [], corrected_release: nil, standard_program_review: nil)
       RecordingSourceDecision.lock!
       edition = self.class.mbid!(data["id"])
       title = self.class.name!(data.dig("release-group", "title").presence || data["title"])
       group = data.dig("release-group", "id")
       signature = slots.map { |slot| [ slot.fetch(:medium), slot.fetch(:position), slot.fetch(:recording).fetch("id") ] }
       evidence = { "edition_mbid" => edition, "release_group_mbid" => group, "track_count" => slots.size,
-        "tracklist_digest" => Digest::SHA256.hexdigest(signature.to_json), "discogs" => comparison }
+        "tracklist_digest" => Digest::SHA256.hexdigest(signature.to_json), "discogs" => comparison, "source_edition_date" => data["date"] }
       evidence["original_context"] = standard_program_review.present? || Edition.original_context?(data) if strict_collection
       evidence["reviewed_standard_program"] = standard_program_review if standard_program_review
       evidence["musicbrainz_release_group"] = data.fetch("release-group", {}).slice("primary-type", "secondary-types", "first-release-date")
@@ -96,7 +96,7 @@ module CanonicalCatalog
         reviewed = CatalogRevision.joins(:catalog_import).where(entity_type: "Release", entity_id: release.id,
           catalog_imports: { kind: "release_construction" }).order(id: :desc).pick(:evidence)
         if reviewed
-          reviewed_date = reviewed.fetch("verified_fields").values_at("release_year", "release_month", "release_day").compact
+          reviewed_date = reviewed["source_edition_date"] || reviewed.fetch("verified_fields").values_at("release_year", "release_month", "release_day").compact
             .map { |part| format("%02d", part) }.join("-")
           unless reviewed["edition_mbid"] == edition && reviewed_date == data["date"]
             raise Unverified, "Provider evidence differs from the reviewed original release"
@@ -114,13 +114,16 @@ module CanonicalCatalog
         raise Unverified, "Provider track order or membership changed; existing collection kept for review"
       end
 
-      year, month, day = data["date"].to_s[/\A\d{4}(?:-\d{2}){0,2}\z/].to_s.split("-").map(&:to_i)
-      if corrected_release
-        corrected_release.update!(release_year: year, release_month: month, release_day: day)
-      end
-      refresh(release, { "title" => title, "catalog_country" => data["country"],
-        "release_year" => year, "release_month" => month, "release_day" => day },
-        evidence.merge("artist_credit" => credit_evidence(data["artist-credit"])))
+      previous = CatalogRevision.where(entity_type: "Release", entity_id: release.id).order(id: :desc).pick(:evidence) || {}
+      assertions = chronology_assertions + [ PublicationChronology.assertion(data) ]
+      assertions += Array(previous.dig("publication_chronology", "assertions")) unless corrected_release
+      chronology = PublicationChronology.new(assertions).evidence
+      evidence["publication_chronology"] = chronology
+      date_fields = %w[release_year release_month release_day].zip(chronology["display_date"].to_s.split("-").map(&:to_i)).to_h
+      release.update!(date_fields) if corrected_release
+      refresh(release, { "title" => title, "catalog_country" => data["country"] },
+        evidence.merge("artist_credit" => credit_evidence(data["artist-credit"])),
+        date_fields: (date_fields if chronology["display_date"]))
       attach_credits(release, data["artist-credit"], ReleaseArtist, :release)
 
       (slots + additional_slots).each { |slot| track_slot(release, slot) }
@@ -202,7 +205,7 @@ module CanonicalCatalog
       end
     end
 
-    def refresh(entity, fields, provenance = {})
+    def refresh(entity, fields, provenance = {}, date_fields: nil)
       entity.lock!
       history = CatalogRevision.where(entity_type: entity.class.name, entity_id: entity.id)
       return if history.exists?(catalog_import_id: @request.id)
@@ -210,8 +213,18 @@ module CanonicalCatalog
       baseline = history.order(id: :desc).pick(:evidence)&.fetch("verified_fields", {}) || {}
       evidence = { "verified_fields" => baseline.dup, "changes" => {}, "conflicts" => {},
         "requests" => @session.provenance.dup }.merge(provenance)
+      # Apply a single date assertion as a unit, including loss of precision.
+      if date_fields
+        current = entity.attributes.slice(*date_fields.keys)
+        if current.values.all?(&:nil?) || current == date_fields ||
+            (baseline.key?("release_year") && current == date_fields.keys.index_with { |key| baseline[key] })
+          fields = fields.merge(date_fields)
+        else
+          evidence["conflicts"]["publication_date"] = [ current, date_fields ]
+        end
+      end
       fields.each do |field, value|
-        next if value.blank?
+        next if value.blank? && !date_fields&.key?(field)
 
         old = entity[field]
         if old.nil? || old == value || (baseline.key?(field) && old == baseline[field])

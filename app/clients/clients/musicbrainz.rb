@@ -155,8 +155,8 @@ module Clients
       browse_releases(session, params, limit:)
     end
 
-    def recording_releases(session, mbid, limit:)
-      browse_releases(session, { recording: mbid, inc: "release-groups+media" }, limit:)
+    def recording_releases(session, mbid, limit:, &progress)
+      browse_releases(session, { recording: mbid, inc: "release-groups+media" }, limit:, &progress)
     end
 
     def provenance_recording(session, mbid)

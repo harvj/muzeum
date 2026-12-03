@@ -1,6 +1,6 @@
 module CanonicalCatalog
   class Construction
-    attr_reader :base, :appearances, :additional_slots, :additional_tracks
+    attr_reader :base, :appearances, :additional_slots, :additional_tracks, :chronology_assertions
 
     EDITION_VARIANT = /\b(?:deluxe|expanded|bonus|reissue|remaster(?:ed)?|anniversary)\b/i
 
@@ -69,6 +69,7 @@ module CanonicalCatalog
       end
 
       @base = base || originals.first
+      @chronology_assertions = [ PublicationChronology.assertion(@base.data) ]
       @additional_slots = []
       groups = []
       base_recordings = self.class.sequence(@base).to_set
@@ -76,6 +77,10 @@ module CanonicalCatalog
         date = edition.data["date"]
         additions, uncertain = [], []
         supports_configuration = ConfigurationEvidence.same_program?(@base, edition)
+        if supports_configuration && edition.data.dig("release-group", "id") == @base.data.dig("release-group", "id") &&
+            !Edition.mispressing?(edition.data) && !edition.data.values_at("title", "disambiguation").join(" ").match?(EDITION_VARIANT)
+          @chronology_assertions << PublicationChronology.assertion(edition.data)
+        end
         changed_sources = []
         edition.slots.each_with_index do |slot, index|
           if supports_configuration && slot[:source_recording_mbid] != @base.slots[index][:source_recording_mbid]

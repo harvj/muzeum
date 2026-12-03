@@ -112,7 +112,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
-  it "switches verified Leisure configurations and uses their dates in catalog filters" do
+  it "keeps the canonical Leisure date while using the selected edition date in catalog filters" do
     user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "leisure-review", lastfm_username: "leisure-review")
     data = JSON.parse(Rails.root.join("docs/design/release-configurations/tracklists.json").read)
     editions = data.fetch("leisure_editions").index_by { |edition| edition.fetch("date") }
@@ -150,7 +150,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       find("summary", text: "Compare release configurations").send_keys(:enter)
       find("summary", text: date).click
       within(find("summary", text: date).find(:xpath, "..")) { click_button "Prefer this configuration" }
-      expect(page).to have_css("h1 time", text: label)
+      expect(page).to have_css("h1 time", text: "August 27, 1991")
+      expect(page).to have_css(".music-sheet p", text: "Selected edition · #{label}")
       expect(page).to have_css(".release-tracks:not(.additional-track-table) tbody tr", count: editions.fetch(date).dig("media", 0, "tracks").size)
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
       if ENV["LEISURE_CAPTURES"]

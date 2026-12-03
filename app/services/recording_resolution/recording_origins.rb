@@ -3,11 +3,12 @@ module RecordingResolution
   # the edition that contributed recording-match evidence are never inputs.
   class RecordingOrigins
     # Bump when publication qualification or origin derivation changes.
-    CONCLUSION_VERSION = 3
+    CONCLUSION_VERSION = 4
     EditionConflict = Class.new(CanonicalCatalog::Store::Unverified)
     DERIVATION = { "publication" => CONCLUSION_VERSION, "discovery" => Evaluator::DISCOVERY_VERSION }.freeze
     BROWSE_PAGE = 25
     OPTIONAL_EDITIONS_PER_GROUP = 5
+    GROUPS_PER_RECORDING = 4
 
     def initialize(musicbrainz, session)
       @musicbrainz = musicbrainz
@@ -25,7 +26,8 @@ module RecordingResolution
       return if groups.empty?
 
       result = history.slice("checked_at", "appearances", "verified_recording", "appearance_browse_incomplete",
-        "pending", "pending_groups", "optional_error", "group_errors", "edition_errors", "edition_conflicts")
+        "pending", "pending_groups", "optional_error", "group_errors", "edition_errors", "edition_conflicts",
+        "group_references", "completed_groups", "group_attempts", "edition_attempts", "linked_appearances")
       result["original_groups"] = groups
       result["edition_coverage"] = {}
       result["derivation"] = DERIVATION
@@ -36,19 +38,21 @@ module RecordingResolution
       result
     end
 
-    def call(recording_ids, retained:, previous: {})
+    def call(recording_ids, retained:, previous: {}, album: nil)
       editions = retained.index_by { |edition| edition["id"] }
       comparisons = {}
       histories = {}
       @session.phase = "original_publication" if @session.respond_to?(:phase=)
       recording_ids.each do |id|
-        histories[id] = investigate(id, editions, comparisons, previous.fetch(id, {}))
+        histories[id] = investigate(id, editions, comparisons, previous.fetch(id, {}), album)
       rescue ProviderError => error
         original_groups = verified_original_groups(id, editions.values)
         verified_work = original_groups.any? || histories.values.any? { |history| Array(history["original_groups"]).any? }
-        raise unless verified_work || error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
+        raise unless verified_work || previous.key?(id) || error.is_a?(ProviderError::BudgetExhausted) || comparisons.any? || editions.size > retained.size
 
-        histories[id] = { "pending" => true, "error" => research_error(error), "original_groups" => original_groups }
+        retained_history = previous.fetch(id, {})
+        histories[id] = retained_history.merge("pending" => true, "error" => research_error(error),
+          "original_groups" => original_groups | Array(retained_history["original_groups"]))
       end
       @session.phase = "optional_editions" if @session.respond_to?(:phase=)
       coverage = comparisons.transform_values do |options|
@@ -126,7 +130,7 @@ module RecordingResolution
       end
     end
 
-    def investigate(id, editions, comparisons, previous)
+    def investigate(id, editions, comparisons, previous, album)
       alternate_take = editions.values.any? do |edition|
         Array(edition["media"]).any? do |medium|
           Array(medium["tracks"]).any? do |track|
@@ -135,20 +139,27 @@ module RecordingResolution
         end
       end
       options = alternate_take ? { relationships: true } : {}
-      recording = @musicbrainz.verify_recording(@session, id, catalog: true, **options)["data"]
+      recording = previous["verified_recording"]
+      recording = @musicbrainz.verify_recording(@session, id, catalog: true, **options)["data"] unless recording&.fetch("id", nil) == id
       return { "pending" => true } unless recording && recording["id"] == id
 
-      begin
-        appearances = @musicbrainz.recording_releases(@session, id, limit: BROWSE_PAGE)
-      rescue ProviderError, CanonicalCatalog::Store::Unverified => error
-        raise if error.is_a?(ProviderError) && error.deferred
+      appearances = Array(previous["appearances"])
+      matching_editions = editions.values.select { |data| includes?(data, id) }
+      linked = Array(recording["releases"]) | Array(previous["linked_appearances"])
+      unless previous.key?("appearance_browse_incomplete") && !previous["appearance_browse_incomplete"]
+        begin
+          browsed = @musicbrainz.recording_releases(@session, id, limit: BROWSE_PAGE) do |page|
+            appearances |= page
+          end
+          appearances |= browsed
+        rescue ProviderError, CanonicalCatalog::Store::Unverified => error
+          raise if error.is_a?(ProviderError) && error.deferred
+          raise if (appearances | linked | matching_editions).empty?
 
-        appearances = Array(recording["releases"])
-        raise if appearances.empty?
-        browse_incomplete = true
+          browse_incomplete = true
+        end
       end
-      linked = Array(recording["releases"])
-      appearances = (appearances + linked).uniq { |row| row["id"] }
+      appearances = (appearances + linked + matching_editions).uniq { |row| row["id"] }
       dated = appearances.select { |row| CanonicalCatalog::Edition.publication_state(row) == :eligible && publication_date?(row["date"]) }
       # Use supported intervals. An imprecise date has no implied January 1.
       earliest = dated.min_by do |row|
@@ -158,6 +169,11 @@ module RecordingResolution
       history = {
         "checked_at" => Time.current.iso8601, "appearances" => appearances, "earliest_publication" => (earliest&.slice("id", "title", "date") unless browse_incomplete),
         "original_groups" => [], "pending_groups" => [], "verified_recording" => recording.except("releases"),
+        "linked_appearances" => linked, "group_references" => previous.fetch("group_references", {}).dup,
+        "completed_groups" => Array(previous["completed_groups"]).dup,
+        "group_attempts" => previous.fetch("group_attempts", {}).dup,
+        "edition_conflicts" => previous.fetch("edition_conflicts", {}).dup,
+        "edition_attempts" => previous.fetch("edition_attempts", {}).dup,
         "appearance_browse_incomplete" => browse_incomplete == true
       }
       # A mispressing can document an exact appearance without identifying the
@@ -171,10 +187,13 @@ module RecordingResolution
         CanonicalCatalog::Edition.collection_reference?(row) && !CanonicalCatalog::Edition.mispressing?(row)
       end
         .group_by { |row| row.dig("release-group", "id") }
+      remaining_groups = GROUPS_PER_RECORDING
       groups.sort_by do |group, refs|
         compilation = Array(refs.first.dig("release-group", "secondary-types")).include?("Compilation") ||
           refs.first.fetch("title", "").match?(/\bgreatest hits\b/i)
-        [ compilation ? 1 : 0, refs.pluck("date").min, group ]
+        context = refs.any? { |row| DiscoveryTitle.release_context?(album, row) }
+        live = Array(refs.first.dig("release-group", "secondary-types")).include?("Live")
+        [ context ? 0 : 1, compilation || live ? 1 : 0, history["group_attempts"].fetch(group, 0), refs.pluck("date").min, group ]
       end.each do |group, refs|
         reviewed = editions.values.any? do |data|
           next false unless data.dig("release-group", "id") == group && includes?(data, id)
@@ -190,18 +209,40 @@ module RecordingResolution
         end
 
         metadata = refs.first.fetch("release-group")
-        begin
-          references = @musicbrainz.collection_editions(@session, group, limit: BROWSE_PAGE)
-        rescue ProviderError, CanonicalCatalog::Store::Unverified => error
-          remember_group_error(history, group, error)
-          references = refs
+        references = history["group_references"][group]
+        if history["completed_groups"].include?(group)
+          verified = verified_original_groups(id, editions.values) & [ group ]
+          history["original_groups"] |= verified
+          if references && verified.any?
+            originals = editions.values.select { |data| data.dig("release-group", "id") == group && CanonicalCatalog::Edition.original_context?(data) }
+            comparisons[group] ||= { group:, references:, originals:, failed: [] }
+          end
+          next
+        end
+        if remaining_groups.zero?
+          history["pending_groups"] << group
+          next
+        end
+        remaining_groups -= 1
+        history["group_attempts"][group] = history["group_attempts"].fetch(group, 0) + 1
+        unless references
+          begin
+            references = @musicbrainz.collection_editions(@session, group, limit: BROWSE_PAGE)
+            history["group_references"][group] = references
+          rescue ProviderError, CanonicalCatalog::Store::Unverified => error
+            remember_group_error(history, group, error)
+            references = refs
+          end
         end
         linked_ids = (linked + refs).pluck("id").uniq
         failed_ids = previous.fetch("edition_errors", {}).keys
         legacy_endpoint = previous.dig("group_errors", group, "endpoint")
         failed_ids << legacy_endpoint.delete_prefix("/ws/2/release/") if legacy_endpoint&.start_with?("/ws/2/release/")
         retained_refs = editions.values.select { |edition| edition.dig("release-group", "id") == group }
-        checked = original_editions(metadata, references | refs | retained_refs, editions, linked_ids:, failed_ids:) do |edition_id, error|
+        checked = original_editions(metadata, references | refs | retained_refs, editions, linked_ids:, failed_ids:, attempts: history["edition_attempts"]) do |edition_id, error|
+          unless error.is_a?(ProviderError) && (error.deferred || error.is_a?(ProviderError::BudgetExhausted))
+            history["edition_attempts"][edition_id] = history["edition_attempts"].fetch(edition_id, 0) + 1
+          end
           if error.is_a?(EditionConflict)
             (history["edition_conflicts"] ||= {})[edition_id] = { "reason" => error.message, "status" => editions.dig(edition_id, "status") }
           else
@@ -211,8 +252,13 @@ module RecordingResolution
         end
         original = checked.map { |edition| CanonicalCatalog::Edition.new(edition, edition.fetch("id")) }
         if CanonicalCatalog::Construction.originals(original).empty?
-          launch = (references | refs | retained_refs).select { |row| row["date"] == metadata["first-release-date"] }
-          next if launch.any? && launch.all? { |row| history.fetch("edition_conflicts", {}).key?(row["id"]) }
+          launch = (references | refs | retained_refs).select do |row|
+            CanonicalCatalog::Edition.launch_date_compatible?(row["date"], metadata["first-release-date"])
+          end
+          if launch.any? && launch.all? { |row| history.fetch("edition_conflicts", {}).key?(row["id"]) }
+            history["completed_groups"] |= [ group ]
+            next
+          end
 
           raise CanonicalCatalog::Store::Unverified
         end
@@ -227,6 +273,7 @@ module RecordingResolution
           raise CanonicalCatalog::Store::Unverified unless includes?(appearance, id)
         end
         history["original_groups"] << group
+        history["completed_groups"] |= [ group ] unless history["pending_groups"].include?(group)
         comparisons[group] ||= { group:, references:, originals: checked, failed: history.fetch("edition_errors", {}).keys }
       rescue ProviderError => error
         raise if error.deferred && comparisons.empty? && editions.empty?
@@ -242,10 +289,9 @@ module RecordingResolution
       { "pending" => true }
     end
 
-    def original_editions(group, references, editions, linked_ids:, failed_ids:)
+    def original_editions(group, references, editions, linked_ids:, failed_ids:, attempts:)
       refs = references.select do |row|
-        (row["date"] == group["first-release-date"] ||
-          editions.key?(row["id"]) && CanonicalCatalog::Edition.launch_date_compatible?(row["date"], group["first-release-date"])) &&
+        CanonicalCatalog::Edition.launch_date_compatible?(row["date"], group["first-release-date"]) &&
           (group["title"].blank? || DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), group["title"]))
       end
       raise CanonicalCatalog::Store::Unverified, "No qualifying original edition was found in the checked release group" if refs.empty?
@@ -255,11 +301,14 @@ module RecordingResolution
 
       ordered = refs.uniq { |row| row["id"] }.sort_by do |row|
         id = row.fetch("id")
-        [ editions.key?(id) ? 0 : 1, failed_ids.include?(id) ? 1 : 0, linked_ids.index(id) || linked_ids.size, id ]
+        [ editions.key?(id) ? 0 : 1, attempts.fetch(id, 0), failed_ids.include?(id) ? 1 : 0, row["date"] == group["first-release-date"] ? 0 : 1, linked_ids.index(id) || linked_ids.size, id ]
       end
       checked = []
       ordered.each do |row|
         id = row.fetch("id")
+        next if !editions.key?(id) && row["date"] != group["first-release-date"] &&
+          checked.any? { |data| data["date"] == group["first-release-date"] }
+
         begin
           edition = verified_edition(id, group.fetch("id"), editions)
           raise CanonicalCatalog::Store::Unverified, "Edition does not verify the original publication date" unless CanonicalCatalog::Edition.original_context?(edition)

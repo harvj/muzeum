@@ -41,6 +41,8 @@ The sections below describe the deferred per-play credit proposal. It does not g
 
 **REL-008 — No arbitrary cutoff is yet established.** The exact time interval in which a later album supersedes an earlier single, and fallback when no domestic album exists, remain open. Do not invent a five-year rule or other threshold. Likewise, EP/album/compilation treatment requires explicit policy review.
 
+**REL-020 — Canonical publication date precision.** Establish the canonical release date using qualifying editions of the same publication independently of the selected core tracklist. When supported date intervals overlap, display the earliest date at the strongest supported precision and retain the other assertions and the uncertainty about precedence. A precisely dated reissue cannot displace a demonstrably earlier partial date. An independently issued single supplies its own publication chronology. Record later canonical date refinements in catalog history while retaining the core tracklist, edition dates and listening decisions.
+
 ## Background interpretation and history
 
 Verified canonical release membership is required for recording confirmation. A checked source appearance supplies evidence for explicit admission. Retaining configuration evidence or setting a listener preference does not create canonical membership.
