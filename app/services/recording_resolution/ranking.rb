@@ -139,7 +139,8 @@ module RecordingResolution
           factor("reported_version_unconfirmed", false, 0, 0, nil, "Catalog evidence does not confirm the reported version")
         end
       end
-      if live_context == :reported && (interpretation.nil? || TitleInterpretation.mastering_only?(interpretation))
+      if live_context == :reported && candidate_versions == [ "live" ] && @candidate["video"] != true &&
+          (interpretation.nil? || TitleInterpretation.mastering_only?(interpretation))
         version_match = true
       end
       factor("version", version_match, 2, -4, "Version markers agree",
