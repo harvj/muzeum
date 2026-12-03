@@ -243,7 +243,8 @@ module CanonicalCatalog
 
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
-        if retained_qualification?(reassessment) && pending_album_editions(reassessment.evidence).empty?
+        retry_album = qualified_album_unchecked?(surface, reassessment.evidence)
+        if !retry_album && retained_qualification?(reassessment) && pending_album_editions(reassessment.evidence).empty?
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) +
             RecordingResolution::ReviewRelease.retained_editions(evidence)).uniq { |data| data["id"] }
@@ -251,7 +252,7 @@ module CanonicalCatalog
           investigate_publication(surface, evidence)
           return complete_assessment(evidence)
         end
-        if review.policy || (reusable_discovery?(reassessment) && pending_album_editions(reassessment.evidence).empty?)
+        if review.policy || (!retry_album && reusable_discovery?(reassessment) && pending_album_editions(reassessment.evidence).empty?)
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence = RecordingResolution::ReleaseReview.new(evidence).refresh(@musicbrainz, @session) if review.policy
           evidence["reassessment"] = { "previous_id" => reassessment.id, "checked_at" => Time.current.utc.iso8601(6) }
@@ -272,6 +273,7 @@ module CanonicalCatalog
         .order(id: :desc).pick(:evidence)
       retained = Array(previous&.fetch("construction_editions", nil))
       retained = (retained + Array(shared_publication["construction_editions"])).uniq { |edition| edition["id"] }
+      retained |= RecordingResolution::ReviewRelease.retained_editions(reassessment.evidence) if reassessment
       interrupted = reassessment&.evidence || RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
         .order(id: :desc).pick(:evidence)
       failed_endpoint = interrupted&.dig("reason_details", "provider_temporarily_unavailable", "endpoint")
@@ -363,6 +365,13 @@ module CanonicalCatalog
           history["verified_recording"].present? && !publication_incomplete?(history) &&
             !RecordingResolution::RecordingOrigins.current?(history)
         end
+    end
+
+    def qualified_album_unchecked?(surface, evidence)
+      title = RecordingResolution::DiscoveryTitle
+      title.album_base(surface.album) != surface.album && Array(evidence["construction_editions"]).none? do |edition|
+        title.release_context?(surface.album, edition)
+      end
     end
 
     def pending_album_editions(evidence)
@@ -500,6 +509,7 @@ module CanonicalCatalog
     end
 
     def investigate_publication(surface, evidence)
+      evidence["contextual_ranking"] = true
       # Appearance evidence belongs to the investigation, but it cannot decide
       # which otherwise plausible identities get a publication lookup.
       independent = evidence.except("edition", "slots", "review_tracklists").merge(
@@ -513,7 +523,8 @@ module CanonicalCatalog
       caption_ids = RecordingResolution::Ranking.call(surface, evidence, source_hints: true).filter_map do |rank|
         inputs = rank.fetch("inputs")
         appearance = inputs.dig("catalog_release_appearance", "provenance")
-        if appearance&.fetch("relationship", nil) == "matching_catalog_caption" &&
+        if (appearance&.fetch("relationship", nil) == "matching_catalog_caption" ||
+            inputs.dig("relevant_publication", "weight").to_i.positive?) &&
             inputs.dig("title", "state") == "positive" && inputs.dig("artist_name", "state") == "positive"
           rank["recording_mbid"]
         end
@@ -521,7 +532,12 @@ module CanonicalCatalog
       matched_ids = Array(evidence["candidates"]).filter_map do |candidate|
         candidate["id"] if candidate["release_discovery"]
       end
-      ids = (caption_ids | (matched_ids & ids) | ids).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
+      album_references = Array(evidence["candidates"]).filter_map do |candidate|
+        candidate["id"] if Array(candidate["releases"]).any? do |edition|
+          RecordingResolution::DiscoveryTitle.release_context?(surface.album, edition)
+        end
+      end
+      ids = (caption_ids | (matched_ids & ids) | (album_references & ids) | ids).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
       ids |= Array(evidence["manually_verified_mbid"])
       if @request.context["contribution_draft_id"]
         ids |= Array(evidence["candidates"]).filter_map do |candidate|

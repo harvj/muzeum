@@ -3,7 +3,8 @@ module RecordingResolution
   # the edition that contributed recording-match evidence are never inputs.
   class RecordingOrigins
     # Bump when publication qualification or origin derivation changes.
-    CONCLUSION_VERSION = 2
+    CONCLUSION_VERSION = 3
+    EditionConflict = Class.new(CanonicalCatalog::Store::Unverified)
     DERIVATION = { "publication" => CONCLUSION_VERSION, "discovery" => Evaluator::DISCOVERY_VERSION }.freeze
     BROWSE_PAGE = 25
     OPTIONAL_EDITIONS_PER_GROUP = 5
@@ -24,7 +25,7 @@ module RecordingResolution
       return if groups.empty?
 
       result = history.slice("checked_at", "appearances", "verified_recording", "appearance_browse_incomplete",
-        "pending", "pending_groups", "optional_error", "group_errors", "edition_errors")
+        "pending", "pending_groups", "optional_error", "group_errors", "edition_errors", "edition_conflicts")
       result["original_groups"] = groups
       result["edition_coverage"] = {}
       result["derivation"] = DERIVATION
@@ -170,7 +171,11 @@ module RecordingResolution
         CanonicalCatalog::Edition.collection_reference?(row) && !CanonicalCatalog::Edition.mispressing?(row)
       end
         .group_by { |row| row.dig("release-group", "id") }
-      groups.sort_by { |group, refs| [ refs.pluck("date").min, group ] }.each do |group, refs|
+      groups.sort_by do |group, refs|
+        compilation = Array(refs.first.dig("release-group", "secondary-types")).include?("Compilation") ||
+          refs.first.fetch("title", "").match?(/\bgreatest hits\b/i)
+        [ compilation ? 1 : 0, refs.pluck("date").min, group ]
+      end.each do |group, refs|
         reviewed = editions.values.any? do |data|
           next false unless data.dig("release-group", "id") == group && includes?(data, id)
 
@@ -197,11 +202,20 @@ module RecordingResolution
         failed_ids << legacy_endpoint.delete_prefix("/ws/2/release/") if legacy_endpoint&.start_with?("/ws/2/release/")
         retained_refs = editions.values.select { |edition| edition.dig("release-group", "id") == group }
         checked = original_editions(metadata, references | refs | retained_refs, editions, linked_ids:, failed_ids:) do |edition_id, error|
-          detail = remember_group_error(history, group, error)
-          (history["edition_errors"] ||= {})[edition_id] = detail.merge("endpoint" => "/ws/2/release/#{edition_id}")
+          if error.is_a?(EditionConflict)
+            (history["edition_conflicts"] ||= {})[edition_id] = { "reason" => error.message, "status" => editions.dig(edition_id, "status") }
+          else
+            detail = remember_group_error(history, group, error)
+            (history["edition_errors"] ||= {})[edition_id] = detail.merge("endpoint" => "/ws/2/release/#{edition_id}")
+          end
         end
         original = checked.map { |edition| CanonicalCatalog::Edition.new(edition, edition.fetch("id")) }
-        raise CanonicalCatalog::Store::Unverified if CanonicalCatalog::Construction.originals(original).empty?
+        if CanonicalCatalog::Construction.originals(original).empty?
+          launch = (references | refs | retained_refs).select { |row| row["date"] == metadata["first-release-date"] }
+          next if launch.any? && launch.all? { |row| history.fetch("edition_conflicts", {}).key?(row["id"]) }
+
+          raise CanonicalCatalog::Store::Unverified
+        end
         # The original program can omit a recording known only from an additional edition.
         if checked.none? { |edition| includes?(edition, id) }
           retained = refs.select { |row| editions.key?(row["id"]) }.filter_map { |row| editions[row["id"]] }
@@ -318,7 +332,7 @@ module RecordingResolution
       when :missing_status
         raise CanonicalCatalog::Store::Unverified, "Publication status is missing and other publication evidence is insufficient"
       when :conflicting_status
-        raise CanonicalCatalog::Store::Unverified, "Provider publication status conflicts with admission; review the publication evidence"
+        raise EditionConflict, "Provider publication status conflicts with admission; review the publication evidence"
       end
       data
     end

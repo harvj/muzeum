@@ -1088,7 +1088,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
 
     get resolution_surface_path(observation)
     page = Nokogiri::HTML(response.body)
-    expect(page.at_css(".investigation-progress li[aria-current]").text).to eq("Investigation Complete")
+    expect(page.at_css(".investigation-progress li[aria-current]").text).to eq("Investigation incomplete")
     expect(page.css(".resolution-choice").size).to eq(2)
     expect(page.css(".investigation-progress").size).to eq(1)
     expect(page.css(".investigation-progress li[aria-current]").size).to eq(1)

@@ -2,8 +2,8 @@ module RecordingResolution
   class Ranking
     VERSION = "recording-ranking-v1"
     SOURCE_HINTS_VERSION = "recording-ranking-v2-source-hints"
-    CONTEXT_VERSION = "recording-ranking-v4-publication-context"
-    SOURCE_HINTS_VERSIONS = [ SOURCE_HINTS_VERSION, CONTEXT_VERSION ].freeze
+    CONTEXT_VERSION = "recording-ranking-v5-publication-context"
+    SOURCE_HINTS_VERSIONS = [ SOURCE_HINTS_VERSION, "recording-ranking-v4-publication-context", CONTEXT_VERSION ].freeze
     VERSION_MARKERS = /\b(live|remix|acoustic|demo|alternate|edit|instrumental|remaster)(?:ed)?\b/i
 
     def self.call(surface, evidence, discovery: true, caption_bonus: false, source_hints: false)
@@ -74,7 +74,11 @@ module RecordingResolution
       slot_title = @candidate.dig("release_discovery", "track_title") if @discovery
       numbered_caption = !title_match && primary_match && DiscoveryTitle.match?(@surface.track, slot_title) &&
         DiscoveryTitle.match?(slot_title.to_s.split(":", 2).second, @candidate["title"])
-      title_explanation = if numbered_caption
+      publication_matches = @publication_context.matches(id, @surface.track) if @publication_context && primary_match
+      publication_caption = publication_matches.present? && !title_match
+      title_explanation = if publication_caption
+        "The checked track on the reported album corroborates the recording title"
+      elsif numbered_caption
         "The checked track caption matches; the recording title omits its section prefix"
       elsif interpreted_title && !title_match
         "Recording matches the interpreted title; check the version and release evidence"
@@ -90,7 +94,7 @@ module RecordingResolution
         factor("title", missing ? nil : false, 2, -3, title_explanation, "Featured artists differ from the credited recording")
         factor("featured_credit", missing ? nil : false, 0, 0, nil, "Featured artists differ from the credited recording")
       else
-        factor("title", credited_title || title_match || numbered_caption || interpreted_title || contextual_title, 2, -3, title_explanation, "Recording title differs")
+        factor("title", credited_title || title_match || publication_caption || numbered_caption || interpreted_title || contextual_title, 2, -3, title_explanation, "Recording title differs")
       end
       catalog_match = catalog_artist.present? && artist_ids.include?(catalog_artist)
       artist_match = catalog_match || names.any? { |name| comparable(@surface.artist, name) } unless names.empty? || @surface.artist.blank?
@@ -120,6 +124,8 @@ module RecordingResolution
       candidate_descriptors = Array(TitleInterpretation.call(@candidate["title"])&.fetch("descriptors"))
       candidate_descriptors << TitleInterpretation.descriptor(@candidate["disambiguation"].to_s)
       candidate_descriptors = candidate_descriptors.compact.select { |item| item["kind"] == "version" }
+      live_context = @publication_context&.live_version(id)
+      candidate_descriptors << { "kind" => "version", "name" => "live", "text" => "live" } if live_context
       candidate_versions |= candidate_descriptors.pluck("name")
       version_match = if observed_versions.any? && candidate_versions.any?
         observed_versions == candidate_versions
@@ -133,7 +139,13 @@ module RecordingResolution
           factor("reported_version_unconfirmed", false, 0, 0, nil, "Catalog evidence does not confirm the reported version")
         end
       end
-      factor("version", version_match, 2, -4, "Version markers agree", "Catalog marks a distinct or video version that the source does not confirm")
+      if live_context == :reported && candidate_versions == [ "live" ] && @candidate["video"] != true &&
+          (interpretation.nil? || TitleInterpretation.mastering_only?(interpretation))
+        version_match = true
+      end
+      factor("version", version_match, 2, -4, "Version markers agree",
+        live_context == :unreported ? "Checked publications identify a live performance outside the reported album" :
+          "Catalog marks a distinct or video version that the source does not confirm")
       # Last.fm observations do not report track duration. Keep checked slot lengths
       # in publication provenance for review without treating them as playback evidence.
       factor("duration", nil, 0, 0, nil, nil)
@@ -155,7 +167,7 @@ module RecordingResolution
         end
       end
       if @publication_context && title_match_or_mastering?(interpretation) && primary_match
-        appearances = @publication_context.matches(id, @surface.track)
+        appearances = publication_matches || []
         if appearances.any?
           weight, explanation = @publication_context.support(appearances, context)
           factor("relevant_publication", true, version_match == false ? 0 : weight, 0, explanation, nil)

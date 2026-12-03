@@ -120,7 +120,7 @@ RSpec.describe "MusicBrainz contribution", type: :request do
       payload: { artist_name: "Fixture Artist", track_name: "Unknown Track", album_name: "Fixture Album" })
     surface = RecordingResolution::Ledger.attach!(play)
     group = RecordingResolution::Group.create!(surface_id: surface.id, claims: {}, version: RecordingResolution::Ledger::VERSION)
-    evidence = { "candidates" => [], "reasons" => [] }
+    evidence = { "candidates" => [], "reasons" => [], "search" => { "count" => 0, "returned" => 0 } }
     RecordingResolution::Assessment.create!(group_id: group.id,
       version: RecordingResolution::Assessment::INTERPRETATION_VERSION, digest: SecureRandom.hex(32), actor: "fixture", evidence:)
     work = CatalogImport.create!(kind: RecordingResolution::Investigation::KIND, entity_id: group.id, due_at: Time.current)
@@ -139,6 +139,15 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     work.update!(state: "imported")
     get resolution_surface_path(play)
     expect(response.body).to include("Add to MusicBrainz")
+    RecordingResolution::Assessment.create!(group_id: group.id,
+      version: RecordingResolution::Assessment::INTERPRETATION_VERSION, digest: SecureRandom.hex(32), actor: "fixture",
+      evidence: evidence.merge("candidates" => [ { "id" => SecureRandom.uuid, "title" => "Unknown Track",
+        "artist-credit" => [ { "name" => "Fixture Artist" } ] } ], "search" => { "count" => 1, "returned" => 1 }))
+    get resolution_surface_path(play)
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css(".investigation-progress li[aria-current=true]").text).to eq("Investigation incomplete")
+    expect(page.at_css("#review-candidates > .resolution-actions form[action*='/contribution']")).to be_nil
+    expect(page.at_css("details form[action*='/contribution']")).to be_present
     RecordingResolution::Assessment.create!(group_id: group.id,
       version: RecordingResolution::Assessment::INTERPRETATION_VERSION, digest: SecureRandom.hex(32), actor: "fixture",
       evidence: evidence.merge("reasons" => [ "incomplete_search" ]))

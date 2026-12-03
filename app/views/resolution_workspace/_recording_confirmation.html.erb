@@ -71,7 +71,7 @@ end %>
       The verified <%= resolution_release_date(original["date"]) %> tracklist uses another source recording. The evidence has not established that they represent the same recording.</p>
   <% else %>
     <% publication = @assessment.evidence.dig("recording_publications", mbid) %>
-    <% publication_errors = Array(publication&.fetch("edition_errors", nil)&.values) + Array(publication&.fetch("group_errors", nil)&.values) %>
+    <% publication_errors = Array(publication&.fetch("edition_errors", nil)&.values) + Array(publication&.fetch("edition_conflicts", nil)&.values) + Array(publication&.fetch("group_errors", nil)&.values) %>
     <% credit_state = @ranking.find { |rank| rank["recording_mbid"] == mbid }&.dig("inputs", "featured_credit", "state") %>
     <% if publication_errors.any? %>
       <% publication_errors.pluck("reason", "http_status").uniq.each do |reason, status| %>
