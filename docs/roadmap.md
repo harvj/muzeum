@@ -112,4 +112,4 @@ Build on published v0.9.7 with [optional MusicBrainz contribution and publicatio
 
 Keep edition territory in provenance unless a canonical program has reviewed territorial scope. Discover alternate takes through verified expanded programs and use Additional Recordings for optional membership. Present listener-authored recording versions inline wherever canonical recording titles are shown.
 
-Keep canonical album dates independent of tracklist source editions. Make direct surface attribution an explicit recording choice, and recheck verified album slots when the initial candidates represent incompatible recorded versions.
+Keep canonical album dates independent of tracklist source editions. Make direct surface attribution an explicit recording choice, and recheck verified album slots when the initial candidates represent incompatible recorded versions. Prioritize relevant album evidence and resume unchecked edition targets while retaining completed publication research.

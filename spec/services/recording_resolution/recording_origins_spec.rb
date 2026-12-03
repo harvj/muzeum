@@ -222,11 +222,11 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     incomplete = soundtrack.merge("id" => malformed, "media" => [ { "position" => 1, "track-count" => 34, "tracks" => [] } ])
     single_group = single.dig("release-group", "id")
     album_group = soundtrack.dig("release-group", "id")
-    expect(client).to receive(:verify_recording).with(provider, id, catalog: true).twice
+    expect(client).to receive(:verify_recording).with(provider, id, catalog: true).once
       .and_return("data" => recording.merge("releases" => [ single, alternate, soundtrack ]))
-    expect(client).to receive(:recording_releases).with(provider, id, limit: 25).twice.and_return([ soundtrack, single, alternate ])
-    expect(client).to receive(:collection_editions).with(provider, single_group, limit: 25).twice.and_return([ single, alternate ])
-    expect(client).to receive(:collection_editions).with(provider, album_group, limit: 25).twice.and_return([ incomplete, soundtrack ])
+    expect(client).to receive(:recording_releases).with(provider, id, limit: 25).once.and_return([ soundtrack, single, alternate ])
+    expect(client).to receive(:collection_editions).with(provider, single_group, limit: 25).once.and_return([ single, alternate ])
+    expect(client).to receive(:collection_editions).with(provider, album_group, limit: 25).once.and_return([ incomplete, soundtrack ])
     expect(client).to receive(:edition).with(provider, first, catalog: true).twice
       .and_raise(RecordingResolution::ProviderError.new("MusicBrainz unavailable", http_status: 503))
     expect(client).to receive(:edition).with(provider, second, catalog: true).once.ordered.and_return(alternate)
@@ -281,8 +281,12 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     expect(provider).to receive(:get).with(:musicbrainz, "/ws/2/release", params: params.merge(offset: 1)) do |*_, &project|
       { "data" => project.call("release-count" => 2, "release-offset" => 1, "releases" => []) }
     end
+    allow(client).to receive(:collection_editions).and_return([ row ])
+    allow(client).to receive(:edition).with(provider, row.fetch("id"), catalog: true).and_return(row)
     evidence = described_class.new(client, provider).call([ id ], retained: [])
-    expect(evidence["recording_publications"]).to eq(id => { "pending" => true, "derivation" => described_class::DERIVATION })
+    history = evidence.dig("recording_publications", id)
+    expect(history).to include("appearance_browse_incomplete" => true, "derivation" => described_class::DERIVATION)
+    expect(history["appearances"].pluck("id")).to include(row.fetch("id"))
   end
 
   it "uses the actual result count as the next browse offset" do

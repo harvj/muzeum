@@ -1,7 +1,7 @@
 module RecordingResolution
   class Evaluator
     VERSION = "recording-evidence-v2"
-    DISCOVERY_VERSION = "workspace-discovery-v8".freeze
+    DISCOVERY_VERSION = "workspace-discovery-v9".freeze
     VERSION_MARKER = /\b(live|remix|remixed|acoustic|demo|alternate|edit|instrumental|take)\b/i
 
     attr_reader :evidence
@@ -79,8 +79,14 @@ module RecordingResolution
         edition_id = ids.first if ids.one?
       end
       if edition_id && surface.album.present? && !@contribution
-        edition = @retained.find { |item| item["id"] == edition_id } ||
-          @musicbrainz.edition(@session, edition_id, catalog: @workspace)
+        begin
+          edition = @retained.find { |item| item["id"] == edition_id } ||
+            @musicbrainz.edition(@session, edition_id, catalog: @workspace)
+        rescue ProviderError => error
+          raise unless @discover && !error.terminal && !error.deferred
+
+          evidence["release_lookup_errors"] = [ { "edition_mbid" => edition_id, "message" => error.message, "http_status" => error.http_status } ]
+        end
       end
       if claimed_edition_id && edition &&
           (edition["id"] != claimed_edition_id || !DiscoveryTitle.release_context?(surface.album, edition))
@@ -105,7 +111,10 @@ module RecordingResolution
         discovery = EditionDiscovery.new(@musicbrainz, @session, **@catalog_identity.slice(:artist_mbid))
         merge_discovered(discovery.call(surface, candidates, checked: edition, attempted: edition_id, search:, review_alternative: @review_alternative, preferred: @review_release, origins: @origins, retained: @retained, recovering: @retained_candidates.any?, version_conflict:, retry_ids: @retry_editions, contribution: @contribution))
         evidence["review_tracklists"] = discovery.tracklists if discovery.tracklists.any?
-        evidence["release_lookup_errors"] = discovery.release_errors if discovery.release_errors.any?
+        errors = Array(evidence["release_lookup_errors"]) + discovery.release_errors
+        evidence["release_lookup_errors"] = errors if errors.any?
+        unresolved = @retry_editions.reject { |id| discovery.tracklists.dig(id, "state").in?([ "complete", "missing" ]) }
+        evidence["pending_album_editions"] = unresolved if unresolved.any?
         if discovery.construction_editions.any?
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) + discovery.construction_editions.values)
             .uniq { |edition| edition["id"] }
