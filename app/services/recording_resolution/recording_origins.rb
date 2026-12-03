@@ -252,7 +252,9 @@ module RecordingResolution
         end
         original = checked.map { |edition| CanonicalCatalog::Edition.new(edition, edition.fetch("id")) }
         if CanonicalCatalog::Construction.originals(original).empty?
-          launch = (references | refs | retained_refs).select { |row| row["date"] == metadata["first-release-date"] }
+          launch = (references | refs | retained_refs).select do |row|
+            CanonicalCatalog::Edition.launch_date_compatible?(row["date"], metadata["first-release-date"])
+          end
           if launch.any? && launch.all? { |row| history.fetch("edition_conflicts", {}).key?(row["id"]) }
             history["completed_groups"] |= [ group ]
             next
@@ -289,8 +291,7 @@ module RecordingResolution
 
     def original_editions(group, references, editions, linked_ids:, failed_ids:, attempts:)
       refs = references.select do |row|
-        (row["date"] == group["first-release-date"] ||
-          editions.key?(row["id"]) && CanonicalCatalog::Edition.launch_date_compatible?(row["date"], group["first-release-date"])) &&
+        CanonicalCatalog::Edition.launch_date_compatible?(row["date"], group["first-release-date"]) &&
           (group["title"].blank? || DiscoveryTitle.match?(DiscoveryTitle.album_base(row["title"]), group["title"]))
       end
       raise CanonicalCatalog::Store::Unverified, "No qualifying original edition was found in the checked release group" if refs.empty?
@@ -300,11 +301,14 @@ module RecordingResolution
 
       ordered = refs.uniq { |row| row["id"] }.sort_by do |row|
         id = row.fetch("id")
-        [ editions.key?(id) ? 0 : 1, attempts.fetch(id, 0), failed_ids.include?(id) ? 1 : 0, linked_ids.index(id) || linked_ids.size, id ]
+        [ editions.key?(id) ? 0 : 1, attempts.fetch(id, 0), failed_ids.include?(id) ? 1 : 0, row["date"] == group["first-release-date"] ? 0 : 1, linked_ids.index(id) || linked_ids.size, id ]
       end
       checked = []
       ordered.each do |row|
         id = row.fetch("id")
+        next if !editions.key?(id) && row["date"] != group["first-release-date"] &&
+          checked.any? { |data| data["date"] == group["first-release-date"] }
+
         begin
           edition = verified_edition(id, group.fetch("id"), editions)
           raise CanonicalCatalog::Store::Unverified, "Edition does not verify the original publication date" unless CanonicalCatalog::Edition.original_context?(edition)

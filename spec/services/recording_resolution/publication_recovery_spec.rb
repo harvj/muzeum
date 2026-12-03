@@ -14,7 +14,8 @@ RSpec.describe "Bounded complementary publication recovery" do
       data = CatalogFixtures::Session.new.edition
       group = data["release-group"].merge("title" => album)
       original = data.merge("title" => album, "release-group" => group)
-      alternative = original.merge("id" => SecureRandom.uuid)
+      partial_date = caption != album && !RecordingResolution::DiscoveryTitle.match?(RecordingResolution::DiscoveryTitle.album_base(caption), album)
+      alternative = original.merge("id" => SecureRandom.uuid, "date" => (partial_date ? "2020" : original["date"]))
       recording = original["media"].first["tracks"].first["recording"]
       id = recording.fetch("id")
       later = compilation_count.times.map do |index|
@@ -53,7 +54,8 @@ RSpec.describe "Bounded complementary publication recovery" do
         allow(client).to receive(:edition).with(session, edition["id"], catalog: true).and_return(edition)
       end
       origins = RecordingResolution::RecordingOrigins.new(client, session)
-      first = origins.call([ id ], retained: discovery.construction_editions.values, album: caption)
+      retained = partial_date ? [] : discovery.construction_editions.values
+      first = origins.call([ id ], retained:, album: caption)
       histories = first.fetch("recording_publications")
       initial_history = histories.fetch(id)
       expect(initial_history["original_groups"]).to include(group["id"])
