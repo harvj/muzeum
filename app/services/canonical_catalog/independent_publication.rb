@@ -177,7 +177,8 @@ module CanonicalCatalog
       end
 
       model = CatalogExternalIdentity::TARGETS.fetch(kind)
-      possible = model.where("lower(#{field}) = ?", row.fetch(field).downcase)
+      name_or_title = Arel::Nodes::NamedFunction.new("LOWER", [ model.arel_table[field] ])
+      possible = model.where(name_or_title.eq(row.fetch(field).downcase))
       if artists
         # A title shared with an unrelated, credited artist is insufficient.
         # Entries with an unknown credit remain plausible duplicate leads.
