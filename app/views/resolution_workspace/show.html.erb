@@ -2,11 +2,11 @@
 <% contexts = resolution_release_contexts(@assessment, @candidates) %>
 <% selected = resolution_selected_candidate(@candidates, @ranking, contexts, params[:candidate], @current_recording&.mbid) %>
 <% explicit_candidate = @candidates.any? { |candidate| candidate["id"] == params[:candidate] } %>
-<% selected = nil if @release_review&.policy && !explicit_candidate %>
+<% selected = nil if (@release_review&.policy && !explicit_candidate) || params[:candidate] == "none" %>
 <% confirmation = resolution_confirmation(selected, contexts.fetch(selected)) if selected && %w[candidates evidence].include?(section) %>
 <% navigation = { assessment: params[:assessment].presence, candidate: params[:candidate].presence }.compact %>
 <% catalog_operations = confirmation && (confirmation[:plan].proposals.any? || confirmation[:catalog_equivalences].present? || confirmation[:equivalences].present?) %>
-<% attribution_choices = RecordingResolution::SurfaceAttribution.choices(@assessment) if (catalog_operations || params[:attribute_recording].present?) && section == "candidates" && @may_manage_observation && @assessment_matches_claims && @affected_count.positive? %>
+<% attribution_choices = RecordingResolution::SurfaceAttribution.choices(@assessment) if (catalog_operations || params[:attribute_recording].present? || params[:candidate] == "none" || explicit_candidate) && section == "candidates" && @may_manage_observation && @assessment_matches_claims && @affected_count.positive? %>
 <% attribution = attribution_choices&.find { |recording| recording.id.to_s == params[:attribute_recording] } %>
 <% if @assessment_request&.active? && params[:assessment].blank? && !@assessment_request.expired_investigation? %>
   <% check_at = @assessment_request.state == "refreshing" ? @assessment_request.lease_until : @assessment_request.due_at %>
@@ -100,9 +100,7 @@
   <% if attribution_choices.present? %>
     <%= render "surface_attribution", choices: attribution_choices, attribution:, navigation: %>
   <% end %>
-  <% unless attribution %>
-    <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows:, confirmation: %>
-  <% end %>
+  <%= render "recording_choices", selected: (selected unless attribution), contexts:, navigation:, catalog_rows:, confirmation: (confirmation unless attribution) %>
   <% if section == "candidates" && @may_manage_observation && @unresolved_count.positive? %>
     <details>
       <summary>Other review actions</summary>

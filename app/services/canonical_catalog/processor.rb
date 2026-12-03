@@ -195,7 +195,7 @@ module CanonicalCatalog
         pending ||= edition.slots.none? { |slot| slot.dig(:recording, "id") == mbid }
         locked do
           @store.release(edition.data, edition.slots, strict_collection: true,
-            checked_editions: construction.appearances)
+            checked_editions: construction.appearances, chronology_assertions: construction.chronology_assertions)
         end
       rescue Store::Unverified
         pending = true
@@ -243,7 +243,9 @@ module CanonicalCatalog
 
       if (reassessment = @group && RecordingResolution::Assessment.find_by(id: @request.context["reassessment_id"], group_id: @group.id))
         review = RecordingResolution::ReleaseReview.new(reassessment.evidence)
-        retry_album = qualified_album_unchecked?(surface, reassessment.evidence)
+        prior_ranks = RecordingResolution::Ranking.call(surface, reassessment.evidence, source_hints: true)
+        version_conflict = surface.album.present? && RecordingResolution::Ranking.incompatible_versions_only?(prior_ranks)
+        retry_album = version_conflict || qualified_album_unchecked?(surface, reassessment.evidence)
         if !retry_album && retained_qualification?(reassessment) && pending_album_editions(reassessment.evidence).empty?
           evidence = RecordingResolution::RetainedPublication.merge(reassessment.evidence.dup, shared_publication)
           evidence["construction_editions"] = (Array(evidence["construction_editions"]) +
@@ -280,6 +282,10 @@ module CanonicalCatalog
       release_interrupted = failed_endpoint.to_s.start_with?("/ws/2/release/") || interrupted&.fetch("release_lookup_errors", nil).present?
       retained_candidates = release_interrupted && @request.context["manual_mbid"].blank? ?
         Array(interrupted["candidates"]) : []
+      if version_conflict && @request.context.values_at("manual_mbid", "release_mbid", "contribution_draft_id").none?(&:present?)
+        retained_candidates = Array(reassessment.evidence["candidates"])
+        retained |= Array(reassessment.evidence["construction_editions"])
+      end
       contextual = retained_contextual_candidates(surface, identity[:artist_mbid] || @claims["artist_mbid"])
       contribution = @request.context["contribution_draft_id"].present?
       retained_candidates = Array(interrupted&.fetch("candidates", nil)) if contribution
@@ -446,6 +452,11 @@ module CanonicalCatalog
       end
       if Array(evidence["recording_search_failures"]).any?
         message = [ "Recording search was incomplete. Useful evidence was retained.", message ].compact.join(" ")
+      end
+      ranks = RecordingResolution::Ranking.call(@surface, evidence, source_hints: true)
+      if RecordingResolution::Ranking.incompatible_versions_only?(ranks)
+        evidence["version_coverage_gap"] = true
+        message = [ "The available recordings differ from the reported version. A matching recording still needs verification.", message ].compact.join(" ")
       end
       complete(message ? "incomplete" : "imported", message) { write_assessment(evidence) }
     end

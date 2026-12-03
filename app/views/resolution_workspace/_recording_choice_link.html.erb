@@ -1,0 +1,4 @@
+<%= link_to url, class: "resolution-choice", aria: { current: ("true" if current) } do %>
+  <%= yield %>
+  <% if current %><span class="resolution-selected"><span aria-hidden="true">✓</span> Selected</span><% end %>
+<% end %>

@@ -3,7 +3,7 @@
     <div class="catalog-heading-copy">
       <p class="entity-heading-label"><span class="section-heading"><%= @entry.model_name.human %></span></p>
       <h1><%= musical_identity_badge(@entry, detailed: true) %><%= @entry.is_a?(Recording) ? recording_identity_title(@entry) : catalog_title(@entry) %>
-        <%= catalog_release_date(@entry) if @entry.is_a?(Release) %></h1>
+        <%= catalog_release_date(@entry, selection: nil) if @entry.is_a?(Release) %></h1>
       <% case @entry
          when Release, Recording %>
         <p><span class="catalog-credit"><%= catalog_artists(@entry, badges: false).presence || "Artist credits pending" %></span></p>

@@ -2,13 +2,16 @@
   <h2 class="section-heading">Attribute plays to an existing recording</h2>
   <ul class="resolution-choices">
     <% choices.each do |recording| %>
-      <li>
-        <%= link_to resolution_surface_path(@observation, **navigation.merge(attribute_recording: recording.id, anchor: "review-candidates")),
-          class: "resolution-choice", aria: { current: ("true" if recording == attribution) } do %>
-          <span><%= recording_identity_title(recording, tag.strong(recording.title)) %>
-            <span class="muted"><%= recording.admitted_releases.select(&:catalog_verified_at).map(&:title).to_sentence %> · <%= recording_duration(recording.canonical_duration_ms) %></span>
+      <% current = recording == attribution %>
+      <% choice = current ? { candidate: "none" } : { attribute_recording: recording.id } %>
+      <li class="resolution-option">
+        <%= render "recording_choice_link", current:,
+          url: resolution_surface_path(@observation, **navigation.except(:candidate).merge(choice), anchor: "review-candidates") do %>
+          <span>
+            <%= recording_identity_title(recording, tag.strong(recording.title)) %>
+            <span class="muted"><%= [recording.artists.map(&:name).to_sentence.presence, recording_duration(recording.canonical_duration_ms).presence].compact.join(" · ") %></span>
           </span>
-          <% if recording == attribution %><span class="resolution-selected">✓ Selected</span><% end %>
+          <span class="resolution-association muted"><%= recording.admitted_releases.select(&:catalog_verified_at).map(&:title).to_sentence %></span>
         <% end %>
       </li>
     <% end %>
@@ -24,7 +27,6 @@
         <%= hidden_field_tag :head, @surface_head&.id %>
         <div class="resolution-actions"><%= submit_tag "Resolve #{pluralize(@affected_count, 'matching play')}", class: "primary-action" %></div>
       <% end %>
-      <p><%= link_to "Review publication and recording identity", resolution_surface_path(@observation, **navigation) %></p>
     </section>
   <% end %>
 </section>

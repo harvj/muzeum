@@ -4,7 +4,7 @@ module RecordingResolution
       return false unless evidence
 
       search = evidence["search"] || {}
-      return true if evidence["partial"] || Array(evidence["reasons"]).include?("incomplete_search") ||
+      return true if evidence["partial"] || evidence["version_coverage_gap"] || Array(evidence["reasons"]).include?("incomplete_search") ||
         Array(evidence["recording_search_failures"]).any? || Array(evidence["release_lookup_errors"]).any? ||
         evidence["pending_original_group"].present? ||
         (search["count"] && search["returned"] && search["returned"] < search["count"])

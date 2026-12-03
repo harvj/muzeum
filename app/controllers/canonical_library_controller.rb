@@ -453,6 +453,7 @@ class CanonicalLibraryController < ApplicationController
     @expanded_source_programs = Array(tracklist.revision.evidence["checked_recording_appearances"])
       .select { |edition| edition["expanded_program"].present? }
     @reference_track_count = tracklist.slots.size
+    @reference_edition_date = tracklist.source_date
     @release_history_revision = CanonicalCatalog::ReleaseHistory.latest(tracklist)
     [ tracklist.revision, @release_history_revision ].compact.reverse.flat_map do |revision|
       CanonicalCatalog::ReleaseHistory.checked_appearances(revision.evidence)

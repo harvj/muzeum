@@ -16,6 +16,8 @@ RSpec.describe "Surface attribution to an existing recording", type: :request do
     end
     [ [ single, "Dangerous Drug", "Single mix" ], [ album, "Games People Play", "Album mix" ] ].each do |row, title, description|
       recording = Recording.create!(title: row["title"], mbid: row["id"], duration_ms: row["length"])
+      artist = Artist.find_or_create_by!(mbid: credit.first.dig("artist", "id")) { |entry| entry.name = "Desire" }
+      RecordingArtist.create!(recording:, artist:, position: 1)
       Release.create!(title:, catalog_verified_at: Time.current).catalog_track_slots.create!(recording:, medium: 1,
         position: 1, title: recording.title, track_mbid: SecureRandom.uuid)
       RecordingDescriptionDecision.record!(user: listener, recording:, description:, expected: nil)
@@ -42,6 +44,23 @@ RSpec.describe "Surface attribution to an existing recording", type: :request do
     section = Nokogiri::HTML(response.body).at_css('section[aria-label="Attribute plays to an existing recording"]')
     expect(section.text).to include("Dangerous Drug", "Single mix", "Games People Play", "Album mix")
     get section.css("a").find { |choice| choice.text.include?("Dangerous Drug") }["href"]
+    preview = Nokogiri::HTML(response.body)
+    direct = 'section[aria-label="Attribute plays to an existing recording"]'
+    expect(preview.css("#{direct} li.resolution-option").size).to eq(2)
+    expect(preview.css("a.resolution-choice[aria-current]").map(&:text).join).to include("Dangerous Drug", "Desire", "3:45", "Selected")
+    head_count = RecordingResolution::Decision.count
+    get preview.at_css("#{direct} a[aria-current]")["href"]
+    cleared = Nokogiri::HTML(response.body)
+    expect(cleared.at_css("#{direct} a[aria-current], form[action*='/attribute_surface']")).to be_nil
+    get cleared.css("#{direct} a").find { |choice| choice.text.include?("Games People Play") }["href"]
+    switched = Nokogiri::HTML(response.body)
+    expect(switched.at_css("a.resolution-choice[aria-current]").text).to include("Games People Play")
+    get switched.at_css("a.resolution-choice[href*='candidate=#{provider.fetch('id')}']")["href"]
+    investigation = Nokogiri::HTML(response.body)
+    expect(investigation.at_css("#{direct} a[aria-current], form[action*='/attribute_surface']")).to be_nil
+    expect(investigation.at_css("a.resolution-choice[aria-current]")["href"]).to include(provider.fetch("id"))
+    expect(RecordingResolution::Decision.count).to eq(head_count)
+    get investigation.css("#{direct} a").find { |choice| choice.text.include?("Dangerous Drug") }["href"]
     preview = Nokogiri::HTML(response.body)
     expect(preview.text).to include("Attribute 12 matching plays")
     expect(preview.text).not_to include("Admit 1 new release", "Confirm recording equivalence")

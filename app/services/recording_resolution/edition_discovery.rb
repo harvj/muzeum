@@ -12,8 +12,9 @@ module RecordingResolution
       @artist_mbid = artist_mbid
     end
 
-    def call(surface, candidates, checked:, attempted:, search:, review_alternative: false, preferred: nil, origins: true, retained: [], recovering: false, retry_ids: [], contribution: false)
+    def call(surface, candidates, checked:, attempted:, search:, review_alternative: false, preferred: nil, origins: true, retained: [], recovering: false, retry_ids: [], contribution: false, version_conflict: false)
       @recovering = recovering
+      @version_conflict = version_conflict
       @interpretation = TitleInterpretation.call(surface.track)
       @pending_original_group = nil
       @tracklists = {}
@@ -47,7 +48,7 @@ module RecordingResolution
         end
         return found
       end
-      if surface.album.present? && search && (found.empty? || retained.empty? || @retry_ids.any?)
+      if surface.album.present? && search && (found.empty? || retained.empty? || @retry_ids.any? || (@version_conflict && incompatible?(surface, found)))
         related_editions(surface, candidates, attempted || checked&.fetch("id", nil), results:) do |edition|
           next if results.any? { |result| result["id"] == edition["id"] }
 
@@ -96,7 +97,8 @@ module RecordingResolution
       end
       edition_qualified = DiscoveryTitle.album_base(surface.album) != surface.album
       launch_unchecked = edition_qualified && @construction_editions.values.none? { |edition| CanonicalCatalog::Edition.original_context?(edition) }
-      needs_slot = (found.empty? && !matching_candidate) || launch_unchecked
+      needs_slot = (found.empty? && !matching_candidate) || launch_unchecked ||
+        (@version_conflict && (found.empty? || incompatible?(surface, found)))
       return found unless origins || needs_slot
 
       known_editions = @construction_editions.keys
@@ -104,6 +106,13 @@ module RecordingResolution
       added = @construction_editions.except(*known_editions).values
       seen = found.pluck("id").to_set
       found + added.flat_map { |edition| appearances(surface, edition) }.reject { |row| seen.include?(row["id"]) }
+    end
+
+    def incompatible?(surface, candidates)
+      Ranking.incompatible_versions_only?(Ranking.call(surface, {
+        "candidates" => candidates, "title_interpretation" => @interpretation,
+        "construction_editions" => @construction_editions.values, "contextual_ranking" => true
+      }, source_hints: true))
     end
 
     def retain_original_editions

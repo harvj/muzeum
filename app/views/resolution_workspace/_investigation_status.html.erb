@@ -1,5 +1,6 @@
 <% historical = params[:assessment].present? %>
 <% work = @assessment_request unless historical %>
+<% version_gap = RecordingResolution::Ranking.incompatible_versions_only?(@ranking) %>
 <% partial = @assessment&.evidence&.fetch("partial", false) %>
 <% failed = work&.state == "failed" %>
 <% provider_failure = @assessment&.evidence&.dig("reason_details", "provider_temporarily_unavailable") %>
@@ -16,7 +17,7 @@ elsif active_stage
   queue.state
 elsif work&.active?
   :attention
-elsif work&.state == "incomplete" || partial
+elsif work&.state == "incomplete" || partial || version_gap
   :incomplete
 elsif work&.state == "imported"
   RecordingResolution::InvestigationCoverage.incomplete?(@assessment&.evidence) ? :incomplete : :complete
@@ -69,7 +70,7 @@ end %>
         <p class="muted"><%= work.failure.presence || "Provider evidence unavailable or incomplete." %></p>
       <% end %>
     <% elsif state == :incomplete %>
-      <p class="muted"><%= work&.failure.presence || "Provider evidence unavailable or incomplete." %></p>
+      <p class="muted"><%= work&.failure.presence || (version_gap ? "The available recordings differ from the reported version." : "Provider evidence unavailable or incomplete.") %></p>
     <% end %>
     <% if work && (!work.active? || (active_stage && queue.state == :retrying)) && work.investigation_progress_count.positive? %>
       <p class="muted"><%= pluralize(work.investigation_progress_count, "provider result") %> checked.</p>

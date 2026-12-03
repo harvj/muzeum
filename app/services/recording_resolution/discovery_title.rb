@@ -87,6 +87,10 @@ module RecordingResolution
       return true if TitleInterpretation.slot_match?(observed, title, interpretation, credits:)
       return false if interpretation || featured_credit(observed)
 
+      # A spelled-out symbol is corroboration only within a credited album slot.
+      stylized = [ observed, title ].map { |value| key(value).gsub(/[♥❤]\uFE0F?/, "love") }
+      return true if stylized.first == stylized.last && [ observed, title ].any? { |value| value.to_s.match?(/[♥❤]/) }
+
       prefix = /\A\(([^()]+)\)\s+(.+)\z/.match(title.to_s)
       prefix && !TitleInterpretation.descriptor(prefix[1]) && match?(observed, prefix[2])
     end

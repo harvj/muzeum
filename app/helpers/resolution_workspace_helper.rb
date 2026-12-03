@@ -13,7 +13,8 @@ module ResolutionWorkspaceHelper
       @inherited_head&.recording_id.nil? && !@current_song && !@release_review&.policy && !confirmation&.fetch(:ready)
 
     evidence = @assessment.evidence
-    return false if RecordingResolution::InvestigationCoverage.incomplete?(evidence)
+    return false if RecordingResolution::InvestigationCoverage.incomplete?(evidence) ||
+      RecordingResolution::Ranking.incompatible_versions_only?(@ranking)
 
     contexts.values.none?(&:any?) && @catalog_context.recordings.none?(&:verified_release_membership?)
   end
@@ -49,6 +50,8 @@ module ResolutionWorkspaceHelper
     selected = candidates.find { |candidate| candidate["id"] == requested }
     selected ||= candidates.find { |candidate| candidate["id"] == current }
     return selected if selected
+
+    return if RecordingResolution::Ranking.incompatible_versions_only?(ranking)
 
     scores = ranking.to_h { |entry| [ entry["recording_mbid"], entry["score"] ] }
     candidates.find { |candidate| scores[candidate["id"]] == ranking.first["score"] && contexts.fetch(candidate).any? } || candidates.first

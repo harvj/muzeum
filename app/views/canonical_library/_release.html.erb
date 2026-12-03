@@ -10,10 +10,17 @@
     data-action="pointerover->play-titles#preview pointerout->play-titles#leave focusin->play-titles#preview focusout->play-titles#leave keydown.esc@window->play-titles#hide scroll@window->play-titles#hide">
   <div class="plays-tooltip" popover="manual" aria-hidden="true" data-play-titles-target="tooltip"></div>
   <h2 class="section-heading">Track listing</h2>
-  <p><%= catalog_release_date(@entry) %>
+  <p><%= catalog_release_date(@entry, selection: nil) %>
     <% if (country = canonical_program_country(@entry, @preferred_configuration)) %>
       · <%= render "shared/geographic_place", country: %>
+    <% end %>
+    <% chronology = CatalogRevision.where(entity_type: "Release", entity_id: @entry.id).order(id: :desc).pick(:evidence)&.dig("publication_chronology") %>
+    <% if chronology && !chronology["precedence_established"] && chronology["display_date"].present? && chronology["display_date"] == chronology["earliest_known_precise_date"] %>
+      <span class="muted">· Earliest precisely dated edition · Publication precedence uncertain</span>
     <% end %></p>
+  <% if @preferred_configuration&.source_date.present? && @preferred_configuration.source_date != EffectiveReleaseDate.for(@entry).iso %>
+    <p class="muted">Selected edition · <%= catalog_release_date(@entry) %></p>
+  <% end %>
   <%= render "release_configurations" if @configurations.any? %>
   <% tracks = @configuration_tracks || @slots %>
   <% if tracks.any? %>

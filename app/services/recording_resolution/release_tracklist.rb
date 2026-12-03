@@ -28,10 +28,18 @@ module RecordingResolution
         "requests" => revision.evidence["requests"] }.compact
     end
 
+    def source_date
+      if revision.evidence.key?("source_edition_date")
+        revision.evidence["source_edition_date"]
+      else
+        revision.evidence.fetch("verified_fields", {}).values_at("release_year", "release_month", "release_day")
+          .take_while(&:present?).map { |part| format("%02d", part) }.join("-").presence
+      end
+    end
+
     def assessment_fields
-      date = release.attributes.values_at("release_year", "release_month", "release_day").take_while(&:present?)
       { "edition" => { "id" => @edition_mbid, "title" => release.title,
-          "date" => date.map { |part| format("%02d", part) }.join("-").presence,
+          "date" => source_date,
           "country" => release.catalog_country, "complete_tracklist" => true },
         "slots" => slots.map do |slot|
           { "medium" => slot.medium, "position" => slot.position, "number" => slot.number,

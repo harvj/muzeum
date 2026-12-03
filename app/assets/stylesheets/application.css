@@ -963,6 +963,7 @@ main .resolution-option .resolution-choice {
   gap: .65rem;
   padding: .4rem .65rem;
   color: var(--ink);
+  cursor: pointer;
   text-decoration: none;
   overflow-wrap: anywhere;
 }

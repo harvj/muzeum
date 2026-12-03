@@ -57,7 +57,11 @@ module CanonicalCatalog
       return true unless release&.catalog_verified_at
 
       base = proposal.construction.base
-      date = [ release.release_year, release.release_month, release.release_day ].compact.map { |part| part.to_s.rjust(2, "0") }.join("-")
+      date = begin
+        RecordingResolution::ReleaseTracklist.new(release).source_date
+      rescue ArgumentError
+        EffectiveReleaseDate.for(release).iso
+      end
       return true if date != base.data["date"]
 
       edition = current_edition(release)
@@ -117,7 +121,7 @@ module CanonicalCatalog
         store.recording(slot.fetch(:recording).merge(history.fetch("verified_recording")), publication: earliest)
       end
       store.release(construction.base.data, construction.base.slots,
-        strict_collection: true, checked_editions: construction.appearances,
+        strict_collection: true, checked_editions: construction.appearances, chronology_assertions: construction.chronology_assertions,
         standard_program_review: (construction.base.standard_program_review if construction.base.reviewed_standard_program?),
         additional_slots: construction.additional_slots, corrected_release:)
     end
