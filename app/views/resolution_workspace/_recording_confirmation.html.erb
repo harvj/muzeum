@@ -285,8 +285,10 @@ end %>
                     <% end %>
                   </ul>
                   <p class="muted">Review original-publication evidence before admitting additional recordings.</p>
-                  <p><%= link_to("Wikidata", review.fetch("wikidata")) if review["wikidata"] %> · <%= link_to "Edition notes", review.fetch("editorial_source") %> ·
-                    <%= link_to "Publisher tracklist", review.fetch("publisher") %></p>
+                  <% sources = { "Wikidata" => review["wikidata"], "Edition notes" => review["editorial_source"], "Publisher tracklist" => review["publisher"] }.compact_blank %>
+                  <% if sources.any? %>
+                    <p><%= safe_join(sources.map { |label, url| link_to(label, url) }, " · ") %></p>
+                  <% end %>
                 </details>
               <% elsif additions.any? && (choosing_release || provenance.editions.empty? || admitted_ids.any?) %>
                 <details>

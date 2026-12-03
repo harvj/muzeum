@@ -73,10 +73,26 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     expect(work.reload).to have_attributes(state: "pending", attempts: 1)
     expect(RecordingResolution::Decision.count).to eq(0)
 
-    work.update!(state: "incomplete")
+    shown = published.deep_dup
+    shown.dig("media", 0, "tracks", 0)["length"] = 234_000
+    releases[edition] = shown
+    work.update!(due_at: 1.second.ago)
+    processor.call
+    expect(work.reload.state).to eq("incomplete")
+    get contribution_resolution_surface_path(play, draft: draft.id)
+    page = Nokogiri::HTML(response.body)
+    sections = page.css(".contribution-publication")
+    expect(sections.map { |section| section.at_css("h2").text }).to eq([ "Review the prepared release", "Returned publication" ])
+    expect(sections.map { |section| section.at_css("p").text.squish }).to eq([ "Fixture Artist - Fixture Session · Fixture Artist", "Fixture Session · Fixture Artist" ])
+    expect(sections.map { |section| section.at_css(".compact-meta").text }).to eq([ "2026-11-10 · Single · Digital Media", "2026-11-10 · Single · Digital Media" ])
+    expect(sections.map { |section| section.css("ol.review-tracks li span:last-child").map(&:text) }).to eq([ [ "3:52" ], [ "3:54" ] ])
+    expect(response.body).to include("Accept corrections and resolve matching plays", "Resume verification", "Resume with a release link")
+
+    approval_form = page.at_css('input[name="accept_correction"]').ancestors("form").first
+    approval = approval_form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
     previous_work = work
     expect {
-      post resume_contribution_resolution_surface_path(play), params: { draft: draft.id, previous_work: previous_work.id }
+      post approval_form["action"], params: approval
     }.to change(CatalogImport, :count).by(1)
     work = CatalogImport.last
     expect(work.context).to include("contribution_scope" => "surface")
@@ -84,7 +100,6 @@ RSpec.describe "MusicBrainz contribution", type: :request do
       post resume_contribution_resolution_surface_path(play), params: { draft: draft.id, previous_work: previous_work.id }
     }.not_to change(CatalogImport, :count)
 
-    releases[edition] = published
     work.update!(due_at: 1.second.ago)
     processor.call
     expect(work.reload).to have_attributes(state: "imported", failure: nil)

@@ -1,23 +1,21 @@
 <% mbid = work.context.fetch("release_mbid") %>
 <% returned = Array(assessment&.evidence&.fetch("construction_editions", nil)).find { |row| row["id"] == mbid } %>
 <% if returned %>
-  <h2 class="section-heading">Returned publication</h2>
-  <p><%= link_to returned["title"], "https://musicbrainz.org/release/#{mbid}" %>
-    · <%= [resolution_candidate_credit(returned), returned["date"], returned.dig("release-group", "primary-type"),
-      *Array(returned["media"]).pluck("format").uniq].compact_blank.join(" · ") %></p>
-  <ol>
-    <% Array(returned["media"]).each do |medium| %>
-      <% Array(medium["tracks"]).each do |track| %>
-        <li><%= link_to track["title"], "https://musicbrainz.org/recording/#{track.dig('recording', 'id')}" %>
-          <%= recording_duration(track["length"]) %></li>
-      <% end %>
-    <% end %>
-  </ol>
+  <% media = Array(returned["media"]) %>
+  <% tracks = media.flat_map do |medium|
+    Array(medium["tracks"]).map do |track|
+      { title: track["title"], duration: (recording_duration(track["length"]) if track["length"]),
+        recording: track.dig("recording", "id") }
+    end
+  end %>
+  <%= render "contribution_publication", heading: "Returned publication", title: returned["title"],
+    publication_url: "https://musicbrainz.org/release/#{mbid}", artist: resolution_candidate_credit(returned),
+    metadata: [returned["date"], returned.dig("release-group", "primary-type"), *media.pluck("format").uniq], tracks: %>
   <% if (conflicts = assessment.evidence.dig("contribution_review", "conflicts")).present? %>
     <p>Review the differences in <%= conflicts.to_sentence %>. The prepared draft is shown above.</p>
-    <%= button_to(work.context["contribution_scope"] == "surface" ? "Accept corrections and resolve matching plays" : "Accept corrected publication", resume_contribution_resolution_surface_path(@observation), class: "primary-action",
-      params: { draft: @draft.id, previous_work: work.id, reviewed_assessment: assessment.id, accept_correction: "1" }) %>
+    <div class="resolution-actions"><%= button_to(work.context["contribution_scope"] == "surface" ? "Accept corrections and resolve matching plays" : "Accept corrected publication", resume_contribution_resolution_surface_path(@observation), class: "primary-action",
+      params: { draft: @draft.id, previous_work: work.id, reviewed_assessment: assessment.id, accept_correction: "1" }) %></div>
   <% end %>
 <% end %>
-<%= button_to(work.context["contribution_scope"] == "surface" ? "Resume verification and resolve matching plays" : "Resume verification",
-  resume_contribution_resolution_surface_path(@observation), class: "secondary-action", params: { draft: @draft.id, previous_work: work.id }) %>
+<div class="resolution-actions"><%= button_to(work.context["contribution_scope"] == "surface" ? "Resume verification and resolve matching plays" : "Resume verification",
+  resume_contribution_resolution_surface_path(@observation), class: "secondary-action", params: { draft: @draft.id, previous_work: work.id }) %></div>

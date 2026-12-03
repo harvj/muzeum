@@ -979,6 +979,10 @@ main .resolution-option .resolution-recording-mbid {
 .resolution-selected { grid-column: 3; color: var(--selection-ink); font-size: .8rem; font-weight: 700; }
 .resolution-context { border-block-start: 1px solid var(--line); margin-block: .85rem .65rem; padding-block-start: .65rem; }
 .resolution-context > div + div { margin-block-start: .65rem; }
+.contribution-review > :is(details, section) { margin-block-start: 1rem; }
+.contribution-review .resolution-actions + .resolution-actions { margin-block-start: .85rem; }
+.contribution-review .review-tracks li { overflow-wrap: anywhere; }
+.contribution-review .review-tracks a { color: inherit; }
 .resolution-context p, .resolution-confirmation p { margin: .2rem 0; }
 .publication-admission {
   --admission-checkbox-size: 1.25rem;
