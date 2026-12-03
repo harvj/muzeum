@@ -34,5 +34,4 @@ class Recording < ApplicationRecord
   end
 
   validates :title, presence: true
-  validates :mbid, presence: true
 end

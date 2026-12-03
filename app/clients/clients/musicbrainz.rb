@@ -127,7 +127,7 @@ module Clients
       return { "status" => "invalid" } unless MBID.match?(mbid.to_s)
 
       params = { fmt: "json", inc: "artist-credits+releases+release-groups+isrcs" }
-      params[:inc] += "+genres+tags+recording-rels" if catalog
+      params[:inc] += "+genres+tags+recording-rels+url-rels" if catalog
       params[:inc] += "+work-rels+place-rels" if relationships
       projection = method(:project_recording) if catalog
       if relationships
@@ -188,7 +188,10 @@ module Clients
         urls = Array(data["relations"]).select { |relation| relation["type"] == "wikidata" }.filter_map do |relation|
           relation.dig("url", "resource").to_s[%r{\Ahttps://www\.wikidata\.org/wiki/(Q[1-9][0-9]{0,11})\z}, 1]
         end.uniq
-        data.slice("id", "name", "country", "area", "begin-area", "genres", "tags").merge("wikidata_ids" => urls.first(12))
+        result = data.slice("id", "name", "country", "area", "begin-area", "genres", "tags").merge("wikidata_ids" => urls.first(12))
+        links = CanonicalCatalog::InvestigationIdentity.links(data, "artist")
+        result["spotify_identity_urls"] = links if links.any?
+        result
       end["data"]
     end
 
@@ -256,6 +259,7 @@ module Clients
     def project_recording(data)
       data.slice("id", "title", "length", "video", "disambiguation", "first-release-date", "isrcs", "genres", "tags").merge(
         "artist-credit" => project_credits(data["artist-credit"]),
+        "spotify_identity_urls" => CanonicalCatalog::InvestigationIdentity.links(data, "recording").presence,
         "edit_recording_mbids" => Array(data["relations"]).filter_map do |relation|
           relation.dig("recording", "id") if relation["type-id"] == "ce01b3ac-dd47-4702-9302-085344f96e84"
         end,
@@ -297,6 +301,8 @@ module Clients
       Array(credits).map do |credit|
         artist = credit.fetch("artist")
         projected = artist.slice("id", "name", "country")
+        links = CanonicalCatalog::InvestigationIdentity.links(artist, "artist")
+        projected["spotify_identity_urls"] = links if links.any?
         if artist["aliases"].is_a?(Array)
           projected["aliases"] = artist["aliases"].first(20).map { |name| name.slice("name") }
         end

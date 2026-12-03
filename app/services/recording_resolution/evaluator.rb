@@ -398,7 +398,7 @@ module RecordingResolution
     end
 
     def recording_evidence(recording)
-      recording.slice("id", "title", "length", "disambiguation", "video", "isrcs", "artist-credit", "first-release-date").merge(
+      recording.slice("id", "title", "length", "disambiguation", "video", "isrcs", "artist-credit", "first-release-date", "spotify_identity_urls").merge(
         "releases" => Array(recording["releases"]).map { |release| release.slice("id", "title", "country", "date", "release-group", "disambiguation") }
       )
     end

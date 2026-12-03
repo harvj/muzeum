@@ -374,7 +374,7 @@ CREATE TABLE public.catalog_track_slots (
     medium integer NOT NULL,
     "position" integer NOT NULL,
     number character varying,
-    track_mbid character varying NOT NULL,
+    track_mbid character varying,
     title character varying NOT NULL,
     edition_mbid character varying,
     appearance_date character varying,
@@ -4320,6 +4320,126 @@ ALTER TABLE ONLY public.musicbrainz_contribution_drafts
 
 
 --
+-- Name: catalog_external_identities; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.catalog_external_identities (
+    id bigint NOT NULL,
+    provider character varying(40) NOT NULL,
+    entity_kind character varying(16) NOT NULL,
+    external_id character varying(255) NOT NULL,
+    artist_id bigint,
+    song_id bigint,
+    recording_id bigint,
+    release_id bigint,
+    evidence jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT catalog_external_identity_target_matches_kind CHECK (((num_nonnulls(artist_id, song_id, recording_id, release_id) = 1) AND ((((entity_kind)::text = 'artist'::text) AND (artist_id IS NOT NULL)) OR (((entity_kind)::text = 'song'::text) AND (song_id IS NOT NULL)) OR (((entity_kind)::text = 'recording'::text) AND (recording_id IS NOT NULL)) OR (((entity_kind)::text = 'release'::text) AND (release_id IS NOT NULL)))))
+);
+
+
+--
+-- Name: catalog_external_identities_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.catalog_external_identities_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: catalog_external_identities_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.catalog_external_identities_id_seq OWNED BY public.catalog_external_identities.id;
+
+
+--
+-- Name: catalog_external_identities id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.catalog_external_identities ALTER COLUMN id SET DEFAULT nextval('public.catalog_external_identities_id_seq'::regclass);
+
+
+--
+-- Name: catalog_external_identities catalog_external_identities_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.catalog_external_identities
+    ADD CONSTRAINT catalog_external_identities_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: index_catalog_external_identities_on_artist_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_catalog_external_identities_on_artist_id ON public.catalog_external_identities USING btree (artist_id);
+
+
+--
+-- Name: index_catalog_external_identities_on_provider_identity; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_catalog_external_identities_on_provider_identity ON public.catalog_external_identities USING btree (provider, entity_kind, external_id);
+
+
+--
+-- Name: index_catalog_external_identities_on_recording_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_catalog_external_identities_on_recording_id ON public.catalog_external_identities USING btree (recording_id);
+
+
+--
+-- Name: index_catalog_external_identities_on_release_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_catalog_external_identities_on_release_id ON public.catalog_external_identities USING btree (release_id);
+
+
+--
+-- Name: index_catalog_external_identities_on_song_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_catalog_external_identities_on_song_id ON public.catalog_external_identities USING btree (song_id);
+
+
+--
+-- Name: catalog_external_identities fk_rails_07574a5d9a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.catalog_external_identities
+    ADD CONSTRAINT fk_rails_07574a5d9a FOREIGN KEY (artist_id) REFERENCES public.artists(id);
+
+
+--
+-- Name: catalog_external_identities fk_rails_6c41ab4f50; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.catalog_external_identities
+    ADD CONSTRAINT fk_rails_6c41ab4f50 FOREIGN KEY (release_id) REFERENCES public.releases(id);
+
+
+--
+-- Name: catalog_external_identities fk_rails_b187add7c4; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.catalog_external_identities
+    ADD CONSTRAINT fk_rails_b187add7c4 FOREIGN KEY (song_id) REFERENCES public.songs(id);
+
+
+--
+-- Name: catalog_external_identities fk_rails_ca3c70f511; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.catalog_external_identities
+    ADD CONSTRAINT fk_rails_ca3c70f511 FOREIGN KEY (recording_id) REFERENCES public.recordings(id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
@@ -4701,6 +4821,8 @@ ALTER TABLE ONLY public.play_exclusions
     ADD CONSTRAINT fk_rails_dc0493a809 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261203100000'),
+('20261203090000'),
 ('20261202190000'),
 ('20261202000000'),
 ('20261201000000'),

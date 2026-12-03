@@ -113,3 +113,7 @@ Build on published v0.9.7 with [optional MusicBrainz contribution and publicatio
 Keep edition territory in provenance unless a canonical program has reviewed territorial scope. Discover alternate takes through verified expanded programs and use Additional Recordings for optional membership. Present listener-authored recording versions inline wherever canonical recording titles are shown.
 
 Keep canonical album dates independent of tracklist source editions. Make direct surface attribution an explicit recording choice, and recheck verified album slots when the initial candidates represent incompatible recorded versions. Prioritize relevant album evidence and resume unchecked edition targets while retaining completed publication research.
+
+### v0.10.2 — Provider-independent canonical identity
+
+Build on stable v0.10.1 with durable provider associations, shared URL-first publication preparation, provider-neutral admission, and canonical reuse across listeners. See the [architecture investigation and qualification gates](v0.10.2/provider-independent-identity.md). MusicBrainz contribution remains optional.

@@ -2,13 +2,13 @@ module RecordingResolution
   class CatalogContext
     def initialize(candidates)
       mbids = candidates.pluck("id")
-      aliases = RecordingSourceDecision.heads(mbids).transform_values(&:recording_id)
-      records = Recording.where(mbid: mbids).or(Recording.where(id: aliases.values))
-        .includes(:admitted_releases, canonical_membership: :survivor, recording_artists: :artist).to_a
-      by_id = records.index_by(&:id)
-      @recordings = records.index_by(&:mbid).merge(aliases.transform_values { |id| by_id[id] })
-      artist_ids = candidates.flat_map { |candidate| credit_ids(candidate) }
-      @artists = Artist.where(mbid: artist_ids).index_by(&:mbid)
+      recording_ids = CanonicalCatalog::ExternalIdentity.musicbrainz_targets("recording", mbids)
+      records = Recording.where(id: recording_ids.values)
+        .includes(:admitted_releases, canonical_membership: :survivor, recording_artists: :artist).index_by(&:id)
+      @recordings = recording_ids.transform_values { |id| records[id] }
+      artist_ids = CanonicalCatalog::ExternalIdentity.musicbrainz_targets("artist", candidates.flat_map { |candidate| credit_ids(candidate) })
+      artists = Artist.where(id: artist_ids.values).index_by(&:id)
+      @artists = artist_ids.transform_values { |id| artists[id] }
     end
 
     def recording_for(mbid)

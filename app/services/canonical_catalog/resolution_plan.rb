@@ -38,8 +38,9 @@ module CanonicalCatalog
       tracks = construction.base.slots + construction.additional_slots
       credits = [ *Array(construction.base.data["artist-credit"]), *tracks.flat_map { |slot| Array(slot.dig(:recording, "artist-credit")) } ]
       artists = credits.filter_map { |credit| credit["artist"] }.uniq { |artist| artist["id"] }
-      existing = Artist.where(mbid: artists.pluck("id")).index_by(&:mbid)
-      artists.map { |artist| [ artist, existing[artist["id"]] ] }
+      ids = ExternalIdentity.musicbrainz_targets("artist", artists.pluck("id"))
+      existing = Artist.where(id: ids.values).index_by(&:id)
+      artists.map { |artist| [ artist, existing[ids[artist["id"]]] ] }
     end
 
     def track_recordings(proposal)
@@ -47,7 +48,7 @@ module CanonicalCatalog
       tracks = construction.base.slots + construction.additional_slots
       mbids = tracks.map { |track| track.dig(:recording, "id") }.uniq
       heads = RecordingSourceDecision.heads(mbids)
-      direct = Recording.where(mbid: mbids).pluck(:mbid, :id).to_h
+      direct = ExternalIdentity.musicbrainz_targets("recording", mbids)
       aliases = Array(identity.aliases).pluck("id")
       existing = mbids.filter_map do |id|
         if heads[id] || direct[id]

@@ -27,7 +27,8 @@ class RecordingSourceDecision < ApplicationRecord
       lock!
       previous = heads([ mbid ])[mbid]
       raise ActiveRecord::StaleObjectError.new(previous || recording || new, "revise recording source") unless previous&.id == expected_head
-      exact = Recording.find_by(mbid:)
+      exact = Recording.find_by(mbid:) ||
+        CatalogExternalIdentity.find_by(provider: "musicbrainz", entity_kind: "recording", external_id: mbid)&.recording
       if recording.nil?
         raise ArgumentError, "A separate identity requires an existing source decision" unless previous
         recording = exact || Recording.create!(mbid:, title: CanonicalCatalog::Store.name!(source["title"]),

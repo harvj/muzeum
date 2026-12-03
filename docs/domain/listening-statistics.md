@@ -2,6 +2,8 @@
 
 Status: **Authoritative accounting semantics.** See [principles](principles.md) and [release assignment](release-assignment.md).
 
+Apply identical listening accounting to every canonical Recording ID. Provider associations may improve discovery, but they do not grant additional credit or transfer one listener's decision or inclusion preference to another listener.
+
 ## Definitions
 
 **STAT-001 — One observation, one listening event.** An accepted scrobble contributes at most one play to any disjoint accounting total. Duplicate provider deliveries do not create extra plays. Ambiguous identical same-second deliveries cannot be resolved with invented source event IDs; distinguish pending ambiguity from accepted plays.
@@ -50,6 +52,8 @@ excludes recordings already admitted within that release family. Reclassificatio
 removes sibling membership and keeps every observation assigned to its recording.
 
 ## Revision history
+
+- 2026-12-03: Specified identical accounting across providers and listener-specific attribution.
 
 - v0.5.0: Defined overlapping membership, verified featured credits, listening-time estimates, and duration coverage.
 

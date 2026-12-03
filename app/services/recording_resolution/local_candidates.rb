@@ -9,12 +9,14 @@ module RecordingResolution
       titles = [ surface.track.to_s.downcase, title, DiscoveryTitle.key(base) ].reject(&:blank?)
       titles = titles.flat_map { |value| [ value, value.tr("'", "’") ] }.uniq
       rows = Recording.where("lower(title) IN (?)", titles).order(:id).limit(LIMIT).includes(:artists).to_a
+      recording_associations = provider_ids("recording", rows.reject(&:mbid?).map(&:id))
+      artist_associations = provider_ids("artist", rows.flat_map { |recording| recording.artists.reject(&:mbid?).map(&:id) }.uniq)
       direct = rows.map do |recording|
         {
-          "id" => recording.mbid, "title" => recording.title, "length" => recording.duration_ms,
+          "id" => recording.mbid || recording_associations[recording.id], "title" => recording.title, "length" => recording.duration_ms,
           "resolution_candidate_source" => "local_catalog",
           "artist-credit" => recording.artists.map { |artist|
-            { "name" => artist.name, "artist" => { "id" => artist.mbid, "name" => artist.name } }
+            { "name" => artist.name, "artist" => { "id" => artist.mbid || artist_associations[artist.id], "name" => artist.name } }
           }
         }
       end
@@ -49,15 +51,23 @@ module RecordingResolution
 
     def self.catalog_identity(surface)
       artist = stored_artist(surface.artist)
-      return {} unless artist && Clients::Musicbrainz::MBID.match?(artist.mbid.to_s)
+      return {} unless artist
+
+      artist_mbid = artist.mbid || provider_ids("artist", [ artist.id ])[artist.id]
+      return {} unless Clients::Musicbrainz::MBID.match?(artist_mbid.to_s)
 
       editions = Release.where(id: artist.release_artists.select(:release_id), title: surface.album, catalog_verified_at: ..Time.current)
         .where.not(ingested_from_release_mbid: nil).limit(2).to_a
-      identity = { artist_mbid: artist.mbid }
+      identity = { artist_mbid: }
       recordings = artist.recordings.where("lower(recordings.title) = ?", surface.track.to_s.downcase).limit(2).to_a
-      if recordings.one? && Clients::Musicbrainz::MBID.match?(recordings.first.mbid.to_s) &&
-          CatalogRevision.exists?(entity_type: "Recording", entity_id: recordings.first.id)
-        identity[:recording_mbid] = recordings.first.mbid
+      if recordings.one?
+        recording = recordings.first
+        associated = provider_ids("recording", [ recording.id ])[recording.id] unless recording.mbid
+        identity[:recording_mbid] = associated if associated
+        if recording.mbid && Clients::Musicbrainz::MBID.match?(recording.mbid) &&
+            CatalogRevision.exists?(entity_type: "Recording", entity_id: recording.id)
+          identity[:recording_mbid] = recording.mbid
+        end
       end
       if editions.one? && Clients::Musicbrainz::MBID.match?(editions.first.ingested_from_release_mbid.to_s)
         identity[:edition_mbid] = editions.first.ingested_from_release_mbid
@@ -65,6 +75,17 @@ module RecordingResolution
       end
       identity
     end
+
+    def self.provider_ids(kind, ids)
+      return {} if ids.empty?
+
+      key = "#{kind}_id"
+      CatalogExternalIdentity.where(provider: "musicbrainz", entity_kind: kind, key => ids)
+        .pluck(key, :external_id).group_by(&:first).filter_map do |id, links|
+          [ id, links.first.last ] if links.one?
+        end.to_h
+    end
+    private_class_method :provider_ids
 
     def self.stored_artist(name)
       artists = Artist.where("lower(name) = ?", name.to_s.downcase).limit(2).to_a

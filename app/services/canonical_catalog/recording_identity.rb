@@ -37,8 +37,9 @@ module CanonicalCatalog
       end
       peers = [ chosen ] unless peers.combination(2).all? { |left, right| TrackComparison.compare({ recording: left }, { recording: right }) == :equivalent }
       heads = RecordingSourceDecision.heads(peers.pluck("id"))
-      direct = Recording.where(mbid: peers.pluck("id")).index_by(&:mbid)
-      current = peers.to_h { |source| [ source["id"], heads[source["id"]]&.recording || direct[source["id"]] ] }
+      targets = ExternalIdentity.musicbrainz_targets("recording", peers.pluck("id"))
+      records = Recording.where(id: targets.values).index_by(&:id)
+      current = peers.to_h { |source| [ source["id"], records[targets[source["id"]]] ] }
       existing = current.values.compact.uniq
       @recording = current[mbid] || existing.first if current[mbid] || existing.one?
       @target = sources[@recording&.mbid] || peers.find { |source| TrackComparison.title_key(source["disambiguation"]) == "explicit" } || chosen

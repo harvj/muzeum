@@ -1,0 +1,79 @@
+require "rails_helper"
+require_relative "../support/oidc_flow"
+
+RSpec.describe "Independent publication review", type: :request do
+  include OidcFlow
+  before { prepare_oidc }
+  after { restore_oidc }
+
+  it "admits a checked single during incomplete MusicBrainz coverage and reuses the artist on a standalone collaboration" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "independent-publication-fixture")
+    unrelated = Artist.create!(name: "Unrelated performer", mbid: SecureRandom.uuid)
+    homonym = Recording.create!(title: "First signal", mbid: SecureRandom.uuid)
+    RecordingArtist.create!(recording: homonym, artist: unrelated, position: 1)
+    artist_url = "https://open.spotify.com/artist/aaaaaaaaaaaaaaaaaaaaaa"
+    solo = Scrobble.create!(user: listener, lastfm_account: account, played_at: 2.minutes.ago,
+      payload: { "track_name" => "First signal", "artist_name" => "small signal", "album_name" => "First signal" })
+    collaboration = Scrobble.create!(user: listener, lastfm_account: account, played_at: 1.minute.ago,
+      payload: { "track_name" => "Second signal", "artist_name" => "small signal & relay", "album_name" => "Second signal" })
+    surface = RecordingResolution::Ledger.attach!(solo)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, claims: {}, version: RecordingResolution::Ledger::VERSION)
+    RecordingResolution::Assessment.create!(group_id: group.id, version: RecordingResolution::Assessment::INTERPRETATION_VERSION,
+      actor: "fixture", digest: SecureRandom.hex(32), evidence: { "partial" => true, "recording_search_failures" => [ { "http_status" => 503 } ] })
+    [ solo, collaboration ].each_with_index do |play, index|
+      title = play.payload.fetch("track_name")
+      suffix = %w[b c].fetch(index)
+      track_url = "https://open.spotify.com/track/#{suffix * 22}"
+      source_url = index.zero? ? "https://open.spotify.com/album/#{suffix * 22}" : track_url
+      fields = {
+        source_url:, title:, date: "2025-09-17", type: index.zero? ? "single" : "standalone", track_count: "1",
+        credits: "small signal | #{artist_url}" + (index.zero? ? "" : "\nrelay | https://example.org/artists/relay"),
+        tracks: "#{title} | 2:12 | #{track_url}"
+      }
+      counts = -> { [ Artist.count, Recording.count, Release.count, RecordingResolution::Decision.count ] }
+      expect do
+        post preview_independent_publication_resolution_surface_path(play), params: { publication: fields.merge(track_count: "2") }
+      end.not_to change(&counts)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect do
+        post preview_independent_publication_resolution_surface_path(play), params: { publication: fields }
+      end.not_to change(&counts)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Resolution preview", "2:12")
+      token = Nokogiri::HTML(response.body).at_css('input[name="publication_token"]')["value"]
+      post confirm_independent_publication_resolution_surface_path(play), params: { publication_token: token, source_checked: "1" }
+      expect(response).to have_http_status(:see_other)
+      expect(flash[:notice]).to eq("Publication and recording decision saved.")
+    end
+    expect(Artist.where(mbid: nil).pluck(:name)).to contain_exactly("small signal", "relay")
+    expect(Recording.where(mbid: nil).count).to eq(2)
+    expect(Song.count).to eq(2)
+    expect(Release.where(ingested_from_release_mbid: nil).count).to eq(2)
+    expect(CatalogTrackSlot.where(track_mbid: nil).count).to eq(2)
+    expect(Release.find_by!(title: "Second signal").primary_type).to eq("standalone")
+    small_signal = Artist.find_by!(name: "small signal")
+    expect(small_signal.recordings.pluck(:title)).to contain_exactly("First signal", "Second signal")
+    later_mbid = SecureRandom.uuid
+    expect do
+      CanonicalCatalog::ExternalIdentity.enrich!(provider: "musicbrainz", entity_kind: "artist", external_id: later_mbid,
+        corroborating: [ { provider: "spotify", external_id: "aaaaaaaaaaaaaaaaaaaaaa" } ],
+        evidence: { "source_url" => "https://musicbrainz.org/artist/#{later_mbid}", "retrieved_at" => Time.current.iso8601,
+          "assertions" => { "verified_artist_url" => artist_url } })
+    end.not_to change(RecordingResolution::Decision, :count)
+    expect(CanonicalCatalog::ExternalIdentity.resolve(provider: "musicbrainz", entity_kind: "artist", external_id: later_mbid)).to eq(small_signal)
+    expect(small_signal.reload.mbid).to be_nil
+    expect(RecordingResolution::Ledger.effective(listener).where(id: [ solo.id, collaboration.id ]).map(&:effective_recording_id)).not_to include(nil)
+    allow(CanonicalCatalog::IndependentPublication).to receive(:enabled?).and_return(false)
+    get independent_publication_resolution_surface_path(solo)
+    expect(response).to have_http_status(:not_found)
+    get resolution_surface_path(solo)
+    expect(response.body).to include("Resolved", "First signal")
+    get release_path(Release.find_by!(title: "First signal"))
+    expect(response.body).to include("Reviewed publication source", "First signal", "1 distinct resolved observation")
+    get recording_path(Recording.find_by!(title: "First signal", mbid: nil))
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("Partially resolved")
+  end
+end
