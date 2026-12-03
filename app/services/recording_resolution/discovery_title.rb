@@ -1,6 +1,6 @@
 module RecordingResolution
   module DiscoveryTitle
-    EDITION_SUFFIX = /\s+\((deluxe(?: edition)?|expanded(?: edition)?|anniversary edition|bonus track edition|(?:(?:19|20)\d{2}\s+)?remaster(?:ed)?(?:\s+(?:19|20)\d{2})?)\)\z/i
+    EDITION_SUFFIX = /\s+\((deluxe(?: edition)?|expanded(?: edition)?|(?:\d{1,3}(?:st|nd|rd|th)\s+)?anniversary(?: deluxe)?(?: edition)?|bonus track edition|(?:(?:19|20)\d{2}\s+)?remaster(?:ed)?(?:\s+(?:19|20)\d{2})?)\)\z/i
 
     def self.key(value)
       value.to_s.unicode_normalize.delete("\u200B\uFEFF").tr("‘’ʼ", "'''").tr("‐‑", "-").downcase.squish

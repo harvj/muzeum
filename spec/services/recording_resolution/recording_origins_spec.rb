@@ -166,6 +166,20 @@ RSpec.describe RecordingResolution::RecordingOrigins do
     expect(ReleaseRanking.new(nil, [ release ])).to be_include(release)
   end
 
+  it "keeps an edition-level bootleg conflict from blocking verified studio publication" do
+    original = narrow_stairs_editions.find { |edition| edition["id"] == NarrowStairsFixture::ORIGINAL }
+    id = NarrowStairsFixture::RECORDING
+    bootleg = original.merge("id" => SecureRandom.uuid, "title" => "Greatest Hits", "status" => "Bootleg",
+      "release-group" => original.fetch("release-group").merge("id" => SecureRandom.uuid, "title" => "Greatest Hits",
+        "secondary-types" => [ "Compilation" ]))
+    evidence = checked_history([ id ], { id => [ bootleg, original ] }, [ bootleg, original ])
+    history = evidence.fetch("recording_publications").fetch(id)
+    expect(history.fetch("edition_conflicts").fetch(bootleg["id"])).to include("status" => "Bootleg")
+    expect(history.fetch("pending_groups")).to be_empty
+    expect(history.fetch("verified_publications").pluck("id")).to eq([ original["id"] ])
+    expect(evidence.fetch("construction_editions").pluck("id")).to include(bootleg["id"])
+  end
+
   it "verifies the Tove Lo single and keeps the later soundtrack as separate publication evidence" do
     client = Clients::Musicbrainz.new
     fixture = Rails.root.join("spec/fixtures/musicbrainz/construction/blood_in_your_eyes_editions.json")

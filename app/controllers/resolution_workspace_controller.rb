@@ -4,7 +4,7 @@ class ResolutionWorkspaceController < ApplicationController
   rate_limit to: 5, within: 1.minute, only: :search_publication_sources
   before_action :workspace
   before_action :observation, except: :index
-  before_action :authorize_management, only: %i[contribution retrieve_contribution search_publication_sources prepare_contribution submit_contribution resume_contribution investigate decide review_song defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
+  before_action :authorize_management, only: %i[contribution retrieve_contribution search_publication_sources prepare_contribution submit_contribution resume_contribution investigate decide attribute_surface review_song defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
 
   def index
     @filter = params[:filter].presence_in(RecordingResolution::Workspace::FILTERS)
@@ -265,6 +265,34 @@ class ResolutionWorkspaceController < ApplicationController
     RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, manual_mbid: manual, release_mbid:, provenance_mbid:, provenance_assessment_id: assessment&.id)
     redirect_to resolution_surface_path(@observation, play: params[:play].presence, candidate: params[:candidate].presence,
       equivalence_reference: params[:equivalence_reference].presence, source_recording: provenance_mbid, anchor: ("release-provenance" if provenance_mbid)), status: :see_other
+  end
+
+  def attribute_surface
+    surface = @workspace.surface(@observation)
+    assessment = @workspace.assessments(surface).find(params[:assessment_id])
+    raise ArgumentError unless assessment_matches_claims?(assessment, @observation)
+
+    RecordingResolution::Decision.transaction do
+      current_user.lock!
+      current_user.managed_archive_grants.lock.find_by!(lastfm_account_id: @observation.lastfm_account_id)
+      RecordingSourceDecision.lock!
+      recording = RecordingResolution::SurfaceAttribution.choices(assessment).find { |choice| choice.id.to_s == params[:recording_id] }
+      raise ArgumentError unless recording
+
+      count = affected_count(@observation, surface, :surface)
+      unless count.positive? && count.to_s == params[:affected_count]
+        raise ActiveRecord::StaleObjectError.new(@observation, "review matching observations")
+      end
+
+      RecordingResolution::Ledger.record!(listener: current_user, scrobble: @observation, scope: :surface, mode: "resolved",
+        reason: "Surface attribution to an existing recording", recording:, assessment:,
+        expected_head: params[:head].presence&.then { |value| Integer(value, 10) },
+        metadata: { "affected_scope" => "surface", "affected_count" => count })
+    end
+    redirect_to plays_return_path(confirmed: true) || resolution_surface_path(@observation),
+      notice: "Recording decision saved.", status: :see_other
+  rescue ArgumentError, ActiveRecord::StaleObjectError
+    redirect_to resolution_surface_path(@observation), alert: "Review the current recording attribution and try again.", status: :see_other
   end
 
   def decide

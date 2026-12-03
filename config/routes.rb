@@ -58,6 +58,7 @@ Rails.application.routes.draw do
     post :admit_adjacent_release, on: :member
     post :defer, on: :member
     post :decide, on: :member
+    post :attribute_surface, on: :member
     post :review_song, on: :member
     get :release_batch, on: :member
     post :confirm_release_batch, on: :member
