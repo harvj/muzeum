@@ -19,7 +19,7 @@ elsif work&.active?
 elsif work&.state == "incomplete" || partial
   :incomplete
 elsif work&.state == "imported"
-  :complete
+  RecordingResolution::InvestigationCoverage.incomplete?(@assessment&.evidence) ? :incomplete : :complete
 elsif @assessment
   :review
 end %>

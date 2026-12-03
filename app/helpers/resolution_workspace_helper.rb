@@ -13,8 +13,7 @@ module ResolutionWorkspaceHelper
       @inherited_head&.recording_id.nil? && !@current_song && !@release_review&.policy && !confirmation&.fetch(:ready)
 
     evidence = @assessment.evidence
-    return false if evidence["partial"] || Array(evidence["reasons"]).include?("incomplete_search") ||
-      Array(evidence["recording_search_failures"]).any? || Array(evidence["release_lookup_errors"]).any?
+    return false if RecordingResolution::InvestigationCoverage.incomplete?(evidence)
 
     contexts.values.none?(&:any?) && @catalog_context.recordings.none?(&:verified_release_membership?)
   end

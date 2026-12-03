@@ -3,7 +3,7 @@ module RecordingResolution
     EDITION_SUFFIX = /\s+\((deluxe(?: edition)?|expanded(?: edition)?|anniversary edition|bonus track edition|(?:(?:19|20)\d{2}\s+)?remaster(?:ed)?(?:\s+(?:19|20)\d{2})?)\)\z/i
 
     def self.key(value)
-      value.to_s.unicode_normalize.delete("\u200B\uFEFF").tr("‘’ʼ", "'''").downcase.squish
+      value.to_s.unicode_normalize.delete("\u200B\uFEFF").tr("‘’ʼ", "'''").tr("‐‑", "-").downcase.squish
     end
 
     def self.match?(first, second)
@@ -81,6 +81,14 @@ module RecordingResolution
 
     def self.album_base(value)
       value.to_s.sub(EDITION_SUFFIX, "")
+    end
+
+    def self.album_slot_match?(observed, title, interpretation, credits:)
+      return true if TitleInterpretation.slot_match?(observed, title, interpretation, credits:)
+      return false if interpretation || featured_credit(observed)
+
+      prefix = /\A\(([^()]+)\)\s+(.+)\z/.match(title.to_s)
+      prefix && !TitleInterpretation.descriptor(prefix[1]) && match?(observed, prefix[2])
     end
 
     def self.release_context?(album, release)

@@ -27,6 +27,28 @@ RSpec.describe RecordingResolution::PublicationContext do
     end
   end
 
+  it "uses a checked album caption and distinguishes live performances known only through publication evidence" do
+    surface = Surface.new(artist: "The Example-Band", album: "Studio Album", track: "Short Title")
+    credit = [ { "name" => "The Example‐Band", "artist" => { "id" => SecureRandom.uuid } } ]
+    recordings = [ "(I Heard a) Short Title", "Short Title" ].map do |title|
+      { "id" => SecureRandom.uuid, "title" => title, "artist-credit" => credit }
+    end
+    editions = [ surface.album, "Concert Archive" ].zip(recordings).map do |title, recording|
+      group = { "id" => SecureRandom.uuid, "title" => title, "secondary-types" => title == surface.album ? [] : [ "Live" ] }
+      { "id" => SecureRandom.uuid, "title" => title, "date" => "1990", "status" => "Official", "release-group" => group,
+        "media" => [ { "position" => 1, "track-count" => 1, "tracks" => [
+          { "id" => SecureRandom.uuid, "position" => 1, "title" => recording["title"], "recording" => recording }
+        ] } ] }
+    end
+    evidence = { "contextual_ranking" => true, "construction_editions" => editions, "candidates" => recordings }
+    ranks = RecordingResolution::Ranking.call(surface, evidence, source_hints: true)
+    expect(ranks.pluck("recording_mbid")).to eq(recordings.pluck("id"))
+    expect(ranks.first.dig("inputs", "relevant_publication", "state")).to eq("positive")
+    expect(ranks.last.dig("inputs", "version", "state")).to eq("contradictory")
+    surface.album = "Concert Archive"
+    expect(RecordingResolution::Ranking.call(surface, evidence, source_hints: true).first.dig("inputs", "version", "state")).to eq("positive")
+  end
+
   it "ignores incomplete tracklists and does not turn a live subtitle into a mastering qualifier" do
     row = cases.first
     edition = row.dig("evidence", "construction_editions").first.deep_dup

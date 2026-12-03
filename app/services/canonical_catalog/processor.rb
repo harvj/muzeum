@@ -272,6 +272,7 @@ module CanonicalCatalog
         .order(id: :desc).pick(:evidence)
       retained = Array(previous&.fetch("construction_editions", nil))
       retained = (retained + Array(shared_publication["construction_editions"])).uniq { |edition| edition["id"] }
+      retained |= RecordingResolution::ReviewRelease.retained_editions(reassessment.evidence) if reassessment
       interrupted = reassessment&.evidence || RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
         .order(id: :desc).pick(:evidence)
       failed_endpoint = interrupted&.dig("reason_details", "provider_temporarily_unavailable", "endpoint")
@@ -500,6 +501,7 @@ module CanonicalCatalog
     end
 
     def investigate_publication(surface, evidence)
+      evidence["contextual_ranking"] = true
       # Appearance evidence belongs to the investigation, but it cannot decide
       # which otherwise plausible identities get a publication lookup.
       independent = evidence.except("edition", "slots", "review_tracklists").merge(
@@ -513,7 +515,8 @@ module CanonicalCatalog
       caption_ids = RecordingResolution::Ranking.call(surface, evidence, source_hints: true).filter_map do |rank|
         inputs = rank.fetch("inputs")
         appearance = inputs.dig("catalog_release_appearance", "provenance")
-        if appearance&.fetch("relationship", nil) == "matching_catalog_caption" &&
+        if (appearance&.fetch("relationship", nil) == "matching_catalog_caption" ||
+            inputs.dig("relevant_publication", "weight").to_i.positive?) &&
             inputs.dig("title", "state") == "positive" && inputs.dig("artist_name", "state") == "positive"
           rank["recording_mbid"]
         end
