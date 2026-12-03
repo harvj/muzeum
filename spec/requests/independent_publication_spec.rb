@@ -53,6 +53,26 @@ RSpec.describe "Independent publication review", type: :request do
     expect(Release.where(ingested_from_release_mbid: nil).count).to eq(2)
     expect(CatalogTrackSlot.where(track_mbid: nil).count).to eq(2)
     expect(Release.find_by!(title: "Second signal").primary_type).to eq("standalone")
+    second_listener = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "independent-publication-second-listener")
+    second_account = LastfmAccount.associate!(second_listener, "independent-publication-second-listener")
+    second_play = Scrobble.create!(user: second_listener, lastfm_account: second_account, played_at: Time.current, payload: solo.payload)
+    publication = CanonicalCatalog::IndependentPublication.new(
+      "source_url" => "https://open.spotify.com/album/#{'b' * 22}", "title" => "First signal", "type" => "single",
+      "date" => "2025-09-17", "track_count" => "1", "credits" => "small signal | #{artist_url}",
+      "tracks" => "First signal | 2:12 | https://open.spotify.com/track/#{'b' * 22}")
+    expect do
+      publication.admit!(listener: second_listener, observation: second_play, expected_head: nil,
+        expected_targets: publication.fingerprint(publication.targets), expected_count: 1,
+        workspace: RecordingResolution::Workspace.new(second_listener), research: {})
+    end.not_to change { [ Artist.count, Song.count, Recording.count, Release.count, CatalogTrackSlot.count ] }
+    slot = Release.find_by!(title: "First signal").catalog_track_slots.sole
+    expect(RecordingResolution::Ledger.effective(second_listener).find(second_play.id).effective_recording_id).to eq(slot.recording_id)
+    expect do
+      CatalogTrackSlot.transaction(requires_new: true) do
+        CatalogTrackSlot.create!(release: slot.release, recording: slot.recording, medium: slot.medium, position: slot.position, title: slot.title)
+      end
+    end.to raise_error(ActiveRecord::RecordNotUnique)
+
     small_signal = Artist.find_by!(name: "small signal")
     expect(small_signal.recordings.pluck(:title)).to contain_exactly("First signal", "Second signal")
     later_mbid = SecureRandom.uuid
