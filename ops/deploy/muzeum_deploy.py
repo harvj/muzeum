@@ -351,10 +351,35 @@ def reviewed_migrations(release, pending):
             raise RuntimeError('Pending migration needs a matching additive review manifest')
 
 
+TRACK_MBID_MIGRATION = {
+    'database': 'primary',
+    'version': '20261203100000',
+    'path': 'db/migrate/20261203100000_make_catalog_track_source_id_optional.rb',
+    'sha256': '214b3452085cd72710c0f26a3887bed8923d32642d22fcd0936834613e00c452',
+}
+
+
 def verify_schema_preservation(before, after):
+    source = before['databases']['primary']
+    target = after['databases']['primary']
+    version = TRACK_MBID_MIGRATION['version']
+    permit_track_null = (
+        TRACK_MBID_MIGRATION in before.get('pending', [])
+        and version not in source.get('versions', [])
+        and version in target.get('versions', [])
+    )
     for name, database in before['databases'].items():
         for kind in ('tables', 'columns', 'triggers', 'indexes', 'constraints'):
-            if any(value not in after['databases'][name].get(kind, []) for value in database.get(kind, [])):
+            expected = database.get(kind, [])
+            if permit_track_null and name == 'primary' and kind == 'columns':
+                expected = [
+                    dict(column, not_null=False)
+                    if (column.get('table_name'), column.get('column_name'), column.get('not_null'))
+                    == ('catalog_track_slots', 'track_mbid', True)
+                    else column
+                    for column in expected
+                ]
+            if any(value not in after['databases'][name].get(kind, []) for value in expected):
                 raise RuntimeError(f'Existing schema objects changed: {name}.{kind}')
 
 

@@ -1843,10 +1843,12 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
   end
 
   def verify_appearances(section)
+    expect(page).to have_no_css("html[aria-busy]", visible: :all)
     [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
       %w[light dark].each do |mode|
         find(".shell-appearance > summary").send_keys(:enter) unless page.has_css?(".shell-appearance[open]", wait: 0)
+        expect(page).to have_css(".shell-appearance[open] #appearance")
         select mode.capitalize, from: "Appearance"
         find(".shell-appearance[open] > summary").send_keys(:enter) if page.has_css?(".shell-appearance[open]", wait: 0)
         expect(page).to have_css("html[data-appearance='#{mode}']", visible: :all)

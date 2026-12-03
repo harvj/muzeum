@@ -126,6 +126,18 @@
       "risk": "additive",
       "quiesce": true,
       "review": "Adds an empty, listener-scoped draft table with foreign keys and indexes. No existing data writes or backfill. Retain populated drafts during application rollback. Verify the v0.9.7 reader and encrypted four-database recovery."
+    },
+    "db/migrate/20261203090000_create_catalog_external_identities.rb": {
+      "sha256": "f48c4ac14f92faa9d9dfa99c112628465a27227956840103e6bd2e4c4d36136b",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Adds an empty provider identity table with typed foreign keys and a unique provider, kind and identifier index. No backfill. Quiesce Muzeum for foreign key setup and retain populated associations during rollback. Infrastructure #66."
+    },
+    "db/migrate/20261203100000_make_catalog_track_source_id_optional.rb": {
+      "sha256": "214b3452085cd72710c0f26a3887bed8923d32642d22fcd0936834613e00c452",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Owner-approved nullable source track MBID allows verified independently sourced slots. No row rewrite, backfill, index or constraint replacement. Quiesce for the table lock, retain original-column fingerprints, and require the hash-bound coordinator and populated rollback qualification in Infrastructure #66."
     }
   }
 }
