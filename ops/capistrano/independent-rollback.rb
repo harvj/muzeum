@@ -20,7 +20,7 @@ when "seed"
   raise "Expected the writer enabled in the disposable candidate" unless CanonicalCatalog::IndependentPublication.enabled?
 when "verify"
   ENV["MUZEUM_INDEPENDENT_ADMISSION"] = "1"
-  reader = Rails.root.join("REVISION").read.strip == "cc156cc8190a9c3bde0496405e7ff0936eef22e2"
+  reader = Rails.root.join("REVISION").read.strip == "485ac0536be00ffb6033a3adb922f98f3c783537"
   raise "Unexpected admission state" if CanonicalCatalog::IndependentPublication.enabled? == reader
 else
   abort "Expected seed or verify"

@@ -55,7 +55,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in 0cdc57d9b6a7fe8c338b3923ab73824d83f1873c 4b8ba7480d7f6a4ad27f086ab4be33ff070e2b4c cc156cc8190a9c3bde0496405e7ff0936eef22e2; do
+          for revision in 0cdc57d9b6a7fe8c338b3923ab73824d83f1873c 871dceea5cadfaf0f6718394ee9d7a15302b7a42 485ac0536be00ffb6033a3adb922f98f3c783537; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -68,10 +68,10 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | sed -n '2p')
-          test "$(cat "$releases/$candidate/REVISION")" = 4b8ba7480d7f6a4ad27f086ab4be33ff070e2b4c
+          test "$(cat "$releases/$candidate/REVISION")" = 871dceea5cadfaf0f6718394ee9d7a15302b7a42
           test -L "$releases/$candidate/.env"
           reader=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | tail -1)
-          test "$(cat "$releases/$reader/REVISION")" = cc156cc8190a9c3bde0496405e7ff0936eef22e2
+          test "$(cat "$releases/$reader/REVISION")" = 485ac0536be00ffb6033a3adb922f98f3c783537
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-rollback-reader.tar.gz" "$reader"
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-candidate.tar.gz" "$candidate"
       - uses: actions/upload-artifact@v4
