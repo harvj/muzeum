@@ -55,7 +55,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in de4b25dc6419b20a4b2022d9bfdb7cc61742844d 5c85f9b14dfab5c06a83aef7f093ae31874a6913 3ac26f84d0c5f5bc907baa3d0c13dee864d28fd4; do
+          for revision in de4b25dc6419b20a4b2022d9bfdb7cc61742844d 5c85f9b14dfab5c06a83aef7f093ae31874a6913 538737ef65b391e92ec50203bf1195ea661b1513; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -68,7 +68,7 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | tail -1)
-          test "$(cat "$releases/$candidate/REVISION")" = 3ac26f84d0c5f5bc907baa3d0c13dee864d28fd4
+          test "$(cat "$releases/$candidate/REVISION")" = 538737ef65b391e92ec50203bf1195ea661b1513
           test -L "$releases/$candidate/.env"
           reader=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | sed -n '2p')
           test "$(cat "$releases/$reader/REVISION")" = 5c85f9b14dfab5c06a83aef7f093ae31874a6913
