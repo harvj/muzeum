@@ -4,7 +4,7 @@ class ResolutionWorkspaceController < ApplicationController
   rate_limit to: 5, within: 1.minute, only: :search_publication_sources
   before_action :workspace
   before_action :observation, except: :index
-  before_action :authorize_management, only: %i[contribution retrieve_contribution search_publication_sources prepare_contribution submit_contribution resume_contribution investigate decide attribute_surface review_song defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
+  before_action :authorize_management, only: %i[contribution retrieve_contribution search_publication_sources prepare_contribution submit_contribution resume_contribution investigate decide attribute_surface review_song independent_publication retrieve_independent_publication preview_independent_publication confirm_independent_publication defer release_batch confirm_release_batch retain_configuration admit_adjacent_release select_reviewed_configuration]
 
   def index
     @filter = params[:filter].presence_in(RecordingResolution::Workspace::FILTERS)
@@ -154,14 +154,23 @@ class ResolutionWorkspaceController < ApplicationController
 
   def retrieve_contribution
     source = params[:source].to_s
-    if (fields = PublicationEvidence::ReviewedRelease.find(source))
+    preparation = PublicationEvidence::Preparation.call(source, context: publication_preparation_context)
+    if (fields = preparation&.fetch(:reviewed, nil))
       draft = contribution_drafts.create!(fields:)
       return redirect_to contribution_resolution_surface_path(@observation, draft: draft.id), status: :see_other
     end
 
     @fields = { "title" => @observation.payload["album_name"], "artist" => @observation.payload["artist_name"], "source" => source }
+    acquired = preparation&.fetch(:fields, nil) || {}
+    @fields.merge!(acquired.slice("title", "date"))
+    @fields["source"] = preparation[:evidence_url] if preparation&.key?(:evidence_url)
+    @fields["artist"] = acquired["credits"].split(" | ", 2).first if acquired["credits"]
+    if acquired["tracks"]
+      @fields["tracklist"] = acquired["tracks"].lines.map { |row| row.strip.split(" | ", 3).first(2).join(" | ").sub(/\.\d{1,3}\z/, "") }.join("\n")
+    end
+    @publication_caption = preparation&.fetch(:caption, nil)
     @manual_contribution = true
-    flash.now[:alert] = "This URL has no reusable release facts. Enter details from a source you can verify."
+    flash.now[:alert] = "Review the publication and complete any missing facts."
     set_contribution_context
     render :contribution, status: :unprocessable_content
   end
@@ -267,6 +276,94 @@ class ResolutionWorkspaceController < ApplicationController
       equivalence_reference: params[:equivalence_reference].presence, source_recording: provenance_mbid, anchor: ("release-provenance" if provenance_mbid)), status: :see_other
   end
 
+  def independent_publication
+    return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
+
+    @publication_fields = {}
+  end
+
+  def retrieve_independent_publication
+    return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
+
+    preparation = PublicationEvidence::Preparation.call(params[:source], context: publication_preparation_context)
+    unless preparation
+      @publication_fields = {}
+      flash.now[:alert] = "Enter a public HTTPS publication URL."
+      return render :independent_publication, status: :unprocessable_content
+    end
+
+    @publication_caption = preparation[:caption]
+    @publication_fields = PublicationEvidence::Preparation.admission_fields(preparation)
+    if preparation[:corroboration]
+      @publication_acquisition = preparation[:corroboration].merge(
+        "supplied_url" => preparation.fetch(:source_url), "spotify_caption" => preparation[:caption])
+      @publication_acquisition_token = independent_publication_verifier.generate(@publication_acquisition,
+        purpose: [ "publication-acquisition", current_user.id, @observation.id ], expires_in: 30.minutes)
+    end
+    @edit_publication = true
+    render :independent_publication
+  end
+
+  def preview_independent_publication
+    return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
+
+    @publication_fields = params.require(:publication).permit(:title, :date, :type, :source_url, :credits, :tracks, :track_count).to_h
+    raise ArgumentError, "Publication evidence is too large" if @publication_fields.to_json.bytesize > 24.kilobytes
+
+    @publication_acquisition_token = params[:publication_acquisition].to_s
+    if @publication_acquisition_token.bytesize.between?(1, 64.kilobytes)
+      @publication_acquisition = independent_publication_verifier.verified(@publication_acquisition_token,
+        purpose: [ "publication-acquisition", current_user.id, @observation.id ])
+    end
+    @independent_publication = CanonicalCatalog::IndependentPublication.new(@publication_fields)
+    @independent_publication.selection(@observation)
+    @publication_targets = @independent_publication.targets
+    surface = @workspace.surface(@observation)
+    head = @workspace.history(surface).find_by(user_id: current_user.id, scrobble_id: nil)
+    @publication_count = affected_count(@observation, surface, :surface)
+    raise ArgumentError, "There are no inheriting observations to resolve" unless @publication_count.positive?
+
+    @publication_token = independent_publication_verifier.generate(
+      { "observation_id" => @observation.id, "fields" => @publication_fields, "head" => head&.id, "count" => @publication_count,
+        "targets" => @independent_publication.fingerprint(@publication_targets), "acquisition" => @publication_acquisition },
+      purpose: current_user.id, expires_in: 30.minutes)
+    render :independent_publication
+  rescue CanonicalCatalog::IndependentPublication::Error, CanonicalCatalog::ExternalIdentity::Conflict, ArgumentError => error
+    flash.now[:alert] = error.message
+    render :independent_publication, status: :unprocessable_entity
+  end
+
+  def confirm_independent_publication
+    return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
+
+    token = params[:publication_token].to_s
+    review = independent_publication_verifier.verified(token, purpose: current_user.id) if token.bytesize <= 64.kilobytes
+    unless review&.fetch("observation_id") == @observation.id && params[:source_checked] == "1"
+      raise ArgumentError, "Review and confirm the verified publication evidence"
+    end
+
+    publication = CanonicalCatalog::IndependentPublication.new(review.fetch("fields"))
+    surface = @workspace.surface(@observation)
+    prior = @workspace.assessments(surface).first
+    coverage = if prior.nil?
+      "unchecked"
+    elsif RecordingResolution::InvestigationCoverage.incomplete?(prior.evidence)
+      "incomplete"
+    else
+      "checked"
+    end
+    publication.admit!(listener: current_user, observation: @observation, workspace: @workspace,
+      expected_head: review.fetch("head"), expected_targets: review.fetch("targets"), expected_count: review.fetch("count"),
+      research: { "assessment_id" => prior&.id, "musicbrainz_coverage" => coverage,
+        "pending_associations" => %w[artist song recording release], "publication_acquisition" => review["acquisition"] }.compact)
+    redirect_to plays_return_path(confirmed: true) || resolution_surface_path(@observation),
+      notice: "Publication and recording decision saved.", status: :see_other
+  rescue CanonicalCatalog::IndependentPublication::Error, CanonicalCatalog::ExternalIdentity::Conflict, ArgumentError => error
+    redirect_to resolution_surface_path(@observation), alert: error.message, status: :see_other
+  rescue ActiveRecord::StaleObjectError
+    redirect_to resolution_surface_path(@observation), alert: "Listening decisions changed. Review the publication again.", status: :see_other
+  end
+
   def attribute_surface
     surface = @workspace.surface(@observation)
     assessment = @workspace.assessments(surface).find(params[:assessment_id])
@@ -310,6 +407,15 @@ class ResolutionWorkspaceController < ApplicationController
     surface = @workspace.surface(@observation)
     assessment = @workspace.assessments(surface).find(params[:assessment_id]) if params[:assessment_id].present?
     raise ArgumentError if assessment && !assessment_matches_claims?(assessment, target)
+    if mode == "resolved" && assessment
+      review = Array(assessment.evidence.dig("provider_identity_review", "review_required"))
+      candidate = RecordingResolution::Workspace.candidate_evidence(assessment.evidence)
+        .find { |row| row["id"] == params[:recording_mbid] }
+      artist_ids = Array(candidate&.fetch("artist-credit", nil)).map { |credit| credit.dig("artist", "id") }
+      if review.any? { |row| row["mbid"] == params[:recording_mbid] || artist_ids.include?(row["mbid"]) }
+        raise CanonicalCatalog::Store::Unverified, "Review the conflicting provider identities before confirming this candidate."
+      end
+    end
     if (params[:publication_recordings].present? || params[:related_publication].present?) &&
         (scope != :surface || mode != "resolved" || params[:construct_release].blank? || params[:resolution_plan].blank?)
       raise ArgumentError
@@ -679,6 +785,15 @@ class ResolutionWorkspaceController < ApplicationController
     @fields["artist_mbid"] = artist_ids.first if !@draft && artist_ids.one? && @fields["artist"] == @contribution_artist &&
       @fields["artist_mbid"].blank?
     @editor_seed = Musicbrainz::ReleaseSeed.new(@fields) if @draft
+  end
+
+  def publication_preparation_context
+    artist, album, track = @observation.payload.values_at("artist_name", "album_name", "track_name")
+    { artist:, album:, track: }
+  end
+
+  def independent_publication_verifier
+    Rails.application.message_verifier(:independent_publication_review)
   end
 
   def authorize_management

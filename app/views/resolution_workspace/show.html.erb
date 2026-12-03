@@ -23,7 +23,7 @@
   <% review_state = if @current_song
       "Song confirmed"
     elsif @current_recording
-      Clients::Musicbrainz::MBID.match?(@current_recording.mbid.to_s) ? "Resolved" : "Partially resolved"
+      @current_recording.verified_release_membership? || Clients::Musicbrainz::MBID.match?(@current_recording.mbid.to_s) ? "Resolved" : "Partially resolved"
     else
       @unresolved_count.zero? ? "Individually resolved" : (resolution_distinct_recording_count(@assessment, @candidates) > 1 ? "Ambiguous" : "Unresolved")
     end %>
@@ -79,6 +79,9 @@
       <% end %>
     <% end %>
   </p>
+  <% if @assessment.evidence.dig("provider_identity_review", "review_required").present? %>
+    <p>Provider identity evidence conflicts with the canonical catalog. Review the linked identities before admitting a recording.</p>
+  <% end %>
   <% if @may_manage_observation && @assessment_matches_claims && !@assessment_request&.active? && CatalogImport.worker_enabled? %>
     <%= button_to "Refresh investigation", investigate_resolution_surface_path(@observation), class: "secondary-action",
       params: { reassess: "1", assessment_id: @assessment.id, candidate: params[:candidate].presence, equivalence_reference: params[:equivalence_reference].presence }.compact,
@@ -105,6 +108,9 @@
     <details>
       <summary>Other review actions</summary>
       <%= render "contribution_button" %>
+      <% if CanonicalCatalog::IndependentPublication.enabled? %>
+        <%= link_to "Review external publication", independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), class: "secondary-action" %>
+      <% end %>
     </details>
   <% end %>
   <% if @release_review&.policy %>

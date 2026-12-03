@@ -24,6 +24,7 @@
   </ul>
 
   </details>
+  <% if @publication_caption %><p>Provider caption: <%= @publication_caption %></p><% end %>
   <details <%= "open" if @manual_contribution || @external_publication_search %>>
     <summary><%= @draft ? "Edit release details" : "Enter release details manually" %></summary>
   <div class="resolution-actions">

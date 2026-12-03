@@ -154,7 +154,7 @@ class CanonicalLibraryController < ApplicationController
     end
     related = [ *@recording_rows&.map(&:first), *@release_rows&.map(&:first), *@unranked_releases, *@slots&.map(&:recording), *@additional_appearances&.map(&:recording), *@releases ]
     @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry, *related ])
-    @may_edit_identity = @may_import && (@entry.is_a?(Release) ? @entry.catalog_verified_at.present? : Clients::Musicbrainz::MBID.match?(@entry.mbid.to_s))
+    @may_edit_identity = @may_import && verified_identity?(@entry)
   end
 
   def configuration
@@ -292,10 +292,17 @@ class CanonicalLibraryController < ApplicationController
     redirect_to release_path(release), alert: "A verified original tracklist containing this recording is required.", status: :see_other
   end
 
+  def verified_identity?(entry)
+    return entry.catalog_verified_at.present? if entry.is_a?(Release)
+    return true if Clients::Musicbrainz::MBID.match?(entry.mbid.to_s)
+
+    entry.is_a?(Recording) ? entry.verified_release_membership? : CatalogExternalIdentity.exists?(artist_id: entry.id)
+  end
+  private :verified_identity?
+
   def musical_identity
     entry = catalog_scope.find(params[:id])
-    verified = entry.is_a?(Release) ? entry.catalog_verified_at.present? : Clients::Musicbrainz::MBID.match?(entry.mbid.to_s)
-    return head :forbidden unless verified && current_user.managed_archive_grants.exists?
+    return head :forbidden unless verified_identity?(entry) && current_user.managed_archive_grants.exists?
 
     input = params.expect(musical_identity: [ :head, :rationale, :inherit, colors: [] ])
     entry.with_lock do
@@ -333,6 +340,9 @@ class CanonicalLibraryController < ApplicationController
     return head :forbidden unless current_user.managed_archive_grants.exists?
 
     entry = @model.find(params[:id])
+    mbid = entry.is_a?(Release) ? entry.ingested_from_release_mbid : entry.mbid
+    return head :unprocessable_content unless Clients::Musicbrainz::MBID.match?(mbid.to_s)
+
     kind = @section.singularize
     request = CatalogImport.request!(kind, entry.id)
     request.dispatch

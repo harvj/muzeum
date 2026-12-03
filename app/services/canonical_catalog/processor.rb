@@ -323,7 +323,24 @@ module CanonicalCatalog
           edition_slots.any? { |slot| slot["recording_mbid"] == candidate["id"] && slot["title"] == surface.track }
       end
       evidence["review_mbid"] = supported.first["id"] if supported.one? && evidence.dig("edition", "title") == surface.album
+      investigate_established_artist(surface, evidence) if IndependentPublication.enabled?
       complete_assessment(evidence)
+    end
+
+    def investigate_established_artist(surface, evidence)
+      local = Artist.where("lower(name) = ?", surface.artist.downcase).where(id:
+        CatalogExternalIdentity.where(provider: "spotify", entity_kind: "artist").select(:artist_id)).limit(2).pluck(:id)
+      return unless local.one?
+
+      ids = Array(evidence["candidates"]).flat_map { |candidate| Array(candidate["artist-credit"]).first(1) }
+        .select { |credit| RecordingResolution::DiscoveryTitle.match?(surface.artist, credit["name"]) }
+        .filter_map { |credit| credit.dig("artist", "id") }.uniq
+      return unless ids.one? && ExternalIdentity.musicbrainz_targets("artist", ids).empty?
+
+      artist = @musicbrainz.catalog_artist(@session, ids.first)
+      evidence["verified_provider_artists"] = [ artist ] if artist && artist["id"] == ids.first
+    rescue RecordingResolution::ProviderError => error
+      evidence["provider_artist_lookup_pending"] = { "mbid" => ids.first, "http_status" => error.http_status }.compact
     end
 
     def retained_contextual_candidates(surface, artist_mbid)
@@ -611,6 +628,9 @@ module CanonicalCatalog
     end
 
     def write_assessment(evidence)
+      if IndependentPublication.enabled? && (identity = InvestigationIdentity.call(evidence, provenance: @session.provenance))
+        evidence["provider_identity_review"] = identity
+      end
       evidence["contextual_ranking"] = true
       evidence["canonical_publication"] = @canonical_publication if @canonical_publication.present?
       evidence["title_interpretation"] ||= RecordingResolution::TitleInterpretation.call(@surface.track)

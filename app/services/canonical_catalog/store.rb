@@ -8,7 +8,8 @@ module CanonicalCatalog
         title = name!(data["title"])
         Recording.transaction do
           RecordingSourceDecision.lock!
-          RecordingSourceDecision.resolve_source(mbid) || Recording.create_or_find_by!(mbid:) { |recording| recording.title = title }
+          ExternalIdentity.resolve(provider: "musicbrainz", entity_kind: "recording", external_id: mbid) ||
+            Recording.create_or_find_by!(mbid:) { |recording| recording.title = title }
         end
       end
 
@@ -50,7 +51,13 @@ module CanonicalCatalog
     def artist(data)
       mbid = self.class.mbid!(data["id"])
       name = self.class.name!(data["name"])
-      artist = Artist.create_or_find_by!(mbid:) { |row| row.name = name }
+      artist = Artist.transaction do
+        RecordingSourceDecision.lock!
+        ExternalIdentity.resolve(provider: "musicbrainz", entity_kind: "artist", external_id: mbid) ||
+          Artist.create_or_find_by!(mbid:) { |row| row.name = name }
+      end
+      return artist if artist.mbid != mbid
+
       refresh(artist, { "name" => name, "country" => data["country"].presence },
         data.slice("wikidata_ids", "area", "begin-area").merge(metadata_evidence(data)))
       artist

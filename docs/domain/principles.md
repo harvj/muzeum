@@ -22,7 +22,7 @@ Status: **Authoritative product policy**, 2026-11-17. These rules describe inten
 
 **DOM-009 — Near-term simplicity.** Prefer reliable, understandable implementation for demonstrated usage and plausible growth below roughly 1,000 users over speculative infrastructure for 10,000. Preserve straightforward paths to scale. Do not confuse benchmark targets with product requirements.
 
-**DOM-010 — Provider independence.** Spotify identifiers may later identify playable equivalents and support playlist export; Spotify must not own Muzeum's recording identity or playlist definitions. Spotify API integration is deferred. Last.fm completed scrobbles should import automatically; no now-playing UI is required.
+**DOM-010 — Provider independence.** Stable Muzeum IDs identify musical entities. Last.fm provides listening observations, and catalog providers supply identity and publication evidence. Admission does not require a MusicBrainz identifier. Canonical identity verification applies the same standards regardless of the evidence source. Do not invent provider identifiers. Last.fm completed scrobbles should import automatically. A now-playing UI is unnecessary.
 
 ## Daily use, purposeful metadata and musical knowledge
 
@@ -48,10 +48,16 @@ Status: **Authoritative product policy**, 2026-11-17. These rules describe inten
 
 **DOM-020 — Profile ownership and publication are distinct.** An administrative association records local ownership provenance separately from provider verification and archive access. Owner consent can be recorded privately. Explicit activation requires current owner consent, a valid owner and grant, and provider approval. Withdrawal preserves audit history, and grant restoration does not reactivate a withdrawn profile. Public browsing projects only the published archive and its catalog context. It confers no mutation rights and exposes no private interpretation history or account settings.
 
+**DOM-021 — One global, media-agnostic catalog.** Artists, Songs, Recordings and Releases are shared across listeners, providers and media. Muzeum is digital-first because its primary evidence is actual listening history. Physical and digital publications have equal standing as evidence. Prioritize identity, chronology, publication history and attribution over exhaustive edition coverage.
+
+**DOM-022 — Check identity before admission.** Consult established Muzeum identities and verified external associations early. Admission requires affirmative identity evidence and a reasonable Muzeum duplicate investigation. External catalog absence, availability and search completeness do not govern admission. Use ordered credits, memberships, chronology, version distinctions and corroborating evidence. Names and durations alone do not establish equivalence. Different provider IDs may identify the same musical entity. Preserve capitalization and reported aliases as evidence. Handle conflicts through explicit reconciliation.
+
+**DOM-023 — Verified associations accumulate.** Keep durable, attributable provider IDs and URLs for each canonical entity. Reuse a verified artist association when another publication names that same provider artist, including as a collaborator. Routine enrichment automatically associates newly established external IDs when affirmative evidence identifies exactly one canonical entity without contradiction. Send competing or contradictory identities to explicit review. Retain internal IDs, historical decisions and memberships. Keep attribution and release inclusion scoped to each listener.
+
 ## Product-facing vocabulary
 
 - **Observation / scrobble:** Immutable Last.fm evidence of a listening event.
-- **Recording:** Canonical identity for the particular recorded performance heard, usually associated with a MusicBrainz recording.
+- **Recording:** Canonical identity for the particular recorded performance heard, optionally associated with one or more verified external recording identities.
 - **Release collection:** Muzeum's representation of a particular collection/ordering of songs, supported by catalog release evidence, independent of physical format/remaster.
 - **Admitted release:** A deliberately selected canonical collection stored in Muzeum; not every provider release appearance.
 - **External release appearance:** Evidence that a recording occurs on a provider release without admitting it to Muzeum's library.
@@ -79,6 +85,8 @@ These documents supersede contradictory *proposals* in dated P1.0 design notes. 
 Recording is the primary unit of listening attribution, the Plays index, and default listening statistics. A Song relates recorded realizations and supports dedicated Song views and queries. Existing rankings and listening histories retain distinct recording identities, and the release membership and artist attribution rules still govern their respective views. Use Song relationships for recording discovery and individual Play attribution. Recording unspecified retains the Song attribution without assigning recording credit. Count each eligible play once within the applicable aggregate.
 
 ## Revision history
+
+- 2026-12-03: Established the shared, media-agnostic catalog and durable verified provider associations.
 
 - v0.6.0: Clarified that edition evidence supports canonical release construction while recording, publication, and edition dates remain separate assertions.
 

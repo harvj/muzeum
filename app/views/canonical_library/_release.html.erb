@@ -21,6 +21,11 @@
   <% if @preferred_configuration&.source_date.present? && @preferred_configuration.source_date != EffectiveReleaseDate.for(@entry).iso %>
     <p class="muted">Selected edition · <%= catalog_release_date(@entry) %></p>
   <% end %>
+  <% if @entry.ingested_from_release_mbid.blank? && (evidence = CatalogRevision.where(entity_type: "Release", entity_id: @entry.id).order(id: :desc).pick(:evidence))&.fetch("method", nil) == "listener_checked_publication" %>
+    <details><summary>Publication evidence</summary>
+      <p><%= link_to "Reviewed publication source", evidence.fetch("source_url") %> · Reviewed <%= browser_time(Time.iso8601(evidence.fetch("retrieved_at"))) %></p>
+    </details>
+  <% end %>
   <%= render "release_configurations" if @configurations.any? %>
   <% tracks = @configuration_tracks || @slots %>
   <% if tracks.any? %>

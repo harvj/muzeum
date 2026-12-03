@@ -17,7 +17,7 @@
     <% end %>
   </section>
 <% end %>
-<% unless Clients::Musicbrainz::MBID.match?(@entry.mbid.to_s) %>
+<% unless @entry.verified_release_membership? || Clients::Musicbrainz::MBID.match?(@entry.mbid.to_s) %>
   <p class="muted">Partially resolved · The provider identity is unverified.</p>
 <% end %>
 <% if @releases.any? %>

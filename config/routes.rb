@@ -59,6 +59,10 @@ Rails.application.routes.draw do
     post :defer, on: :member
     post :decide, on: :member
     post :attribute_surface, on: :member
+    get :independent_publication, on: :member
+    post :retrieve_independent_publication, on: :member
+    post :preview_independent_publication, on: :member
+    post :confirm_independent_publication, on: :member
     post :review_song, on: :member
     get :release_batch, on: :member
     post :confirm_release_batch, on: :member

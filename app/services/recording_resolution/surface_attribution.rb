@@ -4,7 +4,8 @@ module RecordingResolution
       return [] unless assessment
 
       mbids = Workspace.candidates(assessment).pluck("id")
-      Recording.where(mbid: mbids).or(Recording.where(id: RecordingSourceDecision.heads(mbids).values.map(&:recording_id)))
+      ids = CanonicalCatalog::ExternalIdentity.musicbrainz_targets("recording", mbids).values
+      Recording.where(id: ids)
         .includes(canonical_membership: :survivor).map(&:effective_recording).uniq.select(&:verified_release_membership?)
     end
   end

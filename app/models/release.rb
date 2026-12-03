@@ -19,7 +19,8 @@ class Release < ApplicationRecord
     album: 0,
     ep: 1,
     single: 2,
-    compilation: 3
+    compilation: 3,
+    standalone: 4
   }
 
   enum :secondary_type, {

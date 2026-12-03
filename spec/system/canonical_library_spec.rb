@@ -28,6 +28,41 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     end
   end
 
+  it "reviews a provider-independent single on desktop and mobile before changing the play" do
+    user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "publication-review-browser", lastfm_username: "publication-review-browser")
+    play = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { "artist_name" => "small signal", "album_name" => "First signal", "track_name" => "First signal" })
+    sign_in(user)
+    browser = page.driver.browser
+    [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
+      browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
+      visit independent_publication_resolution_surface_path(play)
+      fill_in "Publication URL", with: "https://example.org/releases/first-signal"
+      click_button "Retrieve publication"
+      fill_in "Release title", with: "First signal"
+      fill_in "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)", with: "2025-09-17"
+      select "Single", from: "Publication type"
+      fill_in "Verified artist credits", with: "small signal | https://example.org/artists/small-signal"
+      fill_in "Verified track count", with: "1"
+      fill_in "Complete ordered tracklist", with: "First signal | 2:12 | https://example.org/tracks/first-signal"
+      click_button "Preview publication"
+      expect(page).to have_text("RESOLUTION PREVIEW")
+      expect(page).to have_text("Admit this publication and resolve 1 matching play.")
+      %w[light dark].each do |mode|
+        page.execute_script("document.documentElement.dataset.appearance = arguments[0]", mode)
+        expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
+        capture_resolution("independent-publication-#{size}-#{mode}", full: true)
+      end
+      expect(RecordingResolution::Ledger.effective(user).find(play.id).effective_recording_id).to be_nil
+    end
+    check "I checked the publication, credited artist identities and complete ordered program against the linked sources."
+    click_button "Confirm and resolve matching plays"
+    expect(page).to have_text("Publication and recording decision saved.")
+    expect(RecordingResolution::Ledger.effective(user).find(play.id).effective_recording_id).to eq(Recording.find_by!(title: "First signal").id)
+  ensure
+    browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   it "uses compact accessible primary controls in both appearances and viewport sizes" do
     user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "primary-buttons", lastfm_username: "primary-buttons")
     recording = Recording.create!(id: 633, title: "Example Recording", mbid: SecureRandom.uuid)
@@ -1808,10 +1843,12 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
   end
 
   def verify_appearances(section)
+    expect(page).to have_no_css("html[aria-busy]", visible: :all)
     [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
       %w[light dark].each do |mode|
         find(".shell-appearance > summary").send_keys(:enter) unless page.has_css?(".shell-appearance[open]", wait: 0)
+        expect(page).to have_css(".shell-appearance[open] #appearance")
         select mode.capitalize, from: "Appearance"
         find(".shell-appearance[open] > summary").send_keys(:enter) if page.has_css?(".shell-appearance[open]", wait: 0)
         expect(page).to have_css("html[data-appearance='#{mode}']", visible: :all)

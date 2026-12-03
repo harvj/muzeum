@@ -2,6 +2,11 @@
 
 Status: **Authoritative principles; candidate algorithms and thresholds are not yet approved.** See [principles](principles.md) and [release assignment](release-assignment.md).
 
+A Resolution Preview may use sufficiently verified publication evidence from a supported source. Retain incomplete MusicBrainz coverage and outstanding research targets. Missing associations are normal. Admission neither requires proof of external catalog absence nor waits for an unavailable provider when sufficient independent evidence exists. Consult durable local identity associations before proposing new entities. A recording must have verified membership in a qualifying publication with a complete ordered tracklist. The listener explicitly confirms admission and the exact observation scope. A MusicBrainz contribution remains an optional editorial action.
+
+Start independent publication preparation with one publication URL. Acquisition can differ by source, while the evidence review and admission decision are shared. Use structured metadata where supported and let the listener fill gaps from an attributable publication. Preserve the source's publication form, including standalone recordings.
+
+
 ## Core contract
 
 **REC-001 — Resolve observations to canonical recordings.** Last.fm artist/title/album text is evidence, not canonical identity. Multiple distinct observed strings may resolve to one recording. All compatible plays contribute to that recording's listening history and count. Distinct performances (studio/live, alternate take, remix) must not be merged merely because titles match.
@@ -76,6 +81,8 @@ Last.fm may deliver the same studio performance under multiple title spellings, 
 - How Spotify track matching and territory availability will work when implemented.
 
 ## Revision history
+
+- 2026-12-03: Defined provider-independent admission, prior identity reuse, and explicit listener confirmation.
 
 - 2026-11-19: Retired new Discogs API investigation under #26. Preserve prior Discogs evidence and record its original provider.
 

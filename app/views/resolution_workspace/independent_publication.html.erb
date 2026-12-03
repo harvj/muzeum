@@ -1,0 +1,65 @@
+<section class="card library-card resolution-review">
+  <p><%= link_to "Back to Resolution", resolution_surface_path(@observation, plays_review: plays_review_token) %></p>
+  <h1>Review external publication</h1>
+  <% unless @publication_token %>
+    <%= form_with url: retrieve_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), data: { turbo: false } do |form| %>
+      <p><%= form.label :source, "Publication URL" %>
+        <%= form.url_field :source, value: @publication_acquisition&.fetch("supplied_url", nil) || @publication_fields["source_url"], required: true %></p>
+      <%= form.submit "Retrieve publication", class: "optional-action" %>
+    <% end %>
+  <% end %>
+  <% if @publication_caption %>
+    <p>Provider caption: <%= @publication_caption %></p>
+  <% end %>
+  <% if @publication_acquisition %>
+    <p>Publication facts from <%= link_to "Apple Music", @publication_acquisition.fetch("publication_url") %>.</p>
+  <% end %>
+  <% if @publication_token %>
+    <section class="resolution-context">
+      <h2 class="section-heading">Publication tracklist</h2>
+      <h3><%= @independent_publication.title %></h3>
+      <p><%= @independent_publication.credits.pluck("name").to_sentence %> · <%= @independent_publication.date %> · <%= @independent_publication.type.humanize %></p>
+      <ol>
+        <% @independent_publication.tracks.each do |track| %>
+          <li><%= track.fetch("title") %> · <%= recording_duration(track.fetch("duration_ms")) %></li>
+        <% end %>
+      </ol>
+      <p><%= link_to "Publication evidence", @independent_publication.url %></p>
+    </section>
+    <section class="resolution-context">
+      <h2 class="section-heading">Resolution preview</h2>
+      <p><%= @publication_targets.fetch(:release) ? "Reuse the verified release" : "Admit this publication" %> and resolve <%= pluralize(@publication_count, "matching play") %>.</p>
+      <ul>
+        <% @independent_publication.credits.zip(@publication_targets.fetch(:artists)).each do |credit, artist| %>
+          <li><%= artist ? catalog_link(artist) : "Create artist #{credit.fetch('name')}" %></li>
+        <% end %>
+        <% @independent_publication.tracks.zip(@publication_targets.fetch(:recordings)).each do |track, recording| %>
+          <li><%= recording ? catalog_link(recording) : "Create recording #{track.fetch('title')}" %></li>
+        <% end %>
+      </ul>
+      <%= form_with url: confirm_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), data: { turbo: false } do %>
+        <%= hidden_field_tag :publication_token, @publication_token %>
+        <p><label><%= check_box_tag :source_checked, "1", false, required: true %> I checked the publication, credited artist identities and complete ordered program against the linked sources.</label></p>
+        <%= submit_tag "Confirm and resolve matching plays", class: "primary-action" %>
+      <% end %>
+    </section>
+  <% end %>
+  <details<%= " open" if @edit_publication || (@publication_fields["source_url"].present? && !@publication_token) %>>
+    <summary>Publication details</summary>
+    <%= form_with url: preview_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), scope: :publication, data: { turbo: false } do |form| %>
+      <%= hidden_field_tag :publication_acquisition, @publication_acquisition_token if @publication_acquisition.present? %>
+      <% { source_url: "Publication evidence URL", title: "Release title", date: "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)" }.each do |field, label| %>
+        <p><%= form.label field, label %><%= form.text_field field, value: @publication_fields[field.to_s], required: true %></p>
+      <% end %>
+      <p><%= form.label :type, "Publication type" %><%= form.select :type, CanonicalCatalog::IndependentPublication::TYPES.map { |type| [type == "standalone" ? "Standalone recording" : type.humanize, type] }, selected: @publication_fields["type"], include_blank: "Choose publication type" %></p>
+      <p><%= form.label :credits, "Verified artist credits" %>
+        <%= form.text_area :credits, value: @publication_fields["credits"], required: true, rows: 3, aria: { describedby: "publication-credit-help" } %></p>
+      <p id="publication-credit-help">One credited artist per line, in order. Use Name | Artist URL, with an optional third field for a published join phrase. This form supports publications that share the same artist credit on every track.</p>
+      <p><%= form.label :track_count, "Verified track count" %><%= form.number_field :track_count, value: @publication_fields["track_count"], min: 1, max: CanonicalCatalog::Edition::MAX_TRACKS, required: true %></p>
+      <p><%= form.label :tracks, "Complete ordered tracklist" %>
+        <%= form.text_area :tracks, value: @publication_fields["tracks"], required: true, rows: 5, aria: { describedby: "publication-track-help" } %></p>
+      <p id="publication-track-help">One track per line, in publication order. Use Title | Minutes:seconds | Track URL. For a standalone recording, use its publication URL as the track URL.</p>
+      <%= submit_tag "Preview publication", class: "primary-action" %>
+    <% end %>
+  </details>
+</section>
