@@ -382,6 +382,41 @@ module CanonicalCatalog
     end
 
     def complete_assessment(evidence)
+      if @request.context["contribution_draft_id"]
+        pending = Array(evidence["release_lookup_errors"]).find do |row|
+          row["edition_mbid"] == @request.context["release_mbid"] && (row["awaiting_publication"] || row["http_status"].in?([ 429, 503 ]))
+        end
+        if pending
+          raise RecordingResolution::ProviderError.new(pending.fetch("message"),
+            http_status: pending["http_status"], retry_at: (16.minutes.from_now if pending["awaiting_publication"]))
+        end
+      end
+
+      if (draft_id = @request.context["contribution_draft_id"])
+        returned = Array(evidence["construction_editions"]).find { |row| row["id"] == @request.context["release_mbid"] }
+        draft = MusicbrainzContributionDraft.find_by(id: draft_id, user_id: @request.context["requester_id"],
+          scrobble_id: @request.context["observation_id"])
+        if returned && draft
+          seed = Musicbrainz::ReleaseSeed.new(draft.fields)
+          edition = Edition.new(returned, returned.fetch("id"))
+          conflicts = seed.publication_conflicts(edition)
+          evidence["contribution_review"] = { "draft_id" => draft.id, "edition_mbid" => returned["id"], "conflicts" => conflicts }
+          if conflicts.any?
+            return complete("incomplete", "Returned publication differs from the reviewed draft: #{conflicts.join(', ')}.") { write_assessment(evidence) }
+          end
+          if @request.context["contribution_scope"] == "surface"
+            begin
+              return complete do
+                assessment = write_assessment(evidence)
+                Musicbrainz::ContributionResolution.new(@request, assessment, draft, edition, store: @store).apply!
+              end
+            rescue Store::Unverified, ActiveRecord::StaleObjectError, ActiveRecord::RecordNotFound => error
+              message = error.is_a?(Store::Unverified) ? error.message : "The contribution needs review because access or the decision changed."
+              return complete("incomplete", message) { write_assessment(evidence) }
+            end
+          end
+        end
+      end
       incomplete = evidence.fetch("recording_publications", {}).values.select { |history| publication_incomplete?(history) }
       message = if incomplete.any?
         errors = incomplete.flat_map { |history| history.fetch("group_errors", {}).values + [ history["error"], history["optional_error"] ].compact }

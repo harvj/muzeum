@@ -173,6 +173,7 @@ RSpec.describe "Release-backed recording resolution", type: :request do
         get resolution_surface_path(target, candidate: mbid)
       end
       expect(response.body).to include("Admit 1 new release", "Resolve all #{example[:observations]}")
+      expect(response.body).not_to include("Add to MusicBrainz")
       document = Nokogiri::HTML(response.body)
       expect(document.at_css(".resolution-release-title").text).to eq("#{edition.fetch('title')} · #{example[:artist]}")
       expect(document.at_css(".resolution-release-title + .compact-meta").text).to include("#{example[:tracks]}-track album")

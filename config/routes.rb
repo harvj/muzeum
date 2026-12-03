@@ -48,7 +48,9 @@ Rails.application.routes.draw do
   resources :resolution_surfaces, path: "resolution", controller: "resolution_workspace", only: %i[index show] do
     post :search_publication_sources, on: :member
     get :contribution, on: :member
+    post :retrieve_contribution, on: :member
     post :prepare_contribution, on: :member
+    post :submit_contribution, on: :member
     post :resume_contribution, on: :member
     post :investigate, on: :member
     post :retain_configuration, on: :member

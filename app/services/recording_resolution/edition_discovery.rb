@@ -43,7 +43,7 @@ module RecordingResolution
         unless found.any? { |row| row.dig("release_discovery", "id") == preferred } ||
             release_errors.any? { |error| error["edition_mbid"] == preferred }
           message = contributed ? "The checked edition has no matching credited track" : "The release is not available for verification yet"
-          @release_errors << { "edition_mbid" => preferred, "message" => message }
+          @release_errors << { "edition_mbid" => preferred, "message" => message, "awaiting_publication" => contributed.nil? }
         end
         return found
       end

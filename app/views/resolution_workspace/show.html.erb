@@ -84,8 +84,13 @@
 <section id="review-candidates" class="resolution-decision" tabindex="-1"
   <% if @release_review&.policy %>data-controller="pending-release-review" data-action="change->pending-release-review#update"<% end %>>
   <%= render "investigation_status", ready: confirmation&.fetch(:ready) %>
-  <% if @may_manage_observation && !confirmation&.fetch(:ready) && @inherited_head&.recording_id.nil? && !@current_song %>
-    <div class="resolution-actions"><%= link_to "Prepare MusicBrainz contribution", contribution_resolution_surface_path(@observation), class: "secondary-action" %></div>
+  <% if resolution_contribution_available?(contexts, confirmation) %>
+    <div class="resolution-actions">
+      <%= button_to contribution_resolution_surface_path(@observation), method: :get, class: "secondary-action",
+        params: { plays_review: plays_review_token }.compact do %>
+        <span aria-hidden="true">+</span> Add to MusicBrainz
+      <% end %>
+    </div>
   <% end %>
   <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows:, confirmation: %>
   <% if @release_review&.policy %>

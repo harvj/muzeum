@@ -7,6 +7,18 @@ module ResolutionWorkspaceHelper
     end
   end
 
+  def resolution_contribution_available?(contexts, confirmation)
+    return false unless @may_manage_observation && @assessment_matches_claims && @unresolved_count.positive? &&
+      @assessment_request&.state == "imported" && params[:assessment].blank? &&
+      @inherited_head&.recording_id.nil? && !@current_song && !@release_review&.policy && !confirmation&.fetch(:ready)
+
+    evidence = @assessment.evidence
+    return false if evidence["partial"] || Array(evidence["reasons"]).include?("incomplete_search") ||
+      Array(evidence["recording_search_failures"]).any? || Array(evidence["release_lookup_errors"]).any?
+
+    contexts.values.none?(&:any?) && @catalog_context.recordings.none?(&:verified_release_membership?)
+  end
+
   def resolution_recording_identity(assessment, mbid)
     (@resolution_recording_identities ||= {})[[ assessment.id, mbid ]] ||= CanonicalCatalog::RecordingIdentity.new(assessment, mbid)
   end

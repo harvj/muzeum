@@ -1,0 +1,10 @@
+<section class="resolution-context">
+  <h1>Open MusicBrainz</h1>
+  <form action="<%= Musicbrainz::ReleaseSeed::EDITOR %>" method="post" data-turbo="false" data-controller="contribution-handoff">
+    <% @editor_seed.parameters(return_url: @editor_callback).each do |name, value| %>
+      <%= hidden_field_tag name, value, id: nil %>
+    <% end %>
+    <div class="resolution-actions"><%= button_tag "Continue to MusicBrainz", class: "primary-action" %></div>
+  </form>
+  <p><%= link_to "Back to contribution", contribution_resolution_surface_path(@observation, draft: @draft.id) %></p>
+</section>
