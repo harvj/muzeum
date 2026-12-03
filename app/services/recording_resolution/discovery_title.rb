@@ -96,8 +96,15 @@ module RecordingResolution
     end
 
     def self.release_context?(album, release)
-      match?(album, release["title"]) || match?(album_base(album), album_base(release["title"]))
+      left, right = [ album, release["title"] ].map { |title| album_base(title) }
+      match?(album, release["title"]) || match?(left, right) ||
+        (left.present? && right.present? && unaccented_album_key(left) == unaccented_album_key(right))
     end
+
+    def self.unaccented_album_key(title)
+      key(title).unicode_normalize(:nfd).gsub(/\p{Mn}/, "")
+    end
+    private_class_method :unaccented_album_key
 
     def self.displayed_edition?(album, release)
       title, qualifier = release.values_at("title", "disambiguation")

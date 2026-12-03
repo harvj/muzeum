@@ -32,11 +32,8 @@ module RecordingResolution
           @release_errors << { "edition_mbid" => preferred, "message" => error.message }
         end
       end
-      @retry_ids = (retry_ids - @tracklists.keys - [ attempted ]).first(1)
-      @retry_ids.each do |id|
-        edition = lookup(id, album: surface.album)
-        results << edition if edition
-      end
+      # Leave a slot for a sibling edition even when the previous lookup failed.
+      @retry_ids = (retry_ids - @tracklists.keys - [ attempted ]).first(attempted ? 0 : 1)
       found = results.flat_map do |edition|
         appearances(surface, edition, require_album_context: !(contribution && edition["id"] == preferred))
       end
@@ -216,26 +213,22 @@ module RecordingResolution
         end
       end
       refs = refs.reject { |row| row["id"] == attempted || (@recovering && @tracklists.key?(row["id"])) }
-      remaining = MAX_LOOKUPS - @retry_ids.size - (attempted ? 1 : 0)
+      remaining = MAX_LOOKUPS - (attempted ? 1 : 0)
       mastering_year = TitleInterpretation.mastering_year(@interpretation) ||
         TitleInterpretation.mastering_year(TitleInterpretation.call(surface.album))
-      prioritize_original = @recovering && @interpretation.nil?
-      refs.sort_by do |row|
-        [ (@retry_ids.any? && row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? row["date"] : "9999"),
+      prioritize_original = (@recovering || @version_conflict || @retry_ids.any?) && @interpretation.nil? && mastering_year.nil?
+      ordered = refs.sort_by do |row|
+        [ @retry_ids.include?(row["id"]) ? 1 : 0, (@retry_ids.any? && row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? row["date"] : "9999"),
           DiscoveryTitle.displayed_edition?(surface.album, row) ? 0 : 1,
           alternate_take ? -Array(row["media"]).sum { |medium| medium["track-count"].to_i } : 0,
           mastering_year && row["date"].to_s.start_with?(mastering_year.to_s) ? 0 : 1,
+          prioritize_original && row["date"] != row.dig("release-group", "first-release-date") ? 1 : 0,
           !prioritize_original ? 0 : (row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? 0 : 1),
           prioritize_original ? row["date"].to_s : "",
           prioritize_original && row["disambiguation"].present? ? 1 : 0, row["id"].to_s ]
-      end
-        .filter_map { |row| row["id"] if Clients::Musicbrainz::MBID.match?(row["id"].to_s) }.uniq.first(remaining).each do |id|
-        edition = if @recovering
-          lookup(id, album: surface.album)
-        else
-          data = @musicbrainz.edition(@session, id, catalog: true)
-          data if data && data["id"] == id && DiscoveryTitle.release_context?(surface.album, data)
-        end
+      end.pluck("id").select { |id| Clients::Musicbrainz::MBID.match?(id.to_s) }
+      (ordered | @retry_ids).first(remaining).each do |id|
+        edition = lookup(id, album: surface.album)
         yield edition if edition
       rescue ProviderError => error
         raise if @release_errors.empty?

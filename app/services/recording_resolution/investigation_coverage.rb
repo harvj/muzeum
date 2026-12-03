@@ -6,7 +6,7 @@ module RecordingResolution
       search = evidence["search"] || {}
       return true if evidence["partial"] || evidence["version_coverage_gap"] || Array(evidence["reasons"]).include?("incomplete_search") ||
         Array(evidence["recording_search_failures"]).any? || Array(evidence["release_lookup_errors"]).any? ||
-        evidence["pending_original_group"].present? ||
+        evidence["pending_original_group"].present? || Array(evidence["pending_album_editions"]).any? ||
         (search["count"] && search["returned"] && search["returned"] < search["count"])
 
       candidates = Workspace.candidate_evidence(evidence)
