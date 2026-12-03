@@ -136,6 +136,7 @@ class ResolutionWorkspaceController < ApplicationController
         return redirect_to(plays_return_path(confirmed: true) || resolution_surface_path(@observation), notice: "Contribution verified and matching plays resolved.")
       end
       @contribution_work = work
+      @contribution_assessment = contribution_assessment(work)
     end
 
     set_contribution_context
@@ -193,6 +194,28 @@ class ResolutionWorkspaceController < ApplicationController
 
   def resume_contribution
     draft = contribution_drafts.find(params[:draft])
+    if params[:previous_work].present?
+      work = contribution_work(draft)
+      raise ActiveRecord::RecordNotFound unless work
+
+      unless params[:previous_work] == work.id.to_s
+        return redirect_to contribution_resolution_surface_path(@observation, draft: draft.id), status: :see_other
+      end
+
+      approval = nil
+      if params[:accept_correction] == "1"
+        assessment = contribution_assessment(work)
+        raise ActiveRecord::RecordNotFound unless assessment && params[:reviewed_assessment] == assessment.id.to_s
+
+        data = Array(assessment.evidence["construction_editions"]).find { |edition| edition["id"] == work.context["release_mbid"] }
+        raise ActiveRecord::RecordNotFound unless data
+
+        approval = Musicbrainz::ReleaseSeed.edition_fingerprint(CanonicalCatalog::Edition.new(data, data.fetch("id")))
+      end
+      return verify_contribution(draft, work.context.fetch("release_mbid"),
+        resolve_matching: work.context["contribution_scope"] == "surface", retry_work: work, approval:)
+    end
+
     value = params[:release_mbid].to_s.strip
     match = %r{\Ahttps://musicbrainz\.org/release/([0-9a-f-]+)\z}i.match(value)
     mbid = (match ? match[1] : value).downcase
@@ -601,9 +624,17 @@ class ResolutionWorkspaceController < ApplicationController
       .order(id: :desc).first
   end
 
-  def verify_contribution(draft, mbid, resolve_matching: false)
+  def contribution_assessment(work)
+    @workspace.assessments(@workspace.surface(@observation)).where(group_id: work.entity_id)
+      .where("evidence->'contribution_review'->>'draft_id' = ?", work.context.fetch("contribution_draft_id").to_s)
+      .where("evidence->'contribution_review'->>'edition_mbid' = ?", work.context.fetch("release_mbid"))
+      .where("(evidence->'contribution_review'->>'work_id' = ? OR evidence->'contribution_review'->>'work_id' IS NULL)", work.id.to_s).first
+  end
+
+  def verify_contribution(draft, mbid, resolve_matching: false, retry_work: nil, approval: nil)
     work = RecordingResolution::Investigation.new(current_user, @observation).request(
-      refresh: true, release_mbid: mbid, contribution_draft: draft, contribution_scope: ("surface" if resolve_matching))
+      refresh: true, release_mbid: mbid, contribution_draft: draft, contribution_scope: ("surface" if resolve_matching),
+      retry_contribution_id: retry_work&.id, approved_contribution_edition: approval)
     if work&.context&.values_at("contribution_draft_id", "release_mbid") == [ draft.id, mbid ]
       redirect_to contribution_resolution_surface_path(@observation, draft: draft.id), notice: "MusicBrainz verification requested.", status: :see_other
     else

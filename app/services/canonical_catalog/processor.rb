@@ -400,8 +400,10 @@ module CanonicalCatalog
           seed = Musicbrainz::ReleaseSeed.new(draft.fields)
           edition = Edition.new(returned, returned.fetch("id"))
           conflicts = seed.publication_conflicts(edition)
-          evidence["contribution_review"] = { "draft_id" => draft.id, "edition_mbid" => returned["id"], "conflicts" => conflicts }
-          if conflicts.any?
+          evidence["contribution_review"] = { "draft_id" => draft.id, "edition_mbid" => returned["id"],
+            "work_id" => @request.id, "conflicts" => conflicts }
+          fingerprint = Musicbrainz::ReleaseSeed.edition_fingerprint(edition)
+          if conflicts.any? && @request.context["approved_contribution_edition"] != fingerprint
             return complete("incomplete", "Returned publication differs from the reviewed draft: #{conflicts.join(', ')}.") { write_assessment(evidence) }
           end
           if @request.context["contribution_scope"] == "surface"
@@ -521,6 +523,11 @@ module CanonicalCatalog
       end
       ids = (caption_ids | (matched_ids & ids) | ids).first(RecordingResolution::Workspace::REVIEW_CANDIDATES)
       ids |= Array(evidence["manually_verified_mbid"])
+      if @request.context["contribution_draft_id"]
+        ids |= Array(evidence["candidates"]).filter_map do |candidate|
+          candidate["id"] if candidate.dig("release_discovery", "id") == @request.context["release_mbid"]
+        end
+      end
 
       previous = RecordingResolution::Assessment.where(group_id: @group&.id, created_at: 1.day.ago..)
         .where("evidence ? 'recording_publications'").order(id: :desc).pick(:evidence) || {}

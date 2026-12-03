@@ -93,6 +93,12 @@
     </div>
   <% end %>
   <%= render "recording_choices", selected:, contexts:, navigation:, catalog_rows:, confirmation: %>
+  <% if section == "candidates" && @may_manage_observation && @unresolved_count.positive? %>
+    <details>
+      <summary>Other review actions</summary>
+      <%= render "contribution_button" %>
+    </details>
+  <% end %>
   <% if @release_review&.policy %>
     <details class="resolution-release-evidence">
       <summary>Release configurations and adjacent programs</summary>

@@ -43,19 +43,19 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)
     account = LastfmAccount.associate!(user, "contribution-callback")
-    payload = { artist_name: "Fixture Artist", track_name: "Live Example", album_name: "Fixture Session" }
+    payload = { artist_name: "Fixture Artist", track_name: "Live Example (Live) - Fixture Session", album_name: "Fixture Session" }
     play = Scrobble.create!(user:, lastfm_account: account, played_at: Time.current.change(usec: 0), payload:)
     second = Scrobble.create!(user:, lastfm_account: account, played_at: play.played_at - 1.minute, payload:)
     artist, recording, track, edition, group = Array.new(5) { SecureRandom.uuid }
     credit = [ { "name" => "Fixture Artist", "artist" => { "name" => "Fixture Artist", "id" => artist } } ]
-    recorded = { "id" => recording, "title" => "Live Example", "length" => 232_000, "artist-credit" => credit }
+    recorded = { "id" => recording, "title" => "Live Example (live)", "length" => 232_000, "artist-credit" => credit }
     published = { "id" => edition, "title" => "Fixture Session", "date" => "2026-11-10", "status" => "Official",
       "artist-credit" => credit, "release-group" => { "id" => group, "title" => "Fixture Session",
         "primary-type" => "Single", "first-release-date" => "2026-11-10" },
       "media" => [ { "position" => 1, "format" => "Digital Media", "track-count" => 1,
-        "tracks" => [ { "id" => track, "position" => 1, "title" => "Live Example", "length" => 232_000, "recording" => recorded } ] } ] }
-    draft = MusicbrainzContributionDraft.create!(user:, scrobble: play, fields: { title: "Fixture Session", artist: "Fixture Artist",
-      artist_mbid: artist, date: "2026-11-10", type: "Single", format: "Digital Media", tracklist: "Live Example | 3:52" })
+        "tracks" => [ { "id" => track, "position" => 1, "title" => "Live Example (live)", "length" => 232_000, "recording" => recorded } ] } ] }
+    draft = MusicbrainzContributionDraft.create!(user:, scrobble: play, fields: { title: "Fixture Artist - Fixture Session", artist: "Fixture Artist",
+      artist_mbid: artist, date: "2026-11-10", type: "Single", format: "Digital Media", tracklist: "Live Example (Live) - Fixture Session | 3:52" })
     post submit_contribution_resolution_surface_path(play), params: { draft: draft.id, resolve_matching: "1" }
     expect(CatalogImport.count).to eq(0)
     callback = URI.parse(Nokogiri::HTML(response.body).at_css('input[name="redirect_uri"]')["value"])
@@ -72,6 +72,17 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     processor.call
     expect(work.reload).to have_attributes(state: "pending", attempts: 1)
     expect(RecordingResolution::Decision.count).to eq(0)
+
+    work.update!(state: "incomplete")
+    previous_work = work
+    expect {
+      post resume_contribution_resolution_surface_path(play), params: { draft: draft.id, previous_work: previous_work.id }
+    }.to change(CatalogImport, :count).by(1)
+    work = CatalogImport.last
+    expect(work.context).to include("contribution_scope" => "surface")
+    expect {
+      post resume_contribution_resolution_surface_path(play), params: { draft: draft.id, previous_work: previous_work.id }
+    }.not_to change(CatalogImport, :count)
 
     releases[edition] = published
     work.update!(due_at: 1.second.ago)
@@ -108,7 +119,7 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     ].each do |state|
       work.update!(state)
       get resolution_surface_path(play)
-      expect(response.body).not_to include("Add to MusicBrainz")
+      expect(Nokogiri::HTML(response.body).at_css("#review-candidates > .resolution-actions form[action*='/contribution']")).to be_nil
     end
     work.update!(state: "imported")
     get resolution_surface_path(play)
@@ -117,7 +128,8 @@ RSpec.describe "MusicBrainz contribution", type: :request do
       version: RecordingResolution::Assessment::INTERPRETATION_VERSION, digest: SecureRandom.hex(32), actor: "fixture",
       evidence: evidence.merge("reasons" => [ "incomplete_search" ]))
     get resolution_surface_path(play)
-    expect(response.body).not_to include("Add to MusicBrainz")
+    expect(Nokogiri::HTML(response.body).at_css("#review-candidates > .resolution-actions form[action*='/contribution']")).to be_nil
+    expect(Nokogiri::HTML(response.body).at_css("details form[action*='/contribution']").text).to include("Add to MusicBrainz")
     get contribution_resolution_surface_path(play)
     expect(response).to have_http_status(:ok)
   end

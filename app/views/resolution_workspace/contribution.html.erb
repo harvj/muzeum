@@ -98,6 +98,9 @@
       <% if @contribution_work %>
         <p role="status"><%= @contribution_work.failure.presence || "The publication was checked. Open Resolution to review it." %></p>
       <% end %>
+      <% if @contribution_work %>
+        <%= render "contribution_return", work: @contribution_work, assessment: @contribution_assessment %>
+      <% else %>
       <%= form_with url: submit_contribution_resolution_surface_path(@observation), data: { turbo: false } do |form| %>
         <%= form.hidden_field :draft, value: @draft.id %>
         <div>
@@ -105,6 +108,7 @@
           <%= form.label :resolve_matching, "Resolve matching plays in Muzeum after Muzeum verifies the returned release" %>
         </div>
         <div class="resolution-actions"><%= form.submit "Add to MusicBrainz", class: "primary-action" %></div>
+      <% end %>
       <% end %>
     <% end %>
     <details>

@@ -1,5 +1,8 @@
 <details>
   <summary>Other review actions</summary>
+  <% if @unresolved_count.positive? %>
+    <%= render "contribution_button" %>
+  <% end %>
   <% assessment_id = @assessment&.id if @assessment_matches_claims %>
   <% head = @surface_head %>
   <%= form_with url: decide_resolution_surface_path(@observation) do |form| %>
