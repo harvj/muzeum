@@ -48,7 +48,7 @@ RSpec.describe "Bounded complementary publication recovery" do
       expect(client).to receive(:recording_releases).with(session, id, limit: 25).once
         .and_return(later.map { |edition| edition.except("media") } + [ original.except("media") ])
       allow(client).to receive(:collection_editions).with(session, anything, limit: 25) do |_, group_id|
-        later.select { |edition| edition.dig("release-group", "id") == group_id }
+        (later + [ original, alternative ]).select { |edition| edition.dig("release-group", "id") == group_id }
       end
       later.each do |edition|
         allow(client).to receive(:edition).with(session, edition["id"], catalog: true).and_return(edition)
