@@ -2,7 +2,15 @@
   <h2 class="section-heading">Chronology</h2>
   <% dates = @chronology&.evidence || {} %>
   <dl>
-    <div><dt>Recording date</dt><dd><%= [dates["start_date"], dates["end_date"]].compact.join(" to ").presence || "Unknown" %></dd></div>
+    <% reviewed_range = [dates["start_date"], dates["end_date"]].compact.join(" to ").presence %>
+    <% if reviewed_range || @provider_recording_dates.empty? %>
+      <div><dt>Recording date</dt><dd><%= reviewed_range || "Unknown" %></dd></div>
+    <% end %>
+    <% @provider_recording_dates.each do |assertion| %>
+      <div><dt>Recording session reported by MusicBrainz</dt>
+        <dd><%= [assertion["begin"], assertion["end"]].compact.uniq.join(" to ") %>
+          · <%= link_to(assertion.dig("target", "name").presence || "MusicBrainz recording", "https://musicbrainz.org/recording/#{@entry.mbid}") %></dd></div>
+    <% end %>
     <% if @verified_first_release %>
       <div><dt>Earliest verified publication</dt><dd><%= @verified_first_release %></dd></div>
     <% else %>

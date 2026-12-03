@@ -30,7 +30,7 @@
         <summary>Recent inference decisions</summary>
         <ul>
           <% @short_track_history.each do |entry| %>
-            <li><%= entry.recording.title %> · <%= entry.decision %> · <%= browser_time(entry.created_at) %></li>
+            <li><%= recording_identity_title(entry.recording) %> · <%= entry.decision %> · <%= browser_time(entry.created_at) %></li>
           <% end %>
         </ul>
       </details>

@@ -38,6 +38,10 @@ module CanonicalCatalog
 
       evidence = metadata_evidence(data).merge("artist_credit" => credit_evidence(data["artist-credit"]))
       evidence["verified_publication"] = publication if publication
+      dates = Array(data["relationships"]).select do |relation|
+        relation["target_type"] == "place" && relation["type"] == "recorded at" && relation["begin"].present?
+      end
+      evidence["provider_recording_dates"] = dates if dates.any?
       refresh(record, { "title" => data["title"], "duration_ms" => positive(data["length"]) }, evidence)
       attach_credits(record, data["artist-credit"], RecordingArtist, :recording)
       record

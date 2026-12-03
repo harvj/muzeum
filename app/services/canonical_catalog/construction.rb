@@ -112,6 +112,7 @@ module CanonicalCatalog
           "supports_base_configuration" => supports_configuration,
           "source_variants" => changed_sources,
           "track_count" => edition.slots.size,
+          "expanded_program" => (edition.slots.map { |slot| slot.except(:recording).stringify_keys } if entries.any?),
           "uncertain_tracks" => uncertain.map { |slot| slot_evidence(slot, date) },
           "additional_tracks" => entries
         )

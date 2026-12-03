@@ -34,7 +34,7 @@ class ListeningPage
     effective_ids = effective.from(page_source)
       .where.not("effective_resolution.recording_id" => nil)
       .pluck("scrobbles.id", Arel.sql("effective_resolution.recording_id")).to_h
-    recordings = Recording.where(id: effective_ids.values).eager_load(recording_artists: :artist).index_by(&:id)
+    recordings = Recording.where(id: effective_ids.values).eager_load(recording_artists: :artist).preload(:latest_description_decision).index_by(&:id)
 
     releases = Release.joins(:catalog_track_slots)
       .where(catalog_track_slots: { recording_id: recordings.keys }).where.not(catalog_verified_at: nil)

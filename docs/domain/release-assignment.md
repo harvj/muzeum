@@ -140,3 +140,7 @@ Song-level supported publication evidence may precede the earliest verified publ
 ### Core program and launch chronology
 
 The earliest verified regional edition and the reviewed core program can differ. Select the core using the checked program and attributable corroboration. Preserve the edition-specific dates and ordered programs as source evidence. A verified bonus track remains a separate optional membership and follows the listener's existing release inclusion preference. A release-group date can corroborate an imprecisely dated edition within the same supported interval, but it cannot establish the recording's membership or remove uncertainty about precedence.
+
+A source edition's territory belongs with that edition's evidence. The canonical program shows a territory only when its geographic scope is explicitly supported. A checked single-country edition cannot itself establish that its program is geographically exclusive.
+
+An expanded reissue can supply exact evidence for an additional recording without changing the canonical base program. Preserve the complete ordered reissue program and its dated edition identity. Explicitly admitted additional recordings participate in release statistics according to the listener's existing inclusion preferences. Recording-session dates and publication dates describe separate events and retain their source and precision.

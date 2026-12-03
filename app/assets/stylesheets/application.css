@@ -974,6 +974,7 @@ main .resolution-option .resolution-recording-mbid {
   text-decoration: underline;
 }
 .resolution-choice .muted { color: var(--choice-muted); }
+.recording-version-description { font-size: .72em; font-weight: normal; }
 .resolution-choice > span:first-child > span { display: block; font-size: .875rem; }
 .resolution-association { grid-column: 2; font-size: .875rem; }
 .resolution-selected { grid-column: 3; color: var(--selection-ink); font-size: .8rem; font-weight: 700; }

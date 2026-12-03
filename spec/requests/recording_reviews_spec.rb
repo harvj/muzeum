@@ -158,7 +158,9 @@ RSpec.describe "Recording identity and description review", type: :request do
         recording
       end
       get song_path(song)
-      expect(response.body).to include("Single mix", "Album mix")
+      expect(Nokogiri::HTML(response.body).css("li .recording-version-description").map(&:text)).to include("Single mix", "Album mix")
+      get recording_path(recordings.first)
+      expect(Nokogiri::HTML(response.body).at_css("h1 .recording-version-description").text).to eq("Single mix")
       expect(song.recordings.ids).to match_array(recordings.map(&:id))
       expect(recordings.map { |recording| recording.effective_recording.id }).to eq(recordings.map(&:id))
     end

@@ -11,7 +11,6 @@
         <% publications = recording.admitted_releases.select(&:catalog_verified_at).map(&:title).to_sentence %>
         <p>
           <%= catalog_link recording %> · <%= duration %>
-          <% if (description = recording.version_description).present? %> · <%= description %><% end %>
           · <%= publications %>
           <% unless included && selected_ids.one? %>
             <% revised = included ? selected_ids - [recording.id] : selected_ids + [recording.id] %>

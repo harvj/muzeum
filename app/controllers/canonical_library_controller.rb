@@ -46,7 +46,6 @@ class CanonicalLibraryController < ApplicationController
     @entry = with_artist_credits(catalog_scope).find(params[:id])
     if @entry.is_a?(Recording)
       @effective_recording = @entry.effective_recording
-      @description = @entry.version_description
     end
     @archive_available = @public_profile || current_user.user_lastfm_accounts.active.exists?
     unless @public_profile
@@ -74,9 +73,9 @@ class CanonicalLibraryController < ApplicationController
         @track_offset = slots.where("(medium, position) <= (?, ?)", cursor.medium, cursor.position).count
         slots = slots.where("(medium, position) > (?, ?)", cursor.medium, cursor.position)
       end
-      @slots = slots.includes(:recording).limit(101).to_a
+      @slots = slots.includes(recording: :latest_description_decision).limit(101).to_a
       @additional_appearances = @entry.catalog_track_slots.additional_appearances.where.not(recording_id: base_slots.select(:recording_id))
-        .order(:appearance_date, :edition_mbid, :medium, :position).includes(:recording).limit(200)
+        .order(:appearance_date, :edition_mbid, :medium, :position).includes(recording: :latest_description_decision).limit(200)
       @additional_edition_evidence = additional_edition_evidence
       @next_track = @slots.pop && @slots.last.id if @slots.size > 100
       if @may_import
@@ -124,6 +123,8 @@ class CanonicalLibraryController < ApplicationController
     when Recording
       @chronology = CanonicalCatalog::RecordingChronology.latest(@entry)
       chronology_revisions = CatalogRevision.where(entity_type: "Recording", entity_id: @entry.id).order(id: :desc)
+      @provider_recording_dates = chronology_revisions.where("evidence ? 'provider_recording_dates'")
+        .pick(Arel.sql("evidence->'provider_recording_dates'")) || []
       @verified_first_release = chronology_revisions.where("evidence ? 'verified_publication'")
         .pick(Arel.sql("evidence->'verified_publication'->>'date'"))
       @first_release_claim = chronology_revisions
@@ -449,6 +450,8 @@ class CanonicalLibraryController < ApplicationController
   def additional_edition_evidence(release = @entry)
     tracklist = RecordingResolution::ReleaseTracklist.new(release)
     @edition_evidence_revision_id = tracklist.revision.id
+    @expanded_source_programs = Array(tracklist.revision.evidence["checked_recording_appearances"])
+      .select { |edition| edition["expanded_program"].present? }
     @reference_track_count = tracklist.slots.size
     @release_history_revision = CanonicalCatalog::ReleaseHistory.latest(tracklist)
     [ tracklist.revision, @release_history_revision ].compact.reverse.flat_map do |revision|
@@ -495,7 +498,7 @@ class CanonicalLibraryController < ApplicationController
     ranking = ReleaseRanking.new(@public_profile&.owner || current_user, releases)
     @release_selection = ReleaseConfigurationSelection.new(listening_user, releases.map(&:id))
     memberships = @release_selection.memberships.group_by(&:first)
-    records = Recording.where(id: EffectiveRecordingMembership.ids_for(recordings.ids)).includes(:artists, :canonical_membership).to_a
+    records = Recording.where(id: EffectiveRecordingMembership.ids_for(recordings.ids)).includes(:artists, :canonical_membership, :latest_description_decision).to_a
     artist_listening = CatalogListening.new(recording_plays(records.map(&:id)))
     stats = artist_listening.by_recording
     @listening_total = stats.values.reduce(CatalogListening::EMPTY, :+)
@@ -535,7 +538,7 @@ class CanonicalLibraryController < ApplicationController
 
   def with_artist_credits(records)
     case @section
-    when "recordings" then records.includes(:canonical_membership, recording_artists: :artist)
+    when "recordings" then records.includes(:canonical_membership, :latest_description_decision, recording_artists: :artist)
     when "releases" then records.includes(release_artists: :artist)
     else records
     end

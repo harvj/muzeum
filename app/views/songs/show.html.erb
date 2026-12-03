@@ -13,7 +13,7 @@
   <h2 class="section-heading">Recordings</h2>
   <ul>
     <% @recordings.each do |recording| %>
-      <li><%= entity_link song_recording_label(recording, source: @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {}), recording_path(recording) %> · <%= pluralize(@counts.fetch(recording.id, 0), "play") %></li>
+      <li><%= catalog_link(recording) %><% if (details = song_recording_details(recording, source: @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {})) %> · <%= details %><% end %> · <%= pluralize(@counts.fetch(recording.id, 0), "play") %></li>
     <% end %>
     <li>Recording unspecified · <%= pluralize(@counts.fetch(nil, 0), "play") %></li>
   </ul>

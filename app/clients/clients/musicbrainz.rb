@@ -123,12 +123,16 @@ module Clients
       Array(response.dig("data", "releases"))
     end
 
-    def verify_recording(session, mbid, catalog: false)
+    def verify_recording(session, mbid, catalog: false, relationships: false)
       return { "status" => "invalid" } unless MBID.match?(mbid.to_s)
 
       params = { fmt: "json", inc: "artist-credits+releases+release-groups+isrcs" }
       params[:inc] += "+genres+tags+recording-rels" if catalog
+      params[:inc] += "+work-rels+place-rels" if relationships
       projection = method(:project_recording) if catalog
+      if relationships
+        projection = ->(data) { project_recording(data).merge("relationships" => project_recording_relationships(data)) }
+      end
       first = session.get(:musicbrainz, "/ws/2/recording/#{mbid.downcase}", params:, &projection)
       return first unless first["redirect"]
 
@@ -145,8 +149,10 @@ module Clients
       }, &projection)["data"]
     end
 
-    def collection_editions(session, group_mbid, limit:)
-      browse_releases(session, { "release-group" => group_mbid }, limit:)
+    def collection_editions(session, group_mbid, limit:, media: false)
+      params = { "release-group" => group_mbid }
+      params[:inc] = "media" if media
+      browse_releases(session, params, limit:)
     end
 
     def recording_releases(session, mbid, limit:)
@@ -158,14 +164,7 @@ module Clients
 
       inc = "artist-credits+isrcs+recording-rels+work-rels+artist-rels+place-rels+annotation+release-groups+releases+url-rels"
       session.get(:musicbrainz, "/ws/2/recording/#{mbid}", params: { fmt: "json", inc: }) do |data|
-        relationships = Array(data["relations"]).filter_map do |relation|
-          target = relation["target-type"]
-          next unless target.in?(%w[recording work artist place]) && MBID.match?(relation.dig(target, "id").to_s)
-
-          relation.slice("type", "type-id", "direction", "attributes", "begin", "end").merge(
-            "target_type" => target, "target" => relation.fetch(target).slice("id", "name", "title"))
-        end
-        project_recording(data).merge("relationships" => relationships, "annotation" => data["annotation"],
+        project_recording(data).merge("relationships" => project_recording_relationships(data), "annotation" => data["annotation"],
           "wikidata_ids" => wikidata_ids(data))
       end["data"]
     end
@@ -242,6 +241,16 @@ module Clients
       data.slice("id", "title", "date", "country", "status", "disambiguation", "packaging", "barcode").merge(
         "release-group" => data["release-group"]&.slice("id", "title", "primary-type", "secondary-types", "first-release-date"),
         "media" => Array(data["media"]).map { |medium| medium.slice("position", "format", "track-count") })
+    end
+
+    def project_recording_relationships(data)
+      Array(data["relations"]).filter_map do |relation|
+        target = relation["target-type"]
+        next unless target.in?(%w[recording work artist place]) && MBID.match?(relation.dig(target, "id").to_s)
+
+        relation.slice("type", "type-id", "direction", "attributes", "begin", "end").merge(
+          "target_type" => target, "target" => relation.fetch(target).slice("id", "name", "title"))
+      end
     end
 
     def project_recording(data)
