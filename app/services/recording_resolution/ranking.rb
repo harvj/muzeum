@@ -240,8 +240,8 @@ module RecordingResolution
       return if observed.empty? || (observed - candidate_names).any?
 
       # Matching types alone cannot establish a particular concert, remix or take.
-      qualified = interpretation.fetch("descriptors").select { |item| item["kind"] == "version" && item["text"].downcase != item["name"] }
-      return if qualified.any? { |item| candidate.none? { |other| DiscoveryTitle.match?(item["text"], other["text"]) } }
+      qualified = interpretation.fetch("descriptors").select { |item| item["kind"] == "version" && (item["text"].downcase != item["name"] || item["name"] == "alternate take") }
+      return if qualified.any? { |item| candidate.none? { |other| TitleInterpretation.version_qualifier_match?(item, other) } }
 
       true
     end

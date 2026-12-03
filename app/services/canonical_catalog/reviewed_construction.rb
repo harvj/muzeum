@@ -107,7 +107,16 @@ module CanonicalCatalog
       construction = proposal.construction
       requests = Array(assessment.evidence["requests"]) + Array(assessment.evidence["reused_publication_requests"])
       provenance = Struct.new(:provenance).new(requests.uniq)
-      Store.new(request, provenance).release(construction.base.data, construction.base.slots,
+      store = Store.new(request, provenance)
+      construction.additional_slots.each do |slot|
+        source = slot.fetch(:source_recording_mbid)
+        history = assessment.evidence.dig("recording_publications", source)
+        next unless history&.dig("verified_recording", "id") == source
+
+        earliest = Array(history["verified_publications"]).find { |publication| publication["precedence"] == "earliest" }
+        store.recording(slot.fetch(:recording).merge(history.fetch("verified_recording")), publication: earliest)
+      end
+      store.release(construction.base.data, construction.base.slots,
         strict_collection: true, checked_editions: construction.appearances,
         standard_program_review: (construction.base.standard_program_review if construction.base.reviewed_standard_program?),
         additional_slots: construction.additional_slots, corrected_release:)

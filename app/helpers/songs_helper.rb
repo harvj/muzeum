@@ -1,6 +1,6 @@
 module SongsHelper
   def song_recording_label(recording, source: {})
-    [ recording.title, song_recording_details(recording, source:) ].compact.join(" · ")
+    safe_join([ recording_identity_title(recording), song_recording_details(recording, source:) ].compact, " · ")
   end
 
   def play_recording_publication(recording, selection)
@@ -10,8 +10,7 @@ module SongsHelper
   end
 
   def song_recording_details(recording, source: {})
-    details = [ recording.version_description ]
-    details << source["disambiguation"].presence
+    details = [ source["disambiguation"].presence ]
     Array(source["relationships"]).each do |relation|
       if relation["target_type"] == "place"
         details << relation.dig("target", "name").presence

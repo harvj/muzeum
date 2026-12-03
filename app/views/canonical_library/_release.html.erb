@@ -11,7 +11,9 @@
   <div class="plays-tooltip" popover="manual" aria-hidden="true" data-play-titles-target="tooltip"></div>
   <h2 class="section-heading">Track listing</h2>
   <p><%= catalog_release_date(@entry) %>
-    · <%= render "shared/geographic_place", country: @preferred_configuration ? @preferred_configuration.source_country : @entry.catalog_country %></p>
+    <% if (country = canonical_program_country(@entry, @preferred_configuration)) %>
+      · <%= render "shared/geographic_place", country: %>
+    <% end %></p>
   <%= render "release_configurations" if @configurations.any? %>
   <% tracks = @configuration_tracks || @slots %>
   <% if tracks.any? %>

@@ -3,7 +3,6 @@
   <% mbid = candidate.fetch("id") %>
   <% recording = @catalog_context&.recording_for(mbid) %>
   <% effective = recording&.effective_recording %>
-  <% description = effective&.version_description %>
   <% title = recording&.canonical_membership ? effective.title : candidate.fetch("title") %>
   <% duration = recording&.canonical_membership ? recording.canonical_duration_ms : candidate["length"] %>
   <% context_rank = local_assigns[:context_rank] %>
@@ -16,7 +15,7 @@
       <label class="pending-release-choice">
         <%= check_box_tag :candidate, mbid, current, id: "recording-choice-#{mbid}",
           data: { action: "change->recording-choice#preview" } %>
-        <span><strong><%= title %></strong><%= " · #{description}" if description %>
+        <span><%= recording_identity_title(effective, tag.strong(title)) %>
           <span class="muted"><%= resolution_candidate_credit(candidate) %><%= " · #{recording_duration(duration)}" if duration %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><%= " · #{candidate['disambiguation']}" if context_rank && candidate["disambiguation"].present? %></span>
           <%= render "recording_choice_context", rank: context_rank, mbid: %>
         </span>
@@ -27,7 +26,7 @@
   <%= link_to resolution_surface_path(@observation, **navigation.merge(candidate: mbid, anchor: "review-candidates")),
       class: "resolution-choice", aria: { current: ("true" if current) } do %>
     <span>
-      <strong><%= title %></strong><%= " · #{description}" if description %>
+      <%= recording_identity_title(effective, tag.strong(title)) %>
       <span class="muted"><%= resolution_candidate_credit(candidate) %><% if duration %> · <%= recording_duration(duration) %><% end %><%= recording_variant_label(mbid) %><%= " · Music video" if candidate["video"] == true %><% if candidate["disambiguation"].present? %> · <%= candidate["disambiguation"] %><% end %></span>
     </span>
     <%= render "recording_choice_context", rank: context_rank, mbid: %>

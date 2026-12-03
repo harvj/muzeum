@@ -189,13 +189,15 @@ module RecordingResolution
           .select { |row| DiscoveryTitle.release_context?(surface.album, row) }
         refs = (search + refs).uniq { |row| row["id"] }
       end
-      if @retry_ids.any?
+      alternate_take = TitleInterpretation.alternate_take(@interpretation)
+      if @retry_ids.any? || alternate_take
         # Resume exact failed album evidence and independently examine the bounded
         # release group, even when the recording page contained only later mixes.
         group = (results + refs).filter_map { |row| row.dig("release-group", "id") }.first
         if group
           begin
-            refs = (@musicbrainz.collection_editions(@session, group, limit: MAX_ORIGINAL_LOOKUPS) + refs)
+            options = alternate_take ? { media: true } : {}
+            refs = (@musicbrainz.collection_editions(@session, group, limit: MAX_ORIGINAL_LOOKUPS, **options) + refs)
               .select { |row| DiscoveryTitle.release_context?(surface.album, row) }.uniq { |row| row["id"] }
           rescue ProviderError, CanonicalCatalog::Store::Unverified
             @pending_original_group = group
@@ -210,6 +212,7 @@ module RecordingResolution
       refs.sort_by do |row|
         [ (@retry_ids.any? && row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? row["date"] : "9999"),
           DiscoveryTitle.displayed_edition?(surface.album, row) ? 0 : 1,
+          alternate_take ? -Array(row["media"]).sum { |medium| medium["track-count"].to_i } : 0,
           mastering_year && row["date"].to_s.start_with?(mastering_year.to_s) ? 0 : 1,
           !prioritize_original ? 0 : (row["date"].to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? 0 : 1),
           prioritize_original ? row["date"].to_s : "",

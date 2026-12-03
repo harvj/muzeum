@@ -107,3 +107,7 @@ The primary security boundary is the local issuer/subject profile and its authen
 ### v0.10.0 — Publication intelligence and contribution
 
 Build on published v0.9.7 with [optional MusicBrainz contribution and publication evidence review](v0.10.0/publication-intelligence.md). Keep MusicBrainz retrieval, release chronology, and canonical program selection independently testable.
+
+### v0.10.1 — Publication relationships and recording presentation
+
+Keep edition territory in provenance unless a canonical program has reviewed territorial scope. Discover alternate takes through verified expanded programs and use Additional Recordings for optional membership. Present listener-authored recording versions inline wherever canonical recording titles are shown.

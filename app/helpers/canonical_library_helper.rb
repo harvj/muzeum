@@ -4,8 +4,17 @@ module CanonicalLibraryHelper
   end
 
   def catalog_link(entry, title: catalog_title(entry))
-    safe_join([ musical_identity_badge(entry), entity_link(title, catalog_entry_path(entry)),
+    link = entity_link(title, catalog_entry_path(entry))
+    safe_join([ musical_identity_badge(entry),
+      entry.is_a?(Recording) ? recording_identity_title(entry, link) : link,
       (recording_variant_label(entry.mbid) if entry.is_a?(Recording)) ])
+  end
+
+  def recording_identity_title(recording, title = recording.title)
+    description = recording&.version_description.presence
+    return title unless description
+
+    safe_join([ title, tag.small(description, class: "muted recording-version-description") ], " ")
   end
 
   def recording_variant_label(mbid)
@@ -78,6 +87,14 @@ module CanonicalLibraryHelper
       badges ? catalog_link(artist) : entity_link(artist.name, catalog_entry_path(artist))
     end
     safe_join(links, ", ")
+  end
+
+  def canonical_program_country(release, configuration)
+    review = CanonicalCatalog::Edition::STANDARD_PROGRAMS[release.release_group_mbid]
+    return unless review&.fetch("territory_evidence", nil).present?
+    return unless review["reference"] == (configuration&.edition_mbid || release.ingested_from_release_mbid)
+
+    review["program_territory"]
   end
 
   def catalog_release_date(release, selection: @release_selection)

@@ -126,7 +126,15 @@ module RecordingResolution
     end
 
     def investigate(id, editions, comparisons, previous)
-      recording = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
+      alternate_take = editions.values.any? do |edition|
+        Array(edition["media"]).any? do |medium|
+          Array(medium["tracks"]).any? do |track|
+            track.dig("recording", "id") == id && TitleInterpretation.alternate_take(TitleInterpretation.call(track["title"]))
+          end
+        end
+      end
+      options = alternate_take ? { relationships: true } : {}
+      recording = @musicbrainz.verify_recording(@session, id, catalog: true, **options)["data"]
       return { "pending" => true } unless recording && recording["id"] == id
 
       begin

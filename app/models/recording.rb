@@ -1,5 +1,6 @@
 class Recording < ApplicationRecord
   has_one :canonical_membership, class_name: "EffectiveRecordingMembership"
+  has_one :latest_description_decision, -> { order(id: :desc) }, class_name: "RecordingDescriptionDecision"
   has_many :catalog_track_slots, dependent: :restrict_with_exception
   has_many :recording_artists, -> { order(:position, :id) }, dependent: :destroy
   has_many :artists, through: :recording_artists
@@ -29,7 +30,7 @@ class Recording < ApplicationRecord
   end
 
   def version_description
-    RecordingDescriptionDecision.where(recording: self).order(id: :desc).pick(:description)
+    latest_description_decision&.description
   end
 
   validates :title, presence: true

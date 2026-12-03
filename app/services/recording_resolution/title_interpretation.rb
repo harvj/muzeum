@@ -1,7 +1,7 @@
 module RecordingResolution
   # Search evidence only. Parsing never changes a source string or establishes identity.
   class TitleInterpretation
-    VERSION = "recording-title-v1"
+    VERSION = "recording-title-v2"
     MASTERING = /\A(?:(?<before>(?:19|20)\d{2})\s+)?(?:digitally\s+)?remaster(?:ed)?(?:\s+version)?(?:\s+(?<after>(?:19|20)\d{2}))?\z/i
     VERSION_WORDS = {
       "live" => /live(?:(?:\s+(?:at|from|in|on)\s+|[,;:]\s*).+)?/i,
@@ -12,7 +12,7 @@ module RecordingResolution
       "acoustic" => /acoustic(?:\s+version)?/i,
       "demo" => /demo(?:\s+version)?/i,
       "remix" => /(?:.+\s+)?remix/i,
-      "alternate take" => /alternate\s+take(?:\s+\d+)?/i,
+      "alternate take" => /alt(?:ernate)?(?:\s+(?:version|take)(?:\s+\d+)?)?/i,
       "edit" => /(?:(?:radio|single|album|extended)\s+)?edit/i,
       "re-recording" => /re[- ]?record(?:ing|ed)/i
     }.freeze
@@ -85,7 +85,29 @@ module RecordingResolution
 
     def self.slot_match?(observed, caption, interpretation, credits: nil)
       DiscoveryTitle.recording_match?(observed, caption, credits) ||
-        (mastering_only?(interpretation) && recording_title_match?(interpretation, caption))
+        (mastering_only?(interpretation) && recording_title_match?(interpretation, caption)) ||
+        alternate_caption_match?(interpretation, caption)
+    end
+
+    def self.alternate_take(interpretation)
+      return unless interpretation && interpretation["unclassified"].empty?
+
+      versions = interpretation.fetch("descriptors").select { |item| item["kind"] == "version" }
+      versions.first if versions.one? && versions.first["name"] == "alternate take"
+    end
+
+    def self.version_qualifier_match?(left, right)
+      if left["name"] == "alternate take" && right["name"] == "alternate take"
+        return left["text"][/\d+\z/] == right["text"][/\d+\z/]
+      end
+
+      DiscoveryTitle.match?(left["text"], right["text"])
+    end
+
+    def self.alternate_caption_match?(observed, caption)
+      source = alternate_take(observed)
+      candidate = alternate_take(call(caption))
+      !!(source && candidate && version_qualifier_match?(source, candidate) && recording_title_match?(observed, caption))
     end
 
     def self.recording_title_match?(interpretation, title)

@@ -7,7 +7,7 @@
 
   <h2 class="section-heading">Recording</h2>
   <% if @recording %>
-    <p><%= entity_link @recording.title, recording_path(@recording) %>
+    <p><%= recording_identity_title(@recording, entity_link(@recording.title, recording_path(@recording))) %>
       <%= song_recording_details(@recording, source: @recording_sources[@recording.id]&.evidence&.fetch("recording", {}) || {}) %>
       <% if (publication = play_recording_publication(@recording, @release_selection)) %>
         · <%= catalog_link(publication) %><%= " · Published #{@release_selection.date(publication).iso}" if @release_selection.date(publication).iso %>
@@ -26,7 +26,7 @@
           <% source = @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {} %>
           <label class="pending-release-choice">
             <%= radio_button_tag :choice, recording.id, @recording == recording, required: true %>
-            <span><strong><%= recording.title %></strong>
+            <span><%= recording_identity_title(recording, tag.strong(recording.title)) %>
               <% if publication %><span> · <%= publication.title %><%= " · Published #{@release_selection.date(publication).iso}" if @release_selection.date(publication).iso %></span><% end %>
               <% if (details = song_recording_details(recording, source:)) %><span> · <%= details %></span><% end %>
             </span>

@@ -348,7 +348,7 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     end
     edition = { "title" => album, "status" => "Official", "artist-credit" => credit,
       "release-group" => { "id" => group_id, "title" => album, "first-release-date" => "2007-01-24", "primary-type" => "Album" } }
-    core = edition.merge("id" => review.fetch("reference"), "date" => "2007-02-05", "country" => "GB",
+    core = edition.merge("id" => review.fetch("reference"), "date" => "2007-02-05", "country" => "DE",
       "media" => [ { "position" => 1, "format" => "CD", "track-count" => 11, "tracks" => tracks.first(11) } ])
     japan = edition.merge("id" => SecureRandom.uuid, "date" => "2007-01-24", "country" => "JP",
       "media" => [ { "position" => 1, "format" => "CD", "track-count" => 13, "tracks" => tracks } ])
@@ -383,6 +383,16 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(release.catalog_track_slots.base_sequence.order(:position).pluck(:title)).to eq(review.fetch("ordered_titles"))
     expect(release.catalog_track_slots.additional_appearances.pluck(:title)).to match_array(extras)
     expect(assessment.reload.evidence.fetch("construction_editions").last).to eq(japan)
+
+    get release_path(release)
+    expect(Nokogiri::HTML(response.body).at_css(".music-sheet .geographic-place")).to be_nil
+    get release_edition_evidence_path(release)
+    expect(Nokogiri::HTML(response.body).at_css('[data-geographic-place-country-value="DE"]')).to be_present
+
+    reviewed = review.merge("program_territory" => "DE", "territory_evidence" => "https://publisher.example/exclusive-program")
+    stub_const("CanonicalCatalog::Edition::STANDARD_PROGRAMS", { group_id => reviewed })
+    get release_path(release)
+    expect(Nokogiri::HTML(response.body).at_css('.music-sheet [data-geographic-place-country-value="DE"]')).to be_present
   end
 
   it "admits the verified Tithe publications atomically and preserves the original program" do

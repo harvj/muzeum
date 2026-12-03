@@ -36,7 +36,7 @@
               <td role="cell" class="play-badge"><%= musical_identity_badge(recording) if recording %></td>
             <% end %>
             <th scope="row" role="rowheader" class="play-recording"><span class="play-recording-layout"><span class="play-name" data-overflow-name><% if recording && !status %>
-              <%= archive ? entity_link(recording.title, catalog_entry_path(recording)) : catalog_link(recording) %>
+              <%= archive ? recording_identity_title(recording, entity_link(recording.title, catalog_entry_path(recording))) : catalog_link(recording) %>
             <% elsif recording && !@public_profile %>
               <%= link_to observed_text(play.payload["track_name"], "Track"), recording_path(recording), class: "entity-link",
                 aria: { label: "#{observed_text(play.payload["track_name"], "Track")}, #{status}" } %>

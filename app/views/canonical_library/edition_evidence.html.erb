@@ -2,7 +2,8 @@
   <p><%= link_to "Resolution", resolution_surfaces_path %> / <%= link_to @entry.title, release_path(@entry) %></p>
   <h1><%= @entry.title %> · Release investigation</h1>
   <% if @reference_track_count %>
-    <p class="muted">Original <%= @reference_track_count %>-track configuration · <%= catalog_release_date(@entry) %></p>
+    <p class="muted">Original <%= @reference_track_count %>-track configuration · <%= catalog_release_date(@entry) %>
+      <% if @entry.catalog_country.present? %> · Source edition <%= render "shared/geographic_place", country: @entry.catalog_country %><% end %></p>
   <% end %>
 
   <% if @history_request %>
@@ -92,6 +93,19 @@
         <%= button_tag "Admit selected", class: "resolution-primary", data: { release_history_review_target: "submit", turbo_submits_with: "Admitting…" } %>
       </div>
     <% end %>
+  <% end %>
+
+  <% @expanded_source_programs&.each do |edition| %>
+    <section class="resolution-context">
+      <h2 class="section-heading">Verified expanded edition</h2>
+      <p><%= link_to edition.fetch("title"), "https://musicbrainz.org/release/#{edition.fetch('id')}" %>
+        · <%= resolution_release_date(edition["date"]) %>
+        <% if edition["country"].present? %> · <%= render "shared/geographic_place", country: edition["country"] %><% end %>
+      </p>
+      <%= render "resolution_workspace/ordered_tracks", mbid: nil, recording_ids: [], tracks: edition.fetch("expanded_program").map { |slot|
+        { "title" => slot["title"], "length" => slot["duration_ms"], "recording_mbid" => slot["source_recording_mbid"], "track_mbid" => slot["track_mbid"] }
+      } %>
+    </section>
   <% end %>
 
   <% if @configurations.any? %>
