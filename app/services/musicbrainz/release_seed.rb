@@ -16,6 +16,10 @@ module Musicbrainz
       @tracks = parse_tracks
     end
 
+    def credited_artist
+      fields["artist"] + @additional_credits.map { |credit| credit.fetch(:join_phrase) + credit.fetch(:name) }.join
+    end
+
     def parameters(return_url:)
       raise ArgumentError, errors.join(" ") if errors.any?
 

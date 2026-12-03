@@ -331,6 +331,60 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     expect(Scrobble.count).to eq(1)
   end
 
+  it "opens the reviewed Bloc Party core program from Plays with publisher evidence alone" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    LastfmAccount.associate!(user, "reviewed-core")
+    group_id = "d6c00b51-9bb6-3d44-8313-0424fc7b0c9a"
+    review = CanonicalCatalog::Edition::STANDARD_PROGRAMS.fetch(group_id)
+    expect(review).not_to have_key("editorial_source")
+
+    album = "A Weekend in the City"
+    credit = [ { "name" => "Bloc Party", "artist" => { "id" => SecureRandom.uuid, "name" => "Bloc Party" } } ]
+    extras = [ "We Were Lovers", "England" ]
+    tracks = (review.fetch("ordered_titles") + extras).map.with_index(1) do |title, position|
+      { "id" => SecureRandom.uuid, "title" => title, "position" => position, "length" => 240_000,
+        "recording" => { "id" => SecureRandom.uuid, "title" => title, "length" => 240_000, "artist-credit" => credit } }
+    end
+    edition = { "title" => album, "status" => "Official", "artist-credit" => credit,
+      "release-group" => { "id" => group_id, "title" => album, "first-release-date" => "2007-01-24", "primary-type" => "Album" } }
+    core = edition.merge("id" => review.fetch("reference"), "date" => "2007-02-05", "country" => "GB",
+      "media" => [ { "position" => 1, "format" => "CD", "track-count" => 11, "tracks" => tracks.first(11) } ])
+    japan = edition.merge("id" => SecureRandom.uuid, "date" => "2007-01-24", "country" => "JP",
+      "media" => [ { "position" => 1, "format" => "CD", "track-count" => 13, "tracks" => tracks } ])
+
+    recording = tracks.first.fetch("recording")
+    play = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,
+      payload: { artist_name: "Bloc Party", album_name: album, track_name: recording.fetch("title") })
+    surface = RecordingResolution::Ledger.attach!(play)
+    group = RecordingResolution::Group.create!(surface_id: surface.id, version: RecordingResolution::Ledger::VERSION, claims: {})
+    evidence = { "candidates" => [ recording ], "construction_editions" => [ core, japan ] }
+    assessment = RecordingResolution::Assessment.create!(group_id: group.id, version: "reviewed-core-fixture",
+      actor: "fixture", digest: SecureRandom.hex(32), evidence:)
+
+    get archive_path(q: "Song for Clay", resolution: "unresolved")
+    archive_link = Nokogiri::HTML(response.body).at_css("a[data-plays-review][href^='/resolution/#{play.id}?']")
+    get archive_link["href"]
+    expect(response).to have_http_status(:ok)
+
+    form = Nokogiri::HTML(response.body).at_css(".resolution-confirmation")
+    expect(form.text).to include("11 tracks", "Additional material", "Publisher tracklist", *extras)
+    expect(form.text).not_to include("Edition notes")
+    choices = form.css("input[data-optional-recording]")
+    expect(choices.map { |choice| choice["value"] }).to match_array(tracks.last(2).map { |track| track.dig("recording", "id") })
+    expect(choices.none? { |choice| choice.key?("checked") }).to be(true)
+    fields = form.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
+    post form["action"], params: fields.merge(publication_recordings: choices.map { |choice| choice["value"] })
+    expect(flash[:notice]).to eq("Recording decision saved.")
+    expect(URI.parse(response.location).path).to eq(archive_path)
+    expect(response.location).to include("resolution=unresolved", "q=Song+for+Clay")
+
+    release = Release.sole
+    expect(release.catalog_track_slots.base_sequence.order(:position).pluck(:title)).to eq(review.fetch("ordered_titles"))
+    expect(release.catalog_track_slots.additional_appearances.pluck(:title)).to match_array(extras)
+    expect(assessment.reload.evidence.fetch("construction_editions").last).to eq(japan)
+  end
+
   it "admits the verified Tithe publications atomically and preserves the original program" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)

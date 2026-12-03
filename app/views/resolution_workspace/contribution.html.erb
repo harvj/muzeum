@@ -1,4 +1,4 @@
-<section class="resolution-context">
+<section class="resolution-context contribution-review">
   <p><%= link_to "Back to Resolution", resolution_surface_path(@observation) %></p>
   <h1>Add to MusicBrainz</h1>
   <p><%= @contribution_track %> · <%= @contribution_artist %></p>
@@ -77,14 +77,8 @@
   </details>
 
   <% if @editor_seed && @editor_seed.errors.empty? %>
-    <h2 class="section-heading">Review the prepared release</h2>
-    <p><strong><%= @fields["title"] %></strong> · <%= @fields["artist"] %></p>
-    <p class="compact-meta"><%= @fields.values_at("date", "type", "format").compact_blank.join(" · ") %></p>
-    <ol>
-      <% @editor_seed.tracks.each do |track| %>
-        <li><%= [ track[:title], track[:duration], track[:recording] ].compact.join(" · ") %></li>
-      <% end %>
-    </ol>
+    <%= render "contribution_publication", heading: "Review the prepared release", title: @fields["title"],
+      artist: @editor_seed.credited_artist, metadata: @fields.values_at("date", "type", "format"), tracks: @editor_seed.tracks %>
     <% if @contribution_work&.active? %>
       <% check_at = @contribution_work.state == "refreshing" ? @contribution_work.lease_until : @contribution_work.due_at %>
       <div id="investigation-stream-<%= @contribution_work.id %>" hidden data-controller="investigation-sync"

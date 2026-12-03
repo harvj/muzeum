@@ -1,0 +1,16 @@
+<section class="resolution-context contribution-publication">
+  <h2 class="section-heading"><%= heading %></h2>
+  <p><strong><%= local_assigns[:publication_url] ? link_to(title, publication_url) : title %></strong> · <%= artist %></p>
+  <% if metadata.compact_blank.any? %>
+    <p class="compact-meta"><%= metadata.compact_blank.join(" · ") %></p>
+  <% end %>
+  <ol class="review-tracks" role="list">
+    <% tracks.each.with_index(1) do |track, number| %>
+      <li>
+        <span aria-hidden="true"><%= number %></span>
+        <span><%= track[:recording].present? ? link_to(track[:title], "https://musicbrainz.org/recording/#{track[:recording]}") : track[:title] %></span>
+        <span><%= track[:duration].presence || "—" %></span>
+      </li>
+    <% end %>
+  </ol>
+</section>
