@@ -47,6 +47,9 @@ RSpec.describe RecordingResolution::PublicationContext do
     expect(ranks.last.dig("inputs", "version", "state")).to eq("contradictory")
     surface.album = "Concert Archive"
     expect(RecordingResolution::Ranking.call(surface, evidence, source_hints: true).first.dig("inputs", "version", "state")).to eq("positive")
+    recordings.last["video"] = true
+    live_rank = RecordingResolution::Ranking.call(surface, evidence, source_hints: true).find { |rank| rank["recording_mbid"] == recordings.last["id"] }
+    expect(live_rank.dig("inputs", "version", "state")).to eq("contradictory")
   end
 
   it "ignores incomplete tracklists and does not turn a live subtitle into a mastering qualifier" do
