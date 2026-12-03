@@ -9,7 +9,7 @@ module Musicbrainz
 
     def initialize(attributes)
       @fields = attributes.stringify_keys.transform_values { |value| value.to_s.strip }
-      @fields["additional_credits"] = attributes["additional_credits"].to_s if @fields.key?("additional_credits")
+      @fields["additional_credits"] = attributes.with_indifferent_access["additional_credits"].to_s if @fields.key?("additional_credits")
       @errors = []
       validate_release
       @additional_credits = parse_credits
@@ -48,7 +48,45 @@ module Musicbrainz
       seed.compact_blank
     end
 
+    def publication_conflicts(edition)
+      data = edition.data
+      conflicts = []
+      conflicts << "release title" unless same_text?(fields["title"], data["title"])
+      credits = Array(data["artist-credit"])
+      expected = [ { name: fields["artist"], mbid: fields["artist_mbid"] }, *@additional_credits ]
+      matching_credits = credits.size == expected.size && expected.zip(credits).each_with_index.all? do |(credit, actual), index|
+        join_phrase = expected[index + 1]&.fetch(:join_phrase).to_s
+        same_text?(credit.fetch(:name), actual["name"]) && join_phrase == actual["joinphrase"].to_s &&
+          (credit[:mbid].blank? || credit[:mbid] == actual.dig("artist", "id"))
+      end
+      conflicts << "artist credits" unless matching_credits
+      conflicts << "publication date" if fields["date"].present? && fields["date"] != data["date"]
+      if fields["type"].present? && fields["type"] != data.dig("release-group", "primary-type")
+        conflicts << "publication type"
+      end
+      if fields["release_group"].present? && fields["release_group"] != data.dig("release-group", "id")
+        conflicts << "release group"
+      end
+      media = Array(data["media"])
+      if media.size != 1 || (fields["format"].present? && fields["format"] != media.first["format"])
+        conflicts << "medium format or layout"
+      end
+      matching_tracks = tracks.size == edition.slots.size && tracks.zip(edition.slots).all? do |track, slot|
+        seconds = track[:duration]&.split(":")&.map(&:to_i)
+        length = slot[:duration_ms]
+        same_text?(track[:title], slot[:title]) &&
+          (track[:recording].blank? || track[:recording] == slot[:source_recording_mbid]) &&
+          (!seconds || (length && length.div(1000) == seconds.first * 60 + seconds.last))
+      end
+      conflicts << "ordered tracks, durations, or recording identifiers" unless matching_tracks
+      conflicts
+    end
+
     private
+
+    def same_text?(first, second)
+      first.to_s.unicode_normalize.squish.casecmp?(second.to_s.unicode_normalize.squish)
+    end
 
     def validate_release
       errors << "Enter the release title and artist." if fields.values_at("title", "artist").any?(&:blank?)

@@ -111,7 +111,7 @@ module RecordingResolution
         end
         evidence["pending_original_group"] = discovery.pending_original_group if discovery.pending_original_group
       end
-      broaden_recording_search(surface) if @adaptive && @discover
+      broaden_recording_search(surface) if @adaptive && @discover && !@contribution
       if verified
         slot_check = {
           "requested_edition_mbid" => edition_id, "returned_edition_mbid" => edition&.fetch("id", nil),

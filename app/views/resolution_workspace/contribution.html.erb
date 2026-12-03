@@ -1,10 +1,15 @@
 <section class="resolution-context">
   <p><%= link_to "Back to Resolution", resolution_surface_path(@observation) %></p>
-  <h1>Prepare a MusicBrainz contribution</h1>
+  <h1>Add to MusicBrainz</h1>
   <p><%= @contribution_track %> · <%= @contribution_artist %></p>
-  <p>Check for existing identities before adding a release. An incomplete investigation can leave matching MusicBrainz entries undiscovered.</p>
+  <%= form_with url: retrieve_contribution_resolution_surface_path(@observation), data: { turbo: false } do |form| %>
+    <%= form.label :source, "Publication URL" %>
+    <%= form.url_field :source, value: @fields["source"], maxlength: 2048, required: true %>
+    <div class="resolution-actions"><%= form.submit "Retrieve release", class: "primary-action" %></div>
+  <% end %>
 
-  <h2 class="section-heading">Check existing identities</h2>
+  <details>
+    <summary>Check existing identities</summary>
   <ul>
     <% { "artist" => @fields["artist"], "release" => @fields["title"], "release_group" => @fields["title"], "recording" => @contribution_track, "work" => @contribution_track }.each do |kind, query| %>
       <% if query.present? %>
@@ -18,7 +23,9 @@
     <% end %>
   </ul>
 
-  <h2 class="section-heading">Publication evidence</h2>
+  </details>
+  <details <%= "open" if @manual_contribution || @external_publication_search %>>
+    <summary><%= @draft ? "Edit release details" : "Enter release details manually" %></summary>
   <div class="resolution-actions">
     <%= button_to "Search Apple’s US storefront", search_publication_sources_resolution_surface_path(@observation),
       params: { draft: @draft&.id }.compact, class: "secondary-action", form: { data: { turbo: false } } %>
@@ -67,22 +74,41 @@
     <div class="resolution-actions"><%= form.submit "Save for review", class: "primary-action" %></div>
   <% end %>
 
+  </details>
+
   <% if @editor_seed && @editor_seed.errors.empty? %>
     <h2 class="section-heading">Review the prepared release</h2>
     <p><strong><%= @fields["title"] %></strong> · <%= @fields["artist"] %></p>
+    <p class="compact-meta"><%= @fields.values_at("date", "type", "format").compact_blank.join(" · ") %></p>
     <ol>
       <% @editor_seed.tracks.each do |track| %>
         <li><%= [ track[:title], track[:duration], track[:recording] ].compact.join(" · ") %></li>
       <% end %>
     </ol>
-    <p>MusicBrainz opens in a new tab. Review the proposed edit and submit it under your MusicBrainz account.</p>
-    <form action="<%= Musicbrainz::ReleaseSeed::EDITOR %>" method="post" target="_blank" rel="noopener noreferrer" data-turbo="false">
-      <% @editor_seed.parameters(return_url: @editor_callback).each do |name, value| %>
-        <%= hidden_field_tag name, value, id: nil %>
+    <% if @contribution_work&.active? %>
+      <% check_at = @contribution_work.state == "refreshing" ? @contribution_work.lease_until : @contribution_work.due_at %>
+      <div id="investigation-stream-<%= @contribution_work.id %>" hidden data-controller="investigation-sync"
+        data-investigation-sync-pending-value="<%= @contribution_work.state == "pending" %>"
+        data-investigation-sync-check-at-value="<%= check_at&.iso8601(3) %>"
+        data-action="turbo:before-morph-attribute->investigation-sync#preserveConnection">
+        <%= turbo_stream_from @contribution_work %>
+      </div>
+      <p role="status">Waiting for MusicBrainz verification.</p>
+    <% else %>
+      <% if @contribution_work %>
+        <p role="status"><%= @contribution_work.failure.presence || "The publication was checked. Open Resolution to review it." %></p>
       <% end %>
-      <div class="resolution-actions"><%= button_tag "Open MusicBrainz editor", class: "primary-action" %></div>
-    </form>
-    <h2 class="section-heading">Resume investigation</h2>
+      <%= form_with url: submit_contribution_resolution_surface_path(@observation), data: { turbo: false } do |form| %>
+        <%= form.hidden_field :draft, value: @draft.id %>
+        <div>
+          <%= form.check_box :resolve_matching, checked: false %>
+          <%= form.label :resolve_matching, "Resolve matching plays in Muzeum after Muzeum verifies the returned release" %>
+        </div>
+        <div class="resolution-actions"><%= form.submit "Add to MusicBrainz", class: "primary-action" %></div>
+      <% end %>
+    <% end %>
+    <details>
+    <summary>Resume with a release link</summary>
     <p>Paste the release URL if MusicBrainz did not return it. If the edit is pending or the release is temporarily unavailable, try again when its tracklist is available.</p>
     <%= form_with url: resume_contribution_resolution_surface_path(@observation), data: { turbo: false } do |form| %>
       <%= form.hidden_field :draft, value: @draft.id %>
@@ -90,5 +116,6 @@
       <%= form.text_field :release_mbid, value: @returned_mbid, required: true, maxlength: 120 %>
       <div class="resolution-actions"><%= form.submit "Verify release and resume", class: "primary-action" %></div>
     <% end %>
+    </details>
   <% end %>
 </section>

@@ -18,7 +18,7 @@ module RecordingResolution
       Group.find_by(surface_id: surface.id, version: VERSION, claims: @claims)
     end
 
-    def request(refresh: false, manual_mbid: nil, release_mbid: nil, provenance_mbid: nil, provenance_assessment_id: nil, reassessment: nil, automatic: false, contribution_draft: nil)
+    def request(refresh: false, manual_mbid: nil, release_mbid: nil, provenance_mbid: nil, provenance_assessment_id: nil, reassessment: nil, automatic: false, contribution_draft: nil, contribution_scope: nil)
       return unless self.class.enabled? || (refresh && !automatic && CatalogImport.worker_enabled?)
       return if manual_mbid.nil? && @observation.payload.values_at("artist_name", "track_name").any?(&:blank?)
 
@@ -33,6 +33,11 @@ module RecordingResolution
           next if automatic && (latest != reassessment || latest.version == Assessment::INTERPRETATION_VERSION)
 
           reassessment = latest
+        end
+        if contribution_draft
+          prior = CatalogImport.where(kind: KIND, entity_id: group.id)
+            .where("context @> ?", { contribution_draft_id: contribution_draft.id }.to_json).order(id: :desc).first
+          next prior if prior
         end
         previous = CatalogImport.latest(KIND, group.id)
         if previous
@@ -53,7 +58,10 @@ module RecordingResolution
 
         context = { "observation_id" => @observation.id, "requester_id" => @listener.id, "refresh" => refresh,
           "manual_mbid" => manual_mbid, "release_mbid" => release_mbid }
-        context["contribution_draft_id"] = contribution_draft.id if contribution_draft
+        if contribution_draft
+          context["contribution_draft_id"] = contribution_draft.id
+          context["contribution_scope"] = contribution_scope
+        end
         context["reassessment_id"] = reassessment.id if reassessment
         context["retry_failed_investigation"] = true if refresh && previous&.state == "failed"
         if provenance_mbid
