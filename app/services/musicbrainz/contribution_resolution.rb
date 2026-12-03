@@ -23,7 +23,7 @@ module Musicbrainz
       end
 
       matches = @edition.slots.select do |slot|
-        RecordingResolution::DiscoveryTitle.match?(surface.track, slot[:title]) &&
+        EditorialTitle.match?(surface.track, slot[:title], publication: @edition.data["title"]) &&
           RecordingResolution::DiscoveryTitle.match?(surface.artist, slot[:source_artist_credit]&.first&.fetch("name", nil)) &&
           slot[:source_artist_credit]&.first&.dig("artist", "id") == artist_id
       end
@@ -34,7 +34,8 @@ module Musicbrainz
       competing = candidates.any? do |candidate|
         candidate["id"] != source &&
           Array(candidate["artist-credit"]).any? { |credit| credit.dig("artist", "id") == artist_id } &&
-          RecordingResolution::DiscoveryTitle.recording_match?(surface.track, candidate["title"], candidate["artist-credit"])
+          (RecordingResolution::DiscoveryTitle.recording_match?(surface.track, candidate["title"], candidate["artist-credit"]) ||
+            EditorialTitle.match?(surface.track, candidate["title"], publication: @edition.data["title"]))
       end
       raise Unverified, "Review the competing recording identities in Resolution." if competing
 

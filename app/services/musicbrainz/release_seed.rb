@@ -48,16 +48,23 @@ module Musicbrainz
       seed.compact_blank
     end
 
+    def self.edition_fingerprint(edition)
+      Digest::SHA256.hexdigest(edition.data.to_json)
+    end
+
     def publication_conflicts(edition)
       data = edition.data
       conflicts = []
-      conflicts << "release title" unless same_text?(fields["title"], data["title"])
+      credited_title = "#{fields['artist']} - #{data['title']}"
+      unless same_text?(fields["title"], data["title"]) || same_text?(fields["title"], credited_title)
+        conflicts << "release title"
+      end
       credits = Array(data["artist-credit"])
       expected = [ { name: fields["artist"], mbid: fields["artist_mbid"] }, *@additional_credits ]
       matching_credits = credits.size == expected.size && expected.zip(credits).each_with_index.all? do |(credit, actual), index|
         join_phrase = expected[index + 1]&.fetch(:join_phrase).to_s
-        same_text?(credit.fetch(:name), actual["name"]) && join_phrase == actual["joinphrase"].to_s &&
-          (credit[:mbid].blank? || credit[:mbid] == actual.dig("artist", "id"))
+        same_artist = credit[:mbid].present? ? credit[:mbid] == actual.dig("artist", "id") : same_text?(credit.fetch(:name), actual["name"])
+        same_artist && join_phrase == actual["joinphrase"].to_s
       end
       conflicts << "artist credits" unless matching_credits
       conflicts << "publication date" if fields["date"].present? && fields["date"] != data["date"]
@@ -74,9 +81,9 @@ module Musicbrainz
       matching_tracks = tracks.size == edition.slots.size && tracks.zip(edition.slots).all? do |track, slot|
         seconds = track[:duration]&.split(":")&.map(&:to_i)
         length = slot[:duration_ms]
-        same_text?(track[:title], slot[:title]) &&
+        EditorialTitle.match?(track[:title], slot[:title], publication: data["title"]) &&
           (track[:recording].blank? || track[:recording] == slot[:source_recording_mbid]) &&
-          (!seconds || (length && length.div(1000) == seconds.first * 60 + seconds.last))
+          (!seconds || (length && (length - 1000 * (seconds.first * 60 + seconds.last)).abs < 1000))
       end
       conflicts << "ordered tracks, durations, or recording identifiers" unless matching_tracks
       conflicts

@@ -246,8 +246,10 @@ module RecordingResolution
 
         tracks.filter_map do |slot|
           recording = slot["recording"]
-          next unless recording && Clients::Musicbrainz::MBID.match?(recording["id"].to_s) &&
-            caption_matches?(surface, slot, recording) && artist_matches?(surface, recording)
+          next unless recording && Clients::Musicbrainz::MBID.match?(recording["id"].to_s) && artist_matches?(surface, recording)
+          caption_matches = caption_matches?(surface, slot, recording) ||
+            (!require_album_context && Musicbrainz::EditorialTitle.match?(surface.track, slot["title"], publication: edition["title"]))
+          next unless caption_matches
 
           relationship = if !require_album_context
             "contributed_edition"
