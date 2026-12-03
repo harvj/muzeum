@@ -8,7 +8,8 @@ module CanonicalCatalog
     attr_reader :title, :date, :type, :credits, :tracks, :url
 
     def self.enabled?
-      Rails.env.test? || ENV["MUZEUM_INDEPENDENT_ADMISSION"] == "1"
+      # Keep the production rollback reader read-only even with the activation flag present.
+      Rails.env.test?
     end
 
     def initialize(fields)
@@ -76,6 +77,8 @@ module CanonicalCatalog
     end
 
     def admit!(listener:, observation:, expected_head:, expected_targets:, expected_count:, workspace:, research:)
+      raise Error, "Independent publication admission is disabled on the rollback reader" unless self.class.enabled?
+
       Release.transaction do
         listener.lock!
         listener.managed_archive_grants.lock.find_by!(lastfm_account_id: observation.lastfm_account_id)
