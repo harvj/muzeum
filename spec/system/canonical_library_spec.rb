@@ -36,7 +36,13 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     browser = page.driver.browser
     [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
       browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
-      visit independent_publication_resolution_surface_path(play)
+      visit resolution_surface_path(play)
+      expect(page).to have_button("Add to Muzeum")
+      expect(page).to have_no_button("Add to MusicBrainz")
+      find("summary", text: "Other review actions", exact_text: true).click
+      expect(page).to have_button("Add to MusicBrainz", count: 1)
+      click_button "Add to Muzeum"
+      expect(page).to have_current_path(independent_publication_resolution_surface_path(play))
       fill_in "Publication URL", with: "https://example.org/releases/first-signal"
       click_button "Retrieve publication"
       fill_in "Release title", with: "First signal"

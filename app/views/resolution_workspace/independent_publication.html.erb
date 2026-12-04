@@ -1,6 +1,6 @@
 <section class="card library-card resolution-review">
   <p><%= link_to "Back to Resolution", resolution_surface_path(@observation, plays_review: plays_review_token) %></p>
-  <h1>Review external publication</h1>
+  <h1>Add to Muzeum</h1>
   <% unless @publication_token %>
     <%= form_with url: retrieve_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), data: { turbo: false } do |form| %>
       <p><%= form.label :source, "Publication URL" %>

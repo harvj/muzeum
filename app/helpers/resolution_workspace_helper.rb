@@ -7,16 +7,10 @@ module ResolutionWorkspaceHelper
     end
   end
 
-  def resolution_contribution_available?(contexts, confirmation)
-    return false unless @may_manage_observation && @assessment_matches_claims && @unresolved_count.positive? &&
-      @assessment_request&.state == "imported" && params[:assessment].blank? &&
-      @inherited_head&.recording_id.nil? && !@current_song && !@release_review&.policy && !confirmation&.fetch(:ready)
-
-    evidence = @assessment.evidence
-    return false if RecordingResolution::InvestigationCoverage.incomplete?(evidence) ||
-      RecordingResolution::Ranking.incompatible_versions_only?(@ranking)
-
-    contexts.values.none?(&:any?) && @catalog_context.recordings.none?(&:verified_release_membership?)
+  def resolution_admission_available?(contexts, confirmation)
+    CanonicalCatalog::IndependentPublication.enabled? && @may_manage_observation && @assessment_matches_claims &&
+      @unresolved_count.positive? && @inherited_head&.recording_id.nil? && !@current_song && !@release_review&.policy &&
+      !confirmation&.fetch(:ready) && contexts.values.none?(&:any?) && @catalog_context.recordings.none?(&:verified_release_membership?)
   end
 
   def resolution_recording_identity(assessment, mbid)
