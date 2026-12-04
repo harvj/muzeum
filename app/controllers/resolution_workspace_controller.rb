@@ -297,8 +297,21 @@ class ResolutionWorkspaceController < ApplicationController
     acquired = PublicationEvidence::Preparation.admission_fields(preparation)
     @publication_fields = @publication_fields.merge(acquired.except("credits", "tracks", "track_count").compact_blank)
     @publication_fields["source_url"] = preparation.fetch(:source_url)
-    @publication_fields["artists"] = publication_rows(acquired["credits"], %w[name url join_phrase]) if acquired["credits"].present?
-    @publication_fields["program"] = publication_rows(acquired["tracks"], %w[title duration url]) if acquired["tracks"].present?
+    if acquired["credits"].present?
+      previous = Array(@publication_fields["artists"]).group_by { |row| row["name"].to_s.strip.downcase }
+      @publication_fields["artists"] = publication_rows(acquired["credits"], %w[name url join_phrase]).map do |row|
+        matches = previous.fetch(row["name"].downcase, [])
+        row["artist_id"] = matches.first["artist_id"] if matches.one?
+        row
+      end
+    end
+    if acquired["tracks"].present?
+      previous = Array(@publication_fields["program"]).group_by { |row| row["title"].to_s.strip.downcase }
+      @publication_fields["program"] = publication_rows(acquired["tracks"], %w[title duration url]).map do |row|
+        matches = previous.fetch(row["title"].downcase, [])
+        matches.one? ? row.merge(matches.first.slice("recording_id", "song_id", "song_url")) : row
+      end
+    end
     @publication_retrieval_status = preparation[:retrieval_status]
     @publication_checked_count = preparation[:checked_count]
     @publication_retrieved = true
@@ -340,8 +353,8 @@ class ResolutionWorkspaceController < ApplicationController
       @publication_acquisition = nil
     end
     @independent_publication = CanonicalCatalog::IndependentPublication.new(@publication_fields)
-    @independent_publication.selection(@observation)
-    @publication_targets = @independent_publication.targets
+    @publication_selected_slot = @independent_publication.selection(@observation)
+    @publication_targets = @independent_publication.targets(selected: @publication_selected_slot)
     surface = @workspace.surface(@observation)
     head = @workspace.history(surface).find_by(user_id: current_user.id, scrobble_id: nil)
     @publication_count = affected_count(@observation, surface, :surface)
@@ -813,8 +826,8 @@ class ResolutionWorkspaceController < ApplicationController
 
   def independent_publication_fields
     fields = params.fetch(:publication, ActionController::Parameters.new).permit(
-      :title, :date, :type, :source_url, :credits, :tracks, :track_count,
-      artists: [ :name, :url, :join_phrase ], program: [ :title, :duration, :url ]
+      :title, :date, :type, :source_url, :credits, :tracks, :track_count, :release_id,
+      artists: [ :name, :url, :join_phrase, :artist_id ], program: [ :title, :duration, :url, :recording_id, :song_id, :song_url ]
     ).to_h
     %w[artists program].each do |key|
       fields[key] = fields[key].values if fields[key].is_a?(Hash)
@@ -841,12 +854,14 @@ class ResolutionWorkspaceController < ApplicationController
     artists = [ { "name" => context[:artist] } ]
     title = RecordingResolution::DiscoveryTitle
     if recording && title.match?(recording.title, context[:track])
+      track["title"] = recording.title
+      track["recording_id"] = recording.id
       track["duration"] = publication_duration(recording.duration_ms)
-      track["url"] = publication_identity_url("recording", recording.id)
+      track["url"] = publication_identity_url(recording)
       credits = recording.recording_artists.order(:position).includes(:artist)
       if credits.any?
         artists = credits.map do |credit|
-          { "name" => credit.artist.name, "url" => publication_identity_url("artist", credit.artist_id) }
+          { "name" => credit.artist.name, "artist_id" => credit.artist_id, "url" => publication_identity_url(credit.artist) }
         end
       end
     elsif verified && title.match?(verified["title"], context[:track])
@@ -872,10 +887,12 @@ class ResolutionWorkspaceController < ApplicationController
     format("%d:%02d", minutes, seconds) + (fraction.zero? ? "" : format(".%03d", fraction))
   end
 
-  def publication_identity_url(kind, id)
-    CatalogExternalIdentity.where(entity_kind: kind, "#{kind}_id" => id).order(:id).filter_map do |identity|
+  def publication_identity_url(entry)
+    kind = CatalogExternalIdentity::TARGETS.key(entry.class)
+    associated_url = CatalogExternalIdentity.where(kind => entry).order(:id).filter_map do |identity|
       identity.evidence["source_url"].presence
     end.first
+    associated_url || ("https://musicbrainz.org/#{kind}/#{entry.mbid}" if Clients::Musicbrainz::MBID.match?(entry.mbid.to_s))
   end
 
   def publication_preparation_context

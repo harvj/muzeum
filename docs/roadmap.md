@@ -117,3 +117,7 @@ Keep canonical album dates independent of tracklist source editions. Make direct
 ### v0.10.2 — Provider-independent canonical identity
 
 Build on stable v0.10.1 with durable provider associations, shared URL-first publication preparation, provider-neutral admission, and canonical reuse across listeners. See the [architecture investigation and qualification gates](v0.10.2/provider-independent-identity.md). MusicBrainz contribution remains optional.
+
+### v0.10.3 — Canonical identity reuse in publication preparation
+
+Offer established Artists, Songs, Recordings, and Releases in URL-first preparation. Resolve verified provider associations automatically, require an explicit choice when a name or title is the only match, and show each proposed reuse or creation in Resolution Preview.

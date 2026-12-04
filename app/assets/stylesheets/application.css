@@ -1300,3 +1300,7 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
     justify-self: start;
   }
 }
+
+.publication-identity-matches {
+  grid-column: 1 / -1;
+}

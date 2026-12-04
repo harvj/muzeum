@@ -33,13 +33,18 @@
     </section>
     <section class="resolution-context">
       <h2 class="section-heading">Resolution preview</h2>
-      <p><%= @publication_targets.fetch(:release) ? "Reuse the verified release" : "Admit this publication" %> and resolve <%= pluralize(@publication_count, "matching play") %>.</p>
+      <p><% if (release = @publication_targets.fetch(:release)) %>Reuse release <%= catalog_link(release) %><% else %>Admit this publication<% end %> and resolve <%= pluralize(@publication_count, "matching play") %>.</p>
       <ul>
         <% @independent_publication.credits.zip(@publication_targets.fetch(:artists)).each do |credit, artist| %>
-          <li><%= artist ? catalog_link(artist) : "Create artist #{credit.fetch('name')}" %></li>
+          <li><% if artist %>Reuse artist <%= catalog_link(artist) %><% else %>Create artist <%= credit.fetch("name") %><% end %></li>
+        <% end %>
+        <% if (song = @publication_targets.fetch(:song)) %>
+          <li>Reuse Song <%= song.title %> · <%= song.artist_credit %></li>
+        <% elsif !@publication_targets.fetch(:song_head) %>
+          <li>Create Song <%= @independent_publication.tracks.fetch(@publication_selected_slot).fetch("title") %></li>
         <% end %>
         <% @independent_publication.tracks.zip(@publication_targets.fetch(:recordings)).each do |track, recording| %>
-          <li><%= recording ? catalog_link(recording) : "Create recording #{track.fetch('title')}" %></li>
+          <li><% if recording %>Reuse recording <%= catalog_link(recording) %><% else %>Create recording <%= track.fetch("title") %><% end %></li>
         <% end %>
       </ul>
       <%= form_with url: confirm_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), data: { turbo: false } do %>
@@ -57,6 +62,8 @@
     <%= button_tag "Retrieve publication", class: "optional-action", formnovalidate: true, name: "retrieve", value: "1" %>
     <p class="library-muted">Suggested names and titles can come from your listening history. Check them against the publication and fill in any missing facts before previewing.</p>
     <p><%= form.label :title, "Release title" %><%= form.text_field :title, value: @publication_fields["title"], required: true %></p>
+    <%= render "publication_identity_choice", kind: "release", caption: @publication_fields["title"],
+      field: "publication[release_id]", selected: @publication_fields["release_id"] %>
     <div class="publication-fields">
       <p><%= form.label :date, "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)" %><%= form.text_field :date, value: @publication_fields["date"], required: true %></p>
       <p><%= form.label :type, "Publication type" %><%= form.select :type, CanonicalCatalog::IndependentPublication::TYPES.map { |type| [type == "standalone" ? "Standalone recording" : type.humanize, type] }, { selected: @publication_fields["type"], include_blank: "Choose publication type" }, required: true %></p>
