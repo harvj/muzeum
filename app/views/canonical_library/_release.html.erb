@@ -34,7 +34,7 @@
       <tbody>
         <% tracks.each.with_index(@configuration_tracks ? 1 : @track_offset.to_i + 1) do |slot, number| %>
           <tr><td class="track-number"><%= @configuration_tracks ? slot.number : number %></td>
-            <th scope="row"><span class="play-name" data-overflow-name><%= slot.recording ? catalog_link(slot.recording) : safe_join([slot.title, recording_variant_label(slot.source_recording_mbid)]) %></span></th>
+            <th scope="row"><span class="play-name" data-overflow-name><%= slot.recording ? catalog_link(slot.recording, publication_title: slot.title) : safe_join([slot.title, recording_variant_label(slot.source_recording_mbid)]) %></span></th>
             <td class="table-number"><%= recording_duration(slot.duration_ms || slot.recording&.duration_ms) %></td>
             <td class="track-play-count">
               <% if @archive_available && slot.recording %>
@@ -96,7 +96,7 @@
               <% end %>
             </td>
             <th scope="row">
-              <%= catalog_link(recording) %>
+              <%= catalog_link(recording, publication_title: title) %>
               <div class="compact-meta"><%= [edition_label || "Verified edition", resolution_release_date(slot.appearance_date)].compact.join(" · ") %></div>
               <details class="additional-track-sources">
                 <summary><%= [sources.first["edition_appearance_date"], "edition evidence"].compact.join(" ") %></summary>

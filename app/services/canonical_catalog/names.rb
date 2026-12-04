@@ -90,6 +90,10 @@ module CanonicalCatalog
 
     attr_reader :options, :primary, :subtitle, :assertions
 
+    def preferred?
+      @preferred
+    end
+
     def initialize(entity, revisions, listener:)
       original = self.class.original(entity)
       rows = revisions.map(&:evidence)
@@ -100,6 +104,7 @@ module CanonicalCatalog
       end
       english = assertions.select { |row| row["locale"].to_s.downcase.split("-").first == "en" }
         .find { |row| row["kind"] != "romanization" || entity.is_a?(Artist) }
+      @preferred = preference.present? || english.present?
       @primary = preference&.fetch("preferred_name", nil) || preference&.fetch("name", nil) || english&.fetch("name", nil) || original
       native = assertions.find { |row| row["kind"] == "original" }&.fetch("name", nil) || original
       @subtitle = native unless native.to_s.unicode_normalize == primary.to_s.unicode_normalize

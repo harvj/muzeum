@@ -20,8 +20,10 @@ module CanonicalLibraryHelper
     tag.span(subtitle, class: "canonical-original-name") if subtitle.present?
   end
 
-  def catalog_link(entry, title: nil, badges: true)
-    link = entity_link(title || catalog_title(entry), catalog_entry_path(entry))
+  def catalog_link(entry, title: nil, badges: true, publication_title: nil)
+    names = canonical_names_for(entry)
+    caption = title || (publication_title unless names.preferred?) || names.primary
+    link = entity_link(caption, catalog_entry_path(entry))
     safe_join([ (musical_identity_badge(entry) if badges),
       entry.is_a?(Recording) ? recording_identity_title(entry, link) : link,
       (recording_variant_label(entry.mbid) if badges && entry.is_a?(Recording)) ])
