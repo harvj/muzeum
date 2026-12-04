@@ -854,6 +854,7 @@ class ResolutionWorkspaceController < ApplicationController
     artists = [ { "name" => context[:artist] } ]
     title = RecordingResolution::DiscoveryTitle
     if recording && title.match?(recording.title, context[:track])
+      track["title"] = recording.title
       track["recording_id"] = recording.id
       track["duration"] = publication_duration(recording.duration_ms)
       track["url"] = publication_identity_url(recording)

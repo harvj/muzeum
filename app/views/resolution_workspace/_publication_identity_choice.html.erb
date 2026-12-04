@@ -3,7 +3,7 @@
   <% if matches.any? %>
     <div class="publication-identity-matches">
       <% identity_label = "Existing Muzeum #{kind.humanize}" %>
-      <% association_rows = CatalogExternalIdentity.where(entity_kind: kind, "#{kind}_id" => matches.map(&:id)).to_a.group_by { |association| association.public_send("#{kind}_id") } %>
+      <% association_rows = CanonicalCatalog::IndependentPublication.associations_for(kind, matches.map(&:id)) %>
       <% mbids = matches.index_with do |entry|
         legacy = entry.is_a?(Release) ? entry.ingested_from_release_mbid : entry.try(:mbid)
         legacy.presence || association_rows.fetch(entry.id, []).find { |association| association.provider == "musicbrainz" }&.external_id

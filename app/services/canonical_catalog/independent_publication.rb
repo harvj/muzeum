@@ -20,6 +20,17 @@ module CanonicalCatalog
       records
     end
 
+    def self.associations_for(kind, ids)
+      records = CatalogExternalIdentity.where(entity_kind: kind)
+      records = case kind
+      when "artist" then records.where(artist_id: ids)
+      when "song" then records.where(song_id: ids)
+      when "recording" then records.where(recording_id: ids)
+      when "release" then records.where(release_id: ids)
+      end
+      records.group_by { |association| association.public_send("#{kind}_id") }
+    end
+
     def initialize(fields)
       @title = text(fields.fetch("title"))
       @date = EffectiveReleaseDate.new(fields.fetch("date")).iso
