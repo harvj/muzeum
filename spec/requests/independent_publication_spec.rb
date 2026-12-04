@@ -24,7 +24,7 @@ RSpec.describe "Independent publication review", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("None of the Apple Music results matched", "8 Apple Music results checked")
     document = Nokogiri::HTML(response.body)
-    expect(document.css('input[name="publication[source_url]"]').map { |input| input["value"] }).to eq([source])
+    expect(document.css('input[name="publication[source_url]"]').map { |input| input["value"] }).to eq([ source ])
     expect(document.at_css('input[name="publication[artists][0][name]"]')["value"]).to eq("Small Signal")
     expect(document.at_css('input[name="publication[program][0][title]"]')["value"]).to eq("First Signal")
 

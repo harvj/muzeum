@@ -833,12 +833,12 @@ class ResolutionWorkspaceController < ApplicationController
     effective_id = RecordingResolution::Ledger.effective(current_user).find(@observation.id).effective_recording_id
     recording = Recording.find_by(id: effective_id) if effective_id
     if !recording && verified
-      ids = CanonicalCatalog::ExternalIdentity.musicbrainz_targets("recording", [verified["id"]])
+      ids = CanonicalCatalog::ExternalIdentity.musicbrainz_targets("recording", [ verified["id"] ])
       recording = Recording.find_by(id: ids[verified["id"]])&.effective_recording
     end
 
     track = { "title" => context[:track] }
-    artists = [{ "name" => context[:artist] }]
+    artists = [ { "name" => context[:artist] } ]
     title = RecordingResolution::DiscoveryTitle
     if recording && title.match?(recording.title, context[:track])
       track["duration"] = publication_duration(recording.duration_ms)
@@ -861,7 +861,7 @@ class ResolutionWorkspaceController < ApplicationController
         end
       end
     end
-    { "title" => context[:album].presence || context[:track], "artists" => artists, "program" => [track] }
+    { "title" => context[:album].presence || context[:track], "artists" => artists, "program" => [ track ] }
   end
 
   def publication_duration(milliseconds)
