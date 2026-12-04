@@ -65,6 +65,11 @@ RSpec.describe "Native listening", type: :request do
       expect(response).to have_http_status(:no_content)
     end
     expect(RecordingResolution::Ledger.effective(listener).count(:id)).to eq(2)
+    single_capture = listener.listening_captures.last
+    get edit_listening_capture_path(single_capture, choose: "1", q: slots.last.title)
+    expect(response.body).to include("Find a recording", slots.last.title)
+    get edit_listening_capture_path(single_capture, recording_id: slots.last.recording_id)
+    expect(response.body).to include("Save correction", slots.last.title)
   end
 
   it "includes imported and native Plays together while denying access to another account" do

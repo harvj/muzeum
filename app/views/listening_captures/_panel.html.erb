@@ -7,6 +7,10 @@
     <div class="listening-capture-entity">
       <h3 tabindex="-1"><%= catalog_title(entry) %></h3>
       <p><%= catalog_artists(entry, badges: false) %><%= " · #{entry.release_year}" if @release&.release_year %></p>
+      <% if @capture && @recording %>
+        <button type="button" class="optional-action" data-url="<%= edit_listening_capture_path(@capture, choose: "1") %>"
+          data-action="listening-capture#choose">Change recording</button>
+      <% end %>
     </div>
     <% if @slots %>
       <% if @layouts.any? %>
@@ -68,8 +72,9 @@
     <% end %>
   <% end %>
 <% else %>
-  <%= form_with url: new_listening_capture_path, method: :get, class: "catalog-filter", data: { action: "submit->listening-capture#search" } do |form| %>
-    <%= form.label :q, "Find a release or recording" %>
+  <%= form_with url: (@capture ? edit_listening_capture_path(@capture) : new_listening_capture_path), method: :get, class: "catalog-filter", data: { action: "submit->listening-capture#search" } do |form| %>
+    <%= hidden_field_tag :choose, "1" if @capture %>
+    <%= form.label :q, (@capture ? "Find a recording" : "Find a release or recording") %>
     <%= form.search_field :q, value: @query, required: true, autofocus: true %>
     <%= form.submit "Search", class: "primary-action" %>
   <% end %>
@@ -78,7 +83,7 @@
     <ul class="listening-capture-matches">
       <% @matches.each do |match| %>
         <% filter = match.is_a?(Release) ? { release_id: match.id } : { recording_id: match.id } %>
-        <li><button type="button" class="optional-action" data-url="<%= new_listening_capture_path(**filter) %>" data-action="listening-capture#choose">
+        <li><button type="button" class="optional-action" data-url="<%= @capture ? edit_listening_capture_path(@capture, **filter) : new_listening_capture_path(**filter) %>" data-action="listening-capture#choose">
           <%= catalog_title(match) %> · <%= match.model_name.human %> · <%= match.artists.map { |artist| catalog_title(artist) }.join(", ") %></button></li>
       <% end %>
     </ul>
