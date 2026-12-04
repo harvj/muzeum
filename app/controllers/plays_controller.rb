@@ -5,7 +5,8 @@ class PlaysController < ApplicationController
   def show
     @recording = Recording.includes(:artists, :admitted_releases).find_by(id: @play.effective_recording_id)
     @song = effective_song(@play)
-    @surface = RecordingResolution::Workspace.new(current_user).surface(@play)
+    @possible_imports = imported_plays_on_capture_day if @play.native?
+    @surface = RecordingResolution::Workspace.new(current_user).surface(@play) unless @play.native?
     @history = RecordingResolution::Ledger.history(current_user).where(surface_id: @surface&.id,
       scrobble_id: [ nil, @play.id ]).order(id: :desc).limit(30).includes(:song)
     @effective = RecordingResolution::Ledger.history(current_user).find_by(id: @play.effective_recording_decision_id)
@@ -19,11 +20,15 @@ class PlaysController < ApplicationController
       Recording.none
     end
     @artists = (@recording || @versions.first)&.artists || []
+    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for(
+      [ @recording, *@versions, *@artists ], listener: current_user)
     releases = (@versions.to_a + [ @recording ].compact).flat_map(&:admitted_releases).select(&:catalog_verified_at).uniq
     @release_selection = ReleaseConfigurationSelection.new(current_user, releases.map(&:id))
   end
 
   def attribute
+    return head :unprocessable_entity if @play.native?
+
     RecordingResolution::Decision.transaction do
       current_user.lock!
       current_user.managed_archive_grants.lock.find_by!(lastfm_account_id: @play.lastfm_account_id)
@@ -76,8 +81,20 @@ class PlaysController < ApplicationController
     Song.find_by(id: song_id)
   end
 
+  def imported_plays_on_capture_day
+    evidence = @play.listening_capture.evidence.fetch("input")
+    zone = Time.find_zone!(evidence.fetch("zone"))
+    date = @play.played_at.in_time_zone(zone).to_date
+    from = zone.local(date.year, date.month, date.day)
+    next_date = date.next_day
+    through = zone.local(next_date.year, next_date.month, next_date.day)
+    RecordingResolution::Ledger.for_recordings(current_user, @play.effective_recording_id)
+      .where.not(lastfm_account_id: nil).where(played_at: from...through)
+      .order(played_at: :desc, id: :desc).limit(10)
+  end
+
   def load_play
     @play = RecordingResolution::Ledger.effective(current_user).find(params[:id])
-    @may_manage = current_user.managed_archive_grants.exists?(lastfm_account_id: @play.lastfm_account_id)
+    @may_manage = !@play.native? && current_user.managed_archive_grants.exists?(lastfm_account_id: @play.lastfm_account_id)
   end
 end

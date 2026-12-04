@@ -1319,3 +1319,26 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
   font-size: 1rem;
   margin-block: .2rem .5rem;
 }
+
+.listening-capture-dialog {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem;
+}
+
+.listening-capture-dialog::backdrop { background: rgb(0 0 0 / 60%); }
+.listening-capture-dialog .listening-capture-heading,
+.listening-capture-form footer { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.listening-capture-dialog :is(h2, h3, p) { margin-block: .25rem; }
+.listening-capture-form { display: grid; gap: .8rem; }
+.listening-capture-tracks { max-height: min(40dvh, 20rem); overflow: auto; margin: 0; padding: 0; border: 0; }
+.listening-capture-track { display: flex; align-items: center; gap: .25rem; }
+.listening-capture-track label { display: grid; flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; cursor: pointer; padding: .35rem .1rem; }
+.listening-capture-time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.listening-capture-time input { display: block; width: 100%; min-width: 0; }
+.listening-capture-matches { display: grid; gap: .4rem; list-style: none; padding: 0; }
+.listening-sides button { margin-block: .15rem; }

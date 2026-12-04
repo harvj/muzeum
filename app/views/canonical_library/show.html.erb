@@ -18,8 +18,11 @@
         <% if @entry.country.present? %><p><span class="catalog-credit"><%= render "shared/geographic_place", country: @entry.country %></span></p><% end %>
       <% end %>
     </div>
-    <% if @entry.is_a?(Recording) && @may_import %>
+    <% if !@public_profile && (@entry.is_a?(Recording) || (@entry.is_a?(Release) && @entry.catalog_verified_at?)) %>
       <div class="catalog-heading-actions">
+        <% option = @entry.is_a?(Release) ? { release_id: @entry.id } : { recording_id: @entry.id } %>
+        <%= render "listening_captures/trigger", url: new_listening_capture_path(**option) %>
+        <% if @entry.is_a?(Recording) && @may_import %>
         <%= link_to recording_identity_path(@entry) do %>
           <%= render "shared/merge_icon" %>
           <span>Review identity</span>
@@ -30,12 +33,16 @@
           </svg>
           <span>Edit version</span>
         <% end %>
+        <% end %>
       </div>
     <% end %>
   <% end %>
   <%= render "listening_history", metric: (@entry.is_a?(Recording) ? :plays : :milliseconds) %>
   <%= render @entry.model_name.singular %>
   <%= render "shared/canonical_names", entry: @entry %>
+  <% if @entry.is_a?(Release) && @entry.catalog_verified_at? && @may_edit_global_identity %>
+    <%= render "publication_sides", release: @entry %>
+  <% end %>
   <%= render "short_track_inference" if @short_track_proposals.present? || @short_track_history.present? %>
   <%= render "recording_chronology" if @entry.is_a?(Recording) %>
   <%= render "entity_details" if !@public_profile || @timeline&.any? { |_, totals| totals.plays.positive? } || @plays.present? || @entry.is_a?(Artist) %>

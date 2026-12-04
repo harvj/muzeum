@@ -30,7 +30,7 @@
           </nav>
         <% elsif current_user %>
           <nav class="library-nav" aria-label="Music library">
-            <% { "Recordings" => recordings_path, "Releases" => releases_path, "Artists" => artists_path,
+            <% { "Recordings" => recordings_path, "Releases" => releases_path, "Artists" => artists_path, "Songs" => songs_path,
                  "Plays" => archive_path, "Resolution" => resolution_surfaces_path }.each do |label, path| %>
               <%= shell_navigation_item label, path, descendants: %w[Plays Resolution].include?(label), prefetch: label != "Plays" %>
             <% end %>

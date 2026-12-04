@@ -7,8 +7,9 @@ class HomeController < ApplicationController
 
   def updates
     @account = current_user.source_account
-    return head :no_content if @account && params[:version] == dashboard_version
+    return head :no_content if params[:version] == dashboard_version
     load_dashboard
+    session[:plays_context] = plays_context
     render turbo_stream: turbo_stream.replace("archive_dashboard", partial: "home/dashboard")
   end
 
@@ -25,7 +26,7 @@ class HomeController < ApplicationController
       grant = current_user.managed_archive_grants.where(lastfm_account_id: @account.id)
       raise ActiveRecord::RecordNotFound unless owned_archive? && grant.lock.first
 
-      play = source_observations.find(params[:id])
+      play = source_observations.where(lastfm_account_id: @account.id).find(params[:id])
       PlayExclusion.create_or_find_by!(user: current_user, scrobble: play)
     end
     respond_to do |format|
@@ -55,7 +56,9 @@ class HomeController < ApplicationController
   end
 
   def dashboard_version
-    stamp = @account.updated_at.iso8601(6)
+    stamp = @account&.updated_at&.iso8601(6) || "native"
+    capture = native_capture_head
+    stamp += "/capture-#{capture}" if capture
     exclusion_version.zero? ? stamp : "#{stamp}/#{exclusion_version}"
   end
 
@@ -64,7 +67,7 @@ class HomeController < ApplicationController
     latest_id = source_observations.order(id: :desc).pick(:id)
     return [ 0, nil, nil, 0, 0, 0 ] unless latest_id
 
-    Rails.cache.fetch([ "plays-summary-v1", current_user.id, @account.id, latest_id, exclusion_version ], expires_in: 1.day) do
+    Rails.cache.fetch([ "plays-summary-v1", current_user.id, @account&.id, latest_id, exclusion_version ], expires_in: 1.day) do
       source = observations.where(id: ..latest_id)
       groups = source.select(<<~SQL).group(Arel.sql("GROUPING SETS ((), (artist), (artist, album), (artist, track))"))
         payload->>'artist_name' AS artist, payload->>'album_name' AS album, payload->>'track_name' AS track,
@@ -83,11 +86,19 @@ class HomeController < ApplicationController
   end
 
   def source_observations
-    return Scrobble.none unless @account
+    native = Scrobble.native_for(current_user)
+    return native unless @account
 
     # Check the grant once so PostgreSQL can seek directly in this account's chronological index.
     grant = current_user.user_lastfm_accounts.active.where(lastfm_account_id: @account.id)
-    Scrobble.where(lastfm_account_id: @account.id).where(grant.arel.exists)
+    imported = Scrobble.where(lastfm_account_id: @account.id).where(grant.arel.exists)
+    native_capture_head ? imported.or(native) : imported
+  end
+
+  def native_capture_head
+    return @native_capture_head if defined?(@native_capture_head)
+
+    @native_capture_head = ListeningCapture.where(user: current_user).maximum(:id)
   end
 
   def plays_context
@@ -110,7 +121,7 @@ class HomeController < ApplicationController
     @plays_review_token = Rails.application.message_verifier(:plays_review).generate(plays_context, purpose: current_user.id)
     @query = @plays_archive.query
     @recent = @plays_archive.plays
-    @dashboard_version = dashboard_version if @account && !@plays_archive.historical?
+    @dashboard_version = dashboard_version unless @plays_archive.historical?
     @first_page = !@plays_archive.historical?
     @recent_recordings, @recent_releases = if @plays_archive.unresolved?
       [ {}, {} ]
@@ -118,7 +129,7 @@ class HomeController < ApplicationController
       ListeningPage.catalog(@recent, RecordingResolution::Ledger.effective(current_user))
     end
     @release_selection = ReleaseConfigurationSelection.new(current_user, @recent_releases.values.flatten.map(&:id).uniq)
-    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for(@recent_recordings.values.compact.uniq)
+    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for(@recent_recordings.values.compact.uniq, listener: current_user)
     @can_manage_account = @account && current_user.managed_archive_grants.exists?(lastfm_account_id: @account.id)
     @can_remove_plays = owned_archive? && @can_manage_account
     @ownership = ListeningProfile.find_by(lastfm_account: @account, owner: current_user) if @account

@@ -127,3 +127,7 @@ Allow direct MusicBrainz Recording lookup when discovery misses the intended ver
 ### v0.10.4 — Multilingual canonical identity
 
 Retain attributable alternate names and language metadata on existing identities. Offer established English display names with original-language subtitles in entity detail headings and allow a listener to select their preferred display name. Use established names in search and investigation.
+
+### v0.11.0 — Native Listening Capture
+
+Provide authenticated shared-catalog access, private native Plays and a modal for logging recordings and release programs. Keep listening statistics and color preferences listener-scoped. See [native listening architecture](design/native-listening.md).

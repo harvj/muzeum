@@ -1,0 +1,91 @@
+<% if (entry = @release || @recording) %>
+  <%= form_with scope: :listening_capture, url: (@capture ? listening_capture_path(@capture) : listening_captures_path),
+    method: (@capture ? :patch : :post), data: { action: "submit->listening-capture#save" }, class: "listening-capture-form" do |form| %>
+    <%= form.hidden_field :request_key, value: SecureRandom.uuid %>
+    <%= form.hidden_field :zone, value: @input[:zone], data: { listening_capture_zone: true } %>
+    <%= form.hidden_field(@release ? :release_id : :recording_id, value: entry.id) %>
+    <div class="listening-capture-entity">
+      <h3 tabindex="-1"><%= catalog_title(entry) %></h3>
+      <p><%= catalog_artists(entry, badges: false) %><%= " · #{entry.release_year}" if @release&.release_year %></p>
+      <% if @capture && @recording %>
+        <button type="button" class="optional-action" data-url="<%= edit_listening_capture_path(@capture, choose: "1") %>"
+          data-action="listening-capture#choose">Change recording</button>
+      <% end %>
+    </div>
+    <% if @slots %>
+      <% if @layouts.any? %>
+        <div class="listening-sides">
+          <% if @layouts.many? %>
+            <label>Publication layout
+              <select data-action="change->listening-capture#layout">
+                <% @layouts.each_with_index do |layout, index| %>
+                  <option value="<%= index %>"><%= [layout["title"], layout["date"], layout["country"]].compact.join(" · ") %></option>
+                <% end %>
+              </select>
+            </label>
+          <% end %>
+          <% @layouts.each_with_index do |layout, index| %>
+            <div data-side-layout="<%= index %>" <%= "hidden" unless index.zero? %>>
+              <button type="button" class="optional-action" data-action="listening-capture#selectAll">All</button>
+              <% layout.fetch("sides").each do |side, slots| %>
+                <button type="button" class="optional-action" data-side-slots="<%= slots.join(",") %>" data-action="listening-capture#selectSide">Side <%= side %></button>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      <% selected_ids = @input[:slot_ids]&.map(&:to_s) %>
+      <% ordered_slots = selected_ids ? (@slots.sort_by { |slot| selected_ids.index(slot.id.to_s) || @slots.size + @slots.index(slot) }) : @slots %>
+      <fieldset class="listening-capture-tracks" data-action="change->listening-capture#summarize">
+        <legend class="visually-hidden">Choose recordings</legend>
+        <% ordered_slots.each do |slot| %>
+          <div class="listening-capture-track">
+            <label>
+              <%= check_box_tag "listening_capture[slot_ids][]", slot.id, selected_ids.nil? || selected_ids.include?(slot.id.to_s),
+                id: "capture-slot-#{slot.id}", data: { capture_duration: slot.recording.canonical_duration_ms || "" } %>
+              <span><%= catalog_title(slot.recording) %></span>
+              <span class="table-number"><%= recording_duration(slot.recording.canonical_duration_ms) %></span>
+            </label>
+            <% if @capture %>
+              <button type="button" aria-label="Move <%= catalog_title(slot.recording) %> earlier" data-action="listening-capture#moveEarlier">↑</button>
+              <button type="button" aria-label="Move <%= catalog_title(slot.recording) %> later" data-action="listening-capture#moveLater">↓</button>
+            <% end %>
+          </div>
+        <% end %>
+      </fieldset>
+    <% end %>
+    <div class="listening-capture-time">
+      <% date, time = @input[:local_time].to_s.split("T") %>
+      <label>Date <input type="date" value="<%= date %>" data-capture-date required></label>
+      <label>Approx. start time <input type="time" value="<%= time %>" data-capture-time required></label>
+      <%= form.hidden_field :local_time, value: @input[:local_time] %>
+    </div>
+    <footer>
+      <% if @slots %><output aria-live="polite" data-capture-summary></output><% end %>
+      <%= form.submit(@capture ? "Save correction" : "Log listening", class: "primary-action") %>
+    </footer>
+  <% end %>
+  <% if @capture %>
+    <%= form_with url: reverse_listening_capture_path(@capture), data: { action: "submit->listening-capture#reverse" } do %>
+      <%= hidden_field_tag :request_key, SecureRandom.uuid %>
+      <%= submit_tag "Reverse capture", class: "optional-action" %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= form_with url: (@capture ? edit_listening_capture_path(@capture) : new_listening_capture_path), method: :get, class: "catalog-filter", data: { action: "submit->listening-capture#search" } do |form| %>
+    <%= hidden_field_tag :choose, "1" if @capture %>
+    <%= form.label :q, (@capture ? "Find a recording" : "Find a release or recording") %>
+    <%= form.search_field :q, value: @query, required: true, autofocus: true %>
+    <%= form.submit "Search", class: "primary-action" %>
+  <% end %>
+  <% if @matches %>
+    <% if @matches.empty? %><p>No matching releases or recordings.</p><% end %>
+    <ul class="listening-capture-matches">
+      <% @matches.each do |match| %>
+        <% filter = match.is_a?(Release) ? { release_id: match.id } : { recording_id: match.id } %>
+        <li><button type="button" class="optional-action" data-url="<%= @capture ? edit_listening_capture_path(@capture, **filter) : new_listening_capture_path(**filter) %>" data-action="listening-capture#choose">
+          <%= catalog_title(match) %> · <%= match.model_name.human %> · <%= match.artists.map { |artist| catalog_title(artist) }.join(", ") %></button></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

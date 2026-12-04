@@ -736,10 +736,11 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
   it "appends entity-specific corrections with provenance and rejects unjustified or stale edits" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)
-    LastfmAccount.associate!(user, "colors-owner")
+    account = LastfmAccount.associate!(user, "colors-owner")
+    ListeningProfile.establish!(account:, owner: user, reference: "Fixture authorization")
     artist = Artist.create!(name: "Color test", mbid: SecureRandom.uuid)
     get artist_path(artist)
-    expect(response.body).to include("Save colors")
+    expect(response.body).to include("Save my colors")
     endpoint = musical_identity_artist_path(artist)
     patch endpoint, params: { musical_identity: { colors: %w[light-green blue], head: "" } }
     expect(response).to redirect_to(artist_path(artist, anchor: "guide-assignment"))
@@ -771,16 +772,17 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     input = { musical_identity: { colors: %w[blue], head: "" } }
 
     get artist_path(release_artist)
-    expect(response.body).not_to include("Save colors")
+    expect(response.body).not_to include("Save shared colors")
     expect do
       patch musical_identity_artist_path(release_artist), params: input
     end.not_to change(MusicalIdentityDecision, :count)
     expect(response).to have_http_status(:forbidden)
 
-    LastfmAccount.associate!(user, "local-colors-owner")
+    account = LastfmAccount.associate!(user, "local-colors-owner")
+    ListeningProfile.establish!(account:, owner: user, reference: "Fixture authorization")
     [ release_artist, recording_artist, recording, release ].each do |entry|
       get polymorphic_path(entry)
-      expect(response.body).to include("Save colors", "Musical rationale")
+      expect(response.body).to include("Save shared colors", "Save my colors", "Musical rationale")
       expect do
         patch polymorphic_path([ :musical_identity, entry ]), params: input
       end.to change(MusicalIdentityDecision, :count).by(1)

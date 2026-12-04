@@ -1,0 +1,11 @@
+<section class="card library-card">
+  <h1>Songs</h1>
+  <%= form_with url: songs_path, method: :get, class: "catalog-filter" do |form| %>
+    <%= form.label :q, "Search songs" %>
+    <%= form.search_field :q, value: @query %>
+    <%= form.submit "Search", class: "primary-action" %>
+  <% end %>
+  <% preload_canonical_names(@songs) %>
+  <ul><% @songs.each do |song| %><li><%= catalog_link(song) %> · <%= song.artist_credit %></li><% end %></ul>
+  <% if @next_page %><%= link_to "More songs", songs_path(q: @query.presence, before: @next_page) %><% end %>
+</section>

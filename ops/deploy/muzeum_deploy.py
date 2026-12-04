@@ -359,23 +359,34 @@ TRACK_MBID_MIGRATION = {
 }
 
 
+NATIVE_CAPTURE_MIGRATION = {
+    'database': 'primary',
+    'version': '20261204090000',
+    'path': 'db/migrate/20261204090000_add_native_listening.rb',
+    'sha256': "aa91d018708225e8f99edac27a866b2035c3a99df5dc55a114b90dad9783d430",
+}
+
+
 def verify_schema_preservation(before, after):
     source = before['databases']['primary']
     target = after['databases']['primary']
-    version = TRACK_MBID_MIGRATION['version']
-    permit_track_null = (
-        TRACK_MBID_MIGRATION in before.get('pending', [])
-        and version not in source.get('versions', [])
-        and version in target.get('versions', [])
+    allowed = (
+        (TRACK_MBID_MIGRATION, ('catalog_track_slots', 'track_mbid')),
+        (NATIVE_CAPTURE_MIGRATION, ('scrobbles', 'lastfm_account_id')),
     )
+    nullable_columns = {
+        column for migration, column in allowed
+        if migration in before.get('pending', [])
+        and migration['version'] not in source.get('versions', [])
+        and migration['version'] in target.get('versions', [])
+    }
     for name, database in before['databases'].items():
         for kind in ('tables', 'columns', 'triggers', 'indexes', 'constraints'):
             expected = database.get(kind, [])
-            if permit_track_null and name == 'primary' and kind == 'columns':
+            if nullable_columns and name == 'primary' and kind == 'columns':
                 expected = [
                     dict(column, not_null=False)
-                    if (column.get('table_name'), column.get('column_name'), column.get('not_null'))
-                    == ('catalog_track_slots', 'track_mbid', True)
+                    if (column.get('table_name'), column.get('column_name')) in nullable_columns
                     else column
                     for column in expected
                 ]

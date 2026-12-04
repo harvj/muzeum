@@ -73,7 +73,7 @@ module RecordingResolution
 
       ids = EffectiveRecordingMembership.ids_for(ids).uniq
       source_ids = EffectiveRecordingMembership.source_ids_for(ids)
-      for_attributions(listener, Decision.where(recording_id: source_ids))
+      for_attributions(listener, Decision.where(recording_id: source_ids), native_recordings: source_ids)
         .where("effective_resolution.recording_id IN (?)", ids)
     end
 
@@ -81,7 +81,7 @@ module RecordingResolution
       ids = EffectiveRecordingMembership.ids_for(song.recordings.ids).uniq
       source_ids = EffectiveRecordingMembership.source_ids_for(ids)
       decisions = Decision.where(song_id: song.id).or(Decision.where(recording_id: source_ids))
-      for_attributions(listener, decisions).where(
+      for_attributions(listener, decisions, native_recordings: source_ids).where(
         "effective_resolution.song_id = :song OR (effective_resolution.song_id IS NULL AND effective_resolution.recording_id IN (:recordings))",
         song: song.id, recordings: ids)
     end
@@ -92,15 +92,16 @@ module RecordingResolution
       song_recordings = EffectiveRecordingMembership.ids_for(linked).uniq
       source_ids = EffectiveRecordingMembership.source_ids_for(ids | song_recordings)
       decisions = Decision.where(recording_id: source_ids).or(Decision.where(song_id: song_ids))
-      for_attributions(listener, decisions).where(<<~SQL, recordings: ids, songs: song_ids, song_recordings:)
+      for_attributions(listener, decisions, native_recordings: source_ids).where(<<~SQL, recordings: ids, songs: song_ids, song_recordings:)
         effective_resolution.recording_id IN (:recordings) OR effective_resolution.song_id IN (:songs)
           OR (effective_resolution.song_id IS NULL AND effective_resolution.recording_id IN (:song_recordings))
       SQL
     end
 
-    def self.for_attributions(listener, decisions)
+    def self.for_attributions(listener, decisions, native_recordings: [])
       return Scrobble.none unless listener.id
 
+      native = Scrobble.native_for(listener).where(recording_id: native_recordings).select("scrobbles.id")
       matching = Scrobble.sanitize_sql_array([ <<~SQL, { listener: listener.id } ])
         WITH relevant_decisions AS MATERIALIZED (
           SELECT DISTINCT surface_id, scrobble_id FROM (#{decisions.select(:surface_id, :scrobble_id, :user_id).to_sql}) decisions
@@ -115,6 +116,8 @@ module RecordingResolution
           AND (surface.artist, surface.album, surface.track) IS NOT DISTINCT FROM
             (scrobbles.payload->>'artist_name', scrobbles.payload->>'album_name', scrobbles.payload->>'track_name')
         WHERE relevant_decisions.scrobble_id IS NULL
+        UNION
+        #{native.to_sql}
       SQL
       effective(listener).joins("JOIN (#{matching}) relevant_plays ON relevant_plays.scrobble_id = scrobbles.id")
     end
@@ -125,17 +128,19 @@ module RecordingResolution
       return Scrobble.none unless listener.id
 
       join = Scrobble.sanitize_sql_array([ <<~SQL, { listener: listener.id, issuer: OidcClient::ISSUER } ])
-        JOIN user_lastfm_accounts resolution_grant
+        LEFT JOIN user_lastfm_accounts resolution_grant
           ON resolution_grant.lastfm_account_id = scrobbles.lastfm_account_id
           AND resolution_grant.user_id = :listener AND resolution_grant.revoked_at IS NULL
-        JOIN users resolution_listener ON resolution_listener.id = resolution_grant.user_id
+        JOIN users resolution_listener ON resolution_listener.id = :listener
+          AND (resolution_grant.user_id IS NOT NULL OR
+            (scrobbles.listening_capture_id IS NOT NULL AND scrobbles.user_id = :listener))
           AND resolution_listener.disabled_at IS NULL AND resolution_listener.oidc_issuer = :issuer
           AND resolution_listener.oidc_subject IS NOT NULL AND resolution_listener.oidc_subject <> ''
         LEFT JOIN resolution_surfaces exact_surface ON exact_surface.lastfm_account_id = scrobbles.lastfm_account_id
           AND exact_surface.exact_key = #{EXACT_KEY_SQL}
           AND (exact_surface.artist, exact_surface.album, exact_surface.track) IS NOT DISTINCT FROM
             (scrobbles.payload->>'artist_name', scrobbles.payload->>'album_name', scrobbles.payload->>'track_name')
-        #{effective_decision_join(":listener", "scrobbles.id")}
+        #{effective_decision_join(":listener", "scrobbles.id", native: true)}
       SQL
       Scrobble.visible_to(listener).joins(join).select("scrobbles.*, effective_resolution.recording_id AS effective_recording_id, " \
         "effective_resolution.id AS effective_recording_decision_id, effective_resolution.mode AS effective_recording_mode, " \
@@ -167,7 +172,7 @@ module RecordingResolution
       Scrobble.from(Arel.sql("(#{statement}) assigned_plays")).select("assigned_plays.id")
     end
 
-    def self.effective_decision_join(user, observation)
+    def self.effective_decision_join(user, observation, native: false)
       projection = if EffectiveRecordingMembership.active?
         "SELECT head.id, head.mode, COALESCE(membership.survivor_id, head.recording_id) AS recording_id, head.song_id " \
           "FROM (%s) head LEFT JOIN effective_recording_memberships membership ON membership.recording_id = head.recording_id"
@@ -187,7 +192,11 @@ module RecordingResolution
             (SELECT id, mode, recording_id, song_id, 3 AS priority FROM resolution_decisions
              WHERE surface_id = exact_surface.id AND user_id IS NULL AND scrobble_id IS NULL
              ORDER BY id DESC LIMIT 1)
-          ) heads WHERE exact_surface.id IS NOT NULL AND mode <> 'inherit' ORDER BY priority LIMIT 1
+            #{if native
+                "UNION ALL (SELECT NULL::bigint, 'resolved', scrobbles.recording_id, NULL::bigint, 0 " \
+                  "WHERE scrobbles.listening_capture_id IS NOT NULL)"
+              end}
+          ) heads WHERE (priority = 0 OR exact_surface.id IS NOT NULL) AND mode <> 'inherit' ORDER BY priority LIMIT 1
       SQL
       "LEFT JOIN LATERAL (#{format(projection, head)}) effective_resolution ON true"
     end

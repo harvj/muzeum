@@ -111,3 +111,5 @@ Interpret featured credit separately from recording title and version. Match the
 ### MusicBrainz contribution
 
 An incomplete investigation establishes a limit on checked evidence. Listener-initiated external research can identify a publication to investigate or support an editorial contribution. Preserve the source, attribution, edition, and date precision of each claim. A prepared draft and a returned MusicBrainz release identifier are leads for verification. Normal recording identity, complete ordered edition evidence, and explicit confirmation govern canonical admission.
+
+**REC-021 — Native attribution.** Logging a canonical Recording is explicit private attribution for that capture. It creates no catalog entities or resolution surface and does not teach provider identity, alter another listener's assignment, or resolve imported observations. Preserve manual MBID and provider-independent investigations as separate sources of reusable catalog knowledge.

@@ -1,5 +1,7 @@
-<% if !@public_profile && current_user&.managed_archive_grants&.exists? %>
+<% if !@public_profile && current_user %>
   <% names = canonical_names_for(entry) %>
+  <% may_add_names = current_user.managed_archive_grants.exists? %>
+  <% if may_add_names || names.options.many? %>
   <details id="canonical-names" class="resolution-context"<%= " open" if flash[:notice] || flash[:alert] %>>
     <summary>Names and languages</summary>
     <% names.assertions.each do |assertion| %>
@@ -13,13 +15,14 @@
         <%= form.submit "Save preferred name", class: "optional-action" %>
       <% end %>
     <% end %>
-    <% if entry.is_a?(Recording) %>
+    <% if may_add_names && entry.is_a?(Recording) %>
       <% lookup = RecordingResolution::Ledger.history(current_user).where(user_id: current_user.id, recording_id: entry.id)
         .where("evidence ? 'manual_identifier'").order(id: :desc).first&.evidence&.dig("manual_identifier", "observed", "recording") %>
       <% if lookup.present? && !names.options.include?(lookup) %>
         <p>Observed title from manual resolution · <%= lookup %>. Check a publication or provider source before adding it as an established name.</p>
       <% end %>
     <% end %>
+    <% if may_add_names %>
     <%= form_with scope: :canonical_name, url: canonical_names_path(kind: entry.model_name.singular, id: entry.id), method: :patch do |form| %>
       <div class="publication-fields">
         <p><%= form.label :name, "Established name" %><%= form.text_field :name, required: true, maxlength: 250 %></p>
@@ -30,5 +33,7 @@
       <p><label><%= form.check_box :prefer %> Use as my preferred name</label></p>
       <%= form.submit "Add verified name", class: "optional-action" %>
     <% end %>
+    <% end %>
   </details>
+  <% end %>
 <% end %>

@@ -3,8 +3,22 @@
   <h1><%= @song ? catalog_link(@song, badges: false) : observed_text(@play.payload["track_name"], "Play") %></h1>
   <p><%= @artists.any? ? safe_join(@artists.map { |artist| catalog_link(artist) }, ", ") :
     @song&.artist_credit || observed_text(@play.payload["artist_name"], "Artist") %></p>
-  <p class="compact-meta">Played <%= browser_time(@play.played_at) %></p>
+  <p class="compact-meta">Played <%= browser_time(@play.played_at) %>
+    <% if @play.native? %> · Native listening · <%= @play.payload.fetch("time_precision").humanize %><% end %>
+  </p>
+  <% if @play.native? && !@play.listening_capture.replacement %>
+    <%= render "listening_captures/trigger", url: edit_listening_capture_path(@play.listening_capture), label: "Correct listening", return_url: (plays_return_path || archive_path) %>
+  <% end %>
 
+  <% if @possible_imports&.any? %>
+    <details class="resolution-context">
+      <summary>Imported plays to compare</summary>
+      <p>These Last.fm observations are for the same Recording on the same listening day. Repeated listening can produce separate observations.</p>
+      <ul><% @possible_imports.each do |observation| %>
+        <li><%= link_to browser_time(observation.played_at), archive_play_path(observation, plays_review: plays_review_token) %></li>
+      <% end %></ul>
+    </details>
+  <% end %>
   <h2 class="section-heading">Recording</h2>
   <% if @recording %>
     <p><%= catalog_link(@recording, badges: false) %>

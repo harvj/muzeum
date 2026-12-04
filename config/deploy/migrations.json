@@ -138,6 +138,12 @@
       "risk": "additive",
       "quiesce": true,
       "review": "Owner-approved nullable source track MBID allows verified independently sourced slots. No row rewrite, backfill, index or constraint replacement. Quiesce for the table lock, retain original-column fingerprints, and require the hash-bound coordinator and populated rollback qualification in Infrastructure #66."
+    },
+    "db/migrate/20261204090000_add_native_listening.rb": {
+      "sha256": "aa91d018708225e8f99edac27a866b2035c3a99df5dc55a114b90dad9783d430",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Native capture adds a listener-owned immutable event table, a disjoint observation-source check, and private color decisions. Permits only scrobbles.lastfm_account_id to become nullable. Preserve existing values, indexes, source protections, and require the hash-bound guard and a populated compatible rollback reader."
     }
   }
 }

@@ -1,4 +1,4 @@
-<div id="archive_dashboard" data-controller="dashboard-sync play-removal plays-navigation" data-action="click->plays-navigation#save" data-dashboard-sync-url-value="<%= dashboard_updates_path(**@plays_archive.parameters) %>" data-dashboard-sync-version-value="<%= @dashboard_version %>">
+<div id="archive_dashboard" data-listening-refresh data-controller="dashboard-sync play-removal plays-navigation" data-action="click->plays-navigation#save" data-dashboard-sync-url-value="<%= dashboard_updates_path(**@plays_archive.parameters) %>" data-dashboard-sync-version-value="<%= @dashboard_version %>">
 <% if @play_removed %><p class="card flash" role="status">One play removed from your listening history.</p><% end %>
 <%= render "home/recent", archive: true %>
 <% if @can_remove_plays %><%= render "home/remove_play_dialog" %><% end %>
@@ -17,7 +17,7 @@
         <p class="muted">Associated public archive · ownership unverified</p>
       <% end %>
     <% else %>
-      <p class="muted">Associate a public username to begin. No Last.fm password is needed.</p>
+      <p class="muted">Optionally import a public Last.fm archive.</p>
       <%= form_with url: lastfm_account_path, method: :patch do |form| %>
         <%= form.label :lastfm_username, "Last.fm username" %>
         <div class="field-row field-row--stack-button"><%= form.text_field :lastfm_username, required: true, maxlength: 64, autocomplete: "off" %><%= form.button "Associate", class: "primary-action" %></div>

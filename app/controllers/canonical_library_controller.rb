@@ -41,7 +41,7 @@ class CanonicalLibraryController < ApplicationController
       listening_index_page(records, field, cursor)
     end
     @next_page = @entries.pop && @entries.last.id if @entries.size > PAGE
-    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for(@entries)
+    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for(@entries, listener: (current_user unless @public_profile))
   end
 
   def show
@@ -49,7 +49,7 @@ class CanonicalLibraryController < ApplicationController
     if @entry.is_a?(Recording)
       @effective_recording = @entry.effective_recording
     end
-    @archive_available = @public_profile || current_user.user_lastfm_accounts.active.exists?
+    @archive_available = true
     unless @public_profile
       @may_import = current_user.managed_archive_grants.exists?
       @import_request = CatalogImport.latest(@section.singularize, @entry.id)
@@ -155,8 +155,14 @@ class CanonicalLibraryController < ApplicationController
       @next_page = @plays.pop && @plays.last.id if @plays.size > PAGE
     end
     related = [ *@recording_rows&.map(&:first), *@release_rows&.map(&:first), *@unranked_releases, *@slots&.map(&:recording), *@additional_appearances&.map(&:recording), *@releases ]
-    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry, *related ])
-    @may_edit_identity = @may_import && verified_identity?(@entry)
+    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry, *related ], listener: (current_user unless @public_profile))
+    @may_edit_identity = !@public_profile && verified_identity?(@entry)
+    if @may_edit_identity
+      identity_key = [ @entry.class.name, @entry.id ]
+      @personal_identity = MusicalIdentityDecision.personal_for([ @entry ], current_user)[identity_key]
+      @may_edit_global_identity = current_user.catalog_color_curator?
+      @global_identity = MusicalIdentityDecision.latest_for([ @entry ])[identity_key] if @may_edit_global_identity
+    end
   end
 
   def configuration
@@ -308,16 +314,19 @@ class CanonicalLibraryController < ApplicationController
 
   def musical_identity
     entry = catalog_scope.find(params[:id])
-    return head :forbidden unless verified_identity?(entry) && current_user.managed_archive_grants.exists?
+    return head :forbidden unless verified_identity?(entry)
+    input = params.expect(musical_identity: [ :head, :global_head, :rationale, :inherit, :scope, :global, colors: [] ])
+    personal = input[:scope] == "personal" && input[:global].blank?
+    return head :forbidden unless personal || current_user.catalog_color_curator?
 
-    input = params.expect(musical_identity: [ :head, :rationale, :inherit, colors: [] ])
     entry.with_lock do
-      previous = MusicalIdentityDecision.latest_for([ entry ])[[ entry.class.name, entry.id ]]
-      if previous&.id.to_s != input[:head].to_s
+      stream = personal ? MusicalIdentityDecision.personal_for([ entry ], current_user) : MusicalIdentityDecision.latest_for([ entry ])
+      previous = stream[[ entry.class.name, entry.id ]]
+      if previous&.id.to_s != (personal || input[:global].blank? ? input[:head] : input[:global_head]).to_s
         flash[:alert] = "Musical identity changed. Review the latest assignment before editing."
       else
-        inherit = input[:inherit] == "1"
-        decision = MusicalIdentityDecision.new(entity: entry, user: current_user,
+        inherit = input[:inherit] == "1" || input[:global] == "clear"
+        decision = MusicalIdentityDecision.new(entity: entry, user: current_user, personal:,
           colors: inherit ? [] : Array(input[:colors]).reject(&:blank?), rationale: inherit ? nil : input[:rationale])
         if decision.save
           flash[:notice] = "Musical identity saved."
@@ -327,6 +336,29 @@ class CanonicalLibraryController < ApplicationController
       end
     end
     redirect_to helpers.catalog_entry_path(entry, anchor: "guide-assignment"), status: :see_other
+  end
+
+  def retain_sides
+    return head :forbidden unless current_user.catalog_color_curator?
+
+    release = Release.where.not(catalog_verified_at: nil).find(params[:id])
+    input = params.expect(side_layout: [ :edition_url, labels: {} ])
+    NativeListening::SideLayout.retain_manual!(release, listener: current_user, edition_url: input[:edition_url], labels: input[:labels] || {})
+    redirect_to release_path(release), notice: "Publication sides saved.", status: :see_other
+  rescue ArgumentError => error
+    redirect_to release_path(release), alert: error.message, status: :see_other
+  end
+
+  def investigate_sides
+    return head :forbidden unless current_user.catalog_color_curator?
+
+    release = Release.where.not(catalog_verified_at: nil).find(params[:id])
+    work = CatalogImport.latest(NativeListening::SideLayout::KIND, release.id)
+    unless work&.active? || work&.state == "imported"
+      work = CatalogImport.request!(NativeListening::SideLayout::KIND, release.id)
+    end
+    work&.dispatch
+    redirect_to release_path(release), notice: "Publication sides will be checked in the background.", status: :see_other
   end
 
   def chronology

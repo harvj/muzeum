@@ -10,7 +10,10 @@ Rails.application.routes.draw do
   get "archive", to: "home#show", as: :archive
   get "archive/plays/:id", to: "plays#show"
   post "archive/plays/:id/attribution", to: "plays#attribute", as: :attribute_archive_play
-  resources :songs, only: :show
+  resources :songs, only: %i[index show]
+  resources :listening_captures, only: %i[new create edit update] do
+    post :reverse, on: :member
+  end
   patch "catalog/:kind/:id/names", to: "canonical_names#update", as: :canonical_names
   get "recordings/:id/identity", to: "recording_reviews#identity", as: :recording_identity
   post "recordings/:id/identity", to: "recording_reviews#reconcile"
@@ -31,6 +34,8 @@ Rails.application.routes.draw do
       post :import, on: :member
       patch :musical_identity, on: :member
       if section == :releases
+        post :investigate_sides, on: :member
+        post :retain_sides, on: :member
         patch :configuration, on: :member
         post :short_track_inference, on: :member
         patch :ranking, on: :member
