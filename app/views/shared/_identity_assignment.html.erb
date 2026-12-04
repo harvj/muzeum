@@ -26,7 +26,9 @@
     <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch,
       data: { turbo: false, controller: "identity-palette", identity_palette_colors_value: colors.to_json,
         action: "reset->identity-palette#restore formdata->identity-palette#serialize" } do |form| %>
-      <%= form.hidden_field :head, value: decision&.id %>
+      <%= form.hidden_field :scope, value: "personal" %>
+      <%= form.hidden_field :head, value: @personal_identity&.id %>
+      <%= form.hidden_field :global_head, value: @global_identity&.id if @may_edit_global_identity %>
       <fieldset class="identity-color-picker">
         <legend>Musical colors</legend>
         <div class="identity-choices">
@@ -43,11 +45,17 @@
         <p role="status" class="muted" data-identity-palette-target="status"></p>
       </fieldset>
       <%= form.label :rationale, "Musical rationale (required for three colors)" %>
-      <%= form.text_area :rationale, value: decision&.rationale, maxlength: 1000, data: { identity_palette_target: "rationale" } %>
+      <%= form.text_area :rationale, value: @personal_identity&.rationale, maxlength: 1000, data: { identity_palette_target: "rationale" } %>
       <div class="catalog-actions">
-        <%= form.submit "Save colors", class: "primary-action" %>
-        <% if decision&.colors.present? %>
-          <%= form.button(entry.is_a?(Artist) ? "Clear direct colors" : "Use inherited colors",
+        <%= form.submit "Save my colors", class: "primary-action" %>
+        <% if @may_edit_global_identity %>
+          <%= form.button "Save shared colors", name: "musical_identity[global]", value: "save", class: "optional-action" %>
+          <% if @global_identity&.colors.present? %>
+            <%= form.button "Clear shared colors", name: "musical_identity[global]", value: "clear", formnovalidate: true, class: "optional-action" %>
+          <% end %>
+        <% end %>
+        <% if @personal_identity&.colors.present? %>
+          <%= form.button("Use shared default",
             name: "musical_identity[inherit]", value: "1", formnovalidate: true) %>
         <% end %>
       </div>

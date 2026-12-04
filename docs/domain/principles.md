@@ -101,3 +101,7 @@ Recording is the primary unit of listening attribution, the Plays index, and def
 ### Muzeum Site Art
 
 Muzeum backgrounds remain static across navigation and ordinary use in every theme. The selected Site Art image retains its theme, size, and positioning. Background movement, zoom, panning, parallax, and animated transitions are excluded.
+
+**DOM-025 — Native listening and shared catalog.** Authenticated listeners can browse the same global catalog without a Last.fm association or prior Plays. Native observations, effective attribution, listening statistics, inclusion preferences, display preferences and personal color overrides are scoped to the listener. Last.fm remains an optional import source. Native capture records what was heard and approximately when, regardless of medium.
+
+**DOM-026 — Shared and personal color decisions.** Existing color decisions supply global defaults and retain their provenance. Personal direct colors take precedence over global direct colors, followed by inherited effective Artist colors and neutral presentation. On clearing a personal assignment, recompute from the shared and inherited defaults. Conflicting assigned Artist palettes remain neutral under DOM-020. Changes to the global stream retain the catalog-curation authorization.

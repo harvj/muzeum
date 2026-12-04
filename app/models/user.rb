@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :delete_all
   has_many :daily_listens, dependent: :restrict_with_exception
   has_many :import_runs, dependent: :restrict_with_exception
+  has_many :listening_captures, dependent: :restrict_with_exception
   has_many :scrobbles, dependent: :restrict_with_exception
 
   has_many :user_lastfm_accounts
@@ -15,6 +16,11 @@ class User < ApplicationRecord
   def managed_archive_grants
     owned_elsewhere = ListeningProfile.where.not(owner_id: id).select(:lastfm_account_id)
     user_lastfm_accounts.active.where.not(lastfm_account_id: owned_elsewhere)
+  end
+
+  def catalog_color_curator?
+    ListeningProfile.where(owner: self, ownership_basis: "administrative")
+      .where(lastfm_account_id: managed_archive_grants.select(:lastfm_account_id)).exists?
   end
 
   def archive_observations

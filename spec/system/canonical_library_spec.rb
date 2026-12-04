@@ -28,6 +28,93 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     end
   end
 
+  it "logs a release from a compact modal for a listener without a Last.fm archive" do
+    user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "native-listener-browser")
+    artist = Artist.create!(name: "Signal House", mbid: SecureRandom.uuid)
+    group = SecureRandom.uuid
+    release = Release.create!(title: "Evening Program", primary_type: "album", release_year: 2025,
+      release_group_mbid: group, catalog_verified_at: Time.current)
+    release.release_artists.create!(artist:, position: 1)
+    tracks = %w[First Indigo After Night].map.with_index(1) do |title, position|
+      record = Recording.create!(title:, mbid: SecureRandom.uuid, duration_ms: position * 90_000)
+      record.recording_artists.create!(artist:, position: 1)
+      release.catalog_track_slots.create!(recording: record, title:, position:, medium: 1)
+      { "position" => position, "number" => %w[A1 A2 B1 B2].fetch(position - 1), "recording" => { "id" => record.mbid } }
+    end
+    edition = { "id" => SecureRandom.uuid, "title" => release.title, "status" => "Official",
+      "release-group" => { "id" => group },
+      "media" => [ { "position" => 1, "format" => "12\" Vinyl", "tracks" => tracks } ] }
+    layout = NativeListening::SideLayout.derive(release, edition)
+    expect(layout.fetch("sides").keys).to eq(%w[A B])
+    request = CatalogImport.create!(kind: NativeListening::SideLayout::KIND, entity_id: release.id, due_at: Time.current, state: "imported")
+    CatalogRevision.create!(entity_type: NativeListening::SideLayout::TYPE, entity_id: release.id, catalog_import: request, evidence: layout)
+    MusicalIdentityDecision.create!(user:, entity: artist, colors: %w[green])
+    sign_in(user)
+    browser = page.driver.browser
+    [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
+      browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
+      %w[light dark].each do |mode|
+        visit release_path(release)
+        page.execute_script("document.documentElement.dataset.appearancePreference = arguments[0]", mode)
+        expect(page).to have_button("Log listening")
+        capture_resolution("native-release-#{size}-#{mode}", full: true)
+        find(".catalog-heading .identity-badge").click
+        within("#guide-assignment") do
+          expect(page).to have_text("Inherited from Signal House")
+          expect(page).to have_button("Save my colors")
+          expect(page).to have_no_button("Save shared colors")
+          capture_resolution("native-colors-#{size}-#{mode}")
+        end
+        within("dialog.muzeum-guide[open]") { click_button "Close" }
+        click_button "Log listening"
+        within("dialog.listening-capture-dialog[open]") do
+          expect(page).to have_text("4 recordings")
+          capture_resolution("native-album-#{size}-#{mode}")
+          click_button "Side B"
+          expect(page).to have_text("2 recordings")
+          capture_resolution("native-side-#{size}-#{mode}")
+          uncheck "Night"
+          expect(page).to have_text("1 recording")
+          capture_resolution("native-partial-#{size}-#{mode}")
+          find("input[type=date]").send_keys(:escape)
+        end
+        expect(page).to have_no_css(".listening-capture-dialog[open]")
+        expect(page).to have_css(".listening-capture button:focus")
+        visit recording_path(release.catalog_track_slots.first.recording)
+        page.execute_script("document.documentElement.dataset.appearancePreference = arguments[0]", mode)
+        click_button "Log listening"
+        within("dialog.listening-capture-dialog[open]") do
+          expect(page).to have_field("Date")
+          expect(page).to have_no_css(".listening-capture-tracks")
+          capture_resolution("native-recording-#{size}-#{mode}")
+          find("button[aria-label=Close]").click
+        end
+      end
+    end
+    visit release_path(release)
+    click_button "Log listening"
+    within("dialog.listening-capture-dialog[open]") do
+      expect(page).to have_text("4 recordings")
+      click_button "Log listening"
+    end
+    expect(page).to have_no_css(".listening-capture-dialog[open]")
+    expect(page).to have_css(".entity-history", text: "4 distinct resolved observations")
+    expect(page).to have_current_path(release_path(release))
+    capture_resolution("native-updated-listening")
+    expect(user.listening_captures.sole.plays.count).to eq(4)
+
+    visit archive_path
+    click_button "Log listening"
+    within("dialog.listening-capture-dialog[open]") do
+      fill_in "Find a release or recording", with: "Evening"
+      click_button "Search"
+      click_button "Evening Program · Release · Signal House"
+      expect(page).to have_text("4 recordings")
+    end
+  ensure
+    browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   it "renders primary English titles and original-language subtitles in the release program" do
     user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "bilingual-catalog-browser", lastfm_username: "bilingual-catalog-browser")
     source = "https://zelonerecords.com/wordpress/?lang=ja&p=938"
@@ -828,10 +915,10 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(find("#guide-assignment textarea").value).to eq("")
     find("label:has(#identity-color-blue)").click
     fill_in "Musical rationale (required for three colors)", with: "Pop, electronic production, and soulful vocals"
-    click_button "Save colors"
+    click_button "Save my colors"
     expect(page).to have_css("dialog[open]", text: "Direct assignment")
     expect(MusicalIdentityDecision.where(entity: release).last.colors).to eq(%w[pink gray blue])
-    click_button "Use inherited colors"
+    click_button "Use shared default"
     expect(page).to have_css("dialog[open]", text: "Inherited from Charli xcx")
     expect(MusicalIdentityDecision.where(entity: release).order(:id).pluck(:colors)).to eq([ %w[pink gray blue], [] ])
 
@@ -1386,7 +1473,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       find("label:has(#identity-color-blue)").click
       fill_in "Musical rationale (required for three colors)", with: "Harmonic vocabulary and funk groove"
       capture_resolution("identity-correction")
-      click_button "Save colors"
+      click_button "Save my colors"
     end
     expect(page).to have_css("dialog[open]", text: "Musical identity saved.")
     click_button "Close"

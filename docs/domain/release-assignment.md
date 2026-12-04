@@ -150,3 +150,5 @@ The earliest verified regional edition and the reviewed core program can differ.
 A source edition's territory belongs with that edition's evidence. The canonical program shows a territory only when its geographic scope is explicitly supported. A checked single-country edition cannot itself establish that its program is geographically exclusive.
 
 An expanded reissue can supply exact evidence for an additional recording without changing the canonical base program. Preserve the complete ordered reissue program and its dated edition identity. Explicitly admitted additional recordings participate in release statistics according to the listener's existing inclusion preferences. Recording-session dates and publication dates describe separate events and retain their source and precision.
+
+**REL-018 — Publication side divisions.** Verified side labels and ordered canonical track membership are edition-specific knowledge. A layout may provide capture shortcuts only for the corresponding complete core program. Preserve competing layouts and source evidence. Side choices select recordings and make no assertion about listening medium or edition played.

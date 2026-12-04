@@ -23,6 +23,7 @@ module CanonicalCatalog
       when ReleaseHistory::KIND then investigate_release_history
       when "artist" then import_artist
       when "artist_geography" then import_artist_geography
+      when NativeListening::SideLayout::KIND then investigate_side_layouts
       when "assessment", "recording_investigation" then assess
       end
     rescue RecordingResolution::ProviderError => error
@@ -115,6 +116,28 @@ module CanonicalCatalog
       complete do
         CatalogRevision.create!(entity_type: ArtistGeography::ENTITY_TYPE, entity_id: artist.id,
           catalog_import: @request, evidence: evidence.merge("requests" => @session.provenance))
+      end
+    end
+
+    def investigate_side_layouts
+      release = Release.where.not(catalog_verified_at: nil).find(@request.entity_id)
+      group = release.release_group_mbid
+      raise Store::Unverified, "No verified MusicBrainz release group" unless Clients::Musicbrainz::MBID.match?(group.to_s)
+
+      retained = CatalogRevision.where(entity_type: NativeListening::SideLayout::TYPE, entity_id: release.id)
+        .pluck(Arel.sql("evidence->>'edition_id'"))
+      editions = @musicbrainz.collection_editions(@session, group, limit: 25, media: true)
+      ids = editions.select { |edition| Array(edition["media"]).any? { |medium| medium["format"].to_s.match?(/vinyl/i) } }
+        .pluck("id").uniq - retained
+      layouts = ids.first(4).filter_map do |id|
+        edition = @musicbrainz.edition(@session, id, catalog: true)
+        NativeListening::SideLayout.derive(release, edition) if edition
+      end
+      complete do
+        layouts.each do |layout|
+          CatalogRevision.create!(entity_type: NativeListening::SideLayout::TYPE, entity_id: release.id,
+            catalog_import: @request, evidence: layout.merge("requests" => @session.provenance))
+        end
       end
     end
 

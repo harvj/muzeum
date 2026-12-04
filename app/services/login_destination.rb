@@ -1,5 +1,5 @@
 module LoginDestination
-  PATH = %r{\A/(?:archive(?:/summary)?|(?:artists|releases|recordings)(?:/[1-9][0-9]*)?|resolution(?:/[1-9][0-9]*(?:/release_batch)?)?)\z}
+  PATH = %r{\A/(?:archive(?:/summary)?|(?:artists|releases|recordings|songs)(?:/[1-9][0-9]*)?|resolution(?:/[1-9][0-9]*(?:/release_batch)?)?)\z}
 
   def self.validate(value)
     return unless value.is_a?(String) && value.bytesize <= 2_048 && !value.match?(/[[:cntrl:]\\#]/)

@@ -1,0 +1,25 @@
+<details class="resolution-context">
+  <summary>Publication side evidence</summary>
+  <% slots = release.catalog_track_slots.base_sequence.order(:medium, :position).includes(:recording).to_a %>
+  <% NativeListening::SideLayout.for(release, slots).each do |layout| %>
+    <p><%= link_to layout.fetch("title"), layout.fetch("source_url") %> ·
+      <%= layout.fetch("sides").map { |side, tracks| "Side #{side} (#{tracks.size})" }.join(" · ") %></p>
+  <% end %>
+  <% if release.release_group_mbid.present? && CatalogImport.worker_enabled? %>
+    <%= button_to "Investigate publication sides", investigate_sides_release_path(release), class: "optional-action" %>
+  <% end %>
+  <% if slots.size >= 2 %>
+    <%= form_with scope: :side_layout, url: retain_sides_release_path(release) do |form| %>
+      <p><%= form.label :edition_url, "Verified edition URL" %><%= form.url_field :edition_url, required: true %></p>
+      <fieldset>
+        <legend>Side letters in the verified edition</legend>
+        <% slots.each do |slot| %>
+          <label><%= catalog_title(slot.recording) %>
+            <%= text_field_tag "side_layout[labels][#{slot.id}]", nil, maxlength: 2, size: 2, required: true %>
+          </label>
+        <% end %>
+      </fieldset>
+      <%= form.submit "Save side layout", class: "optional-action" %>
+    <% end %>
+  <% end %>
+</details>

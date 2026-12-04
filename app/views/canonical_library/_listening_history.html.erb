@@ -1,5 +1,5 @@
 <% anchor = @entry.is_a?(Artist) ? "listening-history" : "listening-activity" %>
-<section class="card library-card entity-history" id="<%= anchor %>">
+<section class="card library-card entity-history" id="<%= anchor %>" data-listening-refresh>
   <div class="listening-history-heading">
     <h2 class="section-heading"><%= @activity_releases&.many? ? "Combined listening history" : "Listening history" %></h2>
     <% if @archive_available %>

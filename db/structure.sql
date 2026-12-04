@@ -4820,7 +4820,167 @@ ALTER TABLE ONLY public.play_exclusions
 ALTER TABLE ONLY public.play_exclusions
     ADD CONSTRAINT fk_rails_dc0493a809 FOREIGN KEY (scrobble_id) REFERENCES public.scrobbles(id);
 
+ALTER TABLE public.scrobbles ALTER COLUMN lastfm_account_id DROP NOT NULL;
+ALTER TABLE public.scrobbles ADD COLUMN listening_capture_id bigint;
+ALTER TABLE public.scrobbles ADD CONSTRAINT scrobbles_distinct_sources CHECK (
+  (lastfm_account_id IS NOT NULL AND listening_capture_id IS NULL)
+  OR (lastfm_account_id IS NULL AND listening_capture_id IS NOT NULL AND recording_id IS NOT NULL
+    AND source_fingerprint IS NULL AND import_page_id IS NULL)
+);
+ALTER TABLE public.musical_identity_decisions ADD COLUMN personal boolean DEFAULT false NOT NULL;
+
+--
+-- Name: muzeum_protect_native_play(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.muzeum_protect_native_play() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND
+     (NEW.listening_capture_id IS DISTINCT FROM OLD.listening_capture_id OR
+      (OLD.listening_capture_id IS NOT NULL AND NEW.recording_id IS DISTINCT FROM OLD.recording_id)) THEN
+    RAISE EXCEPTION 'Native observation identity is immutable';
+  END IF;
+  IF NEW.listening_capture_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM listening_captures WHERE id = NEW.listening_capture_id AND user_id = NEW.user_id
+  ) THEN
+    RAISE EXCEPTION 'Native observation must belong to its capture owner';
+  END IF;
+  RETURN NEW;
+END; $$;
+
+
+--
+-- Name: listening_captures; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.listening_captures (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    release_id bigint,
+    previous_id bigint,
+    request_key character varying NOT NULL,
+    evidence jsonb NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: listening_captures_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.listening_captures_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: listening_captures_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.listening_captures_id_seq OWNED BY public.listening_captures.id;
+
+
+--
+-- Name: listening_captures id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listening_captures ALTER COLUMN id SET DEFAULT nextval('public.listening_captures_id_seq'::regclass);
+
+
+--
+-- Name: listening_captures listening_captures_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listening_captures
+    ADD CONSTRAINT listening_captures_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: index_native_plays_on_listener_and_recording; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_native_plays_on_listener_and_recording ON public.scrobbles USING btree (user_id, recording_id) WHERE (listening_capture_id IS NOT NULL);
+
+
+--
+-- Name: index_personal_musical_identity_decisions; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_personal_musical_identity_decisions ON public.musical_identity_decisions USING btree (user_id, entity_type, entity_id, id) WHERE personal;
+
+
+--
+-- Name: index_scrobbles_on_listening_capture_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_scrobbles_on_listening_capture_id ON public.scrobbles USING btree (listening_capture_id);
+
+
+--
+-- Name: listening_captures listening_capture_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER listening_capture_immutable BEFORE DELETE OR UPDATE ON public.listening_captures FOR EACH ROW EXECUTE FUNCTION public.muzeum_preserve_source();
+
+
+--
+-- Name: listening_captures listening_capture_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER listening_capture_no_truncate BEFORE TRUNCATE ON public.listening_captures FOR EACH STATEMENT EXECUTE FUNCTION public.muzeum_preserve_source();
+
+
+--
+-- Name: scrobbles protect_native_play; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER protect_native_play BEFORE INSERT OR UPDATE ON public.scrobbles FOR EACH ROW EXECUTE FUNCTION public.muzeum_protect_native_play();
+
+
+--
+-- Name: listening_captures fk_rails_a0bc681554; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listening_captures
+    ADD CONSTRAINT fk_rails_a0bc681554 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: listening_captures fk_rails_b97e5e4efd; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listening_captures
+    ADD CONSTRAINT fk_rails_b97e5e4efd FOREIGN KEY (previous_id) REFERENCES public.listening_captures(id);
+
+
+--
+-- Name: listening_captures fk_rails_e22b9cb17a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.listening_captures
+    ADD CONSTRAINT fk_rails_e22b9cb17a FOREIGN KEY (release_id) REFERENCES public.releases(id);
+
+
+--
+-- Name: scrobbles fk_rails_597c007f8b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.scrobbles
+    ADD CONSTRAINT fk_rails_597c007f8b FOREIGN KEY (listening_capture_id) REFERENCES public.listening_captures(id);
+
+
+CREATE INDEX index_listening_captures_on_user_id ON public.listening_captures (user_id);
+CREATE INDEX index_listening_captures_on_release_id ON public.listening_captures (release_id);
+CREATE UNIQUE INDEX index_listening_captures_on_previous_id ON public.listening_captures (previous_id);
+CREATE UNIQUE INDEX index_listening_captures_on_user_id_and_request_key ON public.listening_captures (user_id, request_key);
+
 INSERT INTO "schema_migrations" (version) VALUES
+('20261204090000'),
 ('20261203100000'),
 ('20261203090000'),
 ('20261202190000'),

@@ -4,7 +4,7 @@
 <% removable = archive && @can_remove_plays && !@public_profile %>
 <section class="card library-card music-sheet" data-controller="play-titles"
     data-action="pointerover->play-titles#preview pointerout->play-titles#leave focusin->play-titles#preview focusout->play-titles#leave keydown.esc@window->play-titles#hide scroll@window->play-titles#hide">
-  <%= render "home/plays_controls", page: @plays_archive if archive && @account %>
+  <%= render "home/plays_controls", page: @plays_archive if archive %>
   <% if @recent.any? %>
     <div class="plays-tools">
       <button type="button" aria-controls="recent-plays" aria-pressed="false" data-action="play-titles#toggle">Full names</button>
@@ -27,7 +27,7 @@
           <% observation = resolution_surface_path(play, plays_review: (@plays_review_token if archive)) unless @public_profile %>
           <% status = if recording.nil?
             "Unresolved"
-          elsif releases.empty? && !Clients::Musicbrainz::MBID.match?(recording.mbid.to_s)
+          elsif !play.native? && releases.empty? && !Clients::Musicbrainz::MBID.match?(recording.mbid.to_s)
             "Partially resolved"
           end %>
           <tr <% if archive %>id="archive-play-<%= play.id %>"<% end %> class="play-row<%= " source-claim" if status %><%= " partially-resolved" if recording && status %>" role="row">
@@ -49,18 +49,20 @@
             <% else %>
               <%= observed_text(play.payload["track_name"], "Track") %><span class="visually-hidden">, <%= status %></span>
             <% end %></span></span></th>
-            <td role="cell" class="play-release<%= " source-release" if releases.empty? %>"><span class="play-name" data-overflow-name><%= releases.any? ? safe_join(releases.map { |release| catalog_link(release) }, " · ") : observed_text(play.payload["album_name"], "Album") %></span><% if releases.empty? %><span class="visually-hidden"> (Reported by Last.fm)</span><% end %></td>
+            <td role="cell" class="play-release<%= " source-release" if releases.empty? %>"><span class="play-name" data-overflow-name><%= releases.any? ? safe_join(releases.map { |release| catalog_link(release) }, " · ") : observed_text(play.payload["album_name"], "Album") %></span><% if releases.empty? && !play.native? %><span class="visually-hidden"> (Reported by Last.fm)</span><% end %></td>
             <td role="cell" class="play-year table-number"><%= releases.filter_map { |release| @release_selection.date(release).iso }.uniq.join(" · ") %></td>
             <% if removable %>
               <% title = recording&.title || observed_text(play.payload["track_name"], "Track") %>
               <% artist = observed_text(play.payload["artist_name"], "Artist") %>
               <td role="cell" class="play-action">
+                <% unless play.native? %>
                 <%= button_tag type: "button", class: "play-trash", aria: { label: "Remove play of #{title}" },
                   data: { action: "play-removal#open", play_url: archive_play_path(play),
                     play_title: title, play_artist: artist, play_time: play.played_at.utc.iso8601 } do %>
                   <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
                   </svg>
+                <% end %>
                 <% end %>
               </td>
             <% end %>

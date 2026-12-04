@@ -72,3 +72,23 @@ class SchemaPreservationTests(unittest.TestCase):
         self.after['databases']['primary']['columns'][-1]['data_type'] = 'text'
         with self.assertRaisesRegex(RuntimeError, 'primary.columns'):
             deploy.verify_schema_preservation(self.before, self.after)
+
+
+    def test_native_capture_transition_requires_exact_hash_and_preserves_source_protections(self):
+        migration = deploy.NATIVE_CAPTURE_MIGRATION
+        self.schema['columns'].append({
+            'table_name': 'scrobbles', 'column_name': 'lastfm_account_id',
+            'data_type': 'bigint', 'not_null': True,
+        })
+        self.before['pending'] = [dict(migration)]
+        self.after = copy.deepcopy(self.before)
+        self.after['databases']['primary']['versions'] = [migration['version']]
+        self.after['databases']['primary']['columns'][-1]['not_null'] = False
+        deploy.verify_schema_preservation(self.before, self.after)
+        self.before['pending'][0]['sha256'] = '0' * 64
+        with self.assertRaisesRegex(RuntimeError, 'primary.columns'):
+            deploy.verify_schema_preservation(self.before, self.after)
+        self.before['pending'][0] = dict(migration)
+        self.after['databases']['primary']['triggers'].clear()
+        with self.assertRaisesRegex(RuntimeError, 'primary.triggers'):
+            deploy.verify_schema_preservation(self.before, self.after)
