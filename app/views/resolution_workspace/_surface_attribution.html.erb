@@ -8,7 +8,7 @@
         <%= render "recording_choice_link", current:,
           url: resolution_surface_path(@observation, **navigation.except(:candidate).merge(choice), anchor: "review-candidates") do %>
           <span>
-            <%= recording_identity_title(recording, tag.strong(recording.title)) %>
+            <%= recording_identity_title(recording, tag.strong(catalog_title(recording))) %>
             <span class="muted"><%= [recording.artists.map(&:name).to_sentence.presence, recording_duration(recording.canonical_duration_ms).presence].compact.join(" · ") %></span>
           </span>
           <span class="resolution-association muted"><%= recording.admitted_releases.select(&:catalog_verified_at).map(&:title).to_sentence %></span>

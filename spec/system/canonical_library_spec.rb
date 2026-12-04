@@ -28,6 +28,48 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     end
   end
 
+  it "renders primary English titles and original-language subtitles in the release program" do
+    user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "bilingual-catalog-browser", lastfm_username: "bilingual-catalog-browser")
+    source = "https://zelonerecords.com/wordpress/?lang=ja&p=938"
+    artist = Artist.create!(name: "坂本慎太郎", mbid: SecureRandom.uuid)
+    release = Release.create!(title: "まともがわからない", primary_type: "single", release_year: 2013, release_month: 1, release_day: 11,
+      catalog_verified_at: Time.current, ingested_from_release_mbid: SecureRandom.uuid)
+    ReleaseArtist.create!(release:, artist:, position: 1)
+    titles = { "まともがわからない" => "Don't Know What's Normal", "死者より" => "From the Dead", "悲しみのない世界" => "World Without Sadness" }
+    recordings = titles.keys.each_with_index.map do |title, index|
+      duration = [ 269_000, 281_000, 185_000 ].fetch(index)
+      recording = Recording.create!(title:, duration_ms: duration, mbid: SecureRandom.uuid)
+      release.catalog_track_slots.create!(recording:, title:, duration_ms: duration, medium: 1, position: index + 1, track_mbid: SecureRandom.uuid)
+      recording
+    end
+    [ [ artist, "Shintaro Sakamoto" ], [ release, titles.fetch(release.title) ],
+      *recordings.map { |recording| [ recording, titles.fetch(recording.title) ] } ].each do |entity, name|
+      CanonicalCatalog::Names.append!(entity, listener: user, name:, locale: "en", kind: "published_translation", source_url: source, prefer: true)
+    end
+    sign_in(user)
+    browser = page.driver.browser
+    [ [ "desktop", 1440, 960 ], [ "mobile", 390, 844 ] ].each do |size, width, height|
+      browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: size == "mobile")
+      visit release_path(release)
+      expect(page).to have_css("h1", text: "Don't Know What's Normal")
+      expect(page).to have_css(".catalog-heading-copy > .canonical-original-name", text: "まともがわからない")
+      expect(page).to have_css(".catalog-credit", text: "Shintaro Sakamoto")
+      within(".release-tracks") do
+        expect(page).to have_no_css(".canonical-original-name")
+        titles.each_value do |english|
+          expect(page).to have_css("a", text: english)
+        end
+      end
+      %w[light dark].each do |mode|
+        page.execute_script("document.documentElement.dataset.appearancePreference = arguments[0]", mode)
+        expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
+        capture_resolution("multilingual-release-#{size}-#{mode}", full: true)
+      end
+    end
+  ensure
+    browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   it "reviews a provider-independent single on desktop and mobile before changing the play" do
     user = User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "publication-review-browser", lastfm_username: "publication-review-browser")
     play = Scrobble.create!(user:, lastfm_account: user.source_account, played_at: Time.current,

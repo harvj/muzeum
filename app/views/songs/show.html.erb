@@ -1,5 +1,8 @@
 <section class="card library-card">
-  <h1><%= @song.title %></h1>
+  <% preload_canonical_names([ @song, *@recordings ]) %>
+  <h1><%= catalog_title(@song) %></h1>
+  <%= canonical_original_name(@song) %>
+  <%= render "shared/canonical_names", entry: @song %>
   <p><%= @song.artist_credit %></p>
   <h2 class="section-heading">Publication history</h2>
   <% if @publications.any? %>

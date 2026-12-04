@@ -1,16 +1,34 @@
 module CanonicalLibraryHelper
+  def preload_canonical_names(entries)
+    @canonical_names ||= {}
+    entries = entries.compact.uniq.reject { |entry| @canonical_names.key?([ entry.class, entry.id ]) }
+    @canonical_names.merge!(CanonicalCatalog::Names.load(entries, listener: current_user))
+  end
+
+  def canonical_names_for(entry)
+    key = [ entry.class, entry.id ]
+    preload_canonical_names([ entry ]) unless @canonical_names&.key?(key)
+    @canonical_names.fetch(key)
+  end
+
   def catalog_title(entry)
-    entry.is_a?(Artist) ? entry.name : entry.title
+    canonical_names_for(entry).primary
   end
 
-  def catalog_link(entry, title: catalog_title(entry))
-    link = entity_link(title, catalog_entry_path(entry))
-    safe_join([ musical_identity_badge(entry),
+  def canonical_original_name(entry)
+    subtitle = canonical_names_for(entry).subtitle
+    tag.span(subtitle, class: "canonical-original-name") if subtitle.present?
+  end
+
+  def catalog_link(entry, title: nil, badges: true)
+    link = entity_link(title || catalog_title(entry), catalog_entry_path(entry))
+    safe_join([ (musical_identity_badge(entry) if badges),
       entry.is_a?(Recording) ? recording_identity_title(entry, link) : link,
-      (recording_variant_label(entry.mbid) if entry.is_a?(Recording)) ])
+      (recording_variant_label(entry.mbid) if badges && entry.is_a?(Recording)) ])
   end
 
-  def recording_identity_title(recording, title = recording.title)
+  def recording_identity_title(recording, title = nil)
+    title ||= catalog_title(recording)
     description = recording&.version_description.presence
     return title unless description
 
@@ -82,10 +100,8 @@ module CanonicalLibraryHelper
 
   def catalog_artists(entry, badges: true)
     credits = entry.is_a?(Release) ? entry.release_artists : entry.recording_artists
-    links = credits.map do |credit|
-      artist = credit.artist
-      badges ? catalog_link(artist) : entity_link(artist.name, catalog_entry_path(artist))
-    end
+    preload_canonical_names(credits.map(&:artist))
+    links = credits.map { |credit| catalog_link(credit.artist, badges:) }
     safe_join(links, ", ")
   end
 

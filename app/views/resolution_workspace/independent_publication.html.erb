@@ -39,7 +39,7 @@
           <li><% if artist %>Reuse artist <%= catalog_link(artist) %><% else %>Create artist <%= credit.fetch("name") %><% end %></li>
         <% end %>
         <% if (song = @publication_targets.fetch(:song)) %>
-          <li>Reuse Song <%= song.title %> · <%= song.artist_credit %></li>
+          <li>Reuse Song <%= catalog_title(song) %> · <%= song.artist_credit %></li>
         <% elsif !@publication_targets.fetch(:song_head) %>
           <li>Create Song <%= @independent_publication.tracks.fetch(@publication_selected_slot).fetch("title") %></li>
         <% end %>

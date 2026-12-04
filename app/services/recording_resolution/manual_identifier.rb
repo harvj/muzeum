@@ -23,7 +23,10 @@ module RecordingResolution
       artist = credits.first["artist"] if credits.one?
       observed = { "artist" => surface.artist, "recording" => surface.track, "publication" => surface.album }
       canonical = { "artist" => artist&.fetch("name", nil), "recording" => candidate["title"], "publication" => edition&.fetch("title", nil) }
-      provider_alias = Array(lookup["artist_aliases"]).any? { |name| DiscoveryTitle.match?(observed["artist"], name) }
+      provider_alias = Array(lookup["artist_aliases"]).any? do |alias_row|
+        name = alias_row.is_a?(Hash) ? alias_row["name"] : alias_row
+        DiscoveryTitle.match?(observed["artist"], name)
+      end
       related_artist = artist && (provider_alias || DiscoveryTitle.match?(observed["artist"], artist["name"]))
       reasons = Array(lookup["prior_findings"])
       reasons |= [ "alternate_artist_name" ] if provider_alias && !DiscoveryTitle.match?(observed["artist"], artist&.fetch("name", nil))

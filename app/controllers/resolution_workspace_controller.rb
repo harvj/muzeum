@@ -555,6 +555,16 @@ class ResolutionWorkspaceController < ApplicationController
           RecordingResolution::SongRecognition.new(assessment, params[:recording_mbid])
             .apply!(listener: current_user, recording:, choice: params[:song_association].to_s.presence)
         end
+        if assessment && scope == :surface
+          aliases = assessment.evidence.fetch("credited_artist_aliases", {})
+          recording.artists.each do |artist|
+            rows = aliases[artist.mbid]
+            rows ||= assessment.evidence.dig("manual_identifier", "artist_aliases") if manual && recording.artists.one?
+            next unless rows.present? && Clients::Musicbrainz::MBID.match?(artist.mbid.to_s)
+
+            CanonicalCatalog::Names.retain_provider_aliases!(artist, rows, source_url: "https://musicbrainz.org/artist/#{artist.mbid}")
+          end
+        end
         unless recording.canonical_membership
           request = CatalogImport.request!(CatalogImport::RECORDING_METADATA, recording.id, context)
         end

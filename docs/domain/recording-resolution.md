@@ -8,6 +8,8 @@ Start independent publication preparation with one publication URL. Acquisition 
 
 A listener may supply a MusicBrainz Recording identifier when ordinary discovery misses a recorded version. Verify that exact recording and its qualifying publication evidence, show the original observed strings and canonical choices, and require explicit confirmation. Preserve the earlier assessment and the evidence supporting alternate credits or captions in resolution history. Verified aliases and explicitly reviewed publication captions may guide later searches for the same listener and archive. A learned caption does not establish equivalence or authorize attribution on its own.
 
+An Artist, Song, Recording, or Release can have multiple established names. Retain language, naming category, and attributable source separately from the identity and original source captions. Entity detail headings may use an established English name, with the original in a smaller subtitle when the two differ. Compact views show the preferred name, falling back to the original when no preference is established. All established names remain searchable. Listener preferences apply to presentation. Provider aliases and reviewed publication titles may assist discovery. Observed strings and machine translations require verification before display as established names.
+
 
 ## Core contract
 

@@ -4,7 +4,7 @@
     <p>MusicBrainz links multiple recordings to the same work. Review the linked performances before confirming.</p>
   <% end %>
   <% @song_review.songs.each_value do |song| %>
-    <p><%= entity_link song.title, song_path(song) %></p>
+    <p><%= catalog_link(song, badges: false) %></p>
     <%= button_to "Confirm song with recording unspecified", review_song_resolution_surface_path(@observation),
       params: { operation: "song_only", song_id: song.id, head: @surface_head&.id, assessment_id: @assessment.id },
       class: "primary-action" %>
@@ -49,12 +49,12 @@
       <%= hidden_field_tag "association_heads[#{recording.id}]", @song_review.links[recording.id]&.id %>
       <p><label><%= check_box_tag "recording_ids[]", recording.id, false, id: nil %>
         <%= song_recording_label(recording, source:) %>
-        <% if (song = @song_review.songs[@song_review.links[recording.id]&.song_id]) %> · <%= song.title %><% end %></label></p>
+        <% if (song = @song_review.songs[@song_review.links[recording.id]&.song_id]) %> · <%= catalog_title(song) %><% end %></label></p>
     <% end %>
     <p><%= label_tag do %><%= radio_button_tag :song_id, "", true %> New song<% end %>
        <%= form.text_field :song_title, aria: { label: "New song title" }, maxlength: 255 %></p>
     <% @song_review.songs.each_value do |song| %>
-      <p><%= label_tag do %><%= radio_button_tag :song_id, song.id %> <%= song.title %><% end %></p>
+      <p><%= label_tag do %><%= radio_button_tag :song_id, song.id %> <%= catalog_title(song) %><% end %></p>
     <% end %>
     <p><%= form.label :reason, "Evidence for this association or correction" %> <%= form.text_area :reason, maxlength: 500, required: true %></p>
     <%= button_tag "Confirm song association", name: :operation, value: "associate", class: "primary-action" %>

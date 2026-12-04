@@ -15,7 +15,8 @@ module CanonicalCatalog
       model = CatalogExternalIdentity::TARGETS.fetch(kind)
       field = kind == "artist" ? :name : :title
       normalized = Arel::Nodes::NamedFunction.new("LOWER", [ model.arel_table[field] ])
-      records = model.where(normalized.eq(caption.to_s.strip.downcase)).order(:id)
+      records = model.where(normalized.eq(caption.to_s.strip.downcase))
+        .or(model.where(id: Names.exact_ids(model, caption))).order(:id)
       records = records.where.not(catalog_verified_at: nil) if kind == "release"
       records
     end
@@ -253,6 +254,7 @@ module CanonicalCatalog
       model = CatalogExternalIdentity::TARGETS.fetch(kind)
       name_or_title = Arel::Nodes::NamedFunction.new("LOWER", [ model.arel_table[field] ])
       possible = model.where(name_or_title.eq(row.fetch(field).downcase))
+        .or(model.where(id: Names.exact_ids(model, row.fetch(field))))
       if artists
         # A title shared with an unrelated, credited artist is insufficient.
         # Entries with an unknown credit remain plausible duplicate leads.

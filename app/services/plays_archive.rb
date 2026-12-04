@@ -17,10 +17,12 @@ class PlaysArchive
     end
     if @query.present?
       pattern = "%#{Scrobble.sanitize_sql_like(@query)}%"
-      observations = observations.where(<<~SQL, pattern:)
+      source_matches = observations.where(<<~SQL, pattern:)
         payload->>'artist_name' ILIKE :pattern OR payload->>'track_name' ILIKE :pattern
           OR payload->>'album_name' ILIKE :pattern
       SQL
+      named = canonical_name_matches(listener, source, pattern) unless unresolved
+      observations = named ? source_matches.or(observations.where(id: named)) : source_matches
     end
 
     @plays, @older = ListeningPage.fetch(through_date(observations), before: @before, cursor_scope: source)
@@ -53,6 +55,24 @@ class PlaysArchive
   end
 
   private
+
+  def canonical_name_matches(listener, source, pattern)
+    names = CanonicalCatalog::Names
+    recordings = names.search_ids(Recording, pattern)
+    songs = names.search_ids(Song, pattern)
+    artists = names.search_ids(Artist, pattern)
+    releases = names.search_ids(Release, pattern)
+    artist_recordings = RecordingArtist.where(artist_id: artists).select(:recording_id)
+    release_recordings = CatalogTrackSlot.where(release_id: Release.where(id: releases).where.not(catalog_verified_at: nil))
+      .select(:recording_id)
+    ids = Recording.where(id: recordings).or(Recording.where(id: artist_recordings)).or(Recording.where(id: release_recordings))
+    recording_ids = ids.pluck(:id)
+    song_ids = Song.where(id: songs).pluck(:id)
+    return if recording_ids.empty? && song_ids.empty?
+
+    RecordingResolution::Ledger.for_named_catalog(listener, recording_ids:, song_ids:).merge(source)
+      .unscope(:select).select(:id).reorder(nil)
+  end
 
   def through_date(observations)
     date ? observations.where(played_at: ...midnight(date + 1)) : observations
