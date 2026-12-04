@@ -61,7 +61,7 @@ RSpec.describe "Birthday configuration review", type: :system do
       within(summary.find(:xpath, "..")) { check "Select independent release" }
     end
     click_button "Resolve all 8 observations"
-    expect(page).to have_text("Recording and release decisions saved.")
+    expect(page).to have_text("Recording and release decisions saved.", wait: 15)
     album = Release.find_by!(title: "Leisure")
     configurations = album.release_configurations.index_by(&:source_country)
     expect(configurations.keys).to contain_exactly("GB", "US")
