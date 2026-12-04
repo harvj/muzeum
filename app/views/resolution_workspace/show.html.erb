@@ -100,6 +100,9 @@
   <% if section == "candidates" && @may_manage_observation && @unresolved_count.positive? %>
     <details>
       <summary>Other review actions</summary>
+      <% if CatalogImport.worker_enabled? %>
+        <%= render "manual_identifier" %>
+      <% end %>
       <%= render "contribution_button" %>
     </details>
   <% end %>

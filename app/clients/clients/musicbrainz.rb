@@ -181,6 +181,15 @@ module Clients
       browse_releases(session, { recording: mbid, inc: "release-groups+media" }, limit: 25, &progress)
     end
 
+    def artist_aliases(session, mbid)
+      return [] unless MBID.match?(mbid.to_s)
+
+      result = session.get(:musicbrainz, "/ws/2/artist/#{mbid}", params: { fmt: "json", inc: "aliases" }) do |data|
+        { "id" => data["id"], "aliases" => Array(data["aliases"]).first(100).pluck("name").compact }
+      end["data"]
+      result && result["id"] == mbid ? result.fetch("aliases") : []
+    end
+
     def catalog_artist(session, mbid)
       return unless MBID.match?(mbid.to_s)
 

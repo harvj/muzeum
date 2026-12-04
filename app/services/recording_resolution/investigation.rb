@@ -60,6 +60,10 @@ module RecordingResolution
 
         context = { "observation_id" => @observation.id, "requester_id" => @listener.id, "refresh" => refresh,
           "manual_mbid" => manual_mbid, "release_mbid" => release_mbid }
+        if manual_mbid
+          preceding = Assessment.where(group_id: group.id).where.not("evidence ? 'manual_identifier'").order(id: :desc).first
+          context["preceding_assessment_id"] = preceding.id if preceding
+        end
         if contribution_draft
           context["contribution_draft_id"] = contribution_draft.id
           context["contribution_scope"] = contribution_scope

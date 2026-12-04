@@ -247,9 +247,9 @@ class ResolutionWorkspaceController < ApplicationController
         equivalence_reference: params[:equivalence_reference].presence), status: :see_other, **feedback
     end
 
-    manual = params[:manual_mbid].to_s.strip.presence
-    if manual && !Clients::Musicbrainz::MBID.match?(manual)
-      return redirect_to resolution_surface_path(@observation), alert: "Enter a MusicBrainz recording identifier.", status: :see_other
+    manual = RecordingResolution::ManualIdentifier.parse(params[:manual_mbid])
+    if params.key?(:manual_mbid) && !manual
+      return redirect_to resolution_surface_path(@observation), alert: "Enter a MusicBrainz Recording MBID or recording URL.", status: :see_other
     end
     provenance_mbid = params[:provenance_mbid].presence
     if provenance_mbid
@@ -271,8 +271,12 @@ class ResolutionWorkspaceController < ApplicationController
         return redirect_to resolution_surface_path(@observation), alert: "Select a supporting release from this assessment.", status: :see_other
       end
     end
-    RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, manual_mbid: manual, release_mbid:, provenance_mbid:, provenance_assessment_id: assessment&.id)
-    redirect_to resolution_surface_path(@observation, play: params[:play].presence, candidate: params[:candidate].presence,
+    work = RecordingResolution::Investigation.new(current_user, @observation).request(refresh: true, manual_mbid: manual, release_mbid:, provenance_mbid:, provenance_assessment_id: assessment&.id)
+    if manual && work&.context&.fetch("manual_mbid", nil) != manual
+      alert = work ? "Wait for the current investigation to finish, then submit the recording identifier again." : "Investigation is unavailable."
+      return redirect_to resolution_surface_path(@observation), alert:, status: :see_other
+    end
+    redirect_to resolution_surface_path(@observation, play: params[:play].presence, candidate: manual || params[:candidate].presence,
       equivalence_reference: params[:equivalence_reference].presence, source_recording: provenance_mbid, anchor: ("release-provenance" if provenance_mbid)), status: :see_other
   end
 
@@ -457,6 +461,11 @@ class ResolutionWorkspaceController < ApplicationController
         (scope != :surface || mode != "resolved" || params[:construct_release].blank? || params[:resolution_plan].blank?)
       raise ArgumentError
     end
+    manual = mode == "resolved" && params[:recording_mbid].present? &&
+      assessment&.evidence&.key?("manual_identifier") && assessment.evidence["manually_verified_mbid"] == params[:recording_mbid]
+    if manual && (scope != :surface || params[:resolution_plan].blank? || params[:confirm_manual_identifier] != "1")
+      raise CanonicalCatalog::Store::Unverified, "Review the MusicBrainz recording and confirm the intended attribution."
+    end
     request = nil
     ActiveRecord::Base.transaction do
       current_user.lock!
@@ -516,6 +525,12 @@ class ResolutionWorkspaceController < ApplicationController
         "review_snapshot" => RecordingResolution::ReviewSnapshot.capture(assessment:, ranking: ranking || [],
           feedback: { "resolved" => "selected", "unresolved" => "unresolved", "inherit" => "inherit" }.fetch(mode),
           candidate_mbid: (params[:recording_mbid] if recording), affected_count: affected_count(target, surface, scope)) }.compact
+      if manual
+        proposal = plan.proposals.find { |item| plan.edition_id(item) == params[:construct_release] }
+        edition = proposal&.construction&.base&.data
+        metadata["manual_identifier"] = RecordingResolution::ManualIdentifier.feedback(surface, assessment, params[:recording_mbid],
+          edition:, confirms_album: params[:confirm_manual_publication] == "1")
+      end
       RecordingResolution::Ledger.record!(listener: current_user, scrobble: target, scope:, mode:, reason:, recording:,
         assessment:, metadata:, expected_head: params[:head].presence&.then { |value| Integer(value) })
       if params[:pending_release_review].present?

@@ -1,0 +1,7 @@
+<%= form_with url: investigate_resolution_surface_path(@observation), class: "catalog-actions" do |form| %>
+  <div>
+    <%= form.label :manual_mbid, "MusicBrainz Recording MBID or URL" %>
+    <%= form.text_field :manual_mbid, required: true, maxlength: 400 %>
+  </div>
+  <%= form.submit "Resolve with MusicBrainz", class: "optional-action", data: { turbo_submits_with: "Checking recording…" } %>
+<% end %>

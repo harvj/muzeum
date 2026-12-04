@@ -102,6 +102,11 @@ module RecordingResolution
     end
     private_class_method :stored_artist
 
+    def self.canonical_artist_mbid(name)
+      artist = stored_artist(name)
+      artist && (artist.mbid || provider_ids("artist", [ artist.id ])[artist.id])
+    end
+
     def self.checked_edition(surface, candidates)
       contexts = candidates.pluck("local_release_context").compact.uniq
       return {} unless contexts.one? && (release = Release.find_by(id: contexts.first.fetch("release_id")))

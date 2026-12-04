@@ -121,3 +121,5 @@ Build on stable v0.10.1 with durable provider associations, shared URL-first pub
 ### v0.10.3 — Canonical identity reuse in publication preparation
 
 Offer established Artists, Songs, Recordings, and Releases in URL-first preparation. Resolve verified provider associations automatically, require an explicit choice when a name or title is the only match, and show each proposed reuse or creation in Resolution Preview.
+
+Allow direct MusicBrainz Recording lookup when discovery misses the intended version. Reuse the ordinary confirmation safeguards and retain scoped discovery hints from manual reviews.

@@ -6,6 +6,8 @@ A Resolution Preview may use sufficiently verified publication evidence from a s
 
 Start independent publication preparation with one publication URL. Acquisition can differ by source, while the evidence review and admission decision are shared. Use structured metadata where supported and let the listener fill gaps from an attributable publication. Preserve the source's publication form, including standalone recordings.
 
+A listener may supply a MusicBrainz Recording identifier when ordinary discovery misses a recorded version. Verify that exact recording and its qualifying publication evidence, show the original observed strings and canonical choices, and require explicit confirmation. Preserve the earlier assessment and the evidence supporting alternate credits or captions in resolution history. Verified aliases and explicitly reviewed publication captions may guide later searches for the same listener and archive. A learned caption does not establish equivalence or authorize attribution on its own.
+
 
 ## Core contract
 
