@@ -92,25 +92,15 @@
 <section id="review-candidates" class="resolution-decision" tabindex="-1"
   <% if @release_review&.policy %>data-controller="pending-release-review" data-action="change->pending-release-review#update"<% end %>>
   <%= render "investigation_status", ready: attribution.present? || confirmation&.fetch(:ready) %>
-  <% if !attribution && resolution_contribution_available?(contexts, confirmation) %>
-    <div class="resolution-actions">
-      <%= button_to contribution_resolution_surface_path(@observation), method: :get, class: "secondary-action",
-        params: { plays_review: plays_review_token }.compact do %>
-        <span aria-hidden="true">+</span> Add to MusicBrainz
-      <% end %>
-    </div>
-  <% end %>
   <% if attribution_choices.present? %>
     <%= render "surface_attribution", choices: attribution_choices, attribution:, navigation: %>
   <% end %>
-  <%= render "recording_choices", selected: (selected unless attribution), contexts:, navigation:, catalog_rows:, confirmation: (confirmation unless attribution) %>
+  <%= render "recording_choices", selected: (selected unless attribution), contexts:, navigation:, catalog_rows:, confirmation: (confirmation unless attribution),
+    admission: (section == "candidates" && !attribution && resolution_admission_available?(contexts, confirmation)) %>
   <% if section == "candidates" && @may_manage_observation && @unresolved_count.positive? %>
     <details>
       <summary>Other review actions</summary>
       <%= render "contribution_button" %>
-      <% if CanonicalCatalog::IndependentPublication.enabled? %>
-        <%= link_to "Review external publication", independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), class: "secondary-action" %>
-      <% end %>
     </details>
   <% end %>
   <% if @release_review&.policy %>

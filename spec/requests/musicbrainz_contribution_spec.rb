@@ -112,7 +112,7 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     expect { get callback.request_uri }.not_to change(CatalogImport, :count)
   end
 
-  it "offers contribution only after complete research without a release and preserves direct access" do
+  it "offers direct admission during incomplete research and keeps contribution under other review actions" do
     finish_oidc
     user = User.find_by!(oidc_subject: @subject)
     account = LastfmAccount.associate!(user, "contribution-visibility")
@@ -134,11 +134,17 @@ RSpec.describe "MusicBrainz contribution", type: :request do
     ].each do |state|
       work.update!(state)
       get resolution_surface_path(play)
-      expect(Nokogiri::HTML(response.body).at_css("#review-candidates > .resolution-actions form[action*='/contribution']")).to be_nil
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#review-candidates > .resolution-actions form[action*='/independent_publication']").text).to include("Add to Muzeum")
+      expect(page.css("form[action*='/contribution']").size).to eq(1)
+      expect(page.at_css("details form[action*='/contribution']")).to be_present
     end
     work.update!(state: "imported")
     get resolution_surface_path(play)
-    expect(response.body).to include("Add to MusicBrainz")
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css("#review-candidates > .resolution-actions form[action*='/independent_publication']").text).to include("Add to Muzeum")
+    expect(page.css("form[action*='/contribution']").size).to eq(1)
+    expect(page.at_css("details form[action*='/contribution']").text).to include("Add to MusicBrainz")
     RecordingResolution::Assessment.create!(group_id: group.id,
       version: RecordingResolution::Assessment::INTERPRETATION_VERSION, digest: SecureRandom.hex(32), actor: "fixture",
       evidence: evidence.merge("candidates" => [ { "id" => SecureRandom.uuid, "title" => "Unknown Track",
