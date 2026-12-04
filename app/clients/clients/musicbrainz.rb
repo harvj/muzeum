@@ -185,7 +185,7 @@ module Clients
       return [] unless MBID.match?(mbid.to_s)
 
       result = session.get(:musicbrainz, "/ws/2/artist/#{mbid}", params: { fmt: "json", inc: "aliases" }) do |data|
-        { "id" => data["id"], "aliases" => Array(data["aliases"]).first(100).pluck("name").compact }
+        { "id" => data["id"], "aliases" => project_aliases(data["aliases"]) }
       end["data"]
       result && result["id"] == mbid ? result.fetch("aliases") : []
     end
@@ -193,13 +193,14 @@ module Clients
     def catalog_artist(session, mbid)
       return unless MBID.match?(mbid.to_s)
 
-      session.get(:musicbrainz, "/ws/2/artist/#{mbid}", params: { fmt: "json", inc: "url-rels+genres+tags" }) do |data|
+      session.get(:musicbrainz, "/ws/2/artist/#{mbid}", params: { fmt: "json", inc: "url-rels+genres+tags+aliases" }) do |data|
         urls = Array(data["relations"]).select { |relation| relation["type"] == "wikidata" }.filter_map do |relation|
           relation.dig("url", "resource").to_s[%r{\Ahttps://www\.wikidata\.org/wiki/(Q[1-9][0-9]{0,11})\z}, 1]
         end.uniq
         result = data.slice("id", "name", "country", "area", "begin-area", "genres", "tags").merge("wikidata_ids" => urls.first(12))
         links = CanonicalCatalog::InvestigationIdentity.links(data, "artist")
         result["spotify_identity_urls"] = links if links.any?
+        result["aliases"] = project_aliases(data["aliases"]) if data["aliases"].present?
         result
       end["data"]
     end
@@ -306,6 +307,12 @@ module Clients
       result
     end
 
+    def project_aliases(rows)
+      Array(rows).grep(Hash).first(100).map do |row|
+        row.slice("name", "locale", "primary", "type", "sort-name")
+      end
+    end
+
     def project_credits(credits)
       Array(credits).map do |credit|
         artist = credit.fetch("artist")
@@ -313,7 +320,7 @@ module Clients
         links = CanonicalCatalog::InvestigationIdentity.links(artist, "artist")
         projected["spotify_identity_urls"] = links if links.any?
         if artist["aliases"].is_a?(Array)
-          projected["aliases"] = artist["aliases"].first(20).map { |name| name.slice("name") }
+          projected["aliases"] = project_aliases(artist["aliases"])
         end
         credit.slice("name", "joinphrase").merge("artist" => projected)
       end

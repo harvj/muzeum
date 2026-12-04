@@ -8,7 +8,8 @@ module RecordingResolution
       base = interpretation["base_title"] if TitleInterpretation.mastering_only?(interpretation)
       titles = [ surface.track.to_s.downcase, title, DiscoveryTitle.key(base) ].reject(&:blank?)
       titles = titles.flat_map { |value| [ value, value.tr("'", "’") ] }.uniq
-      rows = Recording.where("lower(title) IN (?)", titles).order(:id).limit(LIMIT).includes(:artists).to_a
+      named = CanonicalCatalog::Names.revisions(Recording).where("lower(evidence->>'name') IN (?)", titles).select(:entity_id)
+      rows = Recording.where("lower(title) IN (?)", titles).or(Recording.where(id: named)).order(:id).limit(LIMIT).includes(:artists).to_a
       recording_associations = provider_ids("recording", rows.reject(&:mbid?).map(&:id))
       artist_associations = provider_ids("artist", rows.flat_map { |recording| recording.artists.reject(&:mbid?).map(&:id) }.uniq)
       direct = rows.map do |recording|
@@ -56,18 +57,26 @@ module RecordingResolution
       artist_mbid = artist.mbid || provider_ids("artist", [ artist.id ])[artist.id]
       return {} unless Clients::Musicbrainz::MBID.match?(artist_mbid.to_s)
 
-      editions = Release.where(id: artist.release_artists.select(:release_id), title: surface.album, catalog_verified_at: ..Time.current)
-        .where.not(ingested_from_release_mbid: nil).limit(2).to_a
+      releases = Release.where(id: artist.release_artists.select(:release_id), catalog_verified_at: ..Time.current)
+        .where.not(ingested_from_release_mbid: nil)
+      names = CanonicalCatalog::Names.revisions(Release).where("lower(evidence->>'name') = ?", surface.album.to_s.downcase).select(:entity_id)
+      editions = releases.where(title: surface.album).or(releases.where(id: names)).limit(2).to_a
       identity = { artist_mbid: }
-      recordings = artist.recordings.where("lower(recordings.title) = ?", surface.track.to_s.downcase).limit(2).to_a
+      track = surface.track.to_s.downcase
+      named = CanonicalCatalog::Names.revisions(Recording).where("lower(evidence->>'name') = ?", track).select(:entity_id)
+      recordings = artist.recordings.where("lower(recordings.title) = ?", track)
+        .or(artist.recordings.where(id: named)).limit(2).to_a
       if recordings.one?
         recording = recordings.first
         associated = provider_ids("recording", [ recording.id ])[recording.id] unless recording.mbid
         identity[:recording_mbid] = associated if associated
-        if recording.mbid && Clients::Musicbrainz::MBID.match?(recording.mbid) &&
-            CatalogRevision.exists?(entity_type: "Recording", entity_id: recording.id)
+        alternate = !DiscoveryTitle.match?(surface.track, recording.title)
+        if Clients::Musicbrainz::MBID.match?(recording.mbid.to_s) &&
+            (CatalogRevision.exists?(entity_type: "Recording", entity_id: recording.id) ||
+              (alternate && recording.verified_release_membership?))
           identity[:recording_mbid] = recording.mbid
         end
+        identity[:recording_alias] = surface.track if identity[:recording_mbid] && alternate
       end
       if editions.one? && Clients::Musicbrainz::MBID.match?(editions.first.ingested_from_release_mbid.to_s)
         identity[:edition_mbid] = editions.first.ingested_from_release_mbid
@@ -91,6 +100,11 @@ module RecordingResolution
       artists = Artist.where("lower(name) = ?", name.to_s.downcase).limit(2).to_a
       return artists.first if artists.one?
       return if artists.any? || name.blank?
+
+      named = CanonicalCatalog::Names.revisions(Artist).where("lower(evidence->>'name') = ?", name.to_s.downcase).select(:entity_id)
+      related = Artist.where(id: named).limit(2).to_a
+      return related.first if related.one?
+      return if related.any?
 
       # Only aliases retained from verified provider credits are eligible for reuse.
       rows = CatalogRevision.where(entity_type: "Recording")

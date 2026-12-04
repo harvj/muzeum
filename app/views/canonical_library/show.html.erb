@@ -1,9 +1,12 @@
+<% preload_canonical_names([@entry, @effective_recording, *@recording_rows&.map(&:first), *@release_rows&.map(&:first),
+  *@slots&.map(&:recording), *@additional_appearances&.map(&:recording), *@releases, *@unranked_releases]) %>
 <%= turbo_frame_tag "catalog-entity", target: "_top", class: "catalog-entity-frame" do %>
   <%= tag.section class: "intro catalog-heading", data: musical_identity_attributes(@entry) do %>
     <div class="catalog-heading-copy">
       <p class="entity-heading-label"><span class="section-heading"><%= @entry.model_name.human %></span></p>
       <h1><%= musical_identity_badge(@entry, detailed: true) %><%= @entry.is_a?(Recording) ? recording_identity_title(@entry) : catalog_title(@entry) %>
         <%= catalog_release_date(@entry, selection: nil) if @entry.is_a?(Release) %></h1>
+      <%= canonical_original_name(@entry) %>
       <% case @entry
          when Release, Recording %>
         <p><span class="catalog-credit"><%= catalog_artists(@entry, badges: false).presence || "Artist credits pending" %></span></p>
@@ -32,6 +35,7 @@
   <% end %>
   <%= render "listening_history", metric: (@entry.is_a?(Recording) ? :plays : :milliseconds) %>
   <%= render @entry.model_name.singular %>
+  <%= render "shared/canonical_names", entry: @entry %>
   <%= render "short_track_inference" if @short_track_proposals.present? || @short_track_history.present? %>
   <%= render "recording_chronology" if @entry.is_a?(Recording) %>
   <%= render "entity_details" if !@public_profile || @timeline&.any? { |_, totals| totals.plays.positive? } || @plays.present? || @entry.is_a?(Artist) %>

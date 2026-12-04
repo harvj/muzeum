@@ -1,13 +1,13 @@
 <section class="card library-card">
   <p><%= link_to "Back to Plays", plays_return_path || archive_path %></p>
-  <h1><%= @song ? entity_link(@song.title, song_path(@song)) : observed_text(@play.payload["track_name"], "Play") %></h1>
+  <h1><%= @song ? catalog_link(@song, badges: false) : observed_text(@play.payload["track_name"], "Play") %></h1>
   <p><%= @artists.any? ? safe_join(@artists.map { |artist| catalog_link(artist) }, ", ") :
     @song&.artist_credit || observed_text(@play.payload["artist_name"], "Artist") %></p>
   <p class="compact-meta">Played <%= browser_time(@play.played_at) %></p>
 
   <h2 class="section-heading">Recording</h2>
   <% if @recording %>
-    <p><%= recording_identity_title(@recording, entity_link(@recording.title, recording_path(@recording))) %>
+    <p><%= catalog_link(@recording, badges: false) %>
       <%= song_recording_details(@recording, source: @recording_sources[@recording.id]&.evidence&.fetch("recording", {}) || {}) %>
       <% if (publication = play_recording_publication(@recording, @release_selection)) %>
         · <%= catalog_link(publication) %><%= " · Published #{@release_selection.date(publication).iso}" if @release_selection.date(publication).iso %>
@@ -26,8 +26,8 @@
           <% source = @recording_sources[recording.id]&.evidence&.fetch("recording", {}) || {} %>
           <label class="pending-release-choice">
             <%= radio_button_tag :choice, recording.id, @recording == recording, required: true %>
-            <span><%= recording_identity_title(recording, tag.strong(recording.title)) %>
-              <% if publication %><span> · <%= publication.title %><%= " · Published #{@release_selection.date(publication).iso}" if @release_selection.date(publication).iso %></span><% end %>
+            <span><%= recording_identity_title(recording, tag.strong(catalog_title(recording))) %>
+              <% if publication %><span> · <%= catalog_title(publication) %><%= " · Published #{@release_selection.date(publication).iso}" if @release_selection.date(publication).iso %></span><% end %>
               <% if (details = song_recording_details(recording, source:)) %><span> · <%= details %></span><% end %>
             </span>
           </label>

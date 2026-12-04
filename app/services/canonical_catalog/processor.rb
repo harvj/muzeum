@@ -91,6 +91,7 @@ module CanonicalCatalog
       geography = nil
       complete do
         @store.artist(data)
+        Names.retain_provider_aliases!(artist, data["aliases"], source_url: "https://musicbrainz.org/artist/#{artist.mbid}")
         ids = Array(data["wikidata_ids"])
         if ids.any?
           geography = CatalogImport.request!("artist_geography", artist.id,
@@ -302,6 +303,10 @@ module CanonicalCatalog
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
         catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, retry_editions: pending_album_editions(interrupted || {}), search_failures: Array(@request.context["recording_search_failures"]), contribution:)
       evidence = @evaluator.call(surface, @claims)
+      credits = Array(evidence["candidates"]).flat_map { |candidate| Array(candidate["artist-credit"]) }.filter_map { |credit| credit["artist"] }
+      aliases = credits.select { |artist| artist["aliases"].present? }.group_by { |artist| artist["id"] }
+        .transform_values { |rows| rows.flat_map { |artist| artist["aliases"] }.uniq }
+      evidence["credited_artist_aliases"] = aliases if aliases.any?
       if previous
         evidence["reused_publication_requests"] =
           (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq

@@ -16,9 +16,11 @@ class CanonicalLibraryController < ApplicationController
     if @query.present?
       pattern = "%#{@model.sanitize_sql_like(@query)}%"
       matches = records.where("#{field} ILIKE ?", pattern)
+      matches = matches.or(records.where(id: CanonicalCatalog::Names.search_ids(@model, pattern)))
       unless @model == Artist
         credit = @model == Recording ? RecordingArtist : ReleaseArtist
-        matching_artists = Artist.where("name ILIKE ?", pattern).select(:id)
+        matching_artists = Artist.where("name ILIKE ?", pattern)
+          .or(Artist.where(id: CanonicalCatalog::Names.search_ids(Artist, pattern))).select(:id)
         matches = matches.or(records.where(id: credit.where(artist_id: matching_artists).select(@model.name.foreign_key)))
       end
       records = matches

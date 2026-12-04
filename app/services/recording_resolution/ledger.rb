@@ -86,6 +86,18 @@ module RecordingResolution
         song: song.id, recordings: ids)
     end
 
+    def self.for_named_catalog(listener, recording_ids:, song_ids:)
+      ids = EffectiveRecordingMembership.ids_for(recording_ids).uniq
+      linked = SongRecordingDecision.heads.where(song_id: song_ids).pluck(:recording_id)
+      song_recordings = EffectiveRecordingMembership.ids_for(linked).uniq
+      source_ids = EffectiveRecordingMembership.source_ids_for(ids | song_recordings)
+      decisions = Decision.where(recording_id: source_ids).or(Decision.where(song_id: song_ids))
+      for_attributions(listener, decisions).where(<<~SQL, recordings: ids, songs: song_ids, song_recordings:)
+        effective_resolution.recording_id IN (:recordings) OR effective_resolution.song_id IN (:songs)
+          OR (effective_resolution.song_id IS NULL AND effective_resolution.recording_id IN (:song_recordings))
+      SQL
+    end
+
     def self.for_attributions(listener, decisions)
       return Scrobble.none unless listener.id
 

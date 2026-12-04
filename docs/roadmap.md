@@ -123,3 +123,7 @@ Build on stable v0.10.1 with durable provider associations, shared URL-first pub
 Offer established Artists, Songs, Recordings, and Releases in URL-first preparation. Resolve verified provider associations automatically, require an explicit choice when a name or title is the only match, and show each proposed reuse or creation in Resolution Preview.
 
 Allow direct MusicBrainz Recording lookup when discovery misses the intended version. Reuse the ordinary confirmation safeguards and retain scoped discovery hints from manual reviews.
+
+### v0.10.4 — Multilingual canonical identity
+
+Retain attributable alternate names and language metadata on existing identities. Offer established English display names with original-language subtitles in entity detail headings and allow a listener to select their preferred display name. Use established names in search and investigation.

@@ -4,7 +4,7 @@
     <% tracks.uniq(&:recording_id).each do |slot| %>
       <tr>
         <th scope="row">
-          <%= catalog_link(slot.recording, title: slot.title) %>
+          <%= catalog_link(slot.recording, publication_title: slot.title) %>
           <% if reclassify %>
             <% Array(@original_release_targets&.fetch(slot.recording_id, nil)).each do |target| %>
               <%= button_to "Reclassify under #{target.title}", reclassify_edition_track_release_path(@entry),

@@ -1,3 +1,5 @@
+<% name_recordings = @recent_recordings.values.compact.uniq %>
+<% preload_canonical_names(name_recordings + name_recordings.flat_map { |recording| recording.recording_artists.map(&:artist) } + @recent_releases.values.flatten) %>
 <% archive = local_assigns.fetch(:archive, false) %>
 <% removable = archive && @can_remove_plays && !@public_profile %>
 <section class="card library-card music-sheet" data-controller="play-titles"
@@ -25,7 +27,7 @@
           <% observation = resolution_surface_path(play, plays_review: (@plays_review_token if archive)) unless @public_profile %>
           <% status = if recording.nil?
             "Unresolved"
-          elsif !Clients::Musicbrainz::MBID.match?(recording.mbid.to_s)
+          elsif releases.empty? && !Clients::Musicbrainz::MBID.match?(recording.mbid.to_s)
             "Partially resolved"
           end %>
           <tr <% if archive %>id="archive-play-<%= play.id %>"<% end %> class="play-row<%= " source-claim" if status %><%= " partially-resolved" if recording && status %>" role="row">
@@ -36,7 +38,7 @@
               <td role="cell" class="play-badge"><%= musical_identity_badge(recording) if recording %></td>
             <% end %>
             <th scope="row" role="rowheader" class="play-recording"><span class="play-recording-layout"><span class="play-name" data-overflow-name><% if recording && !status %>
-              <%= archive ? recording_identity_title(recording, entity_link(recording.title, catalog_entry_path(recording))) : catalog_link(recording) %>
+              <%= catalog_link(recording, badges: !archive) %>
             <% elsif recording && !@public_profile %>
               <%= link_to observed_text(play.payload["track_name"], "Track"), recording_path(recording), class: "entity-link",
                 aria: { label: "#{observed_text(play.payload["track_name"], "Track")}, #{status}" } %>

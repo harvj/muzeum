@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   get "archive/plays/:id", to: "plays#show"
   post "archive/plays/:id/attribution", to: "plays#attribute", as: :attribute_archive_play
   resources :songs, only: :show
+  patch "catalog/:kind/:id/names", to: "canonical_names#update", as: :canonical_names
   get "recordings/:id/identity", to: "recording_reviews#identity", as: :recording_identity
   post "recordings/:id/identity", to: "recording_reviews#reconcile"
   post "recordings/:id/identity/reverse", to: "recording_reviews#reverse", as: :reverse_recording_identity

@@ -179,7 +179,7 @@ end %>
               <%= song_options.one? ? check_box_tag(:song_association, song.id, false, **choice_attributes) :
                 radio_button_tag(:song_association, song.id, false, **choice_attributes) %>
               <span id="<%= choice_id %>-label"><span>Associate this recording with the Song</span>
-                <%= link_to song.title, song_path(song) %></span>
+                <%= catalog_link(song, badges: false) %></span>
             </label>
           <% end %>
           <% if song_options.many? %>
@@ -199,7 +199,7 @@ end %>
     <section aria-label="Resolution preview" <%= tag.attributes(class: "resolution-context") if song_options.any? %>>
       <h2 class="section-heading">Resolution preview</h2>
       <ul class="catalog-list">
-        <li><strong>Recording</strong> · <%= recording_identity_title(catalog_recording, selected.fetch("title")) %> · <%= resolution_candidate_credit(selected) %><%= recording_variant_label(mbid) %><%= " · Reuse existing" if catalog_recording %>
+        <li><strong>Recording</strong> · <%= catalog_recording ? recording_identity_title(catalog_recording) : selected.fetch("title") %> · <%= resolution_candidate_credit(selected) %><%= recording_variant_label(mbid) %><%= " · Reuse existing" if catalog_recording %>
           <% if plan.identity.aliases&.any? %> · <%= pluralize(plan.identity.aliases.size, "equivalent source ID") %> will be linked<% end %>
         </li>
         <% if @release_review&.policy %>

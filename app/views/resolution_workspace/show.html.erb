@@ -1,4 +1,5 @@
 <% section = params[:section].presence_in(%w[evidence observations history]) || "candidates" %>
+<% preload_canonical_names(@catalog_context.recordings + [ @current_song, @current_recording ]) %>
 <% contexts = resolution_release_contexts(@assessment, @candidates) %>
 <% selected = resolution_selected_candidate(@candidates, @ranking, contexts, params[:candidate], @current_recording&.mbid) %>
 <% explicit_candidate = @candidates.any? { |candidate| candidate["id"] == params[:candidate] } %>
@@ -128,7 +129,7 @@
 </section>
 <% end %>
 <% if @current_song %>
-  <p><%= entity_link @current_song.title, song_path(@current_song) %> · Recording unspecified</p>
+  <p><%= catalog_link(@current_song, badges: false) %> · Recording unspecified</p>
 <% end %>
 <% if section == "evidence" %>
 <section id="review-evidence">

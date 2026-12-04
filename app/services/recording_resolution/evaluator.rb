@@ -159,6 +159,9 @@ module RecordingResolution
         data = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
         if data&.fetch("id", nil) == id &&
             (!interpretation || mastering_claim_matches?(surface, data))
+          if @catalog_identity[:recording_alias] && Array(data["artist-credit"]).any? { |credit| credit.dig("artist", "id") == @catalog_identity[:artist_mbid] }
+            data = data.merge("adaptive_search" => { "strategy" => "established_recording_name", "title" => @catalog_identity[:recording_alias] })
+          end
           return { "count" => 1, "offset" => 0, "recordings" => [ data ] }
         end
       end

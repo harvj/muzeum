@@ -62,7 +62,9 @@ module RecordingResolution
       if featured && catalog_artist.present? && primary.dig("artist", "id").present?
         primary_match = primary.dig("artist", "id") == catalog_artist
       end
-      title_match = comparable(@surface.track, @candidate["title"])
+      named_title = primary_match && @candidate.dig("adaptive_search", "strategy") == "established_recording_name" &&
+        DiscoveryTitle.match?(@surface.track, @candidate.dig("adaptive_search", "title"))
+      title_match = named_title || comparable(@surface.track, @candidate["title"])
       if @candidate["adaptive_search"] && !title_match && primary_match
         observed_title = DiscoveryTitle.credit_key(@surface.track)
         title_match = observed_title.present? && observed_title == DiscoveryTitle.credit_key(@candidate["title"])
@@ -80,7 +82,9 @@ module RecordingResolution
         DiscoveryTitle.match?(slot_title.to_s.split(":", 2).second, @candidate["title"])
       publication_matches = @publication_context.matches(id, @surface.track) if @publication_context && primary_match
       publication_caption = publication_matches.present? && !title_match
-      title_explanation = if publication_caption
+      title_explanation = if named_title
+        "Matches an established alternate title for this recording"
+      elsif publication_caption
         "The checked track on the reported album corroborates the recording title"
       elsif numbered_caption
         "The checked track caption matches; the recording title omits its section prefix"
