@@ -1,6 +1,6 @@
 <% unless ListeningCapture.read_only? %>
 <div data-controller="listening-capture" data-listening-capture-return-url-value="<%= local_assigns[:return_url] %>" class="listening-capture">
-  <button type="button" class="optional-action" data-url="<%= url %>" data-action="listening-capture#open"><%= local_assigns.fetch(:label, "Log listening") %></button>
+  <button type="button" class="optional-action" disabled data-listening-capture-target="trigger" data-url="<%= url %>" data-action="listening-capture#open"><%= local_assigns.fetch(:label, "Log listening") %></button>
   <dialog class="listening-capture-dialog" aria-labelledby="listening-capture-title" data-listening-capture-target="dialog" data-action="close->listening-capture#closed cancel->listening-capture#cancel">
     <div class="listening-capture-heading">
       <h2 id="listening-capture-title"><%= local_assigns.fetch(:label, "Log listening") %></h2>

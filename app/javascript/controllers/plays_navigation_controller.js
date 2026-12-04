@@ -9,12 +9,23 @@ export default class extends Controller {
     if (zone && !stored.includes(cookie) && !stored.includes(`plays_time_zone=${zone}`)) {
       document.cookie = `${cookie}; Path=/; SameSite=Lax; Max-Age=31536000${location.protocol === "https:" ? "; Secure" : ""}`
       if (!["UTC", "Etc/UTC"].includes(zone) && document.cookie.split("; ").includes(cookie)) {
-        Turbo.visit(location.href, { action: "replace" })
+        this.refreshForZone()
         return
       }
     }
 
     if (new URL(location.href).searchParams.has("restore")) this.restore()
+  }
+
+  async refreshForZone() {
+    const url = this.element.dataset.dashboardSyncUrlValue
+    if (!url) return
+    try {
+      const response = await fetch(url, { headers: { Accept: "text/vnd.turbo-stream.html" } })
+      if (response.ok && !response.redirected && this.element.isConnected) {
+        Turbo.renderStreamMessage(await response.text())
+      }
+    } catch { /* The existing archive remains usable. */ }
   }
 
   restore() {
