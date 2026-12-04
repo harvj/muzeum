@@ -296,7 +296,11 @@ class CanonicalLibraryController < ApplicationController
     return entry.catalog_verified_at.present? if entry.is_a?(Release)
     return true if Clients::Musicbrainz::MBID.match?(entry.mbid.to_s)
 
-    entry.is_a?(Recording) ? entry.verified_release_membership? : CatalogExternalIdentity.exists?(artist_id: entry.id)
+    return entry.verified_release_membership? if entry.is_a?(Recording)
+
+    CatalogExternalIdentity.exists?(artist_id: entry.id) ||
+      entry.releases.where.not(catalog_verified_at: nil).exists? ||
+      entry.recordings.joins(:admitted_releases).where.not(releases: { catalog_verified_at: nil }).exists?
   end
   private :verified_identity?
 

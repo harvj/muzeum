@@ -738,6 +738,8 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     user = User.find_by!(oidc_subject: @subject)
     LastfmAccount.associate!(user, "colors-owner")
     artist = Artist.create!(name: "Color test", mbid: SecureRandom.uuid)
+    get artist_path(artist)
+    expect(response.body).to include("Save colors")
     endpoint = musical_identity_artist_path(artist)
     patch endpoint, params: { musical_identity: { colors: %w[light-green blue], head: "" } }
     expect(response).to redirect_to(artist_path(artist, anchor: "guide-assignment"))
@@ -752,6 +754,47 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     latest = MusicalIdentityDecision.latest_for([ artist ]).fetch([ "Artist", artist.id ])
     expect(latest.colors).to eq(%w[black blue gray])
     expect(first.reload.colors).to eq(%w[light-green blue])
+  end
+
+  it "shares color eligibility between the Guide and updates for independently admitted catalog entities" do
+    finish_oidc
+    user = User.find_by!(oidc_subject: @subject)
+    release_artist = Artist.create!(name: "Release credit")
+    recording_artist = Artist.create!(name: "Track credit")
+    unverified_artist = Artist.create!(name: "Unverified credit")
+    recording = Recording.create!(title: "Local recording")
+    release = Release.create!(title: "Local release", catalog_verified_at: Time.current)
+    ReleaseArtist.create!(release:, artist: release_artist, position: 1)
+    RecordingArtist.create!(recording:, artist: recording_artist, position: 1)
+    release.catalog_track_slots.create!(recording:, title: recording.title, medium: 1, position: 1)
+    ReleaseArtist.create!(release: Release.create!(title: "Unverified release"), artist: unverified_artist, position: 1)
+    input = { musical_identity: { colors: %w[blue], head: "" } }
+
+    get artist_path(release_artist)
+    expect(response.body).not_to include("Save colors")
+    expect do
+      patch musical_identity_artist_path(release_artist), params: input
+    end.not_to change(MusicalIdentityDecision, :count)
+    expect(response).to have_http_status(:forbidden)
+
+    LastfmAccount.associate!(user, "local-colors-owner")
+    [ release_artist, recording_artist, recording, release ].each do |entry|
+      get polymorphic_path(entry)
+      expect(response.body).to include("Save colors", "Musical rationale")
+      expect do
+        patch polymorphic_path([ :musical_identity, entry ]), params: input
+      end.to change(MusicalIdentityDecision, :count).by(1)
+      expect(response).to redirect_to(polymorphic_path(entry, anchor: "guide-assignment"))
+      expect(MusicalIdentityDecision.latest_for([ entry ])[[ entry.class.name, entry.id ]]).to have_attributes(
+        entity: entry, user:, colors: %w[blue])
+    end
+
+    get artist_path(unverified_artist)
+    expect(response.body).not_to include("Save colors")
+    expect do
+      patch musical_identity_artist_path(unverified_artist), params: input
+    end.not_to change(MusicalIdentityDecision, :count)
+    expect(response).to have_http_status(:forbidden)
   end
 
   it "counts overlapping listening observations for independently admitted ESTRUS album and single" do
