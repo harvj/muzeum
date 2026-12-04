@@ -143,6 +143,14 @@ module RecordingResolution
     private
 
     def recording_page(surface, claims)
+      if (id = @catalog_identity[:manual_recording_mbid])
+        recording = @musicbrainz.verify_recording(@session, id, catalog: true)["data"]
+        if recording&.fetch("id", nil) == id &&
+            Array(recording["artist-credit"]).any? { |credit| credit.dig("artist", "id") == @catalog_identity[:artist_mbid] }
+          candidate = recording.merge("adaptive_search" => { "strategy" => "confirmed_surface_caption" })
+          return { "count" => 1, "offset" => 0, "recordings" => [ candidate ] }
+        end
+      end
       feature = DiscoveryTitle.featured_credit(surface.track) if @workspace
       interpretation = evidence["title_interpretation"]
       claimed = claims["track_mbid"] if TitleInterpretation.mastering_only?(interpretation)

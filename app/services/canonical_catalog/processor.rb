@@ -236,8 +236,11 @@ module CanonicalCatalog
       end
       return assess_track_provenance if @request.context["provenance_mbid"]
 
+      return assess_manual_identifier if @request.context["manual_mbid"].present?
+
       @local_candidates = RecordingResolution::LocalCandidates.call(surface)
-      identity = RecordingResolution::LocalCandidates.catalog_identity(surface)
+      identity = RecordingResolution::ManualIdentifier.hints(surface, listener: user, claims: @claims)
+        .merge(RecordingResolution::LocalCandidates.catalog_identity(surface))
       @canonical_publication = identity.slice(:edition_mbid, :release_group_mbid).stringify_keys
       shared_publication = RecordingResolution::RetainedPublication.for(surface, identity)
 
@@ -298,15 +301,7 @@ module CanonicalCatalog
       @evaluator = RecordingResolution::Evaluator.new(@session, discogs: nil, workspace: true,
         review_alternative: @request.context["refresh"] == true, review_release: @request.context["release_mbid"],
         catalog_identity: identity, origins: false, adaptive: true, retained:, retained_candidates:, retry_editions: pending_album_editions(interrupted || {}), search_failures: Array(@request.context["recording_search_failures"]), contribution:)
-      evidence = @evaluator.call(surface, @claims) do |recording_evidence|
-        if (manual = @request.context["manual_mbid"]).present?
-          result = @musicbrainz.verify_recording(@session, manual, catalog: true)
-          if (recording = result["data"])
-            recording_evidence["candidates"] = [ *recording_evidence["candidates"], recording ]
-            recording_evidence["manually_verified_mbid"] = recording.fetch("id")
-          end
-        end
-      end
+      evidence = @evaluator.call(surface, @claims)
       if previous
         evidence["reused_publication_requests"] =
           (Array(previous["reused_publication_requests"]) + Array(previous["requests"])).uniq
@@ -325,6 +320,38 @@ module CanonicalCatalog
       evidence["review_mbid"] = supported.first["id"] if supported.one? && evidence.dig("edition", "title") == surface.album
       investigate_established_artist(surface, evidence) if IndependentPublication.enabled?
       complete_assessment(evidence)
+    end
+
+    def assess_manual_identifier
+      requested = @request.context.fetch("manual_mbid")
+      result = @musicbrainz.verify_recording(@session, requested, catalog: true, relationships: true)
+      previous = RecordingResolution::Assessment.find_by(id: @request.context["preceding_assessment_id"], group_id: @group&.id)
+      lookup = { "requested_mbid" => requested, "preceding_assessment_id" => previous&.id }.compact
+      @reassessment_evidence = evidence = { "source_claims" => @claims, "candidates" => [], "manual_identifier" => lookup,
+        "discovery_version" => RecordingResolution::Evaluator::DISCOVERY_VERSION }
+      data = result["data"]
+      unless data && data["id"] == (result["redirected_to"] || requested)
+        return complete("incomplete", "MusicBrainz did not verify this recording identifier.") { write_assessment(evidence) }
+      end
+
+      id = data.fetch("id")
+      evidence["candidates"] = [ data ]
+      evidence["manually_verified_mbid"] = id
+      lookup["prior_findings"] = RecordingResolution::ManualIdentifier.prior_findings(previous&.evidence || {}, id)
+      if (credits = Array(data["artist-credit"])).one?
+        lookup["artist_aliases"] = manual_artist_aliases(credits.first.dig("artist", "id"))
+      end
+      evidence["recording_publications"] = { id => { "verified_recording" => data } }
+      investigate_publication(@surface, evidence)
+      complete_assessment(evidence)
+    end
+
+    def manual_artist_aliases(id)
+      @musicbrainz.artist_aliases(@session, id)
+    rescue RecordingResolution::ProviderError => error
+      raise if error.deferred
+
+      []
     end
 
     def investigate_established_artist(surface, evidence)

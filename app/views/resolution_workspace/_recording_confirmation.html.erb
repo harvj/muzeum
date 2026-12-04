@@ -143,6 +143,14 @@ end %>
   <%= form_with url: decide_resolution_surface_path(@observation), class: "resolution-confirmation", id: "recording-resolution-confirmation",
     data: { controller: "resolve-submission", action: "turbo:submit-start->resolve-submission#start turbo:submit-end->resolve-submission#finish turbo:before-cache@document->resolve-submission#finish" } do |form| %>
     <%= form.hidden_field :recording_mbid, value: mbid %>
+    <% if @assessment.evidence.dig("manual_identifier", "requested_mbid") && @assessment.evidence["manually_verified_mbid"] == mbid %>
+      <p><label><%= check_box_tag :confirm_manual_identifier, "1", false, required: true %>
+        I checked the MusicBrainz recording and confirm it is the version I heard.</label></p>
+      <% if proposals.any? && @observation.payload["album_name"].present? %>
+        <p><label><%= check_box_tag :confirm_manual_publication, "1" %>
+          The reported album title names the selected publication.</label></p>
+      <% end %>
+    <% end %>
     <% if equivalence %>
       <%= hidden_field_tag :equivalence_reference, equivalence.key %>
       <p><label><%= check_box_tag :confirm_equivalence, "1", false, required: true %>
