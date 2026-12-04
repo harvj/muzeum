@@ -1,18 +1,23 @@
 <section class="card library-card resolution-review">
   <p><%= link_to "Back to Resolution", resolution_surface_path(@observation, plays_review: plays_review_token) %></p>
   <h1>Add to Muzeum</h1>
-  <% unless @publication_token %>
-    <%= form_with url: retrieve_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), data: { turbo: false } do |form| %>
-      <p><%= form.label :source, "Publication URL" %>
-        <%= form.url_field :source, value: @publication_acquisition&.fetch("supplied_url", nil) || @publication_fields["source_url"], required: true %></p>
-      <%= form.submit "Retrieve publication", class: "optional-action" %>
+  <% if @publication_retrieved %>
+    <% retrieval_messages = {
+      apple_no_match: "Spotify supplied the title. None of the Apple Music results matched the reported artist and title.",
+      apple_unavailable: "Spotify supplied the title. Apple Music search was unavailable.",
+      apple_ambiguous: "Spotify supplied the title. Multiple Apple Music publications matched.",
+      apple_incomplete: "The Apple Music result did not verify the reported recording and complete program.",
+      caption_conflict: "The Spotify title differs from the reported album.",
+      unavailable: "The publication metadata request was unavailable."
+    } %>
+    <% unless @publication_retrieval_status == :corroborated || @publication_acquisition&.dig("assertions", "tracks").present? %>
+      <p role="status"><%= retrieval_messages.fetch(@publication_retrieval_status, "This source did not supply a verified ordered program.") %>
+        <% if @publication_checked_count %><%= pluralize(@publication_checked_count, "Apple Music result") %> checked.<% end %></p>
     <% end %>
   <% end %>
-  <% if @publication_caption %>
-    <p>Provider caption: <%= @publication_caption %></p>
-  <% end %>
   <% if @publication_acquisition %>
-    <p>Publication facts from <%= link_to "Apple Music", @publication_acquisition.fetch("publication_url") %>.</p>
+    <% provider_name = @publication_acquisition.fetch("provider") == "apple" ? "Apple Music" : @publication_acquisition.fetch("provider").humanize %>
+    <p>Publication evidence from <%= link_to provider_name, @publication_acquisition.fetch("publication_url") %>.</p>
   <% end %>
   <% if @publication_token %>
     <section class="resolution-context">
@@ -44,22 +49,44 @@
       <% end %>
     </section>
   <% end %>
-  <details<%= " open" if @edit_publication || (@publication_fields["source_url"].present? && !@publication_token) %>>
-    <summary>Publication details</summary>
-    <%= form_with url: preview_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), scope: :publication, data: { turbo: false } do |form| %>
-      <%= hidden_field_tag :publication_acquisition, @publication_acquisition_token if @publication_acquisition.present? %>
-      <% { source_url: "Publication evidence URL", title: "Release title", date: "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)" }.each do |field, label| %>
-        <p><%= form.label field, label %><%= form.text_field field, value: @publication_fields[field.to_s], required: true %></p>
-      <% end %>
-      <p><%= form.label :type, "Publication type" %><%= form.select :type, CanonicalCatalog::IndependentPublication::TYPES.map { |type| [type == "standalone" ? "Standalone recording" : type.humanize, type] }, selected: @publication_fields["type"], include_blank: "Choose publication type" %></p>
-      <p><%= form.label :credits, "Verified artist credits" %>
-        <%= form.text_area :credits, value: @publication_fields["credits"], required: true, rows: 3, aria: { describedby: "publication-credit-help" } %></p>
-      <p id="publication-credit-help">One credited artist per line, in order. Use Name | Artist URL, with an optional third field for a published join phrase. This form supports publications that share the same artist credit on every track.</p>
-      <p><%= form.label :track_count, "Verified track count" %><%= form.number_field :track_count, value: @publication_fields["track_count"], min: 1, max: CanonicalCatalog::Edition::MAX_TRACKS, required: true %></p>
-      <p><%= form.label :tracks, "Complete ordered tracklist" %>
-        <%= form.text_area :tracks, value: @publication_fields["tracks"], required: true, rows: 5, aria: { describedby: "publication-track-help" } %></p>
-      <p id="publication-track-help">One track per line, in publication order. Use Title | Minutes:seconds | Track URL. For a standalone recording, use its publication URL as the track URL.</p>
-      <%= submit_tag "Preview publication", class: "primary-action" %>
+  <% if @publication_token %><details><summary>Publication details</summary><% end %>
+  <%= form_with url: preview_independent_publication_resolution_surface_path(@observation, plays_review: plays_review_token), scope: :publication, class: "independent-publication", data: { turbo: false } do |form| %>
+    <%= hidden_field_tag :publication_acquisition, @publication_acquisition_token if @publication_acquisition.present? %>
+    <p><%= form.label :source_url, "Publication URL" %>
+      <%= form.url_field :source_url, value: @publication_fields["source_url"], required: true, maxlength: 255 %></p>
+    <%= button_tag "Retrieve publication", class: "optional-action", formnovalidate: true, name: "retrieve", value: "1" %>
+    <p class="library-muted">Suggested names and titles can come from your listening history. Check them against the publication and fill in any missing facts before previewing.</p>
+    <p><%= form.label :title, "Release title" %><%= form.text_field :title, value: @publication_fields["title"], required: true %></p>
+    <div class="publication-fields">
+      <p><%= form.label :date, "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)" %><%= form.text_field :date, value: @publication_fields["date"], required: true %></p>
+      <p><%= form.label :type, "Publication type" %><%= form.select :type, CanonicalCatalog::IndependentPublication::TYPES.map { |type| [type == "standalone" ? "Standalone recording" : type.humanize, type] }, { selected: @publication_fields["type"], include_blank: "Choose publication type" }, required: true %></p>
+    </div>
+    <% { "artists" => ["Artist credits", "artist", 16], "program" => ["Ordered tracklist", "track", CanonicalCatalog::Edition::MAX_TRACKS] }.each do |key, (heading, row_name, limit)| %>
+      <% columns = key == "artists" ? { "name" => "Artist name", "url" => "Artist identity URL (optional)" } :
+        { "title" => "Track title", "duration" => "Duration (m:ss)", "url" => "Track identity URL (optional)" } %>
+      <fieldset class="publication-row-group" data-controller="publication-rows" data-publication-rows-limit-value="<%= limit %>">
+        <legend><%= heading %></legend>
+        <div data-publication-rows-target="list">
+          <% Array(@publication_fields[key].presence || [{}]).each_with_index do |row, index| %>
+            <%= render "publication_input_row", key:, columns:, row:, index:, row_name: %>
+          <% end %>
+        </div>
+        <template data-publication-rows-target="template">
+          <%= render "publication_input_row", key:, columns:, row: {}, index: "NEW_ROW", row_name: %>
+        </template>
+        <button type="button" class="optional-action" data-publication-rows-target="add" data-action="publication-rows#add">Add <%= row_name %></button>
+        <% if key == "program" %>
+          <p class="library-muted" aria-live="polite"><span data-publication-rows-target="count"><%= Array(@publication_fields[key].presence || [{}]).size %></span> track rows entered.
+            <% if (reported_count = @publication_acquisition&.dig("assertions", "track_count")) %>
+              <%= pluralize(reported_count, "track") %> reported by the source.
+            <% else %>
+              Verify that the rows cover the complete publication in order.
+            <% end %>
+          </p>
+        <% end %>
+      </fieldset>
     <% end %>
-  </details>
+    <%= submit_tag "Preview publication", class: "primary-action" %>
+  <% end %>
+  <% if @publication_token %></details><% end %>
 </section>

@@ -6,6 +6,40 @@ RSpec.describe "Independent publication review", type: :request do
   before { prepare_oidc }
   after { restore_oidc }
 
+  it "retains editable surface suggestions when a Spotify caption has no matching Apple publication" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "publication-preparation-fixture")
+    play = Scrobble.create!(user: listener, lastfm_account: account, played_at: Time.current,
+      payload: { "artist_name" => "Small Signal", "album_name" => "Signal", "track_name" => "First Signal" })
+    source = "https://open.spotify.com/album/#{'a' * 22}"
+    stub_request(:get, "https://open.spotify.com/oembed").with(query: { url: source, format: "json" })
+      .to_return(body: { title: "Signal" }.to_json)
+    allow(PublicationEvidence::Search).to receive(:call).with(artist: "Small Signal", album: "Signal")
+      .and_return("state" => "checked", "results" => [], "checked_count" => 8)
+    expect(PublicationEvidence::AppleLookup).not_to receive(:call)
+
+    path = preview_independent_publication_resolution_surface_path(play)
+    post path, params: { retrieve: "1", publication: { source_url: source } }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("None of the Apple Music results matched", "8 Apple Music results checked")
+    document = Nokogiri::HTML(response.body)
+    expect(document.css('input[name="publication[source_url]"]').map { |input| input["value"] }).to eq([ source ])
+    expect(document.at_css('input[name="publication[artists][0][name]"]')["value"]).to eq("Small Signal")
+    expect(document.at_css('input[name="publication[program][0][title]"]')["value"]).to eq("First Signal")
+
+    fields = {
+      source_url: source, title: "Signal", type: "single", date: "2025",
+      artists: { "0" => { name: "small signal" } },
+      program: { "0" => { title: "First Signal", duration: "2:12" } }
+    }
+    expect do
+      post path, params: { publication: fields }
+    end.not_to change(RecordingResolution::Decision, :count)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Resolution preview", "Create artist small signal")
+  end
+
   it "admits a checked single during incomplete MusicBrainz coverage and reuses the artist on a standalone collaboration" do
     finish_oidc
     listener = User.find_by!(oidc_subject: @subject)

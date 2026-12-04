@@ -39,7 +39,7 @@ RSpec.describe "Public profile browsing", type: :system do
       JS
       trigger.send_keys(:enter)
       expect(page).to have_select("Appearance")
-      expect(page).to have_button("Pause light")
+      expect(page).to have_no_button("Pause light")
       trigger.send_keys(:enter)
       expect(page).to have_no_select("Appearance")
       verify_navigation

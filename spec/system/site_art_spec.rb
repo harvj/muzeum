@@ -41,7 +41,7 @@ RSpec.describe "Site Art appearance", type: :system do
     end
     select_appearance("Light")
     expect(page).to have_css("img.site-art-background[src='#{light}']", visible: :all)
-    click_button "Pause light"
+    expect(page).to have_no_button("Pause light")
     expect(page.evaluate_script("getComputedStyle(document.querySelector('.stone-environment'), '::after').animationName")).to eq("none")
   ensure
     browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")

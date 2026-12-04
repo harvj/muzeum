@@ -97,3 +97,7 @@ Recording is the primary unit of listening attribution, the Plays index, and def
 - 2026-11-17: Made choosing from one's own shelf a primary daily purpose; added purposeful metadata, repeatable imports and future queryable musical-event annotations.
 
 - 2026-11-17: First authoritative consolidation of agreed domain rules. Implementation remains governed by numbered milestones.
+
+### Muzeum Site Art
+
+Muzeum backgrounds remain static across navigation and ordinary use in every theme. The selected Site Art image retains its theme, size, and positioning. Background movement, zoom, panning, parallax, and animated transitions are excluded.
