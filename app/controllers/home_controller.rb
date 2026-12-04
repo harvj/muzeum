@@ -9,6 +9,7 @@ class HomeController < ApplicationController
     @account = current_user.source_account
     return head :no_content if params[:version] == dashboard_version
     load_dashboard
+    session[:plays_context] = plays_context
     render turbo_stream: turbo_stream.replace("archive_dashboard", partial: "home/dashboard")
   end
 

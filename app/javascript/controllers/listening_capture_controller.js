@@ -2,8 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
-  static targets = ["dialog", "content", "error", "status"]
+  static targets = ["trigger", "dialog", "content", "error", "status"]
   static values = { returnUrl: String }
+
+  connect() {
+    this.triggerTarget.disabled = false
+  }
 
   open(event) {
     this.opener = event.currentTarget
