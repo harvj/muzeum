@@ -45,6 +45,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       expect(page).to have_current_path(independent_publication_resolution_surface_path(play), wait: 15)
       fill_in "Publication URL", with: "https://example.org/releases/first-signal"
       click_button "Retrieve publication"
+      expect(page).to have_text("This source did not supply a verified ordered program.")
       expect(page).to have_field("Release title", with: "First signal")
       expect(page).to have_field("Artist name", with: "small signal")
       expect(page).to have_field("Track title", with: "First signal")
