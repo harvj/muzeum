@@ -20,21 +20,24 @@ module CanonicalCatalog
       raise Error, "Select the verified publication type" unless type
 
       @url = checked_url(fields.fetch("source_url"))
-      @credits = rows(fields.fetch("credits"), 16).map do |row|
-        name, artist_url, join_phrase = row.split("|", 3)
-        { "name" => text(name), "url" => checked_url(artist_url), "join_phrase" => join_phrase }.compact
+      @credits = rows(fields, "artists", "credits", %w[name url join_phrase], 16).map do |row|
+        { "name" => text(row["name"]), "url" => optional_url(row["url"]), "join_phrase" => row["join_phrase"] }.compact
       end
-      raise Error, "Each credited artist needs a distinct identity" unless credits.pluck("url").uniq.size == credits.size
+      ambiguous_names = credits.group_by { |credit| credit["name"].downcase }.values.any? do |same_name|
+        same_name.many? && same_name.any? { |credit| credit["url"].blank? }
+      end
+      raise Error, "Each credited artist needs a distinct identity" unless distinct_urls?(credits) && !ambiguous_names
 
-      @tracks = rows(fields.fetch("tracks"), Edition::MAX_TRACKS).map do |row|
-        name, duration, track_url = row.split("|", 3)
+      @tracks = rows(fields, "program", "tracks", %w[title duration url], Edition::MAX_TRACKS).map do |row|
+        duration = row["duration"]
         match = /\A(\d{1,4}):([0-5]\d)(?:\.(\d{1,3}))?\z/.match(duration.to_s.strip)
         length = (match[1].to_i * 60 + match[2].to_i) * 1000 + match[3].to_s.ljust(3, "0").to_i if match
         raise Error, "Use a verified track duration in minutes:seconds" unless length&.positive?
 
-        { "title" => text(name), "duration_ms" => length, "url" => checked_url(track_url) }
+        { "title" => text(row["title"]), "duration_ms" => length,
+          "url" => optional_url(row["url"]) || (url if type == "standalone") }.compact
       end
-      count = Integer(fields.fetch("track_count"), 10, exception: false)
+      count = Integer(fields.fetch("track_count", tracks.size).to_s, 10, exception: false)
       raise Error, "The ordered program must match the verified publication track count" unless count == tracks.size
       if type == "standalone"
         raise Error, "A standalone publication must describe exactly one published recording" unless
@@ -43,7 +46,7 @@ module CanonicalCatalog
         raise Error, "Select a release URL distinct from its track URLs"
       end
       raise Error, "Select a publication URL distinct from its credited artist URLs" if credits.pluck("url").include?(url)
-      raise Error, "Track identities repeat in the supplied program" unless tracks.pluck("url").uniq.size == tracks.size
+      raise Error, "Track identities repeat in the supplied program" unless distinct_urls?(tracks)
     rescue KeyError
       raise Error, "Complete the publication and ordered track evidence"
     end
@@ -66,7 +69,21 @@ module CanonicalCatalog
       raise Error, "Two credits identify the same canonical artist" unless resolved_artists.uniq.size == resolved_artists.size
 
       release = target!("release", { "title" => title, "url" => url }, "title", artists:)
-      recordings = tracks.map { |track| target!("recording", track, "title", artists:) }
+      verified_slots = release.catalog_track_slots.base_sequence.order(:medium, :position).to_a if release&.catalog_verified_at?
+      if verified_slots && verified_slots.size != tracks.size
+        raise Error, "The reviewed program differs from the verified catalog edition"
+      end
+      recordings = tracks.map.with_index do |track, index|
+        slot = verified_slots&.fetch(index)
+        if track["url"].blank? && slot
+          unless slot.title == track["title"] && slot.duration_ms == track["duration_ms"]
+            raise Error, "The reviewed track differs from the verified catalog edition"
+          end
+          slot.recording
+        else
+          target!("recording", track, "title", artists:)
+        end
+      end
       { artists:, release:, recordings: }
     end
 
@@ -115,11 +132,22 @@ module CanonicalCatalog
 
     private
 
-    def rows(value, limit)
-      result = value.to_s.lines.map(&:strip).reject(&:empty?)
+    def rows(fields, structured, legacy, keys, limit)
+      result = fields[structured] || fields.fetch(legacy).to_s.lines.reject(&:blank?).map do |line|
+        keys.zip(line.strip.split("|", 3)).to_h
+      end
       raise Error, "Enter a complete, bounded ordered program and credit" unless (1..limit).cover?(result.size)
 
       result
+    end
+
+    def distinct_urls?(rows)
+      urls = rows.pluck("url").compact
+      urls.uniq.size == urls.size
+    end
+
+    def optional_url(value)
+      checked_url(value) if value.present?
     end
 
     def text(value)
@@ -147,6 +175,10 @@ module CanonicalCatalog
 
     def key(kind, source)
       uri = URI.parse(source)
+      if uri.host == "musicbrainz.org"
+        id = uri.path[%r{\A/#{kind}/([^/]+)/?\z}, 1]
+        return { provider: "musicbrainz", external_id: id } if Clients::Musicbrainz::MBID.match?(id.to_s)
+      end
       if %w[music.apple.com itunes.apple.com].include?(uri.host)
         id = case kind
         when "artist" then uri.path[%r{/artist/(?:[^/]+/)?(?:id)?(\d+)/?\z}, 1]
@@ -167,8 +199,7 @@ module CanonicalCatalog
     end
 
     def target!(kind, row, field, artists: nil)
-      identity = key(kind, row.fetch("url"))
-      known = ExternalIdentity.resolve(entity_kind: kind, **identity)
+      known = ExternalIdentity.resolve(entity_kind: kind, **key(kind, row["url"])) if row["url"]
       if known
         if artists && (artists.any?(&:nil?) || known.artists.pluck(:id) != artists.map(&:id))
           raise Error, "The verified #{kind} has a conflicting artist credit"
@@ -191,6 +222,8 @@ module CanonicalCatalog
     end
 
     def associate(entity, row, time)
+      return unless row["url"]
+
       kind = CatalogExternalIdentity::TARGETS.key(entity.class)
       ExternalIdentity.associate!(entity:, **key(kind, row.fetch("url")), evidence: {
         "source_url" => row.fetch("url"), "retrieved_at" => time.iso8601,

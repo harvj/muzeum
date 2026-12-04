@@ -1263,3 +1263,40 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
 .plays-resolution-toggle[aria-pressed="true"]::before { content: "✓ "; }
 .music-sheet .plays-date-form { margin: 0; }
 .plays-date-form input[type="date"], .plays-date-form input[type="submit"] { width: auto; max-width: 100%; }
+
+.independent-publication {
+  max-inline-size: 62rem;
+}
+.independent-publication input:not([type="submit"]),
+.independent-publication select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.publication-fields,
+.publication-input-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.publication-input-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  margin-block-end: .75rem;
+}
+.publication-input-row--track {
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, .4fr) minmax(0, 1fr) auto;
+}
+.publication-row-group {
+  min-inline-size: 0;
+  margin-block: 1rem;
+}
+@media (max-width: 650px) {
+  .publication-fields,
+  .publication-input-row,
+  .publication-input-row--track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .publication-input-row button {
+    justify-self: start;
+  }
+}

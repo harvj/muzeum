@@ -279,41 +279,65 @@ class ResolutionWorkspaceController < ApplicationController
   def independent_publication
     return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
 
-    @publication_fields = {}
+    @publication_fields = publication_suggestions
   end
 
   def retrieve_independent_publication
     return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
 
-    preparation = PublicationEvidence::Preparation.call(params[:source], context: publication_preparation_context)
+    entered = independent_publication_fields
+    @publication_fields = publication_suggestions.merge(entered)
+    source = entered["source_url"] || params[:source]
+    preparation = PublicationEvidence::Preparation.call(source, context: publication_preparation_context)
     unless preparation
-      @publication_fields = {}
       flash.now[:alert] = "Enter a public HTTPS publication URL."
       return render :independent_publication, status: :unprocessable_content
     end
 
-    @publication_caption = preparation[:caption]
-    @publication_fields = PublicationEvidence::Preparation.admission_fields(preparation)
+    acquired = PublicationEvidence::Preparation.admission_fields(preparation)
+    @publication_fields = @publication_fields.merge(acquired.except("credits", "tracks", "track_count").compact_blank)
+    @publication_fields["source_url"] = preparation.fetch(:source_url)
+    @publication_fields["artists"] = publication_rows(acquired["credits"], %w[name url join_phrase]) if acquired["credits"].present?
+    @publication_fields["program"] = publication_rows(acquired["tracks"], %w[title duration url]) if acquired["tracks"].present?
+    @publication_retrieval_status = preparation[:retrieval_status]
+    @publication_checked_count = preparation[:checked_count]
+    @publication_retrieved = true
+    if acquired.except("source_url").present? || preparation[:caption].present?
+      @publication_acquisition = {
+        "provider" => preparation[:provider], "publication_url" => preparation.fetch(:source_url),
+        "retrieved_at" => Time.current.utc.iso8601, "assertions" => acquired.except("source_url"),
+        "retrieval_status" => preparation[:retrieval_status]&.to_s, "checked_count" => preparation[:checked_count]
+      }
+    end
     if preparation[:corroboration]
       @publication_acquisition = preparation[:corroboration].merge(
         "supplied_url" => preparation.fetch(:source_url), "spotify_caption" => preparation[:caption])
+    end
+    if @publication_acquisition
       @publication_acquisition_token = independent_publication_verifier.generate(@publication_acquisition,
         purpose: [ "publication-acquisition", current_user.id, @observation.id ], expires_in: 30.minutes)
     end
-    @edit_publication = true
     render :independent_publication
   end
 
   def preview_independent_publication
+    return retrieve_independent_publication if params[:retrieve] == "1"
+
     return head :not_found unless CanonicalCatalog::IndependentPublication.enabled?
 
-    @publication_fields = params.require(:publication).permit(:title, :date, :type, :source_url, :credits, :tracks, :track_count).to_h
+    @publication_fields = independent_publication_fields
     raise ArgumentError, "Publication evidence is too large" if @publication_fields.to_json.bytesize > 24.kilobytes
 
     @publication_acquisition_token = params[:publication_acquisition].to_s
     if @publication_acquisition_token.bytesize.between?(1, 64.kilobytes)
       @publication_acquisition = independent_publication_verifier.verified(@publication_acquisition_token,
         purpose: [ "publication-acquisition", current_user.id, @observation.id ])
+    end
+    if @publication_acquisition && @publication_acquisition.fetch("supplied_url", @publication_acquisition["publication_url"]) == @publication_fields["source_url"]
+      count = @publication_acquisition&.dig("assertions", "track_count")
+      @publication_fields["track_count"] = count if count
+    else
+      @publication_acquisition = nil
     end
     @independent_publication = CanonicalCatalog::IndependentPublication.new(@publication_fields)
     @independent_publication.selection(@observation)
@@ -785,6 +809,73 @@ class ResolutionWorkspaceController < ApplicationController
     @fields["artist_mbid"] = artist_ids.first if !@draft && artist_ids.one? && @fields["artist"] == @contribution_artist &&
       @fields["artist_mbid"].blank?
     @editor_seed = Musicbrainz::ReleaseSeed.new(@fields) if @draft
+  end
+
+  def independent_publication_fields
+    fields = params.fetch(:publication, ActionController::Parameters.new).permit(
+      :title, :date, :type, :source_url, :credits, :tracks, :track_count,
+      artists: [ :name, :url, :join_phrase ], program: [ :title, :duration, :url ]
+    ).to_h
+    %w[artists program].each do |key|
+      fields[key] = fields[key].values if fields[key].is_a?(Hash)
+    end
+    fields
+  end
+
+  def publication_rows(value, keys)
+    value.lines.reject(&:blank?).map { |line| keys.zip(line.strip.split("|", 3).map(&:strip)).to_h }
+  end
+
+  def publication_suggestions
+    context = publication_preparation_context
+    prior = @workspace.assessments(@workspace.surface(@observation)).first
+    verified = prior&.evidence&.fetch("verified_recording", nil)
+    effective_id = RecordingResolution::Ledger.effective(current_user).find(@observation.id).effective_recording_id
+    recording = Recording.find_by(id: effective_id) if effective_id
+    if !recording && verified
+      ids = CanonicalCatalog::ExternalIdentity.musicbrainz_targets("recording", [verified["id"]])
+      recording = Recording.find_by(id: ids[verified["id"]])&.effective_recording
+    end
+
+    track = { "title" => context[:track] }
+    artists = [{ "name" => context[:artist] }]
+    title = RecordingResolution::DiscoveryTitle
+    if recording && title.match?(recording.title, context[:track])
+      track["duration"] = publication_duration(recording.duration_ms)
+      track["url"] = publication_identity_url("recording", recording.id)
+      credits = recording.recording_artists.order(:position).includes(:artist)
+      if credits.any?
+        artists = credits.map do |credit|
+          { "name" => credit.artist.name, "url" => publication_identity_url("artist", credit.artist_id) }
+        end
+      end
+    elsif verified && title.match?(verified["title"], context[:track])
+      credits = Array(verified["artist-credit"])
+      caption = credits.map { |credit| credit["name"].to_s + credit["joinphrase"].to_s }.join
+      if title.match?(caption, context[:artist])
+        track["duration"] = publication_duration(verified["length"])
+        track["url"] = Array(verified["spotify_identity_urls"]).sole if Array(verified["spotify_identity_urls"]).one?
+        artists = credits.map do |credit|
+          urls = Array(credit.dig("artist", "spotify_identity_urls"))
+          { "name" => credit["name"], "url" => (urls.first if urls.one?), "join_phrase" => credit["joinphrase"] }
+        end
+      end
+    end
+    { "title" => context[:album].presence || context[:track], "artists" => artists, "program" => [track] }
+  end
+
+  def publication_duration(milliseconds)
+    return unless milliseconds.is_a?(Integer) && milliseconds.positive?
+
+    minutes, remainder = milliseconds.divmod(60_000)
+    seconds, fraction = remainder.divmod(1_000)
+    format("%d:%02d", minutes, seconds) + (fraction.zero? ? "" : format(".%03d", fraction))
+  end
+
+  def publication_identity_url(kind, id)
+    CatalogExternalIdentity.where(entity_kind: kind, "#{kind}_id" => id).order(:id).filter_map do |identity|
+      identity.evidence["source_url"].presence
+    end.first
   end
 
   def publication_preparation_context

@@ -28,8 +28,7 @@ RSpec.describe "Auth sign-in page", type: :system do
       find(".shell-appearance summary").send_keys(:enter)
       select "Dark", from: "Appearance"
       expect(page).to have_css("html[data-appearance='dark']", visible: :all)
-      click_button "Pause light"
-      expect(page.evaluate_script("document.documentElement.dataset.still")).to eq("true")
+      expect(page).to have_no_button("Pause light")
     end
   ensure
     ActionController::Base.allow_forgery_protection = old unless old.nil?

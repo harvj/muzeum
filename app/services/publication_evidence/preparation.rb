@@ -27,7 +27,7 @@ module PublicationEvidence
       response = HTTP.timeout(connect: 2, read: 3).get(endpoint, params: { url: source_url, format: "json" })
       data = JSON.parse(response.body.to_s) if response.status.success?
       caption = data["title"].to_s.truncate(300).presence if data.is_a?(Hash)
-      preparation = { source_url:, provider:, caption: }
+      preparation = { source_url:, provider:, caption:, retrieval_status: caption ? :caption_only : :unavailable }
       if provider == "spotify" && uri.path.start_with?("/album/") && caption
         preparation.merge!(corroborate(caption, context) || {})
       end
@@ -40,23 +40,25 @@ module PublicationEvidence
 
     def self.corroborate(caption, context)
       artist, album, track = context.values_at(:artist, :album, :track)
-      return unless [ artist, album, track ].all?(&:present?)
+      return { retrieval_status: :missing_context } unless [ artist, album, track ].all?(&:present?)
 
       title = RecordingResolution::DiscoveryTitle
-      return unless title.match?(title.album_base(caption), title.album_base(album))
+      return { retrieval_status: :caption_conflict } unless title.match?(title.album_base(caption), title.album_base(album))
 
       search = Search.call(artist:, album: caption)
       matches = Array(search["results"])
-      return unless matches.one?
+      return { retrieval_status: :apple_unavailable } if search["state"] == "unavailable"
+      return { retrieval_status: :apple_no_match, checked_count: search["checked_count"] } if matches.empty?
+      return { retrieval_status: :apple_ambiguous } unless matches.one?
 
       match = matches.first
       fields = AppleLookup.call(URI.parse(match.fetch("url")))
-      return unless fields && fields.values_at("credits", "tracks").all?(&:present?)
-      return unless title.match?(title.album_base(fields["title"]), title.album_base(caption)) &&
+      return { retrieval_status: :apple_incomplete } unless fields && fields.values_at("credits", "tracks").all?(&:present?)
+      return { retrieval_status: :apple_incomplete } unless title.match?(title.album_base(fields["title"]), title.album_base(caption)) &&
         title.match?(fields["credits"].split(" | ", 2).first, artist) &&
         fields["tracks"].lines.count { |row| title.match?(row.split(" | ", 2).first, track) } == 1
 
-      { fields:, evidence_url: match.fetch("url"), corroboration: {
+      { fields:, retrieval_status: :corroborated, evidence_url: match.fetch("url"), corroboration: {
         "provider" => "apple", "publication_url" => match.fetch("url"), "storefront" => search["storefront"],
         "retrieved_at" => Time.current.utc.iso8601, "assertions" => fields
       } }

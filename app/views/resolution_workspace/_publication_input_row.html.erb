@@ -1,0 +1,14 @@
+<div class="publication-input-row publication-input-row--<%= row_name %>" data-publication-row>
+  <% columns.each do |field, label| %>
+    <% name = "publication[#{key}][#{index}][#{field}]" %>
+    <% input_id = "publication_#{key}_#{index}_#{field}" %>
+    <div>
+      <%= label_tag input_id, label %>
+      <%= tag.input id: input_id, name:, value: row[field], type: field == "url" ? "url" : "text", required: field != "url" %>
+    </div>
+  <% end %>
+  <% if row["join_phrase"].present? %>
+    <%= hidden_field_tag "publication[#{key}][#{index}][join_phrase]", row["join_phrase"], id: nil %>
+  <% end %>
+  <button type="button" class="optional-action" data-action="publication-rows#remove">Remove <%= row_name %></button>
+</div>

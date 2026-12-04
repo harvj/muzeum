@@ -7,10 +7,7 @@ export default class extends Controller {
     if (!["system", "light", "dark"].includes(value)) value = "system"
     this.element.querySelector("select").value = value
     this.apply(value)
-    this.visibility = () => document.documentElement.dataset.still = String(document.hidden || this.paused)
-    document.addEventListener("visibilitychange", this.visibility)
   }
-  disconnect() { document.removeEventListener("visibilitychange", this.visibility) }
   change(event) {
     this.apply(event.target.value)
     try {
@@ -24,11 +21,5 @@ export default class extends Controller {
     event.preventDefault()
     this.element.open = false
     this.element.querySelector("summary").focus()
-  }
-  toggleMotion(event) {
-    this.paused = !this.paused
-    document.documentElement.dataset.still = String(this.paused)
-    event.currentTarget.setAttribute("aria-pressed", String(this.paused))
-    event.currentTarget.textContent = this.paused ? "Resume light" : "Pause light"
   }
 }

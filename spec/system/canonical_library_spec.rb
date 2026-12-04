@@ -45,12 +45,18 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
       expect(page).to have_current_path(independent_publication_resolution_surface_path(play), wait: 15)
       fill_in "Publication URL", with: "https://example.org/releases/first-signal"
       click_button "Retrieve publication"
-      fill_in "Release title", with: "First signal"
+      expect(page).to have_field("Release title", with: "First signal")
+      expect(page).to have_field("Artist name", with: "small signal")
+      expect(page).to have_field("Track title", with: "First signal")
+      click_button "Add track"
+      expect(page).to have_text("2 track rows entered.")
+      all("button", text: "Remove track", exact_text: true).last.click
+      expect(page).to have_text("1 track rows entered.")
       fill_in "Publication date (YYYY, YYYY-MM, or YYYY-MM-DD)", with: "2025-09-17"
       select "Single", from: "Publication type"
-      fill_in "Verified artist credits", with: "small signal | https://example.org/artists/small-signal"
-      fill_in "Verified track count", with: "1"
-      fill_in "Complete ordered tracklist", with: "First signal | 2:12 | https://example.org/tracks/first-signal"
+      fill_in "Artist identity URL (optional)", with: "https://example.org/artists/small-signal"
+      fill_in "Duration (m:ss)", with: "2:12"
+      fill_in "Track identity URL (optional)", with: "https://example.org/tracks/first-signal"
       click_button "Preview publication"
       expect(page).to have_text("RESOLUTION PREVIEW")
       expect(page).to have_text("Admit this publication and resolve 1 matching play.")
