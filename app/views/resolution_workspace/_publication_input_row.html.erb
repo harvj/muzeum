@@ -11,4 +11,16 @@
     <%= hidden_field_tag "publication[#{key}][#{index}][join_phrase]", row["join_phrase"], id: nil %>
   <% end %>
   <button type="button" class="optional-action" data-action="publication-rows#remove">Remove <%= row_name %></button>
+  <% if key == "artists" %>
+    <%= render "publication_identity_choice", kind: "artist", caption: row["name"],
+      field: "publication[artists][#{index}][artist_id]", selected: row["artist_id"] %>
+  <% else %>
+    <%= render "publication_identity_choice", kind: "recording", caption: row["title"],
+      field: "publication[program][#{index}][recording_id]", selected: row["recording_id"] %>
+    <% if RecordingResolution::DiscoveryTitle.match?(row["title"], @observation.payload["track_name"]) %>
+      <%= render "publication_identity_choice", kind: "song", caption: row["title"],
+        field: "publication[program][#{index}][song_id]", selected: row["song_id"],
+        identity_url_field: "publication[program][#{index}][song_url]", identity_url: row["song_url"] %>
+    <% end %>
+  <% end %>
 </div>

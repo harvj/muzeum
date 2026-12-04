@@ -40,6 +40,95 @@ RSpec.describe "Independent publication review", type: :request do
     expect(response.body).to include("Resolution preview", "Create artist small signal")
   end
 
+  it "requires a choice for an artist name match, then admits the publication with that Artist and no artist URL" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "publication-existing-artist")
+    artist = Artist.create!(name: "Existing Artist", mbid: SecureRandom.uuid)
+    other = Artist.create!(name: "Other Artist", mbid: SecureRandom.uuid)
+    color = MusicalIdentityDecision.create!(entity: artist, user: listener, colors: %w[blue])
+    play = Scrobble.create!(user: listener, lastfm_account: account, played_at: Time.current,
+      payload: { artist_name: artist.name, album_name: "New Single", track_name: "New Single" })
+
+    get independent_publication_resolution_surface_path(play)
+    expect(response.body).to include("Existing Muzeum Artist", "Choose if this is the same artist",
+      "https://musicbrainz.org/artist/#{artist.mbid}")
+
+    preview = preview_independent_publication_resolution_surface_path(play)
+    fields = { title: "New Single", source_url: "https://example.org/new-single", date: "2025", type: "single",
+      program: { "0" => { title: "New Single", duration: "3:15" } } }
+    post preview, params: { publication: fields.merge(artists: { "0" => { name: artist.name } }) }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Choose the existing Muzeum Artist")
+
+    post preview, params: { publication: fields.merge(artists: { "0" => {
+      name: artist.name, artist_id: artist.id, url: "https://musicbrainz.org/artist/#{other.mbid}"
+    } }) }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("artist identity URL conflicts")
+
+    selected = fields.merge(artists: { "0" => { name: artist.name, artist_id: artist.id } })
+    post preview, params: { publication: selected }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Reuse artist", "Create recording New Single")
+    expect(RecordingResolution::Decision.count).to eq(0)
+    token = Nokogiri::HTML(response.body).at_css('input[name="publication_token"]')["value"]
+    expect do
+      post confirm_independent_publication_resolution_surface_path(play), params: { publication_token: token, source_checked: "1" }
+    end.not_to change(Artist, :count)
+    expect(flash[:notice]).to eq("Publication and recording decision saved.")
+    expect(Release.find_by!(title: "New Single").artists).to contain_exactly(artist)
+    expect(Recording.find_by!(title: "New Single").artists).to contain_exactly(artist)
+    expect(MusicalIdentityDecision.latest_for([ artist ]).fetch([ "Artist", artist.id ])).to eq(color)
+  end
+
+  it "recognizes checked identities and requires explicit reuse for unassociated title matches" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "publication-recognized-catalog")
+    artist = Artist.create!(name: "Recognized Artist", mbid: SecureRandom.uuid)
+    recording = Recording.create!(title: "Recognized Track", duration_ms: 120_000, mbid: SecureRandom.uuid)
+    RecordingArtist.create!(recording:, artist:, position: 1)
+    release = Release.create!(title: "Recognized Single", primary_type: "single", catalog_verified_at: Time.current)
+    ReleaseArtist.create!(release:, artist:, position: 1)
+    release.catalog_track_slots.create!(recording:, title: recording.title, duration_ms: recording.duration_ms, medium: 1, position: 1)
+    song = Song.create!(title: recording.title, artist_credit: artist.name)
+    play = Scrobble.create!(user: listener, lastfm_account: account, played_at: Time.current,
+      payload: { artist_name: artist.name, album_name: release.title, track_name: recording.title })
+
+    get independent_publication_resolution_surface_path(play)
+    expect(response.body).to include("Existing Muzeum Release", "Existing Muzeum Recording", "Existing Muzeum Song")
+
+    fields = { title: release.title, source_url: "https://example.org/recognized-single", date: "2025", type: "single",
+      artists: { "0" => { name: artist.name, url: "https://musicbrainz.org/artist/#{artist.mbid}" } },
+      program: { "0" => { title: recording.title, duration: "2:00", url: "https://musicbrainz.org/recording/#{recording.mbid}" } } }
+    preview = preview_independent_publication_resolution_surface_path(play)
+    post preview, params: { publication: fields }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("possible existing release")
+    fields[:release_id] = release.id
+    post preview, params: { publication: fields }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Choose the existing Muzeum Song")
+    fields[:program]["0"][:song_id] = song.id
+    post preview, params: { publication: fields }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Reuse artist", "Reuse release", "Reuse recording", "Reuse Song #{song.title}")
+    expect(response.body).not_to include("Create recording", "Create Song")
+    token = Nokogiri::HTML(response.body).at_css('input[name="publication_token"]')["value"]
+    counts = -> { [ Artist.count, Song.count, Recording.count, Release.count, CatalogTrackSlot.count ] }
+    expect do
+      post confirm_independent_publication_resolution_surface_path(play), params: { publication_token: token, source_checked: "1" }
+    end.not_to change(&counts)
+    expect(SongRecordingDecision.heads.find_by!(recording:).song).to eq(song)
+    expect(RecordingResolution::Ledger.effective(listener).find(play.id).effective_recording_id).to eq(recording.id)
+
+    fields[:program]["0"].delete(:song_id)
+    post preview, params: { publication: fields }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Reuse Song #{song.title}")
+  end
+
   it "admits a checked single during incomplete MusicBrainz coverage and reuses the artist on a standalone collaboration" do
     finish_oidc
     listener = User.find_by!(oidc_subject: @subject)

@@ -1,0 +1,36 @@
+<% if caption.present? %>
+  <% matches = CanonicalCatalog::IndependentPublication.matches(kind, caption).limit(16).to_a %>
+  <% if matches.any? %>
+    <div class="publication-identity-matches">
+      <% identity_label = "Existing Muzeum #{kind.humanize}" %>
+      <% association_rows = CatalogExternalIdentity.where(entity_kind: kind, "#{kind}_id" => matches.map(&:id)).to_a.group_by { |association| association.public_send("#{kind}_id") } %>
+      <% mbids = matches.index_with do |entry|
+        legacy = entry.is_a?(Release) ? entry.ingested_from_release_mbid : entry.try(:mbid)
+        legacy.presence || association_rows.fetch(entry.id, []).find { |association| association.provider == "musicbrainz" }&.external_id
+      end %>
+      <% options = matches.map do |entry|
+        providers = association_rows.fetch(entry.id, []).map(&:provider).uniq
+        providers |= [ "musicbrainz" ] if Clients::Musicbrainz::MBID.match?(mbids[entry].to_s)
+        detail = case entry
+        when Recording then [ entry.artists.map(&:name).join(", "), entry.version_description, recording_duration(entry.canonical_duration_ms) ].compact_blank.join(" · ")
+        when Release then [ entry.artists.map(&:name).join(", "), entry.release_year ].compact_blank.join(" · ")
+        when Song then entry.artist_credit
+        end
+        provider_labels = providers.map { |provider| provider == "musicbrainz" ? "MusicBrainz" : provider.humanize }
+        [ [ catalog_title(entry), detail.presence, *provider_labels, "#{kind.humanize} ##{entry.id}" ].compact.join(" · "), entry.id ]
+      end %>
+      <%= label_tag field, identity_label %>
+      <%= select_tag field, options_for_select(options, selected), include_blank: "Choose if this is the same #{kind}" %>
+      <% if local_assigns[:identity_url_field] %>
+        <%= label_tag identity_url_field, "Song identity URL (optional)" %>
+        <%= url_field_tag identity_url_field, identity_url %>
+      <% end %>
+      <% matches.each do |entry| %>
+        <%= link_to "Review #{catalog_title(entry)} ##{entry.id}", catalog_entry_path(entry) unless entry.is_a?(Song) %>
+        <% if Clients::Musicbrainz::MBID.match?(mbids[entry].to_s) %>
+          <%= link_to "MusicBrainz", "https://musicbrainz.org/#{kind == "song" ? "work" : kind}/#{mbids[entry]}" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
