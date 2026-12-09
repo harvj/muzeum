@@ -10,6 +10,8 @@ class CatalogExternalIdentity < ApplicationRecord
   validates :entity_kind, inclusion: { in: TARGETS.keys }
   validates :external_id, presence: true, length: { maximum: 255 }
 
+  after_create_commit -> { MusicalIdentity::Provisional.schedule_new(artist) }, if: -> { provider == "musicbrainz" && entity_kind == "artist" }
+
   def entity
     public_send(entity_kind)
   end
