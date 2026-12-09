@@ -48,7 +48,11 @@ RSpec.describe "Provisional colors in the Guide", type: :system do
     end
 
     within("dialog[open]") { click_button "Confirm provisional colors" }
-    expect(page).to have_text("Confirmed shared assignment")
+    Selenium::WebDriver::Wait.new(timeout: Capybara.default_max_wait_time).until do
+      page.evaluate_script(<<~JS)
+        document.querySelector("dialog[open] .identity-assignment-summary")?.textContent.includes("Confirmed shared assignment")
+      JS
+    end
     expect(MusicalIdentityDecision.sole.colors).to eq(%w[light-green blue])
   end
 end

@@ -916,7 +916,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     find("label:has(#identity-color-blue)").click
     fill_in "Musical rationale (required for three colors)", with: "Pop, electronic production, and soulful vocals"
     click_button "Save my colors"
-    expect(page).to have_css("dialog[open]", text: "Direct assignment")
+    expect(page).to have_css("dialog[open]", text: "Personal assignment")
     expect(MusicalIdentityDecision.where(entity: release).last.colors).to eq(%w[pink gray blue])
     click_button "Use shared default"
     expect(page).to have_css("dialog[open]", text: "Inherited from Charli xcx")
