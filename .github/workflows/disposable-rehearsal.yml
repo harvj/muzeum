@@ -1,7 +1,7 @@
-name: Muzeum v0.11.0 authenticated browser artifact
+name: Muzeum v0.11.1 authenticated browser artifact
 on:
   push:
-    branches: [verify/v0.11.0-rc.1]
+    branches: [verify/v0.11.1-rc.1]
 permissions:
   contents: read
 jobs:
@@ -50,7 +50,7 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes 127.0.0.1 true
           export BUNDLE_GEMFILE="$GITHUB_WORKSPACE/Gemfile"
           cd ops/capistrano
-          for revision in aa964b94d15a3215886e06408884cc9df8cfbed2; do
+          for revision in 17cfa6ca6be6dacc56ac074db5f46c7e791119cc; do
             MUZEUM_DISPOSABLE_REVISION="$revision" bundle exec cap disposable muzeum:qualify_staging
             release=$(find "$app/releases" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)
             ruby "$release/script/muzeum_release_identity.rb" verify "$revision"
@@ -61,7 +61,7 @@ jobs:
           set -eu
           releases=/var/www/muzeum/releases
           candidate=$(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf "%f\n" | sort | tail -1)
-          test "$(cat "$releases/$candidate/REVISION")" = aa964b94d15a3215886e06408884cc9df8cfbed2
+          test "$(cat "$releases/$candidate/REVISION")" = 17cfa6ca6be6dacc56ac074db5f46c7e791119cc
           test -L "$releases/$candidate/.env"
           tar -C "$releases" -czf "$RUNNER_TEMP/muzeum-disposable-candidate.tar.gz" "$candidate"
       - uses: actions/upload-artifact@v4
