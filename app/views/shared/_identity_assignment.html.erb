@@ -43,7 +43,7 @@
       <%= link_to "MusicBrainz Artist", "https://musicbrainz.org/artist/#{evidence.dig('musicbrainz', 'id')}" %>
     </details>
     <% if @provisional_identity && @may_edit_global_identity %>
-      <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch, data: { turbo: false } do |form| %>
+      <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch, class: "catalog-actions", data: { turbo: false } do |form| %>
         <%= form.hidden_field :provisional_head, value: proposal.revision.id %>
         <%= form.hidden_field :global_head, value: @global_identity&.id %>
         <%= form.button "Confirm provisional colors", name: "musical_identity[global]", value: "confirm" %>
