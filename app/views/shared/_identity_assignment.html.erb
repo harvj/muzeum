@@ -11,16 +11,45 @@
       <% end %>
     <% end %>
     <% if (inherited = inherited_musical_identity(entry)) %>
-      <p>Inherited from <%= inherited.fetch(:artists).map(&:name).to_sentence %></p>
+      <p>Inherited from <%= safe_join(inherited.fetch(:artists).map { |artist| link_to(catalog_title(artist), catalog_entry_path(artist, anchor: "guide-assignment")) }, ", ") %></p>
+    <% elsif decision.is_a?(MusicalIdentity::Provisional::Assignment) %>
+      <p>Provisional shared assignment</p>
     <% elsif decision&.colors.present? %>
-      <p>Direct assignment</p>
+      <p><%= decision.personal? ? "Personal assignment" : "Confirmed shared assignment" %></p>
     <% else %>
       <p>Neutral</p>
     <% end %>
   </div>
-  <% if decision && !@public_profile %>
+  <% if decision.is_a?(MusicalIdentityDecision) && !@public_profile %>
     <p>Manually revised <%= browser_time(decision.created_at, date_only: true) %>.</p>
     <% if decision.rationale.present? %><p><%= decision.rationale %></p><% end %>
+  <% end %>
+  <% proposal = @provisional_identity || (decision if decision.is_a?(MusicalIdentity::Provisional::Assignment)) %>
+  <% if proposal %>
+    <% evidence = proposal.revision.evidence %>
+    <details>
+      <summary>MusicBrainz evidence and interpretation</summary>
+      <p><%= evidence.fetch("colors").map { |color| MusicalIdentity::Palette::COLORS.fetch(color) }.to_sentence %>.
+        Rule <%= evidence.fetch("rule_version") %>. Scores compare each affinity’s strongest weighted vote evidence.</p>
+      <ul>
+        <% evidence.fetch("terms").each do |term| %>
+          <li><%= term.fetch("term") %> · <%= pluralize(term.fetch("votes"), "vote") %> · <%= term.fetch("rationale") %>
+            <% if term.fetch("weights").present? %>
+              (<%= term.fetch("weights").map { |color, weight| "#{MusicalIdentity::Palette::COLORS.fetch(color)} ×#{weight}" }.to_sentence %>)
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to "MusicBrainz Artist", "https://musicbrainz.org/artist/#{evidence.dig('musicbrainz', 'id')}" %>
+    </details>
+    <% if @provisional_identity && @may_edit_global_identity %>
+      <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch, class: "catalog-actions", data: { turbo: false } do |form| %>
+        <%= form.hidden_field :provisional_head, value: proposal.revision.id %>
+        <%= form.hidden_field :global_head, value: @global_identity&.id %>
+        <%= form.button "Confirm provisional colors", name: "musical_identity[global]", value: "confirm" %>
+        <%= form.button "Reject provisional colors", name: "musical_identity[global]", value: "reject" %>
+      <% end %>
+    <% end %>
   <% end %>
   <% if @may_edit_identity %>
     <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch,
@@ -29,6 +58,7 @@
       <%= form.hidden_field :scope, value: "personal" %>
       <%= form.hidden_field :head, value: @personal_identity&.id %>
       <%= form.hidden_field :global_head, value: @global_identity&.id if @may_edit_global_identity %>
+      <%= form.hidden_field :provisional_head, value: @provisional_identity.revision.id if @may_edit_global_identity && @provisional_identity %>
       <fieldset class="identity-color-picker">
         <legend>Musical colors</legend>
         <div class="identity-choices">

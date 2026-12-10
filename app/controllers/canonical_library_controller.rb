@@ -161,7 +161,12 @@ class CanonicalLibraryController < ApplicationController
       identity_key = [ @entry.class.name, @entry.id ]
       @personal_identity = MusicalIdentityDecision.personal_for([ @entry ], current_user)[identity_key]
       @may_edit_global_identity = current_user.catalog_color_curator?
-      @global_identity = MusicalIdentityDecision.latest_for([ @entry ])[identity_key] if @may_edit_global_identity
+      if @entry.is_a?(Artist) || @may_edit_global_identity
+        @global_identity = MusicalIdentityDecision.latest_for([ @entry ])[identity_key]
+      end
+      if @entry.is_a?(Artist) && !@global_identity&.colors&.present?
+        @provisional_identity = MusicalIdentity::Provisional.assignments([ @entry ])[identity_key]
+      end
     end
   end
 
@@ -315,20 +320,35 @@ class CanonicalLibraryController < ApplicationController
   def musical_identity
     entry = catalog_scope.find(params[:id])
     return head :forbidden unless verified_identity?(entry)
-    input = params.expect(musical_identity: [ :head, :global_head, :rationale, :inherit, :scope, :global, colors: [] ])
+    input = params.expect(musical_identity: [ :head, :global_head, :rationale, :inherit, :scope, :global, :provisional_head, colors: [] ])
     personal = input[:scope] == "personal" && input[:global].blank?
     return head :forbidden unless personal || current_user.catalog_color_curator?
 
     entry.with_lock do
+      if input[:global].in?(%w[confirm reject])
+        review_provisional_identity(entry, input)
+        next
+      end
+
       stream = personal ? MusicalIdentityDecision.personal_for([ entry ], current_user) : MusicalIdentityDecision.latest_for([ entry ])
       previous = stream[[ entry.class.name, entry.id ]]
-      if previous&.id.to_s != (personal || input[:global].blank? ? input[:head] : input[:global_head]).to_s
+      if !personal && entry.is_a?(Artist) && !previous&.colors&.present?
+        proposal = MusicalIdentity::Provisional.assignments([ entry ])[[ "Artist", entry.id ]]
+      end
+      previous_head = personal || input[:global].blank? ? input[:head] : input[:global_head]
+      changed_proposal = !personal && input[:provisional_head].present? &&
+        proposal&.revision&.id.to_s != input[:provisional_head].to_s
+      if previous&.id.to_s != previous_head.to_s || changed_proposal
         flash[:alert] = "Musical identity changed. Review the latest assignment before editing."
       else
         inherit = input[:inherit] == "1" || input[:global] == "clear"
         decision = MusicalIdentityDecision.new(entity: entry, user: current_user, personal:,
           colors: inherit ? [] : Array(input[:colors]).reject(&:blank?), rationale: inherit ? nil : input[:rationale])
         if decision.save
+          if !personal && !inherit && decision.colors.present? && entry.is_a?(Artist) && !previous&.colors&.present?
+            proposal = MusicalIdentity::Provisional.assignments([ entry ])[[ "Artist", entry.id ]]
+            MusicalIdentity::Provisional.review!(entry, current_user, proposal, "replace", decision:) if proposal
+          end
           flash[:notice] = "Musical identity saved."
         else
           flash[:alert] = decision.errors.full_messages.to_sentence
@@ -337,6 +357,26 @@ class CanonicalLibraryController < ApplicationController
     end
     redirect_to helpers.catalog_entry_path(entry, anchor: "guide-assignment"), status: :see_other
   end
+
+  def review_provisional_identity(entry, input)
+    key = [ "Artist", entry.id ]
+    deliberate = MusicalIdentityDecision.latest_for([ entry ])[key] if entry.is_a?(Artist)
+    assignment = MusicalIdentity::Provisional.assignments([ entry ])[key] if entry.is_a?(Artist) && !deliberate&.colors&.present?
+    unless assignment && assignment.revision.id.to_s == input[:provisional_head].to_s &&
+        deliberate&.id.to_s == input[:global_head].to_s
+      flash[:alert] = "Musical identity changed. Review the latest assignment before editing."
+      return
+    end
+
+    action = input[:global]
+    if action == "confirm"
+      decision = MusicalIdentityDecision.create!(entity: entry, user: current_user, personal: false,
+        colors: assignment.colors, rationale: "Confirmed MusicBrainz interpretation (revision #{assignment.revision.id}).")
+    end
+    MusicalIdentity::Provisional.review!(entry, current_user, assignment, action, decision:)
+    flash[:notice] = action == "confirm" ? "Shared colors confirmed." : "Provisional colors rejected."
+  end
+  private :review_provisional_identity
 
   def retain_sides
     return head :forbidden unless current_user.catalog_color_curator?
