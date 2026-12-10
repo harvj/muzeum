@@ -1403,7 +1403,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     capture_resolution("unresolved-queue-mobile")
     browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     click_link "Review candidate evidence"
-    expect(page).to have_current_path(resolution_surface_path(observation))
+    expect(page).to have_current_path(resolution_surface_path(observation), ignore_query: true)
+    expect(page).to have_link("Back to Resolution", href: resolution_surfaces_path(view: "all", filter: "unresolved"))
     expect(page).to have_text("Resolution requires a verified canonical release")
     expect(page).to have_no_button("Resolve recording only")
     data = CatalogFixtures::Session.new.edition
