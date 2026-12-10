@@ -1,4 +1,10 @@
 module CanonicalLibraryHelper
+  def musical_identity_edit_head(entry, decision, personal:)
+    return decision&.id if personal || !entry.is_a?(Artist)
+
+    MusicalIdentity::AutomaticAssignment.shared_head(entry, decision)
+  end
+
   def preload_canonical_names(entries)
     @canonical_names ||= {}
     entries = entries.compact.uniq.reject { |entry| @canonical_names.key?([ entry.class, entry.id ]) }

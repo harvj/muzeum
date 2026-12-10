@@ -8,7 +8,7 @@ The primary color describes the dominant musical identity. The optional secondar
 
 The [version 2 mapping](../../config/musical_identity/genres-v2.tsv) covers the same 2,230 MusicBrainz genre names and reviewed additional terms as [version 1](../../config/musical_identity/genres-v1.tsv). It matches normalized whole terms. When identical labels occur in genres and tags, use the genre count. Take the strongest positive weighted contribution to each color, so related labels do not multiply evidence. Order by score and use Guide order for a tied pair.
 
-A leading score below 6 is insufficient. A secondary must score at least half the primary and stand apart from the next score. If the third score reaches three quarters of the second, keep only the primary when the second scores below three quarters of the first. If all three are close by those criteria, the evidence is ambiguous. Weaker influences do not prevent a well-supported pair. All scores remain available internally.
+The current interpreter is `musicbrainz-guide-3`. A primary can be selected from a single positive vote for a reviewed affinity. The secondary still requires at least half the leading score. Rank by weighted support and break first- or second-place ties using the existing Guide order. Retain the ranked scores and the tied affinities in the decision. An Artist remains neutral when it has no verified usable MusicBrainz identity or the metadata supplies no positive reviewed affinity.
 
 ## Precedence and reconciliation
 
@@ -16,9 +16,9 @@ A listener's direct palette comes first. A deliberate shared Artist decision, in
 
 The production audit at the rc.1 baseline found zero historical or current three-color decisions, in both the shared and personal streams, and zero stored automatic revisions. Existing decisions remain immutable. If an older database contains a three-color decision, display its first two in their original order and show all three in the Guide to the affected listener or authorized curator. The listener or curator can save a replacement through the ordinary editor, which appends a decision and preserves the old palette, rationale, author and date. Inherited colors use the displayed pair without rewriting the Artist or its descendants.
 
-## Retained comparison
+## Historical rc.2 comparison
 
-The 29 Artists below use [the retained review evidence](artist-review-evidence.json), with no new provider requests. The table compares interpretations even when an existing deliberate palette takes precedence.
+These rc.1 and rc.2 results are historical. The 29 Artists below use [the retained review evidence](artist-review-evidence.json), with no new provider requests. The table compares interpretations even when an existing deliberate palette takes precedence.
 
 | Artist | Existing deliberate palette | rc.1 proposal | rc.2 interpretation | rc.2 scores |
 | --- | --- | --- | --- | --- |
@@ -61,8 +61,13 @@ The 29 Artists below use [the retained review evidence](artist-review-evidence.j
 - **The 1975** is interpreted as salmon and pink on indie rock and pop-song evidence. The existing deliberate Jazz assignment takes precedence.
 - **Wednesday** moves from neutral to salmon and beige. Indie rock and alternative country each score 16. Shoegaze texture at 8 does not displace either defining affinity.
 
-## Acquisition and review
+## Bounded acquisition and the one-time reassignment
 
-Use the existing catalog worker and provider request budget. `bin/rails musical_identity:enrich_artists` accepts the bounded `AFTER_ID` and `LIMIT` parameters. `RETAINED_ONLY=1` reinterprets stored metadata without a provider request. `REFRESH=1` opts into the existing cached lookup. Leave `MUZEUM_AUTOMATIC_ARTIST_COLORS` unset during candidate review, and keep broad batch enrichment off until acceptance. When enabled, newly established MusicBrainz Artist associations use the same background worker. There are no page-render provider calls.
+The operator authorized one shared Artist reset for v0.11.1-rc.3. It includes previous deliberate shared colors and deliberate neutrality. The operation records the previous shared decision ID, earlier automatic revision, evidence, rationale, and new palette per Artist. A later curator decision retains priority, including a deliberate neutral decision. The operation preserves personal decisions and direct Release and Recording decisions. Normal inheritance and listening statistics use the new effective colors.
 
-[Guide screenshots](../design/verification/v0.11.1-rc.2/README.md) show the ordinary shared editor.
+1. Verify the live rc.3 seal, protected readiness, backup and isolated recovery availability. Record historical decision and listening-data fingerprints. Select an upper Artist ID boundary from the live catalog.
+2. Invoke `bin/rails musical_identity:prepare_artist_reset` with `THROUGH_ID`, `AFTER_ID`, and `LIMIT` (at most 25). With `QUEUE=1` it requests missing evidence through the existing catalog worker. It reuses retained catalog evidence and the exact-MBID review snapshot before the worker considers a cached or live lookup. Confirm each batch has settled before submitting more request work. Diagnose terminal acquisition results before retrying them with `RETRY_FAILED=1`. A provider outage leaves the reset pending. A verified 404 is recorded independently from a transient failure.
+3. When acquisition is complete, invoke `bin/rails musical_identity:apply_artist_reset` with the verified `THROUGH_ID` and `APPLY=1`. It checks pending evidence again before committing the one-time transaction. Keep the resulting aggregate report and verify the old decision fingerprints, inheritance, health and editor behavior.
+4. The committed reset enables ordinary automatic assignment for subsequent eligible Artists. If Artists were added during preparation, include them in the verified reset boundary or process that tail with ordinary `bin/rails musical_identity:enrich_artists` batches. Ordinary enrichment preserves deliberate shared choices and personal overrides. There are no page-render requests to MusicBrainz.
+
+The protected backup and append-only reversal serve different recovery needs. If separately authorized, `bin/rails musical_identity:revert_artist_reset` with `REVERT=1` appends reversal records. Later user decisions and ordinary automatic enrichment remain in the record. No live restoration is part of this command.

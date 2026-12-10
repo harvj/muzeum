@@ -134,4 +134,4 @@ Provide authenticated shared-catalog access, private native Plays and a modal fo
 
 ### v0.11.1 — Automatic Musical Identity
 
-Use retained or bounded MusicBrainz Artist evidence to assign up to two ordered shared colors under the existing Guide. Preserve curator and personal choices and use current Release and Recording inheritance. Candidate review precedes broad enrichment and stable publication. [Interpretation rules and representative catalog review](v0.11.1/automatic-musical-identity.md).
+Use retained or bounded MusicBrainz Artist evidence to assign up to two ordered shared colors under the existing Guide. The authorized one-time Artist reset preserves historical curator choices and supersedes their effective shared palettes. Personal choices and direct descendant decisions remain effective. Subsequent curator edits take precedence over automation. Review the updated production catalog before stable publication. [Interpretation rules and representative catalog review](v0.11.1/automatic-musical-identity.md).

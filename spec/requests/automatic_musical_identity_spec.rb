@@ -41,6 +41,29 @@ RSpec.describe "Automatic musical identity", type: :request do
     expect(response.body).not_to include('data-identity-first="light-green"')
   end
 
+  it "preserves shared and personal editing after the reset and rejects a stale shared form" do
+    finish_oidc
+    listener = User.find_by!(oidc_subject: @subject)
+    account = LastfmAccount.associate!(listener, "reset-color-curator")
+    ListeningProfile.establish!(account:, owner: listener, reference: "Fixture authorization")
+    artist = Artist.create!(name: "Reset ensemble", mbid: SecureRandom.uuid)
+    automatic_colors_for(artist)
+    original = MusicalIdentityDecision.create!(entity: artist, user: listener, colors: [ "brown" ])
+    MusicalIdentity::ArtistReset.apply!(artist.id)
+    get artist_path(artist)
+    head = Nokogiri::HTML(response.body).at_css("input[name='musical_identity[global_head]']")["value"]
+
+    expect(head).to include("reset-")
+    patch musical_identity_artist_path(artist), params: { musical_identity: { global: "save", global_head: original.id, colors: [ "blue" ] } }
+    expect(MusicalIdentityDecision.count).to eq(1)
+    patch musical_identity_artist_path(artist), params: { musical_identity: { global: "save", global_head: head, colors: [ "blue" ] } }
+    patch musical_identity_artist_path(artist), params: { musical_identity: { scope: "personal", colors: [ "pink" ] } }
+
+    expect(MusicalIdentityDecision.where(personal: false).order(:id).pluck(:colors)).to eq([ [ "brown" ], [ "blue" ] ])
+    expect(MusicalIdentityDecision.where(personal: true).sole.colors).to eq([ "pink" ])
+    expect(automatic_colors_for(artist)).to be_nil
+  end
+
   it "retains a historical three-color decision and discloses the two-color display to its owner" do
     finish_oidc
     listener = User.find_by!(oidc_subject: @subject)
