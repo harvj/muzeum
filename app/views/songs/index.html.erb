@@ -2,7 +2,7 @@
   <h1>Songs</h1>
   <%= form_with url: songs_path, method: :get, class: "catalog-filter" do |form| %>
     <%= form.label :q, "Search songs" %>
-    <%= form.search_field :q, value: @query %>
+    <%= form.search_field :q, autocomplete: "off", value: @query %>
     <%= form.submit "Search", class: "primary-action" %>
   <% end %>
   <% preload_canonical_names(@songs) %>

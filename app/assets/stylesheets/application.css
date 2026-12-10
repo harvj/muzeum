@@ -760,7 +760,11 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
 .guide-search-field input[type="submit"] { cursor: pointer; }
 .guide-filters, .guide-related { display: flex; flex-wrap: wrap; gap: .3rem .75rem; margin-block: .7rem; }
 .guide-filters a { padding: .2rem .55rem; border-radius: .3rem; text-decoration: none; }
-.guide-filters [aria-current] { background: var(--surface-accent); box-shadow: inset 0 -2px 0 var(--ink); }
+main .guide-filters a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--ink);
+  background: var(--surface-accent);
+}
+.guide-filters [aria-current] { box-shadow: inset 0 -2px 0 var(--ink); }
 .guide-category { margin-block: 1.45rem; }
 .guide-category h2 { margin-bottom: .35rem; }
 .guide-entry, .guide-introduction { scroll-margin-block-start: 7rem; }
@@ -1541,4 +1545,16 @@ main .play-trash:is(:hover, :focus-visible) { background: var(--surface-accent);
   .resolution-recommendation > * { grid-column: 1; }
   .resolution-recommendation::after { grid-row: 1 / span 3; }
   .resolution-dashboard-metrics dt { font-size: .76rem; }
+}
+
+a.guide-reference {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: .18em;
+}
+a.guide-reference:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--surface-accent);
+  text-decoration: underline;
 }

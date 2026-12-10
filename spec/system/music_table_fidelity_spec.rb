@@ -97,7 +97,9 @@ RSpec.describe "Music table fidelity", type: :system do
     [ [ 1440, 960 ], [ 390, 844 ] ].each do |width, height|
       viewport(width, height)
       visit archive_path
-      expect(all(".play-recording a", count: titles.size).map(&:text)).to eq(titles)
+      expect(page).to have_css(".play-recording a", count: titles.size)
+      shown_titles = page.evaluate_script('Array.from(document.querySelectorAll(".play-recording a"), link => link.innerText)')
+      expect(shown_titles).to eq(titles)
       measurement = page.evaluate_script(<<~JS)
         [...document.querySelectorAll(".play-recording a")].map(link => {
           const name = link.closest(".play-name")

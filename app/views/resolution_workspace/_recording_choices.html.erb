@@ -37,7 +37,7 @@
   <% if @may_manage_observation && (canonical_choices = resolution_merge_choices(candidates)).many? %>
     <% return_context = Rails.application.message_verifier(:recording_merge_return).generate(
       [@observation.id, navigation.merge(assessment: navigation[:assessment] || (@assessment.id if @assessment.evidence["partial"]),
-        section: params[:section].presence, plays_review: plays_review_token).compact.stringify_keys],
+        section: params[:section].presence, plays_review: plays_review_token, resolution_review: resolution_review_token).compact.stringify_keys],
       purpose: current_user.id, expires_in: 2.hours) %>
     <%= button_to recording_identity_path(canonical_choices.first), method: :get, class: "secondary-action",
       params: { with: canonical_choices.drop(1).map(&:id), resolution_return: return_context } do %>
@@ -65,7 +65,7 @@
 <% if admission %>
   <div class="resolution-actions">
     <%= button_to independent_publication_resolution_surface_path(@observation), method: :get, class: "secondary-action",
-      params: { plays_review: plays_review_token }.compact, form: { data: { turbo: false } } do %>
+      params: { plays_review: plays_review_token, resolution_review: resolution_review_token }.compact, form: { data: { turbo: false } } do %>
       <span aria-hidden="true">+</span> Add to Muzeum
     <% end %>
   </div>

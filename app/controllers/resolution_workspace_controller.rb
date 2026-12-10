@@ -11,13 +11,15 @@ class ResolutionWorkspaceController < ApplicationController
     unless params[:view] == "all" || @filter || params[:before].present?
       no_store
       @dashboard_mode = true
-      @dashboard = RecordingResolution::Dashboard.new(current_user).read
+      projection = RecordingResolution::Dashboard.new(current_user)
+      @dashboard = projection.read
+      @dashboard_refreshing = projection.refreshing
       if request.format.turbo_stream?
-        version = @dashboard&.fetch("captured_at") || "pending"
+        version = helpers.resolution_dashboard_version(@dashboard, @dashboard_refreshing)
         return head :no_content if params[:version] == version
 
         return render turbo_stream: turbo_stream.replace("personal_resolution_dashboard", partial: "resolution_workspace/dashboard",
-          locals: { snapshot: @dashboard })
+          locals: { snapshot: @dashboard, refreshing: @dashboard_refreshing })
       end
       return
     end
@@ -147,7 +149,7 @@ class ResolutionWorkspaceController < ApplicationController
 
     if @draft && (work = contribution_work(@draft))
       if work.context["contribution_resolved"] == true
-        return redirect_to(plays_return_path(confirmed: true) || resolution_surface_path(@observation), notice: "Contribution verified and matching plays resolved.")
+        return redirect_to(confirmed_resolution_return_path(@observation) || resolution_surface_path(@observation), notice: "Contribution verified and matching plays resolved.")
       end
       @contribution_work = work
       @contribution_assessment = contribution_assessment(work)
@@ -411,7 +413,7 @@ class ResolutionWorkspaceController < ApplicationController
       expected_head: review.fetch("head"), expected_targets: review.fetch("targets"), expected_count: review.fetch("count"),
       research: { "assessment_id" => prior&.id, "musicbrainz_coverage" => coverage,
         "pending_associations" => %w[artist song recording release], "publication_acquisition" => review["acquisition"] }.compact)
-    redirect_to plays_return_path(confirmed: true) || resolution_surface_path(@observation),
+    redirect_to confirmed_resolution_return_path(@observation) || resolution_surface_path(@observation),
       notice: "Publication and recording decision saved.", status: :see_other
   rescue CanonicalCatalog::IndependentPublication::Error, CanonicalCatalog::ExternalIdentity::Conflict, ArgumentError => error
     redirect_to resolution_surface_path(@observation), alert: error.message, status: :see_other
@@ -441,7 +443,7 @@ class ResolutionWorkspaceController < ApplicationController
         expected_head: params[:head].presence&.then { |value| Integer(value, 10) },
         metadata: { "affected_scope" => "surface", "affected_count" => count })
     end
-    redirect_to plays_return_path(confirmed: true) || resolution_surface_path(@observation),
+    redirect_to confirmed_resolution_return_path(@observation) || resolution_surface_path(@observation),
       notice: "Recording decision saved.", status: :see_other
   rescue ArgumentError, ActiveRecord::StaleObjectError
     redirect_to resolution_surface_path(@observation), alert: "Review the current recording attribution and try again.", status: :see_other
@@ -586,7 +588,7 @@ class ResolutionWorkspaceController < ApplicationController
     end
     request&.dispatch
     notice = params[:pending_release_review].present? ? "Recording and release decisions saved." : "Recording decision saved."
-    return_path = plays_return_path(confirmed: true) if mode == "resolved"
+    return_path = confirmed_resolution_return_path(target) if mode == "resolved"
     redirect_to(return_path || resolution_surface_path(target), notice:, status: :see_other)
   rescue ActiveRecord::StaleObjectError
     redirect_to resolution_surface_path(@observation), alert: "This assignment changed. Review the current decision and submit again.", status: :see_other
@@ -620,7 +622,9 @@ class ResolutionWorkspaceController < ApplicationController
       end
     end
 
-    return_path = plays_return_path(confirmed: true) if params[:operation] == "song_only" && params[:scope] != "scrobble"
+    if params[:operation] == "song_only"
+      return_path = confirmed_resolution_return_path(@observation, return_to_plays: params[:scope] != "scrobble")
+    end
     redirect_to return_path || resolution_surface_path(@observation, section: "evidence"), notice: "Song decision saved.", status: :see_other
   rescue ArgumentError, KeyError, ActiveRecord::StaleObjectError, ActiveRecord::RecordInvalid, CanonicalCatalog::Store::Unverified
     redirect_to resolution_surface_path(@observation, section: "evidence"),
@@ -756,12 +760,17 @@ class ResolutionWorkspaceController < ApplicationController
 
     choices = choices.to_unsafe_h
     saved = batch.confirm!(params[:batch_token], choices, comment: params[:comment].to_s.strip.presence)
-    redirect_to((plays_return_path(confirmed: true) if saved.positive?) || resolution_surface_path(batch.anchor), notice: "Review saved. Confirmed #{view_context.pluralize(saved, 'observation')}.", status: :see_other)
+    redirect_to(((plays_return_path(confirmed: true) || resolution_return_path) if saved.positive?) || resolution_surface_path(batch.anchor), notice: "Review saved. Confirmed #{view_context.pluralize(saved, 'observation')}.", status: :see_other)
   rescue ArgumentError, ActiveRecord::StaleObjectError
     redirect_to resolution_surface_path(@observation), alert: "Review changed or expired. Open a fresh batch.", status: :see_other
   end
 
   private
+
+  def confirmed_resolution_return_path(observation, return_to_plays: true)
+    RecordingResolution::Dashboard.new(current_user).retire_suggestion(observation)
+    (plays_return_path(confirmed: true) if return_to_plays) || resolution_return_path
+  end
 
   def resolution_distinct_recording_count_for(assessment)
     candidates = RecordingResolution::Workspace.candidates(assessment)

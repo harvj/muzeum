@@ -1,12 +1,13 @@
 <div id="personal_resolution_dashboard" class="resolution-dashboard"
      data-controller="dashboard-sync"
      data-dashboard-sync-url-value="<%= resolution_surfaces_path %>"
-     data-dashboard-sync-version-value="<%= snapshot&.fetch("captured_at") || "pending" %>">
+     data-dashboard-sync-version-value="<%= resolution_dashboard_version(snapshot, refreshing) %>"
+     data-dashboard-sync-refreshing-value="<%= !!refreshing %>">
   <% if snapshot %>
     <% coverage = snapshot.fetch("surfaces") %>
     <% resolved, total = coverage.values_at("resolved", "total") %>
     <section aria-labelledby="personal-resolution-coverage">
-      <h1 id="personal-resolution-coverage">Personal resolution</h1>
+      <h1 id="personal-resolution-coverage"><%= guide_reference("resolution-coverage", "Personal resolution", inline: true) %></h1>
       <div class="resolution-dashboard-row">
         <strong class="resolution-dashboard-number"><%= number_to_percentage(landing_percentage(resolved, total), precision: 1) %></strong>
         <span class="muted"><%= number_with_delimiter(resolved) %> / <%= number_with_delimiter(total) %> unique surfaces</span>
@@ -19,7 +20,7 @@
     </section>
 
     <section aria-labelledby="personal-resolution-knowledge">
-      <h2 id="personal-resolution-knowledge">Canonical knowledge established</h2>
+      <h2 id="personal-resolution-knowledge"><%= guide_reference("canonical-identity", "Canonical knowledge established", inline: true) %></h2>
       <dl class="resolution-dashboard-metrics">
         <% snapshot.fetch("knowledge").each do |name, count| %>
           <div><dt><%= name %></dt><dd class="resolution-dashboard-number"><%= number_with_delimiter(count) %></dd></div>
@@ -28,7 +29,7 @@
     </section>
 
     <section aria-labelledby="personal-resolution-character">
-      <h2 id="personal-resolution-character">Musical character</h2>
+      <h2 id="personal-resolution-character"><%= guide_reference("musical-character", inline: true) %></h2>
       <% units = snapshot.fetch("character") %>
       <% total_units = units.values.sum %>
       <% if total_units.positive? %>
@@ -58,12 +59,13 @@
     </section>
 
     <section aria-labelledby="suggested-resolutions">
-      <h2 id="suggested-resolutions">Suggested resolutions</h2>
+      <h2 id="suggested-resolutions"><%= guide_reference("suggested-resolutions", inline: true) %></h2>
       <% if snapshot.fetch("recommendations").any? %>
+        <% review_token = resolution_origin_token %>
         <ol class="resolution-recommendations">
           <% snapshot.fetch("recommendations").each do |candidate| %>
             <li>
-              <%= link_to resolution_surface_path(candidate.fetch("observation_id")),
+              <%= link_to resolution_surface_path(candidate.fetch("observation_id"), resolution_review: review_token),
                     class: "resolution-recommendation", data: { turbo_prefetch: false } do %>
                 <span><%= observed_text(candidate.fetch("track"), "Track") %></span>
                 <span class="muted"><%= observed_text(candidate.fetch("artist"), "Artist") %> · <%= observed_text(candidate.fetch("album"), "Album") %></span>
@@ -78,7 +80,7 @@
     </section>
   <% else %>
     <section aria-labelledby="personal-resolution-coverage">
-      <h1 id="personal-resolution-coverage">Personal resolution</h1>
+      <h1 id="personal-resolution-coverage"><%= guide_reference("resolution-coverage", "Personal resolution", inline: true) %></h1>
       <p role="status">Preparing your library summary and suggested resolutions.</p>
     </section>
   <% end %>

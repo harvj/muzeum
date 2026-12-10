@@ -1,4 +1,11 @@
 module ResolutionWorkspaceHelper
+  def resolution_dashboard_version(snapshot, refreshing)
+    return "pending" unless snapshot
+
+    [ snapshot.fetch("captured_at"), refreshing ? "refreshing" : "fresh",
+      *snapshot.fetch("recommendations").pluck("observation_id") ].join("/")
+  end
+
   def dashboard_recommendation_reason(reason)
     count = number_with_delimiter(reason["count"])
     case reason.fetch("key")

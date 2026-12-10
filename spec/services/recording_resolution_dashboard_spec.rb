@@ -45,7 +45,11 @@ RSpec.describe RecordingResolution::Dashboard do
     expect(one.refresh!.fetch("surfaces")).to eq("total" => 2, "resolved" => 0)
     expect(two.refresh!.fetch("surfaces")).to eq("total" => 1, "resolved" => 0)
     resolve(first, play, recording)
-    expect(one.read).to be_nil
+    one.retire_suggestion(play)
+    retained = one.read
+    expect(retained.fetch("surfaces")).to eq("total" => 2, "resolved" => 0)
+    expect(retained.fetch("recommendations").pluck("observation_id")).to eq([ remaining.id ])
+    expect(one.refreshing).to be(true)
 
     snapshot = one.refresh!
     expect(snapshot.fetch("surfaces")).to eq("total" => 2, "resolved" => 1)

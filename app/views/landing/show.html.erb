@@ -9,7 +9,9 @@
     <% resolved, total = surfaces.values_at("resolved", "total") %>
     <% coverage = landing_percentage(resolved, total) %>
     <section aria-labelledby="landing-resolution">
-      <h2 id="landing-resolution">Catalog resolution</h2>
+      <h2 id="landing-resolution">
+        <%= guide_reference("resolution-coverage", "Catalog resolution", inline: true) %>
+      </h2>
       <div class="public-landing-row">
         <strong class="public-landing-number"><%= number_to_percentage(coverage, precision: 1) %></strong>
         <span><%= number_with_delimiter(resolved) %> / <%= number_with_delimiter(total) %> unique surfaces</span>
@@ -22,7 +24,7 @@
     </section>
 
     <section aria-labelledby="landing-catalog">
-      <h2 id="landing-catalog">Canonical knowledge established</h2>
+      <h2 id="landing-catalog"><%= guide_reference("canonical-identity", "Canonical knowledge established", inline: true) %></h2>
       <dl class="public-landing-metrics">
         <% @snapshot.fetch("catalog").each do |name, count| %>
           <div><dt><%= name %></dt><dd class="public-landing-number"><%= number_with_delimiter(count) %></dd></div>
@@ -35,7 +37,7 @@
     <% artist_total = primary.values.sum %>
     <% assigned = artist_total - character.fetch("unassigned") %>
     <section aria-labelledby="landing-character">
-      <h2 id="landing-character">Musical character</h2>
+      <h2 id="landing-character"><%= guide_reference("musical-character", inline: true) %></h2>
       <div class="public-landing-row">
         <strong class="public-landing-number"><%= number_to_percentage(landing_percentage(assigned, artist_total), precision: 1) %></strong>
         <span><%= number_with_delimiter(assigned) %> of <%= number_with_delimiter(artist_total) %> Artists have colors</span>
@@ -67,7 +69,7 @@
     </section>
   <% else %>
     <section aria-labelledby="landing-catalog">
-      <h2 id="landing-catalog">Canonical knowledge established</h2>
+      <h2 id="landing-catalog"><%= guide_reference("canonical-identity", "Canonical knowledge established", inline: true) %></h2>
       <p>Catalog statistics are temporarily unavailable.</p>
     </section>
   <% end %>

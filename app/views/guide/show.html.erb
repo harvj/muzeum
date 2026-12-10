@@ -3,7 +3,7 @@
   <%= form_with url: guide_path, method: :get, class: "guide-search", data: { turbo: false } do |form| %>
     <%= form.label :q, "Search the Guide" %>
     <div class="guide-search-field">
-      <%= form.search_field :q, value: @query, maxlength: 120 %>
+      <%= form.search_field :q, autocomplete: "off", value: @query, maxlength: 120 %>
       <%= form.hidden_field :category, value: @category if @category %>
       <%= form.submit "Search" %>
     </div>

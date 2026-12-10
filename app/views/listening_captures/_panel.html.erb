@@ -72,10 +72,10 @@
     <% end %>
   <% end %>
 <% else %>
-  <%= form_with url: (@capture ? edit_listening_capture_path(@capture) : new_listening_capture_path), method: :get, class: "catalog-filter", data: { action: "submit->listening-capture#search" } do |form| %>
+  <%= form_with url: (@capture ? edit_listening_capture_path(@capture) : new_listening_capture_path), method: :get, html: { autocomplete: "off" }, class: "catalog-filter", data: { action: "submit->listening-capture#search" } do |form| %>
     <%= hidden_field_tag :choose, "1" if @capture %>
     <%= form.label :q, (@capture ? "Find a recording" : "Find a release or recording") %>
-    <%= form.search_field :q, value: @query, required: true, autofocus: true %>
+    <%= form.search_field :q, autocomplete: "off", value: @query, required: true %>
     <%= form.submit "Search", class: "primary-action" %>
   <% end %>
   <% if @matches %>

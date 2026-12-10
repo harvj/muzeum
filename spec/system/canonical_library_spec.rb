@@ -104,12 +104,23 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(user.listening_captures.sole.plays.count).to eq(4)
 
     visit archive_path
+    expect(page).to have_no_button("Log listening")
+    expect(page).to have_field("Search plays")
+    recording = release.catalog_track_slots.first.recording
+    visit recording_path(recording)
     click_button "Log listening"
+    within("dialog.listening-capture-dialog[open]") { click_button "Log listening" }
+    expect(page).to have_no_css(".listening-capture-dialog[open]")
+    capture = user.listening_captures.order(:id).last
+    visit archive_play_path(capture.plays.sole)
+    click_button "Correct listening"
     within("dialog.listening-capture-dialog[open]") do
-      fill_in "Find a release or recording", with: "Evening"
+      click_button "Change recording"
+      expect(page).to have_css('input[type="search"][autocomplete="off"]:not([autofocus])')
+      expect(page).to have_no_css('input[type="search"]:focus')
+      fill_in "Find a recording", with: recording.title
       click_button "Search"
-      click_button "Evening Program · Release · Signal House"
-      expect(page).to have_text("4 recordings")
+      expect(page).to have_button("#{recording.title} · Recording · #{artist.name}")
     end
   ensure
     browser&.execute_cdp("Emulation.clearDeviceMetricsOverride")
@@ -1392,7 +1403,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     capture_resolution("unresolved-queue-mobile")
     browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     click_link "Review candidate evidence"
-    expect(page).to have_current_path(resolution_surface_path(observation))
+    expect(page).to have_current_path(resolution_surface_path(observation), ignore_query: true)
+    expect(page).to have_link("Back to Resolution", href: resolution_surfaces_path(view: "all", filter: "unresolved"))
     expect(page).to have_text("Resolution requires a verified canonical release")
     expect(page).to have_no_button("Resolve recording only")
     data = CatalogFixtures::Session.new.edition

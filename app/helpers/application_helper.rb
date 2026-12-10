@@ -13,9 +13,10 @@ module ApplicationHelper
     end
   end
 
-  def shell_navigation_item(label, path, descendants: true, prefetch: true)
+  def shell_navigation_item(label, path, descendants: true, prefetch: true, dashboard_only: false)
     current = request.path == path || (descendants && request.path.start_with?("#{path}/"))
-    if current && descendants
+    current &&= @dashboard_mode if dashboard_only
+    if current && (descendants || dashboard_only)
       tag.span(label, class: "library-nav-item", aria: { current: "page" })
     else
       link_to(label, path, class: "library-nav-item", aria: { current: ("page" if current) },

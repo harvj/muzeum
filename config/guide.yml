@@ -143,7 +143,7 @@ listening:
       related: [release-history, play, listening-time]
     native-listening:
       title: Logging listening in Muzeum
-      text: Use Log listening on a Release, Recording or Plays page. Log a single Recording, a whole Release, a selection of tracks or a verified side. Directly logged listening appears in your private history alongside eligible imports.
+      text: Use Log listening on a Release or Recording page. Log a single Recording, a whole Release, a selection of tracks or a verified side. Directly logged listening appears in your private history alongside eligible imports.
       related: [play, publication-sides, estimated-listening, listening-corrections]
     estimated-listening:
       title: Estimated timestamps and durations
@@ -194,7 +194,7 @@ resolution:
       related: [direct-attribution, release-history, personal-listening-attribution]
     resolution-coverage:
       title: Resolution coverage
-      text: Your dashboard counts exact scrobble surfaces across your authorized archives after exclusions. A surface is resolved when at least one included Play has an effective Song or Recording attribution. Repeated Plays do not inflate coverage, and directly logged Plays are outside the scrobble denominator.
+      text: Your dashboard counts exact scrobble surfaces across your authorized archives after exclusions. A surface is resolved when at least one included Play has an effective Song or Recording attribution. Repeated Plays do not inflate coverage, and directly logged Plays are outside the scrobble denominator. The public meter counts unique stored surfaces across the archive and treats a surface as resolved when an eligible listener has an effective attribution.
       related: [scrobble-surface, suggested-resolutions, public-catalog-statistics]
     suggested-resolutions:
       title: Suggested resolutions

@@ -26,7 +26,7 @@
     <%= form_with url: recording_identity_path(@recording), method: :get do %>
       <%= hidden_field_tag :resolution_return, params[:resolution_return], id: nil if params[:resolution_return].present? %>
       <%= label_tag :q, "Find other canonical recordings" %>
-      <%= search_field_tag :q, @query, maxlength: 100 %>
+      <%= search_field_tag :q, @query, autocomplete: "off", maxlength: 100 %>
       <% (@review[:members] - Array(@matches) - [ @recording ]).each do |recording| %>
         <%= hidden_field_tag "with[]", recording.id, id: nil %>
       <% end %>
