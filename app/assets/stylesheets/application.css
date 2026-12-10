@@ -793,7 +793,7 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
 .identity-choice:has(:focus-visible) { outline: 2px dashed var(--ink); outline-offset: 1px; }
 .identity-choice-order:not(:empty) {
   position: absolute;
-  inset-inline-start: .52rem;
+  inset-inline-start: .525rem;
   inset-block-start: 50%;
   transform: translateY(-50%);
   width: .95rem;
@@ -812,47 +812,6 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
 .identity-editor-page textarea { display: block; max-width: 100%; }
 .identity-color-picker [role="status"]:empty { margin: 0; }
 .identity-swatch {
-  inline-size: 32px;
-  block-size: 32px;
-  border-color: var(--muted);
-}
-.identity-choice :checked + .identity-swatch {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.identity-choice:has(:focus-visible) {
-  outline: 2px dashed var(--ink);
-  outline-offset: 1px;
-}
-.identity-choice-order {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 4px;
-  pointer-events: none;
-  font-weight: 700;
-}
-.identity-choice-order:not(:empty) {
-  background: var(--card);
-  color: var(--ink);
-  inset: 13px;
-  line-height: 1;
-}
-.identity-color-picker [role="status"]:empty { margin: 0; }
-#guide-assignment textarea {
-  display: block;
-  inline-size: 100%;
-  min-block-size: 4rem;
-  padding: .45rem;
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-.guide-palette { padding: 0; list-style: none; }
-.guide-palette li { display: flex; gap: .55rem; align-items: center; }
-.identity-swatch {
   inline-size: 18px;
   block-size: 18px;
   flex: none;
@@ -861,7 +820,6 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
   background: var(--identity-color);
 }
 .site-footer nav { margin-block-end: .3rem; }
-
 
 .identity-black { --identity-color: var(--identity-black); }
 .identity-brown { --identity-color: var(--identity-brown); }

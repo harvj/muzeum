@@ -66,6 +66,14 @@ RSpec.describe "The Muzeum Guide and personal editor", type: :system do
         expect(page).to have_text("Inherited from The Night Shelf")
         expect(page).to have_no_button("Save shared colors")
         expect(page).to have_no_link("Edit shared musical identity")
+        expect(page.evaluate_script(<<~JS)).to be(true)
+          [...document.querySelectorAll(".identity-choice input:checked")].every(input => {
+            const swatch = input.nextElementSibling.getBoundingClientRect();
+            const order = input.nextElementSibling.nextElementSibling.getBoundingClientRect();
+            return Math.abs((swatch.top + swatch.bottom) - (order.top + order.bottom)) < 1
+              && Math.abs((swatch.left + swatch.right) - (order.left + order.right)) < 1;
+          })
+        JS
         capture("identity", size, theme)
         click_button "Cancel"
       end
