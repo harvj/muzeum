@@ -35,7 +35,13 @@ export default class extends Controller {
 
   close() { this.dialogTarget.close() }
 
+  preserveWhileOpen(event) {
+    if (event.target === this.dialogTarget && this.dialogTarget.open) event.preventDefault()
+  }
+
   closed() {
+    if (this.dialogTarget.open) return
+
     this.request?.abort()
     this.bodyTarget.replaceChildren()
     this.opener?.focus({ preventScroll: true })

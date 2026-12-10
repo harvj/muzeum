@@ -18,7 +18,7 @@ exploring:
       related: [browsing-library, rediscovering-music, musical-character]
     browsing-library:
       title: Browsing your library
-      text: Start with an Artist, Release, Recording or Song. Follow the catalog links to hear a favorite in context, find another version, or see where a track appears. Use Plays to revisit a particular stretch of listening.
+      text: Start with an Artist, Release, Recording or Song. Follow the catalog links to see a favorite in context, find another version, or see where a track appears. Use Plays to revisit a particular stretch of listening.
       related: [personal-library, recording-versions, listening-history]
     rediscovering-music:
       title: Rediscovering music

@@ -99,6 +99,12 @@ RSpec.describe "The Muzeum Guide and personal editor", type: :system do
     find(".catalog-heading .identity-badge").click
     within("dialog.musical-identity-dialog[open]") do
       expect(page).to have_text("Deliberately neutral")
+      page.evaluate_async_script(<<~JS)
+        const done = arguments[0];
+        document.addEventListener("turbo:morph", () => done(), { once: true });
+        window.Turbo.session.refresh(document.baseURI, { method: "morph", scroll: "preserve" });
+      JS
+      expect(page).to have_text("Deliberately neutral")
       click_button "Reset to default"
     end
     expect(page).to have_css(".catalog-heading .identity-badge[data-identity-first='beige']")
