@@ -301,11 +301,6 @@ a.utility-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3p
   --heading-paint: linear-gradient(to bottom right, var(--identity-first) 50%, var(--identity-second) 50%);
   --heading-tint: linear-gradient(to bottom right, var(--heading-first) 50%, var(--heading-second) 50%);
 }
-.catalog-heading[data-identity-third] {
-  --heading-third: color-mix(in srgb, var(--identity-third) 18%, transparent);
-  --heading-paint: linear-gradient(to bottom right, var(--identity-first) 33%, var(--identity-second) 33% 67%, var(--identity-third) 67%);
-  --heading-tint: linear-gradient(to bottom right, var(--heading-first) 33%, var(--heading-second) 33% 67%, var(--heading-third) 67%);
-}
 .catalog-heading::after {
   content: "";
   position: absolute;
@@ -875,54 +870,41 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
 .identity-chart .artist-timeline-fill { background: var(--identity-fill, currentColor); }
 [data-identity-first] { --identity-fill: var(--identity-first); }
 [data-identity-first][data-identity-second] { --identity-fill: linear-gradient(120deg, var(--identity-first) 50%, var(--identity-second) 50%); }
-[data-identity-first][data-identity-second][data-identity-third] { --identity-fill: linear-gradient(120deg, var(--identity-first) 33%, var(--identity-second) 33% 67%, var(--identity-third) 67%); }
 :root { --identity-black: #2C3E50; }
 [data-identity-first="black"] { --identity-first: var(--identity-black); }
 [data-identity-second="black"] { --identity-second: var(--identity-black); }
-[data-identity-third="black"] { --identity-third: var(--identity-black); }
 :root { --identity-brown: #A04000; }
 [data-identity-first="brown"] { --identity-first: var(--identity-brown); }
 [data-identity-second="brown"] { --identity-second: var(--identity-brown); }
-[data-identity-third="brown"] { --identity-third: var(--identity-brown); }
 :root { --identity-salmon: #E74C3C; }
 [data-identity-first="salmon"] { --identity-first: var(--identity-salmon); }
 [data-identity-second="salmon"] { --identity-second: var(--identity-salmon); }
-[data-identity-third="salmon"] { --identity-third: var(--identity-salmon); }
 :root { --identity-pink: #F06292; }
 [data-identity-first="pink"] { --identity-first: var(--identity-pink); }
 [data-identity-second="pink"] { --identity-second: var(--identity-pink); }
-[data-identity-third="pink"] { --identity-third: var(--identity-pink); }
 :root { --identity-orange: #FFB300; }
 [data-identity-first="orange"] { --identity-first: var(--identity-orange); }
 [data-identity-second="orange"] { --identity-second: var(--identity-orange); }
-[data-identity-third="orange"] { --identity-third: var(--identity-orange); }
 :root { --identity-yellow: #FFEE58; }
 [data-identity-first="yellow"] { --identity-first: var(--identity-yellow); }
 [data-identity-second="yellow"] { --identity-second: var(--identity-yellow); }
-[data-identity-third="yellow"] { --identity-third: var(--identity-yellow); }
 :root { --identity-light-green: #A2D9CE; }
 [data-identity-first="light-green"] { --identity-first: var(--identity-light-green); }
 [data-identity-second="light-green"] { --identity-second: var(--identity-light-green); }
-[data-identity-third="light-green"] { --identity-third: var(--identity-light-green); }
 :root { --identity-green: #45B39D; }
 [data-identity-first="green"] { --identity-first: var(--identity-green); }
 [data-identity-second="green"] { --identity-second: var(--identity-green); }
-[data-identity-third="green"] { --identity-third: var(--identity-green); }
 :root { --identity-purple: #8E44AD; }
 [data-identity-first="purple"] { --identity-first: var(--identity-purple); }
 [data-identity-second="purple"] { --identity-second: var(--identity-purple); }
-[data-identity-third="purple"] { --identity-third: var(--identity-purple); }
 :root { --identity-gray: #AAB7B8; }
 [data-identity-first="gray"] { --identity-first: var(--identity-gray); }
 [data-identity-second="gray"] { --identity-second: var(--identity-gray); }
-[data-identity-third="gray"] { --identity-third: var(--identity-gray); }
 :root { --identity-beige: #F0B27A; }
 [data-identity-first="beige"] { --identity-first: var(--identity-beige); }
 [data-identity-second="beige"] { --identity-second: var(--identity-beige); }
-[data-identity-third="beige"] { --identity-third: var(--identity-beige); }
 [data-identity-first="blue"] { --identity-first: var(--identity-blue); }
 [data-identity-second="blue"] { --identity-second: var(--identity-blue); }
-[data-identity-third="blue"] { --identity-third: var(--identity-blue); }
 
 
 .review-overview { display: grid; gap: 1rem; align-items: start; }

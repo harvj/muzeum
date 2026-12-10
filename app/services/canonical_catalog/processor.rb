@@ -21,7 +21,7 @@ module CanonicalCatalog
       when "recording", CatalogImport::RECORDING_METADATA then import_recording
       when "release" then import_release
       when ReleaseHistory::KIND then investigate_release_history
-      when MusicalIdentity::Provisional::KIND then interpret_artist_genres
+      when MusicalIdentity::AutomaticAssignment::KIND then interpret_artist_genres
       when "artist" then import_artist
       when "artist_geography" then import_artist_geography
       when NativeListening::SideLayout::KIND then investigate_side_layouts
@@ -87,11 +87,15 @@ module CanonicalCatalog
 
     def interpret_artist_genres
       artist = Artist.find(@request.entity_id)
-      policy = MusicalIdentity::Provisional
+      policy = MusicalIdentity::AutomaticAssignment
+      return complete if policy.deliberate?(artist)
+
       mbid = policy.mbids([ artist ])[artist]
       return complete("incomplete", "No unambiguous MusicBrainz Artist association") unless mbid
 
       retained = policy.retained(artist, mbid) unless @request.context["refresh"]
+      return complete("incomplete", "No retained MusicBrainz Artist genres or tags") if !retained && @request.context["retained_only"]
+
       if retained
         source = retained.evidence.fetch("musicbrainz").slice("id", "genres", "tags")
         provenance = { "source_revision_id" => retained.evidence["source_revision_id"] || retained.id }
