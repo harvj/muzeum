@@ -142,4 +142,6 @@ Open the archive with an editorial introduction and public aggregate views of re
 
 ### v0.11.3 — Personal Resolution Dashboard
 
-Show private resolution coverage, represented canonical entities and the effective Recording palette. Prioritize the next surfaces with versioned local evidence and preserve the full inventory. [Metric definitions and recommendation rules](v0.11.3/personal-resolution-dashboard.md).
+Stable. The authenticated dashboard shows private resolution coverage, represented canonical entities and the effective Recording palette. It prioritizes unresolved surfaces with versioned local evidence and preserves the full inventory. [Stable release](https://github.com/harvj/muzeum/releases/tag/v0.11.3) · [Metric definitions and recommendation rules](v0.11.3/personal-resolution-dashboard.md).
+
+The comprehensive Guide and independent musical identity editor are reserved for v0.12.0. Work awaits the consolidated specification.
