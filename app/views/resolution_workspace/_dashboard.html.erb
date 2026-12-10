@@ -63,10 +63,12 @@
         <ol class="resolution-recommendations">
           <% snapshot.fetch("recommendations").each do |candidate| %>
             <li>
-              <%= link_to observed_text(candidate.fetch("track"), "Track"), resolution_surface_path(candidate.fetch("observation_id")),
-                    class: "entity-link", data: { turbo_prefetch: false } %>
-              <span class="muted"><%= observed_text(candidate.fetch("artist"), "Artist") %> · <%= observed_text(candidate.fetch("album"), "Album") %></span>
-              <p><%= candidate.fetch("reasons").map { |reason| dashboard_recommendation_reason(reason) }.join(" · ") %></p>
+              <%= link_to resolution_surface_path(candidate.fetch("observation_id")),
+                    class: "resolution-recommendation", data: { turbo_prefetch: false } do %>
+                <span><%= observed_text(candidate.fetch("track"), "Track") %></span>
+                <span class="muted"><%= observed_text(candidate.fetch("artist"), "Artist") %> · <%= observed_text(candidate.fetch("album"), "Album") %></span>
+                <p><%= candidate.fetch("reasons").map { |reason| dashboard_recommendation_reason(reason) }.join(" · ") %></p>
+              <% end %>
             </li>
           <% end %>
         </ol>
