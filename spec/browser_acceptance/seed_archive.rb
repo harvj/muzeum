@@ -144,3 +144,5 @@ RecordingResolution::Assessment.create!(group_id: iron_group.id, version: Record
   Scrobble.create!(user: owner, lastfm_account: owner.source_account, played_at: Time.utc(2026, 11, 26) - index.hours,
     payload: { track_name: "Disposable play removal", artist_name: "Disposable artist" })
 end
+
+PublicCatalogSnapshot.refresh!

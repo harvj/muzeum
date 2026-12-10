@@ -80,13 +80,13 @@ RSpec.describe "Site Art appearance", type: :system do
     expect(overlay_property("backgroundImage")).to eq("none")
     expect(overlay_property("boxShadow")).to eq("none")
     expect_transparent_shell
-    expect(overlay_property("backgroundColor", "main .card")).to eq("color(srgb 1 1 1 / 0.84)")
+    expect(overlay_property("backgroundColor", "main .public-landing section")).to eq("rgba(0, 0, 0, 0)")
     find(".harvj-wordmark").hover
     expect(overlay_property("color")).to eq("rgb(255, 255, 255)")
     expect(overlay_property("backgroundColor")).to eq("rgb(41, 45, 44)")
     expect(overlay_property("textDecorationLine")).to eq("none")
     expect(overlay_property("textShadow")).to eq("none")
-    find("main h2", text: "Import your Last.fm history").hover
+    find("main h1", text: "An independent archive of music and listening.").hover
     browser.action.send_keys(:tab).perform
     expect(page).to have_css(".shell-skip-link:focus-visible")
     browser.action.send_keys(:tab).perform
@@ -148,7 +148,7 @@ RSpec.describe "Site Art appearance", type: :system do
     expect(overlay_property("color", sign_in)).to eq("rgb(35, 38, 37)")
     expect(overlay_property("backgroundColor", sign_in)).to eq("rgb(241, 242, 237)")
     expect(overlay_property("textDecorationLine", sign_in)).to eq("none")
-    find("main h2", text: "Import your Last.fm history").hover
+    find("main h1", text: "An independent archive of music and listening.").hover
     scheme = { name: "prefers-color-scheme", value: "light" }
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ scheme, { name: "forced-colors", value: "active" } ])
     expect(overlay_property("backgroundImage")).to eq("none")

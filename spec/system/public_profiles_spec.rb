@@ -18,6 +18,7 @@ RSpec.describe "Public profile browsing", type: :system do
     fixture = listening_profile_fixture
     authorize_fixture_publication(fixture)
     browser = page.driver.browser
+    allow(PublicCatalogSnapshot).to receive(:read).and_return(PublicCatalogSnapshot.build)
 
     [ [ 1440, 960 ], [ 390, 844 ] ].product(%w[light dark]).each do |(width, height), theme|
       browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: width < 700)
@@ -25,9 +26,10 @@ RSpec.describe "Public profile browsing", type: :system do
         { name: "prefers-color-scheme", value: theme }, { name: "prefers-reduced-motion", value: "reduce" }
       ])
       visit root_path
-      expect(page).to have_field("Last.fm username", disabled: true)
-      expect(page).to have_button("Get Started", disabled: true)
-      expect(page).to have_no_css("main .intro")
+      expect(page).to have_css("main h1", exact_text: "An independent archive of music and listening.")
+      expect(page).to have_css("progress[value='1'][max='2']")
+      expect(page).to have_text("Heavy · Intense · Relentless")
+      expect(page).to have_no_button("Request Access")
       expect(page).to have_no_link("Open your archive")
       expect(page).to have_no_select("Appearance")
       trigger = find(".shell-appearance summary[aria-label='Appearance settings']")
@@ -46,7 +48,7 @@ RSpec.describe "Public profile browsing", type: :system do
       verify_viewport(width, theme)
       capture("landing-#{theme}")
 
-      click_link "qalephd"
+      visit public_profile_path(fixture.fetch(:profile))
       expect(page).to have_content("Unresolved")
       expect(page).to have_no_link("Resolution")
       verify_navigation

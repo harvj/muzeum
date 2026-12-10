@@ -1,20 +1,74 @@
-<h1 class="visually-hidden">Muzeum</h1>
-<div class="columns">
-  <section class="card library-card" aria-labelledby="import-heading">
-    <h2 id="import-heading">Import your Last.fm history</h2>
-    <p id="import-status" class="muted">Coming soon</p>
-    <div class="field-row profile-import">
-      <label for="future-lastfm-username">Last.fm username</label>
-      <input id="future-lastfm-username" type="text" aria-describedby="import-status" disabled>
-      <button type="button" aria-describedby="import-status" disabled>Get Started</button>
-    </div>
-  </section>
-  <section class="card library-card" aria-labelledby="explore-heading">
-    <h2 id="explore-heading">Explore a public profile</h2>
-    <% if @featured_profile %>
-      <p><%= link_to @featured_profile.lastfm_account.username, public_profile_path(@featured_profile) %></p>
-    <% else %>
-      <p class="muted">No public profiles are available yet.</p>
-    <% end %>
-  </section>
+<div class="public-landing">
+  <div class="public-landing-intro">
+    <h1>An independent archive of music and listening.</h1>
+    <p>A shared understanding of music. A personal record of what you hear.</p>
+  </div>
+
+  <% if @snapshot %>
+    <% surfaces = @snapshot.fetch("surfaces") %>
+    <% resolved, total = surfaces.values_at("resolved", "total") %>
+    <% coverage = landing_percentage(resolved, total) %>
+    <section aria-labelledby="landing-resolution">
+      <h2 id="landing-resolution">Catalog resolution</h2>
+      <div class="public-landing-row">
+        <strong class="public-landing-number"><%= number_to_percentage(coverage, precision: 1) %></strong>
+        <span><%= number_with_delimiter(resolved) %> / <%= number_with_delimiter(total) %> unique surfaces</span>
+      </div>
+      <progress class="public-landing-resolution" aria-labelledby="landing-resolution" max="<%= [total, 1].max %>" value="<%= resolved %>"></progress>
+      <dl class="public-landing-resolution-counts">
+        <div><dt>Unique surfaces resolved</dt><dd><%= number_with_delimiter(resolved) %></dd></div>
+        <div><dt>Awaiting resolution</dt><dd><%= number_with_delimiter(total - resolved) %></dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="landing-catalog">
+      <h2 id="landing-catalog">Canonical knowledge established</h2>
+      <dl class="public-landing-metrics">
+        <% @snapshot.fetch("catalog").each do |name, count| %>
+          <div><dt><%= name %></dt><dd class="public-landing-number"><%= number_with_delimiter(count) %></dd></div>
+        <% end %>
+      </dl>
+    </section>
+
+    <% character = @snapshot.fetch("character") %>
+    <% primary = character.fetch("primary") %>
+    <% artist_total = primary.values.sum %>
+    <% assigned = artist_total - character.fetch("unassigned") %>
+    <section aria-labelledby="landing-character">
+      <h2 id="landing-character">Musical character</h2>
+      <div class="public-landing-row">
+        <strong class="public-landing-number"><%= number_to_percentage(landing_percentage(assigned, artist_total), precision: 1) %></strong>
+        <span><%= number_with_delimiter(assigned) %> of <%= number_with_delimiter(artist_total) %> Artists have colors</span>
+      </div>
+      <svg class="public-landing-distribution" aria-hidden="true" viewBox="0 0 <%= [artist_total, 1].max %> 24" preserveAspectRatio="none">
+        <% offset = 0 %>
+        <% PublicCatalogSnapshot::CHARACTERS.each_key do |color| %>
+          <% count = primary.fetch(color) %>
+          <% if count.positive? %>
+            <rect class="identity-<%= color %>" x="<%= offset %>" y="0" width="<%= count %>" height="24"></rect>
+            <% offset += count %>
+          <% end %>
+        <% end %>
+      </svg>
+      <ul class="public-landing-legend" aria-label="Artist distribution by primary musical character">
+        <% PublicCatalogSnapshot::CHARACTERS.each do |color, description| %>
+          <li>
+            <span class="public-landing-swatch identity-<%= color %>" aria-hidden="true"></span>
+            <span><%= description %></span>
+            <span class="public-landing-legend-count"><%= number_with_delimiter(primary.fetch(color)) %><span class="visually-hidden"> Artists</span></span>
+          </li>
+        <% end %>
+      </ul>
+      <dl class="public-landing-metrics public-landing-color-totals">
+        <% { "single" => "Single-color identities", "dual" => "Dual-color identities", "unassigned" => "Unassigned" }.each do |key, label| %>
+          <div><dt><%= label %></dt><dd class="public-landing-number"><%= number_with_delimiter(character.fetch(key)) %></dd></div>
+        <% end %>
+      </dl>
+    </section>
+  <% else %>
+    <section aria-labelledby="landing-catalog">
+      <h2 id="landing-catalog">Canonical knowledge established</h2>
+      <p>Catalog statistics are temporarily unavailable.</p>
+    </section>
+  <% end %>
 </div>
