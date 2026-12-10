@@ -1,0 +1,5 @@
+<div class="identity-editor-page">
+  <h1>Musical identity</h1>
+  <%= render "shared/identity_assignment", entry: @entry %>
+  <%= link_to "Back to #{catalog_title(@entry)}", catalog_entry_path(@entry) %>
+</div>

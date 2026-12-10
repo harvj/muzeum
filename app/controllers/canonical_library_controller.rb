@@ -156,13 +156,7 @@ class CanonicalLibraryController < ApplicationController
     end
     related = [ *@recording_rows&.map(&:first), *@release_rows&.map(&:first), *@unranked_releases, *@slots&.map(&:recording), *@additional_appearances&.map(&:recording), *@releases ]
     @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry, *related ], listener: (current_user unless @public_profile))
-    @may_edit_identity = !@public_profile && verified_identity?(@entry)
-    if @may_edit_identity
-      identity_key = [ @entry.class.name, @entry.id ]
-      @personal_identity = MusicalIdentityDecision.personal_for([ @entry ], current_user)[identity_key]
-      @may_edit_global_identity = current_user.catalog_color_curator?
-      @global_identity = MusicalIdentityDecision.latest_for([ @entry ])[identity_key] if @may_edit_global_identity
-    end
+    @may_edit_global_identity = !@public_profile && current_user.catalog_color_curator? && verified_identity?(@entry)
   end
 
   def configuration
@@ -312,34 +306,75 @@ class CanonicalLibraryController < ApplicationController
   end
   private :verified_identity?
 
+  def edit_musical_identity
+    @entry = catalog_scope.find(params[:id])
+    @may_edit_identity = verified_identity?(@entry)
+
+    key = [ @entry.class.name, @entry.id ]
+    @personal_identity = MusicalIdentityDecision.personal_for([ @entry ], current_user)[key]
+    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry ], listener: current_user)
+    shared, inherited = MusicalIdentityDecision.presentation_for([ @entry ])
+    @shared_identity, @shared_inheritance = shared[key], inherited[key]
+    response.headers["Cache-Control"] = "private, no-store"
+    if request.xhr?
+      render partial: "shared/identity_assignment", locals: { entry: @entry }
+    else
+      render :edit_musical_identity
+    end
+  end
+
+  def edit_shared_musical_identity
+    return head :forbidden unless current_user.catalog_color_curator?
+
+    @entry = catalog_scope.find(params[:id])
+    return head :forbidden unless verified_identity?(@entry)
+
+    @global_identity = MusicalIdentityDecision.latest_for([ @entry ])[[ @entry.class.name, @entry.id ]]
+    @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry ])
+  end
+
   def musical_identity
     entry = catalog_scope.find(params[:id])
     return head :forbidden unless verified_identity?(entry)
-    input = params.expect(musical_identity: [ :head, :global_head, :rationale, :inherit, :scope, :global, colors: [] ])
+    input = params.expect(musical_identity: [ :head, :global_head, :rationale, :inherit, :scope, :global, :mode, colors: [] ])
     return head :bad_request unless input[:global].blank? || input[:global].in?(%w[save clear])
+    return head :bad_request unless input[:mode].blank? || input[:mode].in?(%w[save reset neutral])
 
     personal = input[:scope] == "personal" && input[:global].blank?
     return head :forbidden unless personal || current_user.catalog_color_curator?
+    return head :bad_request if input[:mode].present? && !personal
 
+    error = nil
+    status = :unprocessable_content
     entry.with_lock do
       stream = personal ? MusicalIdentityDecision.personal_for([ entry ], current_user) : MusicalIdentityDecision.latest_for([ entry ])
       previous = stream[[ entry.class.name, entry.id ]]
       previous_head = personal || input[:global].blank? ? input[:head] : input[:global_head]
       current_head = helpers.musical_identity_edit_head(entry, previous, personal:)
       if current_head.to_s != previous_head.to_s
-        flash[:alert] = "Musical identity changed. Review the latest assignment before editing."
+        status = :conflict
+        error = "Musical identity changed. Close and reopen the editor to review the latest assignment."
       else
-        clear = input[:inherit] == "1" || input[:global] == "clear"
-        decision = MusicalIdentityDecision.new(entity: entry, user: current_user, personal:,
-          colors: clear ? [] : Array(input[:colors]).reject(&:blank?), rationale: clear ? nil : input[:rationale])
-        if decision.save
-          flash[:notice] = "Musical identity saved."
+        clear = input[:inherit] == "1" || input[:global] == "clear" || input[:mode].in?(%w[neutral reset])
+        colors = clear ? [] : Array(input[:colors]).reject(&:blank?)
+        if input[:mode] == "save" && colors.empty?
+          error = "Choose at least one color, or use Clear colors to make this identity neutral."
         else
-          flash[:alert] = decision.errors.full_messages.to_sentence
+          decision = MusicalIdentityDecision.new(entity: entry, user: current_user, personal:,
+            colors:, neutral: (true if input[:mode] == "neutral"), rationale: clear ? nil : input[:rationale])
+          error = decision.errors.full_messages.to_sentence unless decision.save
         end
       end
     end
-    redirect_to helpers.catalog_entry_path(entry, anchor: "guide-assignment"), status: :see_other
+
+    if request.format.json?
+      return render json: { error: }, status: status if error
+      return head :no_content
+    end
+
+    flash[error ? :alert : :notice] = error || "Musical identity saved."
+    destination = personal ? polymorphic_path([ :musical_identity, entry ]) : helpers.catalog_entry_path(entry)
+    redirect_to destination, status: :see_other
   end
 
   def retain_sides

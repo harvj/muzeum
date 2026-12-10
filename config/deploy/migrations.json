@@ -1,6 +1,12 @@
 {
   "format": 1,
   "migrations": {
+    "db/migrate/20261210050000_add_neutral_to_musical_identity_decisions.rb": {
+      "sha256": "121f981b5414620e5e70aae42741677de8cbb588b1be571f172c46fb77fe5a0c",
+      "risk": "additive",
+      "quiesce": true,
+      "review": "Adds one nullable flag with no default or backfill to distinguish new deliberate-neutral personal decisions from historical reset rows. No assignments or source data are rewritten. Require Muzeum-only quiescence, fresh encrypted backup and four-database recovery. The previous app ignores the flag and temporarily presents the default for new neutral choices."
+    },
     "db/migrate/20261124162000_add_verified_shell_identity_to_sessions.rb": {
       "sha256": "24a059f80fd3ceff1aadcc08d1d91b51ac1b2ea18c911e810f6d9547f3806fbd",
       "risk": "additive",

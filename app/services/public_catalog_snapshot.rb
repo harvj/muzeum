@@ -5,21 +5,7 @@ class PublicCatalogSnapshot
   DIRECTORY = Rails.root.join("storage", "public-catalog").freeze
   CURRENT = "current.json".freeze
   CATALOG = { "Artists" => Artist, "Songs" => Song, "Recordings" => Recording, "Releases" => Release }.freeze
-  CHARACTERS = {
-    "black" => "Heavy · Intense · Relentless",
-    "brown" => "Raw · Gritty · Grounded",
-    "salmon" => "Earnest · Melodic · Yearning",
-    "pink" => "Vibrant · Playful · Immediate",
-    "orange" => "Expansive · Building · Cathartic",
-    "yellow" => "Atmospheric · Immersive · Ethereal",
-    "light-green" => "Fluid · Expressive · Spontaneous",
-    "green" => "Exploratory · Intricate · Unconventional",
-    "blue" => "Soulful · Warm · Grooving",
-    "purple" => "Rhythmic · Assertive · Lyrical",
-    "gray" => "Structured · Synthetic · Pulsating",
-    "beige" => "Intimate · Organic · Reflective",
-    "neutral" => "Musical identity not yet established"
-  }.freeze
+  CHARACTERS = MusicalIdentity::Palette::CHARACTERS.merge("neutral" => "Musical identity not yet established").freeze
 
   def self.read(directory: DIRECTORY)
     JSON.parse(File.read(directory.join(CURRENT), 8192))

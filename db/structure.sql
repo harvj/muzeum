@@ -4828,6 +4828,7 @@ ALTER TABLE public.scrobbles ADD CONSTRAINT scrobbles_distinct_sources CHECK (
     AND source_fingerprint IS NULL AND import_page_id IS NULL)
 );
 ALTER TABLE public.musical_identity_decisions ADD COLUMN personal boolean DEFAULT false NOT NULL;
+ALTER TABLE public.musical_identity_decisions ADD COLUMN neutral boolean;
 
 --
 -- Name: muzeum_protect_native_play(); Type: FUNCTION; Schema: public; Owner: -
@@ -4980,6 +4981,7 @@ CREATE UNIQUE INDEX index_listening_captures_on_previous_id ON public.listening_
 CREATE UNIQUE INDEX index_listening_captures_on_user_id_and_request_key ON public.listening_captures (user_id, request_key);
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261210050000'),
 ('20261204090000'),
 ('20261203100000'),
 ('20261203090000'),

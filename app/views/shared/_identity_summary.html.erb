@@ -1,0 +1,11 @@
+<% if colors.empty? %>
+  <span class="muted">Neutral</span>
+<% else %>
+  <ul class="identity-summary-colors">
+    <% colors.each_with_index do |color, index| %>
+      <li><span class="identity-swatch identity-<%= color %>" aria-hidden="true"></span>
+        <span><%= index.zero? ? "Primary" : "Secondary" %> · <%= MusicalIdentity::Palette::CHARACTERS.fetch(color) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

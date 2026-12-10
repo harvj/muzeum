@@ -19,8 +19,8 @@ RSpec.describe "Automatic musical identity", type: :request do
     artist = Artist.create!(name: "Jazz group", mbid: SecureRandom.uuid)
     revision = automatic_colors_for(artist)
 
-    get artist_path(artist)
-    expect(response.body).to include("Shared assignment")
+    get musical_identity_artist_path(artist)
+    expect(response.body).to include("Assigned using MusicBrainz evidence")
     expect(response.body).not_to include("Confirm provisional colors", "Reject provisional colors")
     patch musical_identity_artist_path(artist), params: { musical_identity: { global: "save", colors: [ "pink" ] } }
     expect(response).to have_http_status(:forbidden)
@@ -50,7 +50,7 @@ RSpec.describe "Automatic musical identity", type: :request do
     automatic_colors_for(artist)
     original = MusicalIdentityDecision.create!(entity: artist, user: listener, colors: [ "brown" ])
     MusicalIdentity::ArtistReset.apply!(artist.id)
-    get artist_path(artist)
+    get shared_musical_identity_artist_path(artist)
     head = Nokogiri::HTML(response.body).at_css("input[name='musical_identity[global_head]']")["value"]
 
     expect(head).to include("reset-")
@@ -72,8 +72,8 @@ RSpec.describe "Automatic musical identity", type: :request do
       colors: %w[pink gray blue], rationale: "Originally three colors")
     decision.save!(validate: false)
 
-    get artist_path(artist)
-    expect(response.body).to include("The first two appear in the current palette", "Originally three colors")
+    get musical_identity_artist_path(artist)
+    expect(response.body).to include("The first two are effective", "Originally three colors", "Soulful · Warm · Grooving")
     expect(response.body).not_to include("data-identity-third")
     expect(decision.reload.colors).to eq(%w[pink gray blue])
   end

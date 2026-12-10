@@ -1,0 +1,23 @@
+<div class="identity-editor-page">
+  <h1>Shared musical identity</h1>
+  <h2><%= catalog_title(@entry) %></h2>
+  <% colors = effective_musical_colors(@entry) %>
+  <%= render "shared/identity_summary", colors: %>
+  <% if @global_identity&.legacy_palette? %>
+    <p class="muted">The earlier shared palette was <%= @global_identity.colors.map { |color| MusicalIdentity::Palette::CHARACTERS.fetch(color) }.join(" / ") %>. The first two are effective, and editing preserves the earlier decision.</p>
+  <% end %>
+  <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, @entry]), method: :patch,
+    data: { turbo: false, controller: "identity-palette", identity_palette_colors_value: colors.to_json,
+      action: "formdata->identity-palette#serialize" } do |form| %>
+    <%= form.hidden_field :global_head, value: musical_identity_edit_head(@entry, @global_identity, personal: false) %>
+    <%= render "shared/identity_choices", colors: %>
+    <%= form.label :rationale, "Musical rationale (optional)" %>
+    <%= form.text_area :rationale, value: @global_identity&.rationale, maxlength: 1000 %>
+    <div class="identity-editor-actions">
+      <%= form.button "Save shared colors", name: "musical_identity[global]", value: "save" %>
+      <%= form.button(@entry.is_a?(Artist) ? "Leave shared colors neutral" : "Clear shared colors",
+        name: "musical_identity[global]", value: "clear") %>
+    </div>
+  <% end %>
+  <%= link_to "Back to #{catalog_title(@entry)}", catalog_entry_path(@entry) %>
+</div>

@@ -1,77 +1,54 @@
-<section id="guide-assignment" tabindex="-1" aria-labelledby="guide-assignment-heading">
-  <h3 id="guide-assignment-heading"><%= catalog_title(entry) %></h3>
-  <% if flash[:alert].present? %><p role="alert"><%= flash[:alert] %></p><% end %>
-  <% if flash[:notice].present? %><p role="status"><%= flash[:notice] %></p><% end %>
-  <% colors = effective_musical_colors(entry) %>
-  <div class="identity-assignment-summary">
-    <% if colors.any? %>
-      <% description = colors.map { |color| MusicalIdentity::Palette::COLORS.fetch(color) }.to_sentence %>
-      <%= tag.span class: "identity-badge", data: musical_identity_attributes(entry), title: description do %>
-        <span class="identity-swatch" role="img" aria-label="<%= description %>"></span>
-      <% end %>
-    <% end %>
-    <% if (inherited = inherited_musical_identity(entry)) %>
-      <p>Inherited from <%= safe_join(inherited.fetch(:artists).map { |artist| link_to(catalog_title(artist), catalog_entry_path(artist, anchor: "guide-assignment")) }, ", ") %></p>
-    <% elsif decision&.colors.present? %>
-      <p><%= decision.personal? ? "Personal assignment" : "Shared assignment" %></p>
+<h3 tabindex="-1"><%= catalog_title(entry) %></h3>
+<% shared_colors = @shared_inheritance&.fetch(:colors) || @shared_identity&.effective_colors || [] %>
+<div class="identity-assignment-summary">
+  <strong>Muzeum default</strong>
+  <%= render "shared/identity_summary", colors: shared_colors %>
+  <% if @shared_inheritance %>
+    <p class="muted">Inherited from <%= @shared_inheritance.fetch(:artists).map { |artist| catalog_title(artist) }.to_sentence %></p>
+  <% elsif @shared_identity.is_a?(MusicalIdentity::AutomaticAssignment::Assignment) %>
+    <p class="muted">Assigned using MusicBrainz evidence</p>
+  <% elsif @shared_identity %>
+    <p class="muted">Shared catalog assignment</p>
+  <% end %>
+</div>
+
+<% colors = effective_musical_colors(entry) %>
+<% overridden = @personal_identity && (@personal_identity.colors.present? || @personal_identity.neutral?) %>
+<div class="identity-assignment-summary">
+  <strong>Your musical identity</strong>
+  <%= render "shared/identity_summary", colors: %>
+  <p class="muted">
+    <% if overridden %>
+      <%= @personal_identity.neutral? ? "Personal override · Deliberately neutral" : "Personal override" %>
+    <% elsif (inherited = inherited_musical_identity(entry)) %>
+      Inherited from <%= inherited.fetch(:artists).map { |artist| catalog_title(artist) }.to_sentence %>
     <% else %>
-      <p>Neutral</p>
+      Using the Muzeum default
+    <% end %>
+  </p>
+</div>
+<% if overridden && @personal_identity.rationale.present? %><p class="muted"><%= @personal_identity.rationale %></p><% end %>
+<% if @personal_identity&.legacy_palette? %>
+  <p class="muted">Your earlier palette was <%= @personal_identity.colors.map { |color| MusicalIdentity::Palette::CHARACTERS.fetch(color) }.join(" / ") %>. The first two are effective, and editing preserves the earlier decision.</p>
+<% end %>
+
+<% if @may_edit_identity %>
+<%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch,
+  data: { turbo: false, controller: "identity-palette", identity_palette_colors_value: colors.to_json,
+    action: "formdata->identity-palette#serialize submit->musical-identity#save" } do |form| %>
+  <%= form.hidden_field :scope, value: "personal" %>
+  <%= form.hidden_field :head, value: @personal_identity&.id %>
+  <%= render "shared/identity_choices", colors: %>
+  <div class="identity-editor-actions">
+    <%= form.button "Save", name: "musical_identity[mode]", value: "save", class: "primary-action" %>
+    <button type="button" data-action="musical-identity#close" class="identity-editor-cancel">Cancel</button>
+    <%= form.button "Clear colors", name: "musical_identity[mode]", value: "neutral" %>
+    <% if overridden %>
+      <%= form.button "Reset to default", name: "musical_identity[mode]", value: "reset" %>
     <% end %>
   </div>
-  <% if decision.is_a?(MusicalIdentityDecision) && !@public_profile %>
-    <% if decision.rationale.present? %><p><%= decision.rationale %></p><% end %>
-  <% end %>
-  <% if @may_edit_identity %>
-    <% [decision, @personal_identity, @global_identity].grep(MusicalIdentityDecision).uniq.select(&:legacy_palette?).each do |legacy| %>
-      <p>The earlier <%= legacy.personal? ? "personal" : "shared" %> assignment recorded <%= legacy.colors.map { |color| MusicalIdentity::Palette::COLORS.fetch(color) }.to_sentence %>.
-        The first two appear in the current palette. Saving a revised palette retains the earlier decision and its provenance.</p>
-    <% end %>
-  <% end %>
-  <% if @may_edit_identity %>
-    <%= form_with scope: :musical_identity, url: polymorphic_path([:musical_identity, entry]), method: :patch,
-      data: { turbo: false, controller: "identity-palette", identity_palette_colors_value: colors.to_json,
-        action: "reset->identity-palette#restore formdata->identity-palette#serialize" } do |form| %>
-      <%= form.hidden_field :scope, value: "personal" %>
-      <%= form.hidden_field :head, value: @personal_identity&.id %>
-      <%= form.hidden_field :global_head, value: musical_identity_edit_head(entry, @global_identity, personal: false) if @may_edit_global_identity %>
-      <fieldset class="identity-color-picker">
-        <legend>Musical colors</legend>
-        <div class="identity-choices">
-          <% MusicalIdentity::Palette::COLORS.each do |color, description| %>
-            <label class="identity-choice" title="<%= description %>">
-              <%= check_box_tag "musical_identity[colors][]", color, colors.include?(color), id: "identity-color-#{color}",
-                class: "visually-hidden", aria: { label: description },
-                data: { identity_palette_target: "color", action: "change->identity-palette#choose" } %>
-              <span class="identity-swatch identity-<%= color %>" aria-hidden="true"></span>
-              <span class="identity-choice-order" aria-hidden="true"><%= colors.index(color) + 1 if colors.include?(color) %></span>
-            </label>
-          <% end %>
-        </div>
-        <p role="status" class="muted" data-identity-palette-target="status"></p>
-      </fieldset>
-      <%= form.label :rationale, "Musical rationale (optional)" %>
-      <%= form.text_area :rationale, value: @personal_identity&.rationale, maxlength: 1000 %>
-      <div class="catalog-actions">
-        <%= form.submit "Save my colors", class: "primary-action" %>
-        <% if @may_edit_global_identity %>
-          <%= form.button "Save shared colors", name: "musical_identity[global]", value: "save", class: "optional-action" %>
-          <% if entry.is_a?(Artist) %>
-            <%= form.button "Leave shared colors neutral", name: "musical_identity[global]", value: "clear", formnovalidate: true, class: "optional-action" %>
-          <% elsif @global_identity&.colors.present? %>
-            <%= form.button "Clear shared colors", name: "musical_identity[global]", value: "clear", formnovalidate: true, class: "optional-action" %>
-          <% end %>
-        <% end %>
-        <% if @personal_identity&.colors.present? %>
-          <%= form.button("Use shared default",
-            name: "musical_identity[inherit]", value: "1", formnovalidate: true) %>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
-  <% evidence = @revision&.evidence&.fetch("musicbrainz", {}) || {} %>
-  <% terms = (Array(evidence["genres"]) + Array(evidence["tags"])).pluck("name").compact.uniq %>
-  <% if terms.any? %>
-    <p>MusicBrainz evidence for this <%= entry.model_name.human.downcase %></p>
-    <ul><% terms.each do |term| %><li><%= term %></li><% end %></ul>
-  <% end %>
-</section>
+<% end %>
+<% else %>
+  <p class="muted">Personal editing is available once this catalog identity is verified.</p>
+<% end %>
+<p><%= guide_reference("personal-musical-identity", "About personal musical identity") %></p>

@@ -145,3 +145,7 @@ Open the archive with an editorial introduction and public aggregate views of re
 Stable. The authenticated dashboard shows private resolution coverage, represented canonical entities and the effective Recording palette. It prioritizes unresolved surfaces with versioned local evidence and preserves the full inventory. [Stable release](https://github.com/harvj/muzeum/releases/tag/v0.11.3) · [Metric definitions and recommendation rules](v0.11.3/personal-resolution-dashboard.md).
 
 The comprehensive Guide and independent musical identity editor are reserved for v0.12.0. Work awaits the consolidated specification.
+
+### v0.12.0 — Guide & Musical Identity
+
+Make the digital music shelf a standing principle across exploration, reflection and resolution. Publish an anonymous, searchable Guide with stable contextual references. Separate personal color editing into an independent editor that distinguishes deliberate neutrality from reset and preserves prior decisions. [Milestone design](v0.12.0/guide-and-musical-identity.md) · [Guide registry](../config/guide.yml)

@@ -59,13 +59,13 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
         expect(page).to have_button("Log listening")
         capture_resolution("native-release-#{size}-#{mode}", full: true)
         find(".catalog-heading .identity-badge").click
-        within("#guide-assignment") do
+        within("dialog.musical-identity-dialog[open]") do
           expect(page).to have_text("Inherited from Signal House")
-          expect(page).to have_button("Save my colors")
+          expect(page).to have_button("Save", exact: true)
           expect(page).to have_no_button("Save shared colors")
           capture_resolution("native-colors-#{size}-#{mode}")
         end
-        within("dialog.muzeum-guide[open]") { click_button "Close" }
+        within("dialog.musical-identity-dialog[open]") { click_button "Close" }
         click_button "Log listening"
         within("dialog.listening-capture-dialog[open]") do
           expect(page).to have_text("4 recordings")
@@ -911,14 +911,16 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
 
     find(".catalog-heading .identity-badge").click
     expect(page).to have_no_css("#identity-color-blue:checked", visible: :all)
-    expect(find("#guide-assignment textarea").value).to eq("")
     find("label:has(#identity-color-gray)").click
     find("label:has(#identity-color-blue)").click
-    fill_in "Musical rationale (optional)", with: "Pop and soulful vocals"
-    click_button "Save my colors"
-    expect(page).to have_css("dialog[open]", text: "Personal assignment")
+    click_button "Save", exact: true
+    expect(page).to have_no_css("dialog[open]")
+    find(".catalog-heading .identity-badge").click
+    expect(page).to have_css("dialog[open]", text: "Personal override")
     expect(MusicalIdentityDecision.where(entity: release).last.colors).to eq(%w[pink blue])
-    click_button "Use shared default"
+    click_button "Reset to default"
+    expect(page).to have_no_css("dialog[open]")
+    find(".catalog-heading .identity-badge").click
     expect(page).to have_css("dialog[open]", text: "Inherited from Charli xcx")
     expect(MusicalIdentityDecision.where(entity: release).order(:id).pluck(:colors)).to eq([ %w[pink blue], [] ])
 
@@ -1469,15 +1471,13 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     MusicalIdentityDecision.create!(entity: Recording.find(request.entity_id), user:, colors: %w[pink])
     visit artist_path(artist)
     find(".intro .identity-badge").click
-    within("#guide-assignment") do
+    within("dialog.musical-identity-dialog[open]") do
       find("label:has(#identity-color-light-green)").click
       find("label:has(#identity-color-blue)").click
-      fill_in "Musical rationale (optional)", with: "Harmonic vocabulary and funk groove"
       capture_resolution("identity-correction")
-      click_button "Save my colors"
+      click_button "Save", exact: true
     end
-    expect(page).to have_css("dialog[open]", text: "Musical identity saved.")
-    click_button "Close"
+    expect(page).to have_no_css("dialog[open]")
     expect(page).to have_css('.identity-chart[data-identity-first="light-green"][data-identity-second="blue"]')
     expect(page).to have_css('#artist-recordings .identity-badge[data-identity-first="pink"]')
     expect(page).to have_css('#artist-recordings .listening-bar[data-identity-first="light-green"]')
@@ -2020,7 +2020,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
             expect(paint.first).to include("linear-gradient", "rgb(162, 217, 206) 50%", "rgb(46, 134, 193) 50%")
             expect(paint.last).to eq(paint.first)
             find(".intro .identity-badge").click
-            expect(page).to have_css("dialog[open] #guide-assignment")
+            expect(page).to have_css("dialog.musical-identity-dialog[open] .identity-color-picker")
             page.evaluate_async_script(<<~JS)
               const done = arguments[0]
               Promise.all(document.querySelector("dialog").getAnimations().map(a => a.finished)).then(() => done())
