@@ -36,7 +36,10 @@ RSpec.describe "Public profile browsing", type: :system do
       expect(page.evaluate_script(<<~JS)).to be(true)
         (() => {
           const icon = document.querySelector(".shell-appearance summary").getBoundingClientRect()
-          return icon.right > innerWidth - 24 && icon.bottom > innerHeight - 24
+          const { clientWidth, clientHeight } = document.documentElement
+          const right = clientWidth - icon.right
+          const bottom = clientHeight - icon.bottom
+          return right >= 0 && right < 24 && bottom >= 0 && bottom < 24
         })()
       JS
       trigger.send_keys(:enter)
