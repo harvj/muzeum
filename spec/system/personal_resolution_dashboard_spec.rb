@@ -46,13 +46,35 @@ RSpec.describe "Personal Resolution dashboard", type: :system do
       expect(page).to have_css("progress[value='6'][max='7']")
       expect(page).to have_css(".resolution-dashboard-colors li", count: 5)
       expect(page).to have_text("3 Plays awaiting resolution")
-      expect(page).to have_link("New signal")
+      row = find(".resolution-recommendation", text: "New signal")
+      expect(row).to have_text("The Signals · Night Lines")
+      expect(row).to have_text("3 Plays awaiting resolution")
+      expect(row).to have_no_css("a")
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('progress')).height")).to eq("20px")
+      expect(page.evaluate_script("getComputedStyle(document.querySelector('.resolution-recommendation')).cursor")).to eq("pointer")
       expect(page.evaluate_script("document.documentElement.scrollWidth <= innerWidth")).to be(true)
+      page.execute_script("arguments[0].focus()", row.native)
+      expect(page.evaluate_script("getComputedStyle(document.activeElement).outlineStyle")).to eq("solid")
       if ENV["PERSONAL_DASHBOARD_CAPTURES"]
         capture(browser, width < 700 ? "mobile" : "desktop", theme)
       end
     end
 
+    ratio = page.evaluate_script(<<~JS)
+      (() => {
+        const meter = document.querySelector(".resolution-dashboard progress");
+        meter.value = 1;
+        meter.max = 58472;
+        return meter.position;
+      })()
+    JS
+    expect(ratio).to be_within(1e-12).of(1.0 / 58_472)
+
+    row = find(".resolution-recommendation", text: "New signal")
+    target = row[:href]
+    row.find("p").click
+    expect(page).to have_current_path(target)
+    visit resolution_surfaces_path
     click_link "View all surfaces"
     expect(page).to have_text("Surface inventory")
     expect(page).to have_link("Signal 1")
