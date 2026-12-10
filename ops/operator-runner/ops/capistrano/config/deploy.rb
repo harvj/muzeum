@@ -118,7 +118,7 @@ namespace :muzeum do
 
   def muzeum_report(token, revision)
     host = fetch(:muzeum_operator_host)
-    remote = Shellwords.join(["/usr/bin/sudo", "-n", "/usr/local/sbin/muzeum-deploy", "receipt", revision, token])
+    remote = Shellwords.join([ "/usr/bin/sudo", "-n", "/usr/local/sbin/muzeum-deploy", "receipt", revision, token ])
     receipt = JSON.parse(MuzeumDeploymentRevision.command("ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "--", host, remote))
     result = muzeum_outbox.reconcile(token, receipt)
     puts "GitHub deployment #{result.fetch(:id)}: #{result.fetch(:state)}"
@@ -126,7 +126,7 @@ namespace :muzeum do
     warn "GitHub reporting pending. Retry: cap production 'muzeum:report[#{token}]'"
   end
 
-  task :report, [:token] do |_, args|
+  task :report, [ :token ] do |_, args|
     token = args.fetch(:token)
     muzeum_report(token, muzeum_outbox.read(token).fetch("sha"))
   end
@@ -135,7 +135,7 @@ namespace :muzeum do
   # can invoke the installed protected phase helper.
   def muzeum_phase(*arguments)
     host = fetch(:muzeum_operator_host)
-    remote = Shellwords.join(["/usr/bin/sudo", "-n", "/usr/local/sbin/muzeum-deploy", *arguments])
+    remote = Shellwords.join([ "/usr/bin/sudo", "-n", "/usr/local/sbin/muzeum-deploy", *arguments ])
     ok = system("ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "--", host, remote)
     raise "Muzeum deployment phase failed: #{arguments.first}" unless ok
   end
@@ -215,13 +215,12 @@ namespace :muzeum do
   end
 
   desc "Synchronize publication for the exact running Muzeum artifact"
-  task :sync_release, [:tag, :deployment, :status] do |_, args|
+  task :sync_release, [ :tag, :deployment, :status ] do |_, args|
     on primary(:app) do
       muzeum_sync_release(args.fetch(:tag), deployment: args[:deployment], status: args[:status],
         ruby: SSHKit.config.command_map[:ruby], command: MuzeumDeploymentRevision.method(:command))
     end
   end
-
 end
 
 # Replace the stock task bodies and prerequisites. Standalone partial tasks
