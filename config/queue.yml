@@ -3,6 +3,10 @@ default: &default
     - polling_interval: 1
       batch_size: 500
   workers:
+    - queues: [resolution_dashboard]
+      threads: 1
+      processes: 1
+      polling_interval: 0.2
     - queues: [imports, default<%= ", canonical_catalog" if ENV["MUZEUM_CATALOG_WORKER"] == "1" %>]
       threads: <%= ENV.fetch("JOB_THREADS", 1) %>
       processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>

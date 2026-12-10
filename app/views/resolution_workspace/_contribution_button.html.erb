@@ -1,4 +1,4 @@
 <%= button_to contribution_resolution_surface_path(@observation), method: :get, class: "secondary-action",
-      params: { plays_review: plays_review_token }.compact do %>
+      params: { plays_review: plays_review_token, resolution_review: resolution_review_token }.compact do %>
       <span aria-hidden="true">+</span> Add to MusicBrainz
     <% end %>

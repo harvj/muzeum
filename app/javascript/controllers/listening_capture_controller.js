@@ -53,7 +53,8 @@ export default class extends Controller {
       this.contentTarget.innerHTML = await response.text()
       this.setLocalDefaults()
       this.summarize()
-      this.contentTarget.querySelector("input[autofocus], h3")?.focus()
+      const heading = this.contentTarget.querySelector("h3") || this.dialogTarget.querySelector("h2")
+      heading?.focus()
     } catch (error) {
       if (error.name !== "AbortError") this.showError(error.message)
     } finally {

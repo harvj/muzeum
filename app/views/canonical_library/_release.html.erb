@@ -9,7 +9,7 @@
 <section class="card library-card music-sheet" id="release-listening-program" data-listening-refresh data-controller="play-titles"
     data-action="pointerover->play-titles#preview pointerout->play-titles#leave focusin->play-titles#preview focusout->play-titles#leave keydown.esc@window->play-titles#hide scroll@window->play-titles#hide">
   <div class="plays-tooltip" popover="manual" aria-hidden="true" data-play-titles-target="tooltip"></div>
-  <h2 class="section-heading">Track listing</h2>
+  <h2 class="section-heading"><%= guide_reference("core-program", "Track listing", inline: true) %></h2>
   <p><%= catalog_release_date(@entry, selection: nil) %>
     <% if (country = canonical_program_country(@entry, @preferred_configuration)) %>
       · <%= render "shared/geographic_place", country: %>
@@ -64,7 +64,7 @@
 <% evidence = @additional_edition_evidence.group_by { |track| track.fetch("comparison_group") } %>
 <% if admitted.any? %>
   <section class="card library-card music-sheet additional-edition-tracks" aria-labelledby="additional-recordings">
-    <h2 class="section-heading" id="additional-recordings">Additional recordings</h2>
+    <h2 class="section-heading" id="additional-recordings"><%= guide_reference("additional-recordings", "Additional recordings", inline: true) %></h2>
     <p class="muted">Provisional release membership<%= " · Checked recordings count in your release listening statistics." if @archive_available && !@public_profile %></p>
     <%= dense_table("Additional recordings", classes: "release-tracks additional-track-table") do %>
       <thead><tr>

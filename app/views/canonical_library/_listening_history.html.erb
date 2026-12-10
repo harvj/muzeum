@@ -19,9 +19,9 @@
     <div class="listening-summary">
       <p>
         <% if @entry.is_a?(Recording) %>
-          <strong><%= pluralize(@listening_total.plays, "resolved listening observation") %></strong> · <%= estimated_listening_time(@listening_total) %> estimated listening time
+          <strong><%= pluralize(@listening_total.plays, "resolved listening observation") %></strong> · <%= estimated_listening_time(@listening_total) %> <%= guide_reference("listening-time", "estimated listening time", inline: true) %>
         <% else %>
-          <strong><%= estimated_listening_time(@listening_total) %></strong> estimated listening time ·
+          <strong><%= estimated_listening_time(@listening_total) %></strong> <%= guide_reference("listening-time", "estimated listening time", inline: true) %> ·
           <%= pluralize(@listening_total.plays, @entry.is_a?(Release) ? "distinct resolved observation" : "resolved play") %>
         <% end %>
         <span class="muted">(all time)</span>

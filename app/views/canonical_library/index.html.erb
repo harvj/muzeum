@@ -5,7 +5,7 @@
 <% end %>
 <section class="card library-card">
   <%= form_with url: catalog_index_path(@section), method: :get, class: "catalog-filter" do |form| %>
-    <div><%= form.label :q, "Search #{@section}" %><%= form.search_field :q, value: @query %></div>
+    <div><%= form.label :q, "Search #{@section}" %><%= form.search_field :q, autocomplete: "off", value: @query %></div>
     <% if @section == "releases" %>
       <div><%= form.label :release_month, "Release month" %><%= form.month_field :release_month, value: @release_month.iso %></div>
       <div><%= form.label :sort, "Sort" %><%= form.select :sort, [["Listening time", ""], ["Release date, newest first", "release_date"]], selected: params[:sort] %></div>

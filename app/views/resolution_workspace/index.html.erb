@@ -1,5 +1,5 @@
 <% if @dashboard_mode %>
-  <%= render "dashboard", snapshot: @dashboard %>
+  <%= render "dashboard", snapshot: @dashboard, refreshing: @dashboard_refreshing %>
 <% else %>
 <section class="resolution-inventory" aria-labelledby="surface-inventory">
   <div class="resolution-dashboard-row">
@@ -14,15 +14,16 @@
     <% end %>
   </nav>
   <% if @rows.any? %>
+    <% review_token = resolution_origin_token(inventory: true) %>
     <%= dense_table("Observed recording surfaces") do %>
       <thead><tr><th scope="col">Observed track</th><th scope="col">Artist and album</th><th scope="col" class="table-number"><%= @filter == "unresolved" ? "Unresolved observations" : "Observations" %></th><% if @filter == "unresolved" %><th scope="col">Next step</th><% end %></tr></thead>
       <tbody>
         <% @rows.each do |id, artist, album, track, count, review| %>
-          <tr><th scope="row"><%= link_to(observed_text(track, "Track"), resolution_surface_path(id), class: "entity-link", data: { turbo_prefetch: false }) %></th>
+          <tr><th scope="row"><%= link_to(observed_text(track, "Track"), resolution_surface_path(id, resolution_review: review_token), class: "entity-link", data: { turbo_prefetch: false }) %></th>
             <td><%= observed_text(artist, "Artist") %><br><span class="muted"><%= observed_text(album, "Album") %></span></td><td class="table-number"><%= number_with_delimiter(count) %></td>
             <% if @filter == "unresolved" %>
               <% status, action = review %>
-              <td><span class="muted"><%= status %></span><br><%= link_to action, resolution_surface_path(id), aria: { label: "#{action} · #{observed_text(track, 'Track')}" }, data: { turbo_prefetch: false } %></td>
+              <td><span class="muted"><%= status %></span><br><%= link_to action, resolution_surface_path(id, resolution_review: review_token), aria: { label: "#{action} · #{observed_text(track, 'Track')}" }, data: { turbo_prefetch: false } %></td>
             <% end %>
           </tr>
         <% end %>

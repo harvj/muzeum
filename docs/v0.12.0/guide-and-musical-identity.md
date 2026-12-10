@@ -7,3 +7,7 @@ The dedicated identity editor reads the shared default without applying any list
 A deliberate neutral decision appends a personal decision with an empty palette and the neutral flag. Reset appends an empty palette without the flag. Historical empty decisions retain their reset semantics. The same effective decision lookup serves the catalog and the personal projection. Existing palettes, automatic interpretation and historical decisions are preserved.
 
 The schema change adds one nullable flag without backfill. The older stable application can use the additive schema. During an application rollback, it displays defaults for newly recorded neutral decisions, while preserving those decisions for the corrected application. Keep the migration and decision history in place.
+
+## Review refinements
+
+Guide references now link selected existing headings and labels in the public overview, personal dashboard, release programs, listening history, and editors. The search fields request that browsers disable form-history suggestions. The listening dialog focuses its heading when it opens an empty search instead of focusing that field. Browser-controlled saved entries can still appear after a listener explicitly focuses the field. Authentication autofill is unaffected. Catalog search continues to return Muzeum's own matches after submission.

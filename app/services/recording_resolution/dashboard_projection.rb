@@ -10,23 +10,27 @@ module RecordingResolution
     end
 
     def build
-      coverage, candidates = surface_summary
-      knowledge, character = canonical_summary
+      coverage, candidates, imports = measured(:surfaces) { surface_summary }
+      knowledge, character = measured(:canonical) { canonical_summary(imports) }
       {
         "captured_at" => Time.current.utc.iso8601(6),
         "surfaces" => coverage,
         "knowledge" => knowledge,
         "character" => character,
-        "recommendations" => DashboardRecommendations.new(candidates).rank
+        "recommendations" => measured(:ranking) { DashboardRecommendations.new(candidates).rank }
       }
     end
 
     private
 
+    def measured(phase, &work)
+      ActiveSupport::Notifications.instrument("project.resolution_dashboard", phase:, &work)
+    end
+
     def surface_summary
       rows = ApplicationRecord.connection.select_all(<<~SQL).to_a
         WITH effective_imports AS MATERIALIZED (
-          #{@resolved_imports.reselect("assigned_plays.id", "assigned_plays.decision_id").to_sql}
+          #{@resolved_imports.reselect("assigned_plays.id", "assigned_plays.decision_id", "assigned_plays.recording_id", "assigned_plays.song_id").to_sql}
         ), observations_by_surface AS (
           SELECT scrobbles.lastfm_account_id AS account_id,
                  scrobbles.payload->>'artist_name' AS artist,
@@ -69,7 +73,12 @@ module RecordingResolution
         ), candidates AS (
           SELECT * FROM popular UNION SELECT * FROM recent
         )
-        SELECT summary.*, candidates.observation_id, candidates.artist, candidates.album, candidates.track,
+        SELECT summary.*,
+               CASE WHEN ROW_NUMBER() OVER () = 1 THEN (
+                 SELECT COALESCE(jsonb_agg(DISTINCT jsonb_build_array(recording_id, song_id)), '[]'::jsonb)::text
+                 FROM effective_imports
+               ) END AS import_identities,
+               candidates.observation_id, candidates.artist, candidates.album, candidates.track,
                candidates.pending, candidates.latest_play, related.related_resolved, related.related_pending, related.related_decision,
                investigation.state AS investigation_state, investigation.updated_at AS investigated_at,
                assessment.created_at AS assessment_at, assessment.has_candidate
@@ -104,11 +113,11 @@ module RecordingResolution
           ORDER BY retained.id DESC LIMIT 1
         ) assessment ON true
       SQL
-      [ rows.first.slice("total", "resolved"), rows.select { |row| row["observation_id"] } ]
+      imports = JSON.parse(rows.first.fetch("import_identities"))
+      [ rows.first.slice("total", "resolved"), rows.select { |row| row["observation_id"] }, imports ]
     end
 
-    def canonical_summary
-      imports = @resolved_imports.distinct.pluck(Arel.sql("assigned_plays.recording_id"), Arel.sql("assigned_plays.song_id"))
+    def canonical_summary(imports)
       native = Ledger.effective(@listener).where(scrobbles: { id: Scrobble.native_for(@listener).select(:id) })
         .reselect("effective_resolution.recording_id").distinct.pluck(Arel.sql("effective_resolution.recording_id"))
       counts = imports | native.map { |recording| [ recording, nil ] }
