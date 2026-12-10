@@ -43,6 +43,9 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
     await step('anonymous-landing', async () => {
       await page.goto(origin + '/');
       await login.waitFor();
+      await page.getByRole('heading', { name: 'An independent archive of music and listening.' }).waitFor();
+      await page.getByRole('progressbar', { name: 'Catalog resolution' }).waitFor();
+      assert.equal(await page.locator('.public-landing-legend li').count(), 13);
       assert.equal(await summaryLink.count(), 0);
       assert.equal(await page.getByText('Harbor Lights (reported)', { exact: true }).count(), 0);
     });

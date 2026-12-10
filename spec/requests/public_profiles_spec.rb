@@ -12,14 +12,14 @@ RSpec.describe "Public listening profiles", type: :request do
   before { prepare_oidc }
   after { restore_oidc }
 
-  it "offers a public homepage, disabled onboarding, and no discovery or direct access to private profiles" do
+  it "offers a public homepage and no discovery or direct access to private profiles" do
     profile
     expect { get root_path, headers: { "Sec-Fetch-Mode" => "navigate", "Sec-Fetch-Dest" => "document" } }
       .not_to change(OidcAttempt, :count)
     expect(response).to have_http_status(:ok)
     html = Nokogiri::HTML(response.body)
-    expect(html.at_css("input#future-lastfm-username[disabled]")).to be_present
-    expect(html.at_css("button[disabled]").text).to eq("Get Started")
+    expect(html.at_css("main h1").text).to eq("An independent archive of music and listening.")
+    expect(html.at_css("main input, main button")).to be_nil
     expect(html.at_css("form")).to be_nil
     expect(response.body).not_to include("qalephd", "An unrecognized track")
 
@@ -62,7 +62,7 @@ RSpec.describe "Public listening profiles", type: :request do
       mode: "resolved", reason: "Private", recording: private_recording)
 
     get root_path
-    expect(response.body).to include(public_profile_path(profile))
+    expect(response.body).not_to include(public_profile_path(profile))
     get public_profile_path(profile)
     expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to include("no-store")

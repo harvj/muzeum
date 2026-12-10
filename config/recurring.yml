@@ -19,3 +19,6 @@ production:
   application_shell_registry_refresh:
     class: ApplicationShellRegistryRefreshJob
     schedule: every 5 minutes
+  public_catalog_snapshot:
+    class: PublicCatalogSnapshotJob
+    schedule: every hour at minute 37

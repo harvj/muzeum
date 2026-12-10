@@ -135,3 +135,7 @@ Provide authenticated shared-catalog access, private native Plays and a modal fo
 ### v0.11.1 — Automatic Musical Identity
 
 Use retained or bounded MusicBrainz Artist evidence to assign up to two ordered shared colors under the existing Guide. The authorized one-time Artist reset preserves historical curator choices and supersedes their effective shared palettes. Personal choices and direct descendant decisions remain effective. Subsequent curator edits take precedence over automation. Review the updated production catalog before stable publication. [Interpretation rules and representative catalog review](v0.11.1/automatic-musical-identity.md).
+
+### v0.11.2 — Public Landing Page
+
+Open the archive with an editorial introduction and public aggregate views of resolution, canonical knowledge and musical character. Record daily canonical totals for a future growth chart. [Aggregate definitions and activation](v0.11.2/public-landing.md).
