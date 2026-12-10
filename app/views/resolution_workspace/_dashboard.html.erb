@@ -1,0 +1,86 @@
+<div id="personal_resolution_dashboard" class="resolution-dashboard"
+     data-controller="dashboard-sync"
+     data-dashboard-sync-url-value="<%= resolution_surfaces_path %>"
+     data-dashboard-sync-version-value="<%= snapshot&.fetch("captured_at") || "pending" %>">
+  <% if snapshot %>
+    <% coverage = snapshot.fetch("surfaces") %>
+    <% resolved, total = coverage.values_at("resolved", "total") %>
+    <section aria-labelledby="personal-resolution-coverage">
+      <h1 id="personal-resolution-coverage">Personal resolution</h1>
+      <div class="resolution-dashboard-row">
+        <strong class="resolution-dashboard-number"><%= number_to_percentage(landing_percentage(resolved, total), precision: 1) %></strong>
+        <span class="muted"><%= number_with_delimiter(resolved) %> / <%= number_with_delimiter(total) %> unique surfaces</span>
+      </div>
+      <progress aria-labelledby="personal-resolution-coverage" value="<%= resolved %>" max="<%= [total, 1].max %>"></progress>
+      <div class="resolution-dashboard-row muted">
+        <span><%= number_with_delimiter(resolved) %> resolved</span>
+        <span><%= number_with_delimiter(total - resolved) %> unresolved</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="personal-resolution-knowledge">
+      <h2 id="personal-resolution-knowledge">Canonical knowledge established</h2>
+      <dl class="resolution-dashboard-metrics">
+        <% snapshot.fetch("knowledge").each do |name, count| %>
+          <div><dt><%= name %></dt><dd class="resolution-dashboard-number"><%= number_with_delimiter(count) %></dd></div>
+        <% end %>
+      </dl>
+    </section>
+
+    <section aria-labelledby="personal-resolution-character">
+      <h2 id="personal-resolution-character">Musical character</h2>
+      <% units = snapshot.fetch("character") %>
+      <% total_units = units.values.sum %>
+      <% if total_units.positive? %>
+        <svg class="public-landing-distribution" viewBox="0 0 <%= total_units %> 24" preserveAspectRatio="none" role="img"
+          aria-label="<%= number_to_percentage(landing_percentage(units.fetch("neutral"), total_units), precision: 1) %> unassigned. The remaining share is distributed across the listener’s musical identity colors.">
+          <% offset = 0 %>
+          <% units.each do |color, count| %>
+            <% if count.positive? %>
+              <rect class="identity-<%= color %>" x="<%= offset %>" y="0" width="<%= count %>" height="24"></rect>
+              <% offset += count %>
+            <% end %>
+          <% end %>
+        </svg>
+        <% leading = units.except("neutral").select { |_, count| count.positive? }.sort_by { |color, count| [-count, MusicalIdentity::Palette::COLORS.keys.index(color)] }.first(5) %>
+        <% if leading.any? %>
+          <ul class="resolution-dashboard-colors" aria-label="Leading musical identity colors">
+            <% leading.each do |color, count| %>
+              <li><span class="public-landing-swatch identity-<%= color %>" role="img" aria-label="<%= color.tr('-', ' ').humanize %>"></span>
+                <span><%= number_to_percentage(landing_percentage(count, total_units), precision: 1) %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% else %>
+        <p class="muted">Musical character appears when your library has resolved Recordings.</p>
+      <% end %>
+    </section>
+
+    <section aria-labelledby="suggested-resolutions">
+      <h2 id="suggested-resolutions">Suggested resolutions</h2>
+      <% if snapshot.fetch("recommendations").any? %>
+        <ol class="resolution-recommendations">
+          <% snapshot.fetch("recommendations").each do |candidate| %>
+            <li>
+              <%= link_to observed_text(candidate.fetch("track"), "Track"), resolution_surface_path(candidate.fetch("observation_id")),
+                    class: "entity-link", data: { turbo_prefetch: false } %>
+              <span class="muted"><%= observed_text(candidate.fetch("artist"), "Artist") %> · <%= observed_text(candidate.fetch("album"), "Album") %></span>
+              <p><%= candidate.fetch("reasons").map { |reason| dashboard_recommendation_reason(reason) }.join(" · ") %></p>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="muted">No unresolved surfaces are currently suggested.</p>
+      <% end %>
+    </section>
+  <% else %>
+    <section aria-labelledby="personal-resolution-coverage">
+      <h1 id="personal-resolution-coverage">Personal resolution</h1>
+      <p role="status">Preparing your library summary and suggested resolutions.</p>
+    </section>
+  <% end %>
+  <div class="resolution-dashboard-inventory">
+    <%= link_to "View all surfaces", resolution_surfaces_path(view: "all"), class: "entity-link", data: { turbo_prefetch: false } %>
+  </div>
+</div>

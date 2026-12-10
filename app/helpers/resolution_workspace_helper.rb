@@ -1,4 +1,18 @@
 module ResolutionWorkspaceHelper
+  def dashboard_recommendation_reason(reason)
+    count = number_with_delimiter(reason["count"])
+    case reason.fetch("key")
+    when "plays" then "#{count} #{'Play'.pluralize(reason.fetch('count'))} awaiting resolution"
+    when "related_resolved" then "#{count} related #{'surface'.pluralize(reason.fetch('count'))} already resolved"
+    when "related_pending" then "#{count} related unresolved #{'surface'.pluralize(reason.fetch('count'))}"
+    when "recent" then "Recently listened to"
+    when "release" then "Release title matches the catalog"
+    when "local_names" then "Names match existing catalog evidence"
+    when "retained" then "Candidate evidence retained"
+    when "new_evidence" then "New related evidence available"
+    end
+  end
+
   def resolution_release_contexts(assessment, candidates)
     candidates.index_with do |candidate|
       id = candidate.fetch("id")

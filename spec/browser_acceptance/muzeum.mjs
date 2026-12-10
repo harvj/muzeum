@@ -65,6 +65,14 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await summaryLink.waitFor();
       assert.equal(await login.count(), 0);
     });
+    await step('personal-resolution-dashboard', async () => {
+      await page.goto(origin + '/resolution');
+      await page.getByRole('progressbar', { name: 'Personal resolution' }).waitFor();
+      await page.getByRole('heading', { name: 'Suggested resolutions' }).waitFor();
+      await page.getByRole('link', { name: 'View all surfaces' }).click();
+      await page.getByRole('heading', { name: 'Surface inventory' }).waitFor();
+      await page.goto(origin + '/archive');
+    });
     for (const { name, width, height } of viewports) {
       await step(name + '-archive-shell', async () => {
         await page.setViewportSize({ width, height });

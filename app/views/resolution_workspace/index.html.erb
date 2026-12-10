@@ -1,22 +1,28 @@
-<section class="intro"><h1>Recording resolution</h1>
-  <p><%= link_to "Prioritize unresolved recordings", resolution_surfaces_path(filter: "unresolved") %></p>
-</section>
-<section class="card library-card">
-  <%= form_with url: resolution_surfaces_path, method: :get, class: "catalog-filter" do |form| %>
-    <div><%= form.label :filter, "Show surfaces" %>
-      <%= form.select :filter, [["All surfaces", ""]] + RecordingResolution::Workspace::FILTERS.map { |filter| [filter.humanize, filter] }, selected: @filter %></div>
-    <%= form.submit "Filter", class: "primary-action" %>
-  <% end %>
+<% if @dashboard_mode %>
+  <%= render "dashboard", snapshot: @dashboard %>
+<% else %>
+<section class="resolution-inventory" aria-labelledby="surface-inventory">
+  <div class="resolution-dashboard-row">
+    <h1 id="surface-inventory">Surface inventory</h1>
+    <%= link_to "Resolution dashboard", resolution_surfaces_path, class: "entity-link" %>
+  </div>
+  <nav class="resolution-inventory-filters" aria-label="Show surfaces">
+    <% ([nil] + RecordingResolution::Workspace::FILTERS).each do |filter| %>
+      <% label = filter ? filter.humanize : "All surfaces" %>
+      <%= link_to label, resolution_surfaces_path(view: "all", filter: filter),
+            class: "entity-link", data: { turbo_prefetch: false }, aria: { current: (@filter == filter ? "page" : nil) } %>
+    <% end %>
+  </nav>
   <% if @rows.any? %>
     <%= dense_table("Observed recording surfaces") do %>
       <thead><tr><th scope="col">Observed track</th><th scope="col">Artist and album</th><th scope="col" class="table-number"><%= @filter == "unresolved" ? "Unresolved observations" : "Observations" %></th><% if @filter == "unresolved" %><th scope="col">Next step</th><% end %></tr></thead>
       <tbody>
         <% @rows.each do |id, artist, album, track, count, review| %>
-          <tr><th scope="row"><%= entity_link(observed_text(track, "Track"), resolution_surface_path(id)) %></th>
+          <tr><th scope="row"><%= link_to(observed_text(track, "Track"), resolution_surface_path(id), class: "entity-link", data: { turbo_prefetch: false }) %></th>
             <td><%= observed_text(artist, "Artist") %><br><span class="muted"><%= observed_text(album, "Album") %></span></td><td class="table-number"><%= number_with_delimiter(count) %></td>
             <% if @filter == "unresolved" %>
               <% status, action = review %>
-              <td><span class="muted"><%= status %></span><br><%= link_to action, resolution_surface_path(id), aria: { label: "#{action} · #{observed_text(track, 'Track')}" } %></td>
+              <td><span class="muted"><%= status %></span><br><%= link_to action, resolution_surface_path(id), aria: { label: "#{action} · #{observed_text(track, 'Track')}" }, data: { turbo_prefetch: false } %></td>
             <% end %>
           </tr>
         <% end %>
@@ -25,5 +31,6 @@
   <% else %>
     <p>No surfaces match this view. Imported Last.fm observations will appear here.</p>
   <% end %>
-  <% if @next_page %><p><%= link_to "Next page", resolution_surfaces_path(before: @next_page, before_count: @next_count, filter: @filter) %></p><% end %>
+  <% if @next_page %><p><%= link_to "Next page", resolution_surfaces_path(before: @next_page, before_count: @next_count, filter: @filter, view: "all"), data: { turbo_prefetch: false } %></p><% end %>
 </section>
+<% end %>
