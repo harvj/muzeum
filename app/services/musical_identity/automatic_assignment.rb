@@ -1,12 +1,13 @@
 module MusicalIdentity
-  module Provisional
+  module AutomaticAssignment
     KIND = "artist_musical_identity".freeze
     TYPE = "ArtistMusicalIdentity".freeze
-    REVIEW_TYPE = "ArtistMusicalIdentityReview".freeze
+    LEGACY_REVIEW_TYPE = "ArtistMusicalIdentityReview".freeze
 
     Assignment = Data.define(:revision) do
-      def colors = revision.evidence.fetch("colors")
-      def provisional? = true
+      def effective_colors = revision.evidence.fetch("colors").first(Palette::MAX_COLORS)
+      alias colors effective_colors
+      def personal? = false
     end
 
     def self.latest(type, artist_ids)
@@ -28,13 +29,16 @@ module MusicalIdentity
 
     def self.assignments(artists)
       revisions = latest(TYPE, artists.map(&:id))
-      applicable = artists.select { |artist| revisions[artist.id]&.evidence&.fetch("colors", [])&.present? }
+      applicable = artists.select do |artist|
+        evidence = revisions[artist.id]&.evidence
+        evidence&.fetch("rule_version", nil) == GenreInterpretation::VERSION && evidence.fetch("colors").present?
+      end
       return {} if applicable.empty?
 
-      reviews = latest(REVIEW_TYPE, applicable.map(&:id))
+      rejected = legacy_rejections(applicable.map(&:id))
       mbids(applicable).filter_map do |artist, mbid|
         revision = revisions.fetch(artist.id)
-        next if revision.evidence.dig("musicbrainz", "id") != mbid || reviews[artist.id]&.evidence&.fetch("action") == "reject"
+        next if revision.evidence.dig("musicbrainz", "id") != mbid || rejected.include?(artist.id)
 
         [ [ "Artist", artist.id ], Assignment.new(revision) ]
       end.to_h
@@ -55,6 +59,7 @@ module MusicalIdentity
 
     def self.record!(artist, request, source, provenance:)
       artist.with_lock do
+        return if deliberate?(artist)
         return unless mbids([ artist ])[artist] == source.fetch("id")
 
         previous = latest(TYPE, [ artist.id ])[artist.id]
@@ -66,15 +71,20 @@ module MusicalIdentity
       end
     end
 
-    def self.review!(artist, user, assignment, action, decision: nil)
-      work = CatalogImport.create!(kind: "artist_musical_identity_review", entity_id: artist.id, state: "imported", due_at: Time.current)
-      CatalogRevision.create!(entity_type: REVIEW_TYPE, entity_id: artist.id, catalog_import: work,
-        evidence: { "action" => action, "actor_id" => user.id, "provisional_revision_id" => assignment.revision.id,
-          "decision_id" => decision&.id })
+    # A rejection recorded by rc.1 remains a deliberate choice to leave the Artist neutral.
+    def self.legacy_rejections(artist_ids)
+      latest(LEGACY_REVIEW_TYPE, artist_ids).filter_map do |id, revision|
+        id if revision.evidence["action"] == "reject"
+      end
+    end
+
+    def self.deliberate?(artist)
+      MusicalIdentityDecision.latest_for([ artist ]).key?([ "Artist", artist.id ]) ||
+        legacy_rejections([ artist.id ]).any?
     end
 
     def self.schedule_new(artist)
-      return unless ENV["MUZEUM_PROVISIONAL_ARTIST_COLORS"] == "1" && mbids([ artist ])[artist]
+      return unless ENV["MUZEUM_AUTOMATIC_ARTIST_COLORS"] == "1" && mbids([ artist ])[artist]
       return if CatalogImport.latest(KIND, artist.id)
 
       CatalogImport.request!(KIND, artist.id).dispatch

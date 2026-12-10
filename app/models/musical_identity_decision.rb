@@ -3,7 +3,7 @@ class MusicalIdentityDecision < ApplicationRecord
   belongs_to :user
 
   validates :entity_type, inclusion: { in: %w[Artist Release Recording] }
-  validates :rationale, length: { maximum: 1000 }, presence: { if: -> { colors.size == 3 } }
+  validates :rationale, length: { maximum: 1000 }
   validate :valid_palette
 
   def self.latest_for(entries, stream: where(personal: false))
@@ -32,8 +32,8 @@ class MusicalIdentityDecision < ApplicationRecord
     artists = Artist.where(id: credits.values.flatten.uniq).index_by(&:id)
     all = entries + artists.values
     decisions = latest_for(all)
-    candidates = all.grep(Artist).uniq.reject { |artist| decisions[[ "Artist", artist.id ]]&.colors.present? }
-    decisions.merge!(MusicalIdentity::Provisional.assignments(candidates))
+    candidates = all.grep(Artist).uniq.reject { |artist| decisions.key?([ "Artist", artist.id ]) }
+    decisions.merge!(MusicalIdentity::AutomaticAssignment.assignments(candidates))
     decisions.merge!(personal_for(all, listener).select { |_, decision| decision.colors.present? }) if listener
     inherited = credits.filter_map do |key, ids|
       next if decisions[key]&.colors.present?
@@ -41,18 +41,26 @@ class MusicalIdentityDecision < ApplicationRecord
       sources = ids.uniq.filter_map do |id|
         artists.fetch(id) if decisions[[ "Artist", id ]]&.colors.present?
       end
-      palettes = sources.map { |artist| decisions.fetch([ "Artist", artist.id ]).colors }.uniq
+      palettes = sources.map { |artist| decisions.fetch([ "Artist", artist.id ]).effective_colors }.uniq
       [ key, { colors: palettes.first, artists: sources.sort_by { |artist| [ artist.name, artist.id ] } } ] if palettes.one?
     end.to_h
 
     [ decisions, inherited ]
   end
 
+  def effective_colors
+    colors.first(MusicalIdentity::Palette::MAX_COLORS)
+  end
+
+  def legacy_palette?
+    colors.size > MusicalIdentity::Palette::MAX_COLORS
+  end
+
   private
 
   def valid_palette
-    unless colors.size <= 3 && colors.uniq == colors && (colors - MusicalIdentity::Palette::COLORS.keys).empty?
-      errors.add(:colors, "must be distinct choices from the palette, with at most three colors")
+    unless colors.size <= MusicalIdentity::Palette::MAX_COLORS && colors.uniq == colors && (colors - MusicalIdentity::Palette::COLORS.keys).empty?
+      errors.add(:colors, "must be distinct choices from the palette, with at most two colors")
     end
   end
 end

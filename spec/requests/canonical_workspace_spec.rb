@@ -751,9 +751,9 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     patch endpoint, params: { musical_identity: { colors: %w[black blue gray], head: first.id } }
     expect(MusicalIdentityDecision.count).to eq(1)
 
-    patch endpoint, params: { musical_identity: { colors: %w[black blue gray], head: first.id, rationale: "Three distinct musical traits" } }
+    patch endpoint, params: { musical_identity: { colors: %w[black blue], head: first.id, rationale: "Two distinct musical traits" } }
     latest = MusicalIdentityDecision.latest_for([ artist ]).fetch([ "Artist", artist.id ])
-    expect(latest.colors).to eq(%w[black blue gray])
+    expect(latest.colors).to eq(%w[black blue])
     expect(first.reload.colors).to eq(%w[light-green blue])
   end
 

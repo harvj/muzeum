@@ -1,0 +1,3002 @@
+[
+  {
+    "name": "A Place to Bury Strangers",
+    "mbid": "99fe4613-84ec-4f48-bb4f-f036880ed2ac",
+    "colors": [
+      "brown"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "count": 2,
+          "disambiguation": "",
+          "name": "experimental",
+          "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99"
+        },
+        {
+          "count": 3,
+          "name": "gothic rock",
+          "disambiguation": "",
+          "id": "d9858aef-25bf-478b-b135-b900aa1f0fd1"
+        },
+        {
+          "count": 1,
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "name": "indie rock",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "name": "noise pop",
+          "id": "1208a8e7-e5bd-4891-9f81-9a9fdfceeb39",
+          "count": 1
+        },
+        {
+          "disambiguation": "",
+          "name": "noise rock",
+          "id": "8e5474b7-f445-49a7-866d-0f8e34b0a519",
+          "count": 8
+        },
+        {
+          "id": "f6d8cadd-6a5e-4ec9-9c2b-996b5332a639",
+          "name": "post-punk",
+          "disambiguation": "",
+          "count": 7
+        },
+        {
+          "count": 1,
+          "id": "b8495241-e3c7-445b-82db-cea5ebe9ea7a",
+          "disambiguation": "",
+          "name": "post-punk revival"
+        },
+        {
+          "disambiguation": "",
+          "name": "shoegaze",
+          "id": "a4012b2e-5c27-4f81-8781-9ae5998d882c",
+          "count": 7
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "alternative"
+        },
+        {
+          "count": 2,
+          "name": "american"
+        },
+        {
+          "name": "experimental",
+          "count": 2
+        },
+        {
+          "count": 3,
+          "name": "gothic rock"
+        },
+        {
+          "count": 2,
+          "name": "indie"
+        },
+        {
+          "count": 1,
+          "name": "indie rock"
+        },
+        {
+          "count": 1,
+          "name": "noise pop"
+        },
+        {
+          "count": 8,
+          "name": "noise rock"
+        },
+        {
+          "name": "post-punk",
+          "count": 7
+        },
+        {
+          "name": "post-punk revival",
+          "count": 1
+        },
+        {
+          "count": 7,
+          "name": "shoegaze"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Arca",
+    "mbid": "f7625f34-1799-42a4-a1c6-22b5377c767b",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "count": 2,
+          "id": "608b0471-7531-4854-a348-e698c69cb699",
+          "name": "ambient"
+        },
+        {
+          "name": "avant-garde",
+          "count": 2,
+          "id": "b1c0c2ad-e5ae-4bb6-a1be-d66e195fd2d7",
+          "disambiguation": ""
+        },
+        {
+          "id": "bab69b07-8bb9-4415-b666-c37609cef80b",
+          "count": 1,
+          "disambiguation": "",
+          "name": "club"
+        },
+        {
+          "name": "dance",
+          "count": 1,
+          "id": "e5bba957-8c91-496a-a675-c6d0c6b51c33",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "count": 1,
+          "id": "5a291744-e683-49bb-883e-bf978f235b6b",
+          "name": "deconstructed club"
+        },
+        {
+          "name": "electronic",
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+          "count": 10,
+          "disambiguation": ""
+        },
+        {
+          "name": "electronica",
+          "count": 1,
+          "id": "53a3cea3-17af-4421-a07a-5824b540aeb5",
+          "disambiguation": ""
+        },
+        {
+          "name": "experimental",
+          "disambiguation": "",
+          "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99",
+          "count": 8
+        },
+        {
+          "count": 1,
+          "id": "3832a068-e169-40cb-9638-d0b04342f3a3",
+          "disambiguation": "",
+          "name": "experimental electronic"
+        },
+        {
+          "count": 1,
+          "id": "e254f865-58ea-4483-9b2f-1bc65febcd71",
+          "disambiguation": "",
+          "name": "future bass"
+        },
+        {
+          "name": "hip hop",
+          "disambiguation": "",
+          "count": 1,
+          "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c"
+        },
+        {
+          "name": "house",
+          "disambiguation": "",
+          "count": 1,
+          "id": "a2782cb6-1cd0-477c-a61d-b3f8b42dd1b3"
+        },
+        {
+          "disambiguation": "",
+          "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56",
+          "count": 1,
+          "name": "hyperpop"
+        },
+        {
+          "name": "idm",
+          "id": "8eb583f1-4fd7-460c-8246-dcdccc0e3ef9",
+          "count": 2,
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "060beed7-e597-4c42-8e25-5bf8bd5dd3cb",
+          "count": 4,
+          "name": "industrial"
+        },
+        {
+          "name": "industrial hip hop",
+          "disambiguation": "",
+          "count": 1,
+          "id": "5f216b90-4ed2-4297-a243-d623db4c8235"
+        },
+        {
+          "name": "neoperreo",
+          "count": 1,
+          "id": "46481d3d-f9f4-4fe3-af5b-c861c5e18aad",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+          "count": 1,
+          "name": "pop"
+        },
+        {
+          "id": "9a339aa8-a0e5-450c-95a7-b11517bb508f",
+          "count": 1,
+          "disambiguation": "",
+          "name": "trap"
+        },
+        {
+          "disambiguation": "",
+          "id": "03a8749c-93e6-4b71-8204-b33de116d8fd",
+          "count": 1,
+          "name": "underground hip hop"
+        }
+      ],
+      "tags": [
+        {
+          "name": "alternative reggaeton",
+          "count": 2
+        },
+        {
+          "count": 2,
+          "name": "ambient"
+        },
+        {
+          "count": 2,
+          "name": "avant-garde"
+        },
+        {
+          "name": "avant-pop",
+          "count": 1
+        },
+        {
+          "name": "bass",
+          "count": 1
+        },
+        {
+          "name": "club",
+          "count": 1
+        },
+        {
+          "name": "dance",
+          "count": 1
+        },
+        {
+          "name": "deconstructed club",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "disc jockeys"
+        },
+        {
+          "name": "electronic",
+          "count": 10
+        },
+        {
+          "count": 1,
+          "name": "electronica"
+        },
+        {
+          "count": 1,
+          "name": "electrónica"
+        },
+        {
+          "count": 1,
+          "name": "elektronische musik"
+        },
+        {
+          "name": "experimental",
+          "count": 8
+        },
+        {
+          "count": 1,
+          "name": "experimental club"
+        },
+        {
+          "name": "experimental electronic",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "future bass"
+        },
+        {
+          "count": 1,
+          "name": "hip hop"
+        },
+        {
+          "name": "house",
+          "count": 1
+        },
+        {
+          "name": "hyperpop",
+          "count": 1
+        },
+        {
+          "name": "idm",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "indie dance"
+        },
+        {
+          "count": 4,
+          "name": "industrial"
+        },
+        {
+          "name": "industrial hip hop",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "left-field pop"
+        },
+        {
+          "name": "left-field rap",
+          "count": 1
+        },
+        {
+          "name": "neoperreo",
+          "count": 1
+        },
+        {
+          "name": "pop",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "popular music"
+        },
+        {
+          "count": 6,
+          "name": "queer"
+        },
+        {
+          "count": 2,
+          "name": "transgender"
+        },
+        {
+          "count": 1,
+          "name": "trap"
+        },
+        {
+          "count": 1,
+          "name": "underground hip hop"
+        }
+      ]
+    }
+  },
+  {
+    "name": "A Tribe Called Quest",
+    "mbid": "9689aa5a-4471-4fb4-9721-07cecda0fa9f",
+    "colors": [
+      "purple"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "name": "alternative hip hop",
+          "count": 5,
+          "id": "924943cd-73c8-45c0-96eb-74f2a15e5d6e"
+        },
+        {
+          "disambiguation": "",
+          "name": "boom bap",
+          "count": 2,
+          "id": "d8048b43-9edb-4e1a-aa88-bb91fa847d4a"
+        },
+        {
+          "name": "conscious hip hop",
+          "disambiguation": "",
+          "count": 4,
+          "id": "c0e73bb6-37a4-485e-aaea-11c63b40c9f3"
+        },
+        {
+          "disambiguation": "",
+          "name": "east coast hip hop",
+          "id": "1bafab01-c092-47bc-84ee-a6b503b3cb86",
+          "count": 8
+        },
+        {
+          "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+          "count": 1,
+          "name": "funk",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "name": "hip hop",
+          "count": 17,
+          "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c"
+        },
+        {
+          "disambiguation": "",
+          "name": "jazz rap",
+          "count": 9,
+          "id": "6061fb1b-d733-4643-a3d4-940c9a5e2ab8"
+        },
+        {
+          "name": "underground hip hop",
+          "disambiguation": "",
+          "id": "03a8749c-93e6-4b71-8204-b33de116d8fd",
+          "count": 1
+        }
+      ],
+      "tags": [
+        {
+          "count": 5,
+          "name": "alternative hip hop"
+        },
+        {
+          "count": 2,
+          "name": "boom bap"
+        },
+        {
+          "name": "conscious hip hop",
+          "count": 4
+        },
+        {
+          "count": 8,
+          "name": "east coast hip hop"
+        },
+        {
+          "name": "funk",
+          "count": 1
+        },
+        {
+          "count": 17,
+          "name": "hip hop"
+        },
+        {
+          "name": "jazz rap",
+          "count": 9
+        },
+        {
+          "name": "underground hip hop",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "Black Sabbath",
+    "mbid": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+    "colors": [
+      "black"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "count": 1,
+          "name": "blues rock",
+          "id": "58e325d5-54fd-4e98-b39a-3aa6bc319273",
+          "disambiguation": ""
+        },
+        {
+          "count": 5,
+          "name": "classic rock",
+          "disambiguation": "",
+          "id": "93244085-20e5-4f16-9067-1d19143b3810"
+        },
+        {
+          "disambiguation": "",
+          "id": "db815815-60fe-44a3-9859-2232df479dc9",
+          "count": 8,
+          "name": "doom metal"
+        },
+        {
+          "count": 22,
+          "name": "hard rock",
+          "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+          "name": "heavy metal",
+          "count": 54
+        },
+        {
+          "disambiguation": "",
+          "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+          "name": "metal",
+          "count": 13
+        },
+        {
+          "count": 5,
+          "name": "rock",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+          "disambiguation": ""
+        },
+        {
+          "id": "5f2ae224-81de-4dfa-82ec-672c321c4e58",
+          "disambiguation": "",
+          "count": 15,
+          "name": "traditional doom metal"
+        }
+      ],
+      "tags": [
+        {
+          "name": "blues rock",
+          "count": 1
+        },
+        {
+          "count": 6,
+          "name": "british"
+        },
+        {
+          "count": 5,
+          "name": "classic rock"
+        },
+        {
+          "count": 8,
+          "name": "doom metal"
+        },
+        {
+          "count": 22,
+          "name": "hard rock"
+        },
+        {
+          "count": 54,
+          "name": "heavy metal"
+        },
+        {
+          "count": 13,
+          "name": "metal"
+        },
+        {
+          "count": 8,
+          "name": "proto doom"
+        },
+        {
+          "count": 5,
+          "name": "rock"
+        },
+        {
+          "name": "traditional doom metal",
+          "count": 15
+        }
+      ]
+    }
+  },
+  {
+    "name": "Bloc Party",
+    "mbid": "8c538f11-c141-4588-8ecb-931083524186",
+    "colors": [
+      "salmon",
+      "brown"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+          "count": 7,
+          "name": "alternative rock"
+        },
+        {
+          "id": "b7ef058e-6d83-4ca4-8123-9724bff4648b",
+          "disambiguation": "",
+          "name": "art rock",
+          "count": 1
+        },
+        {
+          "disambiguation": "",
+          "id": "f1c9b874-7ef2-4e79-9419-c0bcb5f33a30",
+          "name": "britpop",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "dance-punk",
+          "id": "509c006f-67c2-4c54-a568-d2b415cb0642",
+          "disambiguation": ""
+        },
+        {
+          "name": "electro",
+          "count": 1,
+          "disambiguation": "",
+          "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4"
+        },
+        {
+          "name": "electronic",
+          "count": 1,
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+          "disambiguation": ""
+        },
+        {
+          "name": "indie rock",
+          "count": 12,
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "disambiguation": ""
+        },
+        {
+          "id": "9e7ae1de-d5f2-46a5-b105-11c7367dc70d",
+          "disambiguation": "",
+          "count": 1,
+          "name": "indietronica"
+        },
+        {
+          "count": 2,
+          "name": "new rave",
+          "disambiguation": "",
+          "id": "041b2388-b2d7-4fd9-a3cd-fa49e3195089"
+        },
+        {
+          "count": 1,
+          "name": "post-punk",
+          "id": "f6d8cadd-6a5e-4ec9-9c2b-996b5332a639",
+          "disambiguation": ""
+        },
+        {
+          "count": 6,
+          "name": "post-punk revival",
+          "id": "b8495241-e3c7-445b-82db-cea5ebe9ea7a",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+          "count": 1,
+          "name": "rock"
+        }
+      ],
+      "tags": [
+        {
+          "count": 7,
+          "name": "alternative rock"
+        },
+        {
+          "count": 1,
+          "name": "art rock"
+        },
+        {
+          "name": "british",
+          "count": 1
+        },
+        {
+          "name": "britpop",
+          "count": 1
+        },
+        {
+          "name": "dance-punk",
+          "count": 1
+        },
+        {
+          "name": "electro",
+          "count": 1
+        },
+        {
+          "name": "electronic",
+          "count": 1
+        },
+        {
+          "count": 12,
+          "name": "indie rock"
+        },
+        {
+          "count": 1,
+          "name": "indietronica"
+        },
+        {
+          "name": "new rave",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "post-punk"
+        },
+        {
+          "name": "post-punk revival",
+          "count": 6
+        },
+        {
+          "name": "rock",
+          "count": 1
+        },
+        {
+          "count": 2,
+          "name": "united kingdom"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Blur",
+    "mbid": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+    "colors": [
+      "brown"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+          "disambiguation": "",
+          "count": 19,
+          "name": "alternative rock"
+        },
+        {
+          "name": "art pop",
+          "count": 1,
+          "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+          "disambiguation": ""
+        },
+        {
+          "count": 4,
+          "name": "art rock",
+          "id": "b7ef058e-6d83-4ca4-8123-9724bff4648b",
+          "disambiguation": ""
+        },
+        {
+          "name": "britpop",
+          "count": 18,
+          "id": "f1c9b874-7ef2-4e79-9419-c0bcb5f33a30",
+          "disambiguation": ""
+        },
+        {
+          "name": "experimental rock",
+          "count": 2,
+          "id": "65c97e89-b42b-45c2-a70e-0eca1b8f0ff7",
+          "disambiguation": ""
+        },
+        {
+          "name": "grunge",
+          "count": 1,
+          "id": "3f08faa9-6c3e-4b6d-b4b8-08eea45954e2",
+          "disambiguation": ""
+        },
+        {
+          "count": 15,
+          "name": "indie rock",
+          "disambiguation": "",
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7"
+        },
+        {
+          "count": 2,
+          "name": "madchester",
+          "disambiguation": "",
+          "id": "013161b9-3f21-468f-aa1f-28adf1eae085"
+        },
+        {
+          "disambiguation": "",
+          "id": "cd99451c-f6d5-47c7-8d49-6c08b51e61aa",
+          "count": 2,
+          "name": "neo-psychedelia"
+        },
+        {
+          "name": "noise rock",
+          "count": 2,
+          "id": "8e5474b7-f445-49a7-866d-0f8e34b0a519",
+          "disambiguation": ""
+        },
+        {
+          "count": 1,
+          "name": "pop rock",
+          "disambiguation": "",
+          "id": "797e2e85-5ffd-495c-a757-8b4079052f0e"
+        },
+        {
+          "name": "post-grunge",
+          "count": 2,
+          "id": "bbb1310c-24cb-4fc9-97c4-f93e4549f1e2",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+          "name": "rock",
+          "count": 2
+        },
+        {
+          "disambiguation": "",
+          "id": "a4012b2e-5c27-4f81-8781-9ae5998d882c",
+          "count": 2,
+          "name": "shoegaze"
+        },
+        {
+          "name": "slacker rock",
+          "count": 1,
+          "id": "f2e920a2-a2b4-4688-b9c4-913224e9f140",
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "count": 19,
+          "name": "alternative rock"
+        },
+        {
+          "count": 1,
+          "name": "art pop"
+        },
+        {
+          "count": 4,
+          "name": "art rock"
+        },
+        {
+          "name": "baggy",
+          "count": 1
+        },
+        {
+          "name": "britannique",
+          "count": 1
+        },
+        {
+          "name": "british",
+          "count": 8
+        },
+        {
+          "count": 18,
+          "name": "britpop"
+        },
+        {
+          "name": "experimental rock",
+          "count": 2
+        },
+        {
+          "name": "grunge",
+          "count": 1
+        },
+        {
+          "count": 15,
+          "name": "indie rock"
+        },
+        {
+          "count": 1,
+          "name": "lo-fi music"
+        },
+        {
+          "name": "madchester",
+          "count": 2
+        },
+        {
+          "name": "neo-psychedelia",
+          "count": 2
+        },
+        {
+          "name": "noise rock",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "pop rock"
+        },
+        {
+          "name": "post-grunge",
+          "count": 2
+        },
+        {
+          "name": "rock",
+          "count": 2
+        },
+        {
+          "name": "shoegaze",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "slacker rock"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Boards of Canada",
+    "mbid": "69158f97-4c07-4c4e-baf8-4e4ab1ed666e",
+    "colors": [
+      "yellow",
+      "gray"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "id": "608b0471-7531-4854-a348-e698c69cb699",
+          "count": 21,
+          "name": "ambient"
+        },
+        {
+          "count": 5,
+          "name": "ambient techno",
+          "disambiguation": "",
+          "id": "1c6e4eae-915d-4662-a7ff-038920b67d9e"
+        },
+        {
+          "count": 1,
+          "name": "chillout",
+          "id": "7232e5df-8466-421f-ad5a-ce2048e5522d",
+          "disambiguation": ""
+        },
+        {
+          "id": "cc38aba3-48ed-439a-83b9-f81a34a66598",
+          "disambiguation": "",
+          "name": "downtempo",
+          "count": 17
+        },
+        {
+          "count": 25,
+          "name": "electronic",
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+          "disambiguation": ""
+        },
+        {
+          "name": "electronica",
+          "count": 2,
+          "disambiguation": "",
+          "id": "53a3cea3-17af-4421-a07a-5824b540aeb5"
+        },
+        {
+          "name": "experimental",
+          "count": 1,
+          "disambiguation": "",
+          "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99"
+        },
+        {
+          "id": "ec5a14c7-7793-46dc-b858-470183eb63f7",
+          "disambiguation": "",
+          "name": "folktronica",
+          "count": 6
+        },
+        {
+          "name": "hauntology",
+          "count": 11,
+          "disambiguation": "",
+          "id": "05039e37-4520-4d1e-8173-92a7915a452b"
+        },
+        {
+          "name": "idm",
+          "count": 25,
+          "id": "8eb583f1-4fd7-460c-8246-dcdccc0e3ef9",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "41fe3260-fcc1-450b-bd5a-803886c56912",
+          "name": "techno",
+          "count": 1
+        },
+        {
+          "name": "trip hop",
+          "count": 3,
+          "id": "45eb1d9c-588c-4dc8-9394-a14b7c8f02bc",
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "name": "alternative",
+          "count": 1
+        },
+        {
+          "count": 21,
+          "name": "ambient"
+        },
+        {
+          "name": "ambient music",
+          "count": 1
+        },
+        {
+          "name": "ambient techno",
+          "count": 5
+        },
+        {
+          "name": "braindance",
+          "count": 1
+        },
+        {
+          "name": "british",
+          "count": 8
+        },
+        {
+          "count": 1,
+          "name": "chillout"
+        },
+        {
+          "count": 17,
+          "name": "downtempo"
+        },
+        {
+          "count": 25,
+          "name": "electronic"
+        },
+        {
+          "count": 2,
+          "name": "electronica"
+        },
+        {
+          "count": 1,
+          "name": "experimental"
+        },
+        {
+          "count": 6,
+          "name": "folktronica"
+        },
+        {
+          "name": "hauntology",
+          "count": 11
+        },
+        {
+          "count": 25,
+          "name": "idm"
+        },
+        {
+          "name": "techno",
+          "count": 1
+        },
+        {
+          "name": "trip hop",
+          "count": 3
+        },
+        {
+          "count": 8,
+          "name": "warp"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Burna Boy",
+    "mbid": "78a19169-ac75-4868-b504-7e2e073118e0",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "West African urban/pop music",
+          "name": "afrobeats",
+          "id": "b8793fdb-bbc8-4418-a6f8-05eafbbe07ef",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "id": "6c3503e3-bae3-42de-9e4c-7861f2053fbe",
+          "disambiguation": "",
+          "name": "dancehall"
+        },
+        {
+          "count": 1,
+          "id": "02b2f720-d06e-42ce-85c2-1ecd4191ffcb",
+          "disambiguation": "",
+          "name": "reggae"
+        }
+      ],
+      "tags": [
+        {
+          "name": "afro fusion",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "afrobeats"
+        },
+        {
+          "name": "dancehall",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "english"
+        },
+        {
+          "name": "reggae",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "Chappell Roan",
+    "mbid": "56a55378-f155-48de-80a5-d80104221267",
+    "colors": [
+      "pink"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "count": 3,
+          "name": "alternative pop",
+          "id": "d3ebe947-7c03-43f5-b333-09379881b0f6",
+          "disambiguation": ""
+        },
+        {
+          "name": "dance-pop",
+          "count": 5,
+          "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "count": 2,
+          "name": "electropop",
+          "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4"
+        },
+        {
+          "disambiguation": "",
+          "id": "f390be72-360b-41bb-a310-6a2e638779d2",
+          "count": 3,
+          "name": "indie pop"
+        },
+        {
+          "name": "pop",
+          "count": 7,
+          "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "797e2e85-5ffd-495c-a757-8b4079052f0e",
+          "name": "pop rock",
+          "count": 1
+        },
+        {
+          "disambiguation": "",
+          "id": "455f264b-db00-4716-991d-fbd32dc24523",
+          "count": 1,
+          "name": "singer-songwriter"
+        },
+        {
+          "name": "synth-pop",
+          "count": 5,
+          "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "name": "alternative pop",
+          "count": 3
+        },
+        {
+          "name": "dance-pop",
+          "count": 5
+        },
+        {
+          "count": 2,
+          "name": "electropop"
+        },
+        {
+          "count": 1,
+          "name": "female vocals"
+        },
+        {
+          "name": "gay pop",
+          "count": 1
+        },
+        {
+          "count": 3,
+          "name": "indie pop"
+        },
+        {
+          "count": 1,
+          "name": "lesbian"
+        },
+        {
+          "count": 7,
+          "name": "pop"
+        },
+        {
+          "name": "pop rock",
+          "count": 1
+        },
+        {
+          "name": "queer",
+          "count": 5
+        },
+        {
+          "count": 1,
+          "name": "queer pop"
+        },
+        {
+          "name": "sapphic",
+          "count": 1
+        },
+        {
+          "name": "singer-songwriter",
+          "count": 1
+        },
+        {
+          "name": "synth-pop",
+          "count": 5
+        },
+        {
+          "count": 1,
+          "name": "synthpop"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Charli xcx",
+    "mbid": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+    "colors": [
+      "pink",
+      "gray"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "count": 1,
+          "name": "art pop",
+          "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "0e7a3c6a-4fbc-4b66-8201-9196032768ac",
+          "name": "avant-garde pop",
+          "count": 1
+        },
+        {
+          "name": "bubblegum bass",
+          "count": 2,
+          "id": "a969d92f-cd87-4a30-820a-e3c6405595de",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "e5bba957-8c91-496a-a675-c6d0c6b51c33",
+          "count": 1,
+          "name": "dance"
+        },
+        {
+          "name": "dance-pop",
+          "count": 12,
+          "disambiguation": "",
+          "id": "b739a895-85ed-4ad3-8717-4e9ef5387dd8"
+        },
+        {
+          "count": 1,
+          "name": "deconstructed club",
+          "id": "5a291744-e683-49bb-883e-bf978f235b6b",
+          "disambiguation": ""
+        },
+        {
+          "id": "cae57e98-c939-4b0e-ae49-8e0cb1bdc91d",
+          "disambiguation": "",
+          "name": "electroclash",
+          "count": 2
+        },
+        {
+          "disambiguation": "",
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+          "count": 11,
+          "name": "electronic"
+        },
+        {
+          "name": "electronica",
+          "count": 1,
+          "disambiguation": "",
+          "id": "53a3cea3-17af-4421-a07a-5824b540aeb5"
+        },
+        {
+          "name": "electropop",
+          "count": 18,
+          "id": "3f3388b4-e36a-4bf8-a0be-66b10d92aaa4",
+          "disambiguation": ""
+        },
+        {
+          "count": 1,
+          "name": "europop",
+          "id": "50e3ff0e-1abb-4577-9bf3-95d5c539ce2d",
+          "disambiguation": ""
+        },
+        {
+          "name": "experimental hip hop",
+          "count": 1,
+          "id": "13a4ac4a-8291-4a03-ab7b-311dec6457de",
+          "disambiguation": ""
+        },
+        {
+          "id": "51cfaac4-6696-480b-8f1b-27cfc789109c",
+          "disambiguation": "",
+          "count": 1,
+          "name": "grime"
+        },
+        {
+          "name": "hip hop",
+          "count": 1,
+          "disambiguation": "",
+          "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c"
+        },
+        {
+          "name": "house",
+          "count": 1,
+          "id": "a2782cb6-1cd0-477c-a61d-b3f8b42dd1b3",
+          "disambiguation": ""
+        },
+        {
+          "count": 13,
+          "name": "hyperpop",
+          "disambiguation": "",
+          "id": "a8a72860-0bf8-44fd-90a1-b947a8ac2c56"
+        },
+        {
+          "count": 1,
+          "name": "indie pop",
+          "id": "f390be72-360b-41bb-a310-6a2e638779d2",
+          "disambiguation": ""
+        },
+        {
+          "id": "dd497eac-e915-49a9-b1e4-482792acf397",
+          "disambiguation": "",
+          "name": "new jack swing",
+          "count": 1
+        },
+        {
+          "name": "new wave",
+          "count": 1,
+          "id": "56407f9d-3398-4bf3-bbbd-ea372fa5adeb",
+          "disambiguation": ""
+        },
+        {
+          "name": "pop",
+          "count": 8,
+          "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "60e21d01-ce21-4127-86b7-aada79558dab",
+          "name": "pop punk",
+          "count": 1
+        },
+        {
+          "count": 10,
+          "name": "synth-pop",
+          "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "name": "2010s",
+          "count": 2
+        },
+        {
+          "name": "2020s",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "art pop"
+        },
+        {
+          "count": 1,
+          "name": "avant-garde pop"
+        },
+        {
+          "name": "bubblegum bass",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "dance"
+        },
+        {
+          "count": 12,
+          "name": "dance-pop"
+        },
+        {
+          "count": 1,
+          "name": "deconstructed club"
+        },
+        {
+          "name": "deep dubstep",
+          "count": 1
+        },
+        {
+          "count": 2,
+          "name": "electroclash"
+        },
+        {
+          "count": 11,
+          "name": "electronic"
+        },
+        {
+          "count": 1,
+          "name": "electronica"
+        },
+        {
+          "count": 18,
+          "name": "electropop"
+        },
+        {
+          "name": "europop",
+          "count": 1
+        },
+        {
+          "name": "experimental hip hop",
+          "count": 1
+        },
+        {
+          "name": "experimental pop",
+          "count": 3
+        },
+        {
+          "count": 1,
+          "name": "female vocalists"
+        },
+        {
+          "name": "female vocals",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "grime"
+        },
+        {
+          "count": 1,
+          "name": "hip hop"
+        },
+        {
+          "count": 1,
+          "name": "house"
+        },
+        {
+          "count": 13,
+          "name": "hyperpop"
+        },
+        {
+          "name": "indie pop",
+          "count": 1
+        },
+        {
+          "name": "left-field pop",
+          "count": 1
+        },
+        {
+          "name": "new jack swing",
+          "count": 1
+        },
+        {
+          "name": "new wave",
+          "count": 1
+        },
+        {
+          "name": "pc music",
+          "count": 4
+        },
+        {
+          "count": 8,
+          "name": "pop"
+        },
+        {
+          "count": 1,
+          "name": "pop punk"
+        },
+        {
+          "name": "synth-pop",
+          "count": 10
+        },
+        {
+          "name": "synthpop",
+          "count": 1
+        },
+        {
+          "count": 6,
+          "name": "uk"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Clairo",
+    "mbid": "d786f59b-1836-4ddb-8393-ab753edbe984",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "name": "bedroom pop",
+          "count": 4,
+          "id": "cdb61215-4e59-4102-9f42-8ebf0f1db41b"
+        },
+        {
+          "count": 1,
+          "id": "6242615b-5620-465b-b6fb-2e593e90cbad",
+          "disambiguation": "",
+          "name": "dream pop"
+        },
+        {
+          "disambiguation": "",
+          "name": "indie pop",
+          "count": 3,
+          "id": "f390be72-360b-41bb-a310-6a2e638779d2"
+        },
+        {
+          "disambiguation": "",
+          "name": "pop",
+          "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+          "count": 3
+        },
+        {
+          "disambiguation": "",
+          "name": "singer-songwriter",
+          "count": 1,
+          "id": "455f264b-db00-4716-991d-fbd32dc24523"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "2010s"
+        },
+        {
+          "count": 2,
+          "name": "2020s"
+        },
+        {
+          "name": "alternative",
+          "count": 1
+        },
+        {
+          "count": 4,
+          "name": "bedroom pop"
+        },
+        {
+          "count": 1,
+          "name": "dream pop"
+        },
+        {
+          "count": 3,
+          "name": "gen z"
+        },
+        {
+          "name": "indie",
+          "count": 2
+        },
+        {
+          "count": 3,
+          "name": "indie pop"
+        },
+        {
+          "name": "pop",
+          "count": 3
+        },
+        {
+          "count": 1,
+          "name": "singer-songwriter"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Dead Can Dance",
+    "mbid": "ccda046a-2674-4f7d-97e6-f23d6c156432",
+    "colors": [
+      "green",
+      "gray"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "name": "ambient",
+          "count": 1,
+          "disambiguation": "",
+          "id": "608b0471-7531-4854-a348-e698c69cb699"
+        },
+        {
+          "count": 14,
+          "name": "dark wave",
+          "disambiguation": "",
+          "id": "c4a72fcd-e291-43c8-a546-9ce1764ff31b"
+        },
+        {
+          "disambiguation": "",
+          "id": "348a3ac2-4cad-4c93-8b3d-ec595ba60f80",
+          "name": "ethereal wave",
+          "count": 10
+        },
+        {
+          "count": 6,
+          "name": "gothic",
+          "disambiguation": "",
+          "id": "d9f42dc1-3a92-4217-8ae5-e9672f595b8e"
+        },
+        {
+          "count": 6,
+          "name": "neoclassical dark wave",
+          "id": "3fddb093-2e8d-4cbd-85c5-2b5e7b0e5c43",
+          "disambiguation": ""
+        },
+        {
+          "id": "6c76d9ec-0924-4fc9-bb22-91a695ca09d6",
+          "disambiguation": "",
+          "name": "new age",
+          "count": 5
+        },
+        {
+          "name": "post-punk",
+          "count": 1,
+          "id": "f6d8cadd-6a5e-4ec9-9c2b-996b5332a639",
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "name": "ambient",
+          "count": 1
+        },
+        {
+          "name": "dark wave",
+          "count": 14
+        },
+        {
+          "count": 5,
+          "name": "darkwave"
+        },
+        {
+          "count": 10,
+          "name": "ethereal wave"
+        },
+        {
+          "name": "gothic",
+          "count": 6
+        },
+        {
+          "count": 6,
+          "name": "neoclassical dark wave"
+        },
+        {
+          "name": "neoclassical darkwave",
+          "count": 5
+        },
+        {
+          "count": 5,
+          "name": "new age"
+        },
+        {
+          "count": 1,
+          "name": "post-punk"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Fuerza Regida",
+    "mbid": "e665ce26-6ce9-4c42-8f6a-7a361a0ba328",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "name": "regional mexicano",
+          "count": 2,
+          "disambiguation": "",
+          "id": "c5c255f9-a93d-4940-9c17-223ac887958e"
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "regional mexicano"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Helado Negro",
+    "mbid": "aa0a54b3-d37e-4c1d-a53f-b3b94a3dfcad",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "count": 1,
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "disambiguation": "",
+          "name": "indie rock"
+        },
+        {
+          "name": "indietronica",
+          "disambiguation": "",
+          "count": 1,
+          "id": "9e7ae1de-d5f2-46a5-b105-11c7367dc70d"
+        },
+        {
+          "disambiguation": "",
+          "name": "post-rock",
+          "id": "0bfffa19-4e4a-4bf7-bf53-6ec44f0a2f8e",
+          "count": 1
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "indie rock"
+        },
+        {
+          "name": "indietronica",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "post-rock"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Interpol",
+    "mbid": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+    "colors": [
+      "brown"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "name": "art rock",
+          "disambiguation": "",
+          "id": "b7ef058e-6d83-4ca4-8123-9724bff4648b",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "id": "6242615b-5620-465b-b6fb-2e593e90cbad",
+          "name": "dream pop",
+          "disambiguation": ""
+        },
+        {
+          "count": 8,
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "disambiguation": "",
+          "name": "indie rock"
+        },
+        {
+          "count": 6,
+          "id": "f6d8cadd-6a5e-4ec9-9c2b-996b5332a639",
+          "disambiguation": "",
+          "name": "post-punk"
+        },
+        {
+          "id": "b8495241-e3c7-445b-82db-cea5ebe9ea7a",
+          "count": 5,
+          "disambiguation": "",
+          "name": "post-punk revival"
+        }
+      ],
+      "tags": [
+        {
+          "name": "american",
+          "count": 2
+        },
+        {
+          "name": "art rock",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "dream pop"
+        },
+        {
+          "count": 8,
+          "name": "indie rock"
+        },
+        {
+          "count": 6,
+          "name": "post-punk"
+        },
+        {
+          "count": 5,
+          "name": "post-punk revival"
+        },
+        {
+          "count": 2,
+          "name": "usa"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Laurel Halo",
+    "mbid": "cb5704af-3ef1-485f-bb7f-e43cf40170a7",
+    "colors": [
+      "yellow"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "id": "608b0471-7531-4854-a348-e698c69cb699",
+          "name": "ambient",
+          "count": 2,
+          "disambiguation": ""
+        },
+        {
+          "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b",
+          "count": 3,
+          "name": "ambient pop",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+          "name": "art pop",
+          "count": 2
+        },
+        {
+          "disambiguation": "",
+          "name": "avant-garde",
+          "count": 1,
+          "id": "b1c0c2ad-e5ae-4bb6-a1be-d66e195fd2d7"
+        },
+        {
+          "disambiguation": "",
+          "id": "0e7a3c6a-4fbc-4b66-8201-9196032768ac",
+          "count": 1,
+          "name": "avant-garde pop"
+        },
+        {
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+          "count": 4,
+          "name": "electronic",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99",
+          "name": "experimental",
+          "count": 2
+        },
+        {
+          "disambiguation": "",
+          "id": "3832a068-e169-40cb-9638-d0b04342f3a3",
+          "name": "experimental electronic",
+          "count": 1
+        },
+        {
+          "disambiguation": "",
+          "name": "idm",
+          "count": 1,
+          "id": "8eb583f1-4fd7-460c-8246-dcdccc0e3ef9"
+        },
+        {
+          "disambiguation": "",
+          "name": "modern classical",
+          "count": 1,
+          "id": "e328c306-8e35-46d2-93c3-623412ec7c13"
+        },
+        {
+          "id": "41fe3260-fcc1-450b-bd5a-803886c56912",
+          "name": "techno",
+          "count": 3,
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "ambient"
+        },
+        {
+          "name": "ambient pop",
+          "count": 3
+        },
+        {
+          "count": 2,
+          "name": "art pop"
+        },
+        {
+          "name": "avant-garde",
+          "count": 1
+        },
+        {
+          "name": "avant-garde pop",
+          "count": 1
+        },
+        {
+          "name": "electronic",
+          "count": 4
+        },
+        {
+          "name": "experimental",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "experimental electronic"
+        },
+        {
+          "count": 1,
+          "name": "idm"
+        },
+        {
+          "name": "modern classical",
+          "count": 1
+        },
+        {
+          "count": 3,
+          "name": "techno"
+        }
+      ]
+    }
+  },
+  {
+    "name": "McCoy Tyner",
+    "mbid": "22fe7b6f-af38-458e-87bd-8971e7a2912e",
+    "colors": [
+      "light-green"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "name": "afro-cuban jazz",
+          "disambiguation": "",
+          "id": "cdb11433-1ff1-4c88-be16-717567e1342f",
+          "count": 1
+        },
+        {
+          "name": "hard bop",
+          "disambiguation": "",
+          "count": 1,
+          "id": "8c083468-2dce-4a31-ae77-433af3deafd3"
+        },
+        {
+          "disambiguation": "",
+          "count": 3,
+          "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+          "name": "jazz"
+        },
+        {
+          "name": "modal jazz",
+          "disambiguation": "",
+          "count": 1,
+          "id": "ff60b411-27db-4bd3-a444-3afe92cbfa7e"
+        },
+        {
+          "name": "modern creative",
+          "id": "c8aa5344-6063-41b6-bf18-ac9867f50fa1",
+          "count": 1,
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "name": "2008 universal fire victim",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "afro-cuban jazz"
+        },
+        {
+          "count": 1,
+          "name": "american"
+        },
+        {
+          "count": 1,
+          "name": "hard bop"
+        },
+        {
+          "count": 3,
+          "name": "jazz"
+        },
+        {
+          "count": 1,
+          "name": "jazz and blues"
+        },
+        {
+          "count": 1,
+          "name": "modal jazz"
+        },
+        {
+          "name": "modern creative",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "post bop"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Miguel",
+    "mbid": "285e1285-aecc-478f-a8da-0c8cf69e1217",
+    "colors": [
+      "blue"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "name": "alternative r&b",
+          "id": "4e03fb35-d571-4111-824d-88c9f8a3d0c9",
+          "count": 2,
+          "disambiguation": ""
+        },
+        {
+          "name": "contemporary r&b",
+          "id": "4bb4043a-0ee5-4b84-93fa-6ba4567a6ba0",
+          "disambiguation": "",
+          "count": 2
+        },
+        {
+          "name": "hip hop",
+          "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c",
+          "disambiguation": "",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "disambiguation": "",
+          "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+          "name": "pop"
+        },
+        {
+          "count": 1,
+          "disambiguation": "",
+          "name": "psychedelic pop",
+          "id": "2aeb5340-c474-4677-b9a6-35ddac9b6a58"
+        },
+        {
+          "count": 3,
+          "disambiguation": "",
+          "id": "31be54b2-4d0c-42df-aa44-c496c7b4c3c3",
+          "name": "r&b"
+        },
+        {
+          "count": 1,
+          "disambiguation": "",
+          "name": "soul",
+          "id": "1b5e7b16-336b-473e-a364-5120413a9827"
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "alternative r&b"
+        },
+        {
+          "name": "contemporary r&b",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "hip hop"
+        },
+        {
+          "count": 1,
+          "name": "pop"
+        },
+        {
+          "name": "psychedelic pop",
+          "count": 1
+        },
+        {
+          "name": "r&b",
+          "count": 3
+        },
+        {
+          "count": 1,
+          "name": "soul"
+        },
+        {
+          "count": 1,
+          "name": "urban contemporary"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Nine Inch Nails",
+    "mbid": "b7ffd2af-418f-4be2-bdd1-22f8b48613da",
+    "colors": [
+      "brown",
+      "black"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+          "disambiguation": "",
+          "name": "alternative rock",
+          "count": 16
+        },
+        {
+          "id": "e5bba957-8c91-496a-a675-c6d0c6b51c33",
+          "disambiguation": "",
+          "name": "dance",
+          "count": 1
+        },
+        {
+          "disambiguation": "",
+          "id": "01ecf8e4-7f7a-4145-ae97-504d3109633d",
+          "count": 1,
+          "name": "dark ambient"
+        },
+        {
+          "id": "c3632505-be72-487c-8430-f85bd6b3f7c9",
+          "disambiguation": "",
+          "count": 1,
+          "name": "darksynth"
+        },
+        {
+          "id": "6e2e809f-8c54-4e0f-aca0-0642771ab3cf",
+          "disambiguation": "",
+          "count": 6,
+          "name": "electro-industrial"
+        },
+        {
+          "name": "electronic",
+          "count": 12,
+          "disambiguation": "",
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4"
+        },
+        {
+          "id": "c4a69842-f891-4569-9506-1882aa5db433",
+          "disambiguation": "",
+          "count": 1,
+          "name": "electronic rock"
+        },
+        {
+          "name": "industrial",
+          "count": 18,
+          "id": "060beed7-e597-4c42-8e25-5bf8bd5dd3cb",
+          "disambiguation": ""
+        },
+        {
+          "id": "d4df54b5-67b4-4fb7-8f73-79e71717a501",
+          "disambiguation": "",
+          "count": 8,
+          "name": "industrial metal"
+        },
+        {
+          "count": 40,
+          "name": "industrial rock",
+          "id": "ffbc9907-c9be-4ace-876b-b7fd5b9d51f9",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "bbad9cda-bde2-448e-821c-7ebf85a54020",
+          "count": 2,
+          "name": "nu metal"
+        },
+        {
+          "count": 2,
+          "name": "post-industrial",
+          "disambiguation": "",
+          "id": "53ceafec-ced4-4bec-ac57-d00cbf3a0c29"
+        },
+        {
+          "disambiguation": "",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+          "count": 3,
+          "name": "rock"
+        },
+        {
+          "count": 1,
+          "name": "techno",
+          "id": "41fe3260-fcc1-450b-bd5a-803886c56912",
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "count": 16,
+          "name": "alternative rock"
+        },
+        {
+          "count": 1,
+          "name": "ambient music"
+        },
+        {
+          "name": "dance",
+          "count": 1
+        },
+        {
+          "name": "dark ambient",
+          "count": 1
+        },
+        {
+          "name": "darksynth",
+          "count": 1
+        },
+        {
+          "name": "electro-industrial",
+          "count": 6
+        },
+        {
+          "name": "electronic",
+          "count": 12
+        },
+        {
+          "count": 1,
+          "name": "electronic rock"
+        },
+        {
+          "count": 18,
+          "name": "industrial"
+        },
+        {
+          "name": "industrial metal",
+          "count": 8
+        },
+        {
+          "count": 40,
+          "name": "industrial rock"
+        },
+        {
+          "name": "nu metal",
+          "count": 2
+        },
+        {
+          "count": 2,
+          "name": "post-industrial"
+        },
+        {
+          "count": 3,
+          "name": "rock"
+        },
+        {
+          "count": 1,
+          "name": "techno"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Queendom Come",
+    "mbid": "9e7aa4b3-7146-4abf-86d6-677321b9d8c1",
+    "colors": null,
+    "metadata": {
+      "genres": [],
+      "tags": []
+    }
+  },
+  {
+    "name": "Radiohead",
+    "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+    "colors": [
+      "brown"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "name": "alternative rock",
+          "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+          "disambiguation": "",
+          "count": 43
+        },
+        {
+          "disambiguation": "",
+          "count": 1,
+          "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b",
+          "name": "ambient pop"
+        },
+        {
+          "count": 3,
+          "disambiguation": "",
+          "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+          "name": "art pop"
+        },
+        {
+          "count": 30,
+          "disambiguation": "",
+          "name": "art rock",
+          "id": "b7ef058e-6d83-4ca4-8123-9724bff4648b"
+        },
+        {
+          "id": "f1c9b874-7ef2-4e79-9419-c0bcb5f33a30",
+          "name": "britpop",
+          "disambiguation": "",
+          "count": 2
+        },
+        {
+          "id": "f0843e91-c025-4dd7-8aef-6fe3d35470d9",
+          "name": "chamber pop",
+          "disambiguation": "",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "disambiguation": "",
+          "name": "crossover prog",
+          "id": "eee90717-3eee-41bd-b463-003c180544bd"
+        },
+        {
+          "name": "electronic",
+          "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+          "disambiguation": "",
+          "count": 14
+        },
+        {
+          "id": "c4a69842-f891-4569-9506-1882aa5db433",
+          "name": "electronic rock",
+          "disambiguation": "",
+          "count": 1
+        },
+        {
+          "id": "53a3cea3-17af-4421-a07a-5824b540aeb5",
+          "name": "electronica",
+          "disambiguation": "",
+          "count": 2
+        },
+        {
+          "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99",
+          "name": "experimental",
+          "count": 3,
+          "disambiguation": ""
+        },
+        {
+          "id": "65c97e89-b42b-45c2-a70e-0eca1b8f0ff7",
+          "name": "experimental rock",
+          "disambiguation": "",
+          "count": 14
+        },
+        {
+          "name": "idm",
+          "id": "8eb583f1-4fd7-460c-8246-dcdccc0e3ef9",
+          "count": 1,
+          "disambiguation": ""
+        },
+        {
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "name": "indie rock",
+          "count": 5,
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "count": 1,
+          "id": "9e7ae1de-d5f2-46a5-b105-11c7367dc70d",
+          "name": "indietronica"
+        },
+        {
+          "count": 2,
+          "disambiguation": "",
+          "id": "a493b79c-4072-4371-a14c-446b1027982a",
+          "name": "post-britpop"
+        },
+        {
+          "disambiguation": "",
+          "count": 1,
+          "name": "post-grunge",
+          "id": "bbb1310c-24cb-4fc9-97c4-f93e4549f1e2"
+        },
+        {
+          "name": "rock",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+          "count": 19,
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "alternative"
+        },
+        {
+          "count": 43,
+          "name": "alternative rock"
+        },
+        {
+          "count": 2,
+          "name": "alternative rock music"
+        },
+        {
+          "count": 1,
+          "name": "ambient pop"
+        },
+        {
+          "count": 3,
+          "name": "art pop"
+        },
+        {
+          "count": 30,
+          "name": "art rock"
+        },
+        {
+          "name": "british",
+          "count": 14
+        },
+        {
+          "name": "britpop",
+          "count": 2
+        },
+        {
+          "name": "britrock",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "chamber pop"
+        },
+        {
+          "name": "crossover prog",
+          "count": 1
+        },
+        {
+          "count": 14,
+          "name": "electronic"
+        },
+        {
+          "name": "electronic rock",
+          "count": 1
+        },
+        {
+          "count": 2,
+          "name": "electronica"
+        },
+        {
+          "name": "english",
+          "count": 1
+        },
+        {
+          "count": 3,
+          "name": "experimental"
+        },
+        {
+          "count": 14,
+          "name": "experimental rock"
+        },
+        {
+          "count": 1,
+          "name": "idm"
+        },
+        {
+          "name": "indie rock",
+          "count": 5
+        },
+        {
+          "count": 1,
+          "name": "indietronica"
+        },
+        {
+          "count": 1,
+          "name": "oxford"
+        },
+        {
+          "name": "post-britpop",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "post-grunge"
+        },
+        {
+          "count": 2,
+          "name": "progressive rock music"
+        },
+        {
+          "count": 19,
+          "name": "rock"
+        },
+        {
+          "name": "uk",
+          "count": 1
+        },
+        {
+          "name": "vyrzukhisuc-artiest",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "Robert Glasper",
+    "mbid": "6e8f82ea-9e6d-4fdd-9b32-32feef13186b",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "id": "e2b06d21-13df-4a48-aa81-6ddd99344dc7",
+          "count": 1,
+          "name": "contemporary jazz",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "count": 1,
+          "name": "hip hop",
+          "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c"
+        },
+        {
+          "name": "instrumental jazz",
+          "count": 1,
+          "id": "c1a4860e-720f-4f4c-8a54-a8032aac08fa",
+          "disambiguation": ""
+        },
+        {
+          "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+          "name": "jazz",
+          "count": 3,
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "count": 2,
+          "name": "neo soul",
+          "id": "286f9168-9c46-4e41-94a1-1aa4aeb93b8c"
+        },
+        {
+          "disambiguation": "",
+          "name": "post-bop",
+          "count": 1,
+          "id": "94ce0ba0-9043-4b5b-87d6-3c1a8458f75d"
+        },
+        {
+          "disambiguation": "",
+          "id": "8d275a8d-154a-4bcb-8b5a-f56306ad4bcb",
+          "count": 1,
+          "name": "progressive"
+        },
+        {
+          "id": "31be54b2-4d0c-42df-aa44-c496c7b4c3c3",
+          "name": "r&b",
+          "count": 1,
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "name": "soul",
+          "count": 1,
+          "id": "1b5e7b16-336b-473e-a364-5120413a9827"
+        }
+      ],
+      "tags": [
+        {
+          "name": "contemporary jazz",
+          "count": 1
+        },
+        {
+          "name": "hip hop",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "instrumental jazz"
+        },
+        {
+          "name": "jazz",
+          "count": 3
+        },
+        {
+          "count": 2,
+          "name": "neo soul"
+        },
+        {
+          "name": "post-bop",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "progressive"
+        },
+        {
+          "count": 1,
+          "name": "r&b"
+        },
+        {
+          "count": 1,
+          "name": "rhythm and blues"
+        },
+        {
+          "name": "soul",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "Songs: Ohia",
+    "mbid": "1305bd7e-27ef-4236-ae87-0a7d435234ca",
+    "colors": [
+      "beige"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "name": "contemporary folk",
+          "count": 1,
+          "id": "c11e4253-a888-4a2a-adde-c274b748d0b3"
+        },
+        {
+          "disambiguation": "",
+          "count": 2,
+          "name": "country rock",
+          "id": "fb07b1e3-411d-4146-a0d6-3479c0e7557b"
+        },
+        {
+          "disambiguation": "",
+          "count": 3,
+          "name": "folk rock",
+          "id": "445dc48f-5233-4b4f-987f-867ff9ade836"
+        },
+        {
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "count": 2,
+          "name": "indie rock",
+          "disambiguation": ""
+        },
+        {
+          "id": "455f264b-db00-4716-991d-fbd32dc24523",
+          "name": "singer-songwriter",
+          "count": 1,
+          "disambiguation": ""
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "contemporary folk"
+        },
+        {
+          "name": "country rock",
+          "count": 2
+        },
+        {
+          "count": 3,
+          "name": "folk rock"
+        },
+        {
+          "name": "indie rock",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "singer-songwriter"
+        }
+      ]
+    }
+  },
+  {
+    "name": "The 1975",
+    "mbid": "5b6ebfe0-f72b-4902-bba9-74c8af0f1af0",
+    "colors": [
+      "light-green"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "id": "d3ebe947-7c03-43f5-b333-09379881b0f6",
+          "count": 1,
+          "name": "alternative pop"
+        },
+        {
+          "disambiguation": "",
+          "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+          "count": 2,
+          "name": "alternative rock"
+        },
+        {
+          "name": "ambient pop",
+          "count": 2,
+          "disambiguation": "",
+          "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b"
+        },
+        {
+          "name": "art pop",
+          "count": 4,
+          "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+          "disambiguation": ""
+        },
+        {
+          "id": "f390be72-360b-41bb-a310-6a2e638779d2",
+          "disambiguation": "",
+          "name": "indie pop",
+          "count": 2
+        },
+        {
+          "disambiguation": "",
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "count": 8,
+          "name": "indie rock"
+        },
+        {
+          "name": "indietronica",
+          "count": 1,
+          "disambiguation": "",
+          "id": "9e7ae1de-d5f2-46a5-b105-11c7367dc70d"
+        },
+        {
+          "count": 1,
+          "name": "leftfield",
+          "id": "32bea60c-e201-4241-8ed4-228636d34a97",
+          "disambiguation": ""
+        },
+        {
+          "disambiguation": "",
+          "id": "56407f9d-3398-4bf3-bbbd-ea372fa5adeb",
+          "name": "new wave",
+          "count": 3
+        },
+        {
+          "disambiguation": "",
+          "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+          "name": "pop",
+          "count": 1
+        },
+        {
+          "disambiguation": "",
+          "id": "797e2e85-5ffd-495c-a757-8b4079052f0e",
+          "count": 6,
+          "name": "pop rock"
+        },
+        {
+          "count": 1,
+          "name": "post-punk revival",
+          "disambiguation": "",
+          "id": "b8495241-e3c7-445b-82db-cea5ebe9ea7a"
+        },
+        {
+          "name": "rock",
+          "count": 1,
+          "disambiguation": "",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798"
+        },
+        {
+          "disambiguation": "",
+          "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+          "name": "synth-pop",
+          "count": 1
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "alternative pop"
+        },
+        {
+          "count": 2,
+          "name": "alternative rock"
+        },
+        {
+          "name": "ambient pop",
+          "count": 2
+        },
+        {
+          "count": 4,
+          "name": "art pop"
+        },
+        {
+          "count": 2,
+          "name": "indie pop"
+        },
+        {
+          "count": 8,
+          "name": "indie rock"
+        },
+        {
+          "count": 1,
+          "name": "indietronica"
+        },
+        {
+          "name": "leftfield",
+          "count": 1
+        },
+        {
+          "count": 3,
+          "name": "new wave"
+        },
+        {
+          "count": 1,
+          "name": "pop"
+        },
+        {
+          "name": "pop rock",
+          "count": 6
+        },
+        {
+          "count": 1,
+          "name": "post-punk revival"
+        },
+        {
+          "name": "rock",
+          "count": 1
+        },
+        {
+          "name": "synth-pop",
+          "count": 1
+        },
+        {
+          "name": "synthpop",
+          "count": 2
+        },
+        {
+          "count": 1,
+          "name": "tumblr"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Various Artists",
+    "mbid": "89ad4ac3-39f7-470e-963a-56509c546377",
+    "colors": null,
+    "metadata": {
+      "genres": [],
+      "tags": [
+        {
+          "name": "compilation",
+          "count": 9
+        },
+        {
+          "count": 12,
+          "name": "special purpose"
+        },
+        {
+          "count": 72,
+          "name": "special purpose artist"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Wednesday",
+    "mbid": "9833b455-0da2-40b5-8e63-37816c910604",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "count": 4,
+          "id": "5f9cba3d-1a9f-46cd-8c49-7ed78d1f3354",
+          "disambiguation": "",
+          "name": "alternative country"
+        },
+        {
+          "disambiguation": "",
+          "name": "bedroom pop",
+          "count": 1,
+          "id": "cdb61215-4e59-4102-9f42-8ebf0f1db41b"
+        },
+        {
+          "name": "indie rock",
+          "disambiguation": "",
+          "count": 4,
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7"
+        },
+        {
+          "id": "a4012b2e-5c27-4f81-8781-9ae5998d882c",
+          "count": 4,
+          "disambiguation": "",
+          "name": "shoegaze"
+        }
+      ],
+      "tags": [
+        {
+          "name": "alternative country",
+          "count": 4
+        },
+        {
+          "count": 1,
+          "name": "bedroom pop"
+        },
+        {
+          "count": 4,
+          "name": "indie rock"
+        },
+        {
+          "name": "shoegaze",
+          "count": 4
+        }
+      ]
+    }
+  },
+  {
+    "name": "Yaeji",
+    "mbid": "2d781050-032a-4a4f-b0a9-7b4bc99449e1",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "name": "downtempo",
+          "disambiguation": "",
+          "count": 1,
+          "id": "cc38aba3-48ed-439a-83b9-f81a34a66598"
+        },
+        {
+          "disambiguation": "",
+          "id": "3976e9ba-16d0-461d-b732-99408a0374ba",
+          "count": 1,
+          "name": "edm"
+        },
+        {
+          "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c",
+          "count": 1,
+          "disambiguation": "",
+          "name": "hip hop"
+        },
+        {
+          "id": "a2782cb6-1cd0-477c-a61d-b3f8b42dd1b3",
+          "count": 1,
+          "disambiguation": "",
+          "name": "house"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "downtempo"
+        },
+        {
+          "count": 1,
+          "name": "edm"
+        },
+        {
+          "count": 1,
+          "name": "hip hop"
+        },
+        {
+          "count": 1,
+          "name": "house"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Yussef Dayes",
+    "mbid": "fdbffd97-c991-433c-9137-cafee3ded97a",
+    "colors": null,
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "name": "contemporary jazz",
+          "count": 1,
+          "id": "e2b06d21-13df-4a48-aa81-6ddd99344dc7"
+        },
+        {
+          "count": 2,
+          "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+          "disambiguation": "",
+          "name": "jazz"
+        }
+      ],
+      "tags": [
+        {
+          "name": "contemporary jazz",
+          "count": 1
+        },
+        {
+          "count": 2,
+          "name": "jazz"
+        }
+      ]
+    }
+  },
+  {
+    "name": "坂本慎太郎",
+    "mbid": "b713fb44-7a24-41d0-827a-cc8777b1ce89",
+    "colors": [
+      "blue",
+      "brown"
+    ],
+    "metadata": {
+      "genres": [
+        {
+          "disambiguation": "",
+          "name": "alternative rock",
+          "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+          "disambiguation": "",
+          "name": "indie rock"
+        },
+        {
+          "name": "rock",
+          "disambiguation": "",
+          "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+          "count": 1
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "alternative rock"
+        },
+        {
+          "name": "indie rock",
+          "count": 1
+        },
+        {
+          "count": 1,
+          "name": "rock"
+        }
+      ]
+    }
+  }
+]

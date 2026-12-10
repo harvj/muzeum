@@ -53,12 +53,12 @@ module CanonicalLibraryHelper
   end
 
   def effective_musical_colors(entry)
-    inherited_musical_identity(entry)&.fetch(:colors) || musical_identity(entry)&.colors || []
+    inherited_musical_identity(entry)&.fetch(:colors) || musical_identity(entry)&.effective_colors || []
   end
 
   def musical_identity_attributes(entry)
     colors = effective_musical_colors(entry)
-    %i[identity_first identity_second identity_third].zip(colors).filter_map { |position, color| [ position, color ] if color }.to_h
+    %i[identity_first identity_second].zip(colors).filter_map { |position, color| [ position, color ] if color }.to_h
   end
 
   def musical_identity_badge(entry, detailed: false)

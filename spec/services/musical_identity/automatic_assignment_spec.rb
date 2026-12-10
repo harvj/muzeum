@@ -1,11 +1,11 @@
 require "rails_helper"
 
-RSpec.describe MusicalIdentity::Provisional do
+RSpec.describe MusicalIdentity::AutomaticAssignment do
   let(:artist) { Artist.create!(name: "Ensemble", mbid: SecureRandom.uuid) }
   let(:source) { { "id" => artist.mbid, "genres" => [ { "name" => "jazz-funk", "count" => 4 } ] } }
   let(:listener) { User.create!(oidc_issuer: OidcClient::ISSUER, oidc_subject: "listener") }
 
-  it "inherits Artist proposals through existing credit relationships and preserves deliberate choices" do
+  it "inherits automatic Artist colors through existing credit relationships and preserves deliberate choices" do
     recording = Recording.create!(title: "Track")
     release = Release.create!(title: "Program")
     recording.recording_artists.create!(artist:, position: 1)
