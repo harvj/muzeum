@@ -10,7 +10,7 @@ The authenticated Resolution index starts with the listener's coverage and effec
 
 ## Recommendations
 
-Rule `resolution-priority-1` considers the union of the 120 highest-volume and 40 most recent wholly unresolved surfaces. It suggests up to 12. The observation link opens the existing review workflow. Recommendations themselves issue no provider requests.
+Rule `resolution-priority-1` considers the union of the 120 highest-volume and 40 most recent wholly unresolved surfaces. It suggests up to 12. Each suggestion is one keyboard-accessible link into the existing observation review. Its reason remains visible in the row. Recommendations themselves issue no provider requests.
 
 The score assigns four points per bit of unresolved play count up to 36, eight points for activity in the past 30 days, up to 16 points for resolved related surfaces and up to eight for unresolved related surfaces. Related surfaces share exact nonblank Artist and Album strings in the same archive. A matched canonical Release title adds 10 points, or other matched canonical names add four. Those matches include retained alternate and multilingual names of Artists, Songs, Recordings and Releases. Reviewable retained evidence adds 12 points. Matching newer catalog evidence or a later related resolution adds six. Missing Album context costs five points when there is no retained candidate. Break ties by unresolved play count and then observation ID.
 
