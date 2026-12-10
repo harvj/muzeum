@@ -8,6 +8,20 @@ class ResolutionWorkspaceController < ApplicationController
 
   def index
     @filter = params[:filter].presence_in(RecordingResolution::Workspace::FILTERS)
+    unless params[:view] == "all" || @filter || params[:before].present?
+      no_store
+      @dashboard_mode = true
+      @dashboard = RecordingResolution::Dashboard.new(current_user).read
+      if request.format.turbo_stream?
+        version = @dashboard&.fetch("captured_at") || "pending"
+        return head :no_content if params[:version] == version
+
+        return render turbo_stream: turbo_stream.replace("personal_resolution_dashboard", partial: "resolution_workspace/dashboard",
+          locals: { snapshot: @dashboard })
+      end
+      return
+    end
+
     result = @workspace.list(filter: @filter, before_id: params[:before].to_i, before_count: params[:before_count].to_i)
     @rows = result.first(RecordingResolution::Workspace::PAGE)
     if result.size > @rows.size

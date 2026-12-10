@@ -146,3 +146,4 @@ RecordingResolution::Assessment.create!(group_id: iron_group.id, version: Record
 end
 
 PublicCatalogSnapshot.refresh!
+RecordingResolution::Dashboard.new(owner).refresh!

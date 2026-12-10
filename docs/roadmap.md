@@ -139,3 +139,7 @@ Use retained or bounded MusicBrainz Artist evidence to assign up to two ordered 
 ### v0.11.2 — Public Landing Page
 
 Open the archive with an editorial introduction and public aggregate views of resolution, canonical knowledge and musical character. Record daily canonical totals for a future growth chart. [Aggregate definitions and activation](v0.11.2/public-landing.md).
+
+### v0.11.3 — Personal Resolution Dashboard
+
+Show private resolution coverage, represented canonical entities and the effective Recording palette. Prioritize the next surfaces with versioned local evidence and preserve the full inventory. [Metric definitions and recommendation rules](v0.11.3/personal-resolution-dashboard.md).

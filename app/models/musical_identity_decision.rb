@@ -2,6 +2,8 @@ class MusicalIdentityDecision < ApplicationRecord
   belongs_to :entity, polymorphic: true
   belongs_to :user
 
+  after_create_commit -> { RecordingResolution::Dashboard.invalidate(user_id) }, if: :personal?
+
   validates :entity_type, inclusion: { in: %w[Artist Release Recording] }
   validates :rationale, length: { maximum: 1000 }
   validate :valid_palette

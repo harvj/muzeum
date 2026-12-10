@@ -150,9 +150,14 @@ module RecordingResolution
     # Probe only surfaces that have ever had an assignment when building the
     # unresolved queue. The indexed lookup still evaluates every current head.
     def self.assigned_observation_ids(listener, accounts)
-      user = Integer(listener.id)
-      statement = <<~SQL
-        SELECT play.id
+      assigned_observations(listener, accounts).select("assigned_plays.id")
+    end
+
+    def self.assigned_observations(listener, accounts)
+      statement = Scrobble.sanitize_sql_array([ <<~SQL, { listener: Integer(listener.id) } ])
+        (
+        SELECT play.id, effective_resolution.id AS decision_id,
+               effective_resolution.recording_id, effective_resolution.song_id
         FROM resolution_surfaces exact_surface
         CROSS JOIN LATERAL (
           SELECT scrobbles.id FROM scrobbles
@@ -161,15 +166,16 @@ module RecordingResolution
               IS NOT DISTINCT FROM (exact_surface.artist, exact_surface.album, exact_surface.track)
           OFFSET 0
         ) play
-        #{effective_decision_join(user, "play.id")}
+        #{effective_decision_join(":listener", "play.id")}
         WHERE exact_surface.lastfm_account_id IN (#{accounts.to_sql})
           AND EXISTS (
             SELECT FROM resolution_decisions d WHERE d.surface_id = exact_surface.id
-              AND (d.user_id = #{user} OR d.user_id IS NULL) AND (d.recording_id IS NOT NULL OR d.song_id IS NOT NULL)
+              AND (d.user_id = :listener OR d.user_id IS NULL) AND (d.recording_id IS NOT NULL OR d.song_id IS NOT NULL)
           )
           AND (effective_resolution.recording_id IS NOT NULL OR effective_resolution.song_id IS NOT NULL)
+        ) assigned_plays
       SQL
-      Scrobble.from(Arel.sql("(#{statement}) assigned_plays")).select("assigned_plays.id")
+      Scrobble.from(statement)
     end
 
     def self.effective_decision_join(user, observation, native: false)
