@@ -1,6 +1,6 @@
 module MusicalIdentity
   class GenreInterpretation
-    VERSION = "musicbrainz-guide-2".freeze
+    VERSION = "musicbrainz-guide-3".freeze
     RULES = File.readlines(Rails.root.join("config/musical_identity/genres-v2.tsv"), chomp: true).drop(1).to_h do |line|
       term, weights, rationale = line.split("\t", 3)
       weights = weights.split(",").to_h do |pair|
@@ -24,32 +24,27 @@ module MusicalIdentity
         weights, rationale = RULES.fetch(term, [ {}, "No reviewed Guide affinity" ])
         # Keep correlated style labels from outvoting another tradition by sheer
         # number. The strongest term establishes each color's support.
-        weights.each { |color, weight| scores[color] = [ scores[color], count * weight ].max }
+        weights.each { |color, weight| scores[color] = [ scores[color], count * weight ].max if weight.positive? }
         { "term" => term, "votes" => count, "source" => origin, "weights" => weights, "rationale" => rationale }
       end
       order = Palette::COLORS.keys
       ranked = scores.sort_by { |color, support| [ -support, order.index(color) ] }
       colors, outcome, reason = select_palette(ranked)
+      ties = ranked.group_by(&:last).values.select do |group|
+        group.size > 1 && group.first.last >= ranked[colors.size - 1].last
+      end.map { |group| group.map(&:first) }
       { "rule_version" => VERSION, "colors" => colors, "outcome" => outcome,
-        "selection_reason" => reason, "scores" => ranked.to_h, "terms" => observed }
+        "selection_reason" => reason, "scores" => ranked.to_h, "ties" => ties, "terms" => observed }
     end
 
     def self.select_palette(ranked)
-      first, second, third = ranked.map(&:last)
-      return [ [], "insufficient", "No affinity has enough positive support." ] if first.to_i < 6
+      return [ [], "insufficient", "No positive votes for a reviewed Guide affinity." ] if ranked.empty?
 
-      primary = ranked.first.first
-      if second.to_i * 2 < first
-        return [ [ primary ], "assigned", "One affinity has clearly stronger support." ]
-      end
-      if third.to_i * 4 < second * 3
-        return [ ranked.first(Palette::MAX_COLORS).map(&:first), "assigned", "Two defining affinities stand apart from the remaining evidence." ]
-      end
-      if second * 4 < first * 3
-        return [ [ primary ], "assigned", "The primary affinity stands out, while the next affinities are too close to select a secondary." ]
-      end
+      first, second = ranked.map(&:last)
+      return [ [ ranked.first.first ], "assigned", "The strongest affinity is supported; no other reaches half of its score." ] if second.to_i * 2 < first
 
-      [ [], "ambiguous", "Three or more similarly supported affinities leave the defining palette unclear." ]
+      [ ranked.first(Palette::MAX_COLORS).map(&:first), "assigned",
+        "The strongest affinities are supported. Tied scores follow Guide order." ]
     end
     private_class_method :select_palette
 

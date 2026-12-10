@@ -325,7 +325,8 @@ class CanonicalLibraryController < ApplicationController
       stream = personal ? MusicalIdentityDecision.personal_for([ entry ], current_user) : MusicalIdentityDecision.latest_for([ entry ])
       previous = stream[[ entry.class.name, entry.id ]]
       previous_head = personal || input[:global].blank? ? input[:head] : input[:global_head]
-      if previous&.id.to_s != previous_head.to_s
+      current_head = helpers.musical_identity_edit_head(entry, previous, personal:)
+      if current_head.to_s != previous_head.to_s
         flash[:alert] = "Musical identity changed. Review the latest assignment before editing."
       else
         clear = input[:inherit] == "1" || input[:global] == "clear"

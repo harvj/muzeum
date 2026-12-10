@@ -23,11 +23,14 @@ RSpec.describe MusicalIdentity::GenreInterpretation do
     expect(described_class.call("genres" => votes("funk carioca": 3)).fetch("colors")).to eq(%w[gray])
   end
 
-  it "abstains on sparse, off-Guide, negatively voted, and diffuse evidence" do
+  it "uses sparse votes, ignores off-Guide and negative votes, and resolves diffuse evidence" do
     sparse = votes("jazz": 1, "rock": 100, "regional mexicano": 100, "metal": -10)
-    expect(described_class.call("genres" => sparse)).to include("colors" => [], "outcome" => "insufficient")
+    expect(described_class.call("genres" => sparse)).to include("colors" => [ "light-green" ], "outcome" => "assigned")
+    unsupported = votes("rock": 100, "regional mexicano": 100, "metal": -10)
+    expect(described_class.call("genres" => unsupported)).to include("colors" => [], "outcome" => "insufficient")
     diffuse = votes("jazz": 5, "metal": 5, "reggae": 30, "ambient": 5, "hip hop": 5)
-    expect(described_class.call("genres" => diffuse)).to include("colors" => [], "outcome" => "ambiguous")
+    expect(described_class.call("genres" => diffuse)).to include("colors" => %w[black yellow], "outcome" => "assigned",
+      "ties" => [ %w[black yellow light-green purple] ])
   end
   it "selects two defining affinities despite weaker genres, and separates alternative rock from indie rock" do
     mixed = votes("indie rock": 4, "alternative country": 4, "ambient": 2, "classic rock": 2)
@@ -38,8 +41,8 @@ RSpec.describe MusicalIdentity::GenreInterpretation do
     expect(described_class.call("genres" => votes("power pop": 4)).fetch("colors")).to eq([ "salmon" ])
   end
 
-  it "selects one clear primary when the next affinities are indistinguishable" do
+  it "selects a secondary by Guide order when the next affinities are tied" do
     result = described_class.call("genres" => votes("jazz": 6, "funk": 4, "ambient": 4))
-    expect(result).to include("colors" => [ "light-green" ], "outcome" => "assigned")
+    expect(result).to include("colors" => %w[light-green yellow], "outcome" => "assigned", "ties" => [ %w[yellow blue] ])
   end
 end

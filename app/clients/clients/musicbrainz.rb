@@ -190,10 +190,10 @@ module Clients
       result && result["id"] == mbid ? result.fetch("aliases") : []
     end
 
-    def catalog_artist(session, mbid)
+    def catalog_artist(session, mbid, with_status: false)
       return unless MBID.match?(mbid.to_s)
 
-      session.get(:musicbrainz, "/ws/2/artist/#{mbid}", params: { fmt: "json", inc: "url-rels+genres+tags+aliases" }) do |data|
+      response = session.get(:musicbrainz, "/ws/2/artist/#{mbid}", params: { fmt: "json", inc: "url-rels+genres+tags+aliases" }) do |data|
         urls = Array(data["relations"]).select { |relation| relation["type"] == "wikidata" }.filter_map do |relation|
           relation.dig("url", "resource").to_s[%r{\Ahttps://www\.wikidata\.org/wiki/(Q[1-9][0-9]{0,11})\z}, 1]
         end.uniq
@@ -202,7 +202,8 @@ module Clients
         result["spotify_identity_urls"] = links if links.any?
         result["aliases"] = project_aliases(data["aliases"]) if data["aliases"].present?
         result
-      end["data"]
+      end
+      with_status ? response : response["data"]
     end
 
     # --- Private ----------------------------------------------------

@@ -22,6 +22,7 @@ module CanonicalCatalog
       when "release" then import_release
       when ReleaseHistory::KIND then investigate_release_history
       when MusicalIdentity::AutomaticAssignment::KIND then interpret_artist_genres
+      when MusicalIdentity::AutomaticAssignment::ACQUISITION_KIND then acquire_artist_genres
       when "artist" then import_artist
       when "artist_geography" then import_artist_geography
       when NativeListening::SideLayout::KIND then investigate_side_layouts
@@ -106,6 +107,27 @@ module CanonicalCatalog
         provenance = { "requests" => @session.provenance }
       end
       complete { policy.record!(artist, @request, source, provenance:) }
+    end
+
+    def acquire_artist_genres
+      policy = MusicalIdentity::AutomaticAssignment
+      artist = Artist.find(@request.entity_id)
+      mbid = @request.context.fetch("mbid")
+      return complete("incomplete", "MusicBrainz Artist association changed") unless policy.mbids([ artist ])[artist] == mbid
+
+      response = @musicbrainz.catalog_artist(@session, mbid, with_status: true)
+      if response["status"] == 404
+        evidence = { "missing_mbid" => mbid }
+      else
+        source = policy.metadata(response["data"], mbid)
+        raise Store::Unverified, "MusicBrainz Artist genre evidence is incomplete" unless source
+
+        evidence = { "musicbrainz" => source }
+      end
+      complete do
+        CatalogRevision.create!(entity_type: policy::EVIDENCE_TYPE, entity_id: artist.id, catalog_import: @request,
+          evidence: evidence.merge("requests" => @session.provenance))
+      end
     end
 
     def import_artist

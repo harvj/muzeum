@@ -32,8 +32,7 @@ class MusicalIdentityDecision < ApplicationRecord
     artists = Artist.where(id: credits.values.flatten.uniq).index_by(&:id)
     all = entries + artists.values
     decisions = latest_for(all)
-    candidates = all.grep(Artist).uniq.reject { |artist| decisions.key?([ "Artist", artist.id ]) }
-    decisions.merge!(MusicalIdentity::AutomaticAssignment.assignments(candidates))
+    MusicalIdentity::AutomaticAssignment.shared_assignments(all.grep(Artist).uniq, decisions)
     decisions.merge!(personal_for(all, listener).select { |_, decision| decision.colors.present? }) if listener
     inherited = credits.filter_map do |key, ids|
       next if decisions[key]&.colors.present?

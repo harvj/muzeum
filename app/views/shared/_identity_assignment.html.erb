@@ -33,7 +33,7 @@
         action: "reset->identity-palette#restore formdata->identity-palette#serialize" } do |form| %>
       <%= form.hidden_field :scope, value: "personal" %>
       <%= form.hidden_field :head, value: @personal_identity&.id %>
-      <%= form.hidden_field :global_head, value: @global_identity&.id if @may_edit_global_identity %>
+      <%= form.hidden_field :global_head, value: musical_identity_edit_head(entry, @global_identity, personal: false) if @may_edit_global_identity %>
       <fieldset class="identity-color-picker">
         <legend>Musical colors</legend>
         <div class="identity-choices">
