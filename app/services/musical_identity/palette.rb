@@ -1,9 +1,11 @@
 module MusicalIdentity
   module Palette
+    MAX_COLORS = 2
+
     COLORS = {
       "black" => "Metal",
-      "brown" => "Classic rock and hard rock",
-      "salmon" => "Alternative and indie rock",
+      "brown" => "Alternative rock, grunge, classic rock, and hard rock",
+      "salmon" => "Power pop, indie rock, and emo",
       "pink" => "Contemporary pop",
       "orange" => "Instrumental indie and post-rock",
       "yellow" => "Ambient and textural electronic music",

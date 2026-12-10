@@ -1,16 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["color", "rationale", "status"]
+  static targets = ["color", "status"]
   static values = { colors: Array }
 
   connect() { this.restore() }
 
   choose(event) {
     const input = event.target
-    if (input.checked && this.selected.length === 3) {
+    if (input.checked && this.selected.length >= 2) {
       input.checked = false
-      this.statusTarget.textContent = "Remove a color before selecting another."
+      this.statusTarget.textContent = "Choose up to two colors. Remove one before adding another."
       return
     }
 
@@ -20,7 +20,7 @@ export default class extends Controller {
   }
 
   restore() {
-    this.selected = [...this.colorsValue]
+    this.selected = this.colorsValue.slice(0, 2)
     this.update()
   }
 
@@ -33,10 +33,9 @@ export default class extends Controller {
   update() {
     this.colorTargets.forEach(input => {
       const index = this.selected.indexOf(input.value)
+      input.checked = index >= 0
       input.parentElement.querySelector(".identity-choice-order").textContent = index < 0 ? "" : index + 1
     })
-    const exceptional = this.selected.length === 3
-    this.rationaleTarget.required = exceptional
-    this.statusTarget.textContent = exceptional ? "Three colors selected. Add a musical rationale." : ""
+    this.statusTarget.textContent = ""
   }
 }

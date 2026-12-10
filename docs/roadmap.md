@@ -132,6 +132,6 @@ Retain attributable alternate names and language metadata on existing identities
 
 Provide authenticated shared-catalog access, private native Plays and a modal for logging recordings and release programs. Keep listening statistics and color preferences listener-scoped. See [native listening architecture](design/native-listening.md).
 
-### v0.11.1 — Provisional Musical Identity
+### v0.11.1 — Automatic Musical Identity
 
-Use retained or bounded MusicBrainz Artist evidence to propose ordered colors under the existing Guide. Preserve curator and personal choices and use current Release and Recording inheritance. Candidate review precedes broad enrichment and stable publication. [Interpretation rules and representative catalog review](v0.11.1/provisional-musical-identity.md).
+Use retained or bounded MusicBrainz Artist evidence to assign up to two ordered shared colors under the existing Guide. Preserve curator and personal choices and use current Release and Recording inheritance. Candidate review precedes broad enrichment and stable publication. [Interpretation rules and representative catalog review](v0.11.1/automatic-musical-identity.md).

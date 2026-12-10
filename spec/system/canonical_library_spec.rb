@@ -900,10 +900,9 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     expect(page).to have_css("#identity-color-pink:checked", visible: :all)
     page.execute_script("document.getElementById('identity-color-blue').focus()")
     page.driver.browser.action.send_keys(:space).perform
-    expect(page).to have_css("#identity-color-blue:checked:focus-visible", visible: :all)
-    expect(page).to have_css("#guide-assignment textarea:required")
-    fill_in "Musical rationale (required for three colors)", with: "Pop, electronic production, and soulful vocals"
-    capture_resolution("charli-guide-three-colors")
+    expect(page).to have_no_css("#identity-color-blue:checked", visible: :all)
+    expect(page).to have_text("Choose up to two colors")
+    capture_resolution("charli-guide-two-colors")
     browser.execute_cdp("Input.dispatchMouseEvent", type: "mousePressed", x: 4, y: 200, button: "left", clickCount: 1)
     browser.execute_cdp("Input.dispatchMouseEvent", type: "mouseReleased", x: 4, y: 200, button: "left", clickCount: 1)
     expect(page).to have_no_css("dialog[open]")
@@ -913,14 +912,15 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     find(".catalog-heading .identity-badge").click
     expect(page).to have_no_css("#identity-color-blue:checked", visible: :all)
     expect(find("#guide-assignment textarea").value).to eq("")
+    find("label:has(#identity-color-gray)").click
     find("label:has(#identity-color-blue)").click
-    fill_in "Musical rationale (required for three colors)", with: "Pop, electronic production, and soulful vocals"
+    fill_in "Musical rationale (optional)", with: "Pop and soulful vocals"
     click_button "Save my colors"
     expect(page).to have_css("dialog[open]", text: "Personal assignment")
-    expect(MusicalIdentityDecision.where(entity: release).last.colors).to eq(%w[pink gray blue])
+    expect(MusicalIdentityDecision.where(entity: release).last.colors).to eq(%w[pink blue])
     click_button "Use shared default"
     expect(page).to have_css("dialog[open]", text: "Inherited from Charli xcx")
-    expect(MusicalIdentityDecision.where(entity: release).order(:id).pluck(:colors)).to eq([ %w[pink gray blue], [] ])
+    expect(MusicalIdentityDecision.where(entity: release).order(:id).pluck(:colors)).to eq([ %w[pink blue], [] ])
 
     click_button "Close"
     visit releases_path
@@ -1471,7 +1471,7 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     within("#guide-assignment") do
       find("label:has(#identity-color-light-green)").click
       find("label:has(#identity-color-blue)").click
-      fill_in "Musical rationale (required for three colors)", with: "Harmonic vocabulary and funk groove"
+      fill_in "Musical rationale (optional)", with: "Harmonic vocabulary and funk groove"
       capture_resolution("identity-correction")
       click_button "Save my colors"
     end
