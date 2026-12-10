@@ -38,17 +38,20 @@ RSpec.describe "Automatic colors in the Guide", type: :system do
         expect(page).to have_no_button("Confirm provisional colors")
         expect(page).to have_no_button("Reject provisional colors")
       end
+      browser.execute_async_script(<<~JS)
+        const done = arguments[0]
+        const guide = document.querySelector("dialog[open]")
+        Promise.allSettled(guide.getAnimations().map(animation => animation.finished)).then(done)
+      JS
       if ENV["MUZEUM_GUIDE_SCREENSHOTS"].present?
-        browser.execute_async_script(<<~JS)
-          const done = arguments[0]
-          Promise.allSettled(document.querySelector("dialog[open]").getAnimations().map(animation => animation.finished)).then(done)
-        JS
         page.save_screenshot(File.join(ENV.fetch("MUZEUM_GUIDE_SCREENSHOTS"), "guide-#{theme}.png"))
       end
     end
 
     within("dialog[open]") do
+      expect(page).to have_css("#identity-color-blue:checked", visible: :all)
       find("label:has(#identity-color-blue)").click
+      expect(page).to have_css("#identity-color-blue:not(:checked)", visible: :all)
       click_button "Save shared colors"
     end
     Selenium::WebDriver::Wait.new(timeout: Capybara.default_max_wait_time).until do
