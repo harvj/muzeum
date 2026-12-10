@@ -156,7 +156,8 @@ class CanonicalLibraryController < ApplicationController
     end
     related = [ *@recording_rows&.map(&:first), *@release_rows&.map(&:first), *@unranked_releases, *@slots&.map(&:recording), *@additional_appearances&.map(&:recording), *@releases ]
     @musical_identities, @inherited_musical_identities = MusicalIdentityDecision.presentation_for([ @entry, *related ], listener: (current_user unless @public_profile))
-    @may_edit_global_identity = !@public_profile && current_user.catalog_color_curator? && verified_identity?(@entry)
+    @may_edit_identity = !@public_profile && verified_identity?(@entry)
+    @may_edit_global_identity = @may_edit_identity && current_user.catalog_color_curator?
   end
 
   def configuration

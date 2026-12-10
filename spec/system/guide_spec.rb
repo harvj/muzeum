@@ -51,6 +51,7 @@ RSpec.describe "The Muzeum Guide and personal editor", type: :system do
       expect(page).to have_css("#song[open]")
       authenticate(listener)
       visit recording_path(recording)
+      expect(page).to have_css("form[action='#{chronology_recording_path(recording)}']", visible: :all)
       find_link("About this recording").click
       within("dialog.guide-context[open]") do
         expect(page).to have_text("A Recording is a distinct recorded realization")
