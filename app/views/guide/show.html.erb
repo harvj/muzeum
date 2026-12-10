@@ -1,0 +1,39 @@
+<div class="guide-page" data-controller="guide-page" data-action="hashchange@window->guide-page#reveal">
+  <h1>Muzeum Guide</h1>
+  <%= form_with url: guide_path, method: :get, class: "guide-search", data: { turbo: false } do |form| %>
+    <%= form.label :q, "Search the Guide" %>
+    <div class="guide-search-field">
+      <%= form.search_field :q, value: @query, maxlength: 120 %>
+      <%= form.hidden_field :category, value: @category if @category %>
+      <%= form.submit "Search" %>
+    </div>
+  <% end %>
+  <nav class="guide-filters" aria-label="Guide categories">
+    <%= link_to "All", guide_path(q: @query.presence), aria: { current: ("page" unless @category) } %>
+    <% Guide::Registry::CATEGORIES.each do |category| %>
+      <%= link_to category.title, guide_path(q: @query.presence, category: category.id),
+        aria: { current: ("page" if @category == category.id) } %>
+    <% end %>
+  </nav>
+  <% if @orientation %>
+    <section id="<%= @orientation.id %>" class="guide-introduction" aria-labelledby="shelf-title">
+      <h2 id="shelf-title"><%= @orientation.title %></h2>
+      <%= render "definition", concept: @orientation, contextual: false %>
+    </section>
+  <% end %>
+  <% if @categories.empty? %>
+    <p>No concepts match your search. <%= link_to "Clear search", guide_path(category: @category) %></p>
+  <% end %>
+  <% @categories.each do |category| %>
+    <section class="guide-category" aria-labelledby="guide-category-<%= category.id %>">
+      <h2 id="guide-category-<%= category.id %>"><%= category.title %></h2>
+      <% category.concepts.each do |concept| %>
+        <% next if concept == @orientation %>
+        <details class="guide-entry" id="<%= concept.id %>">
+          <summary><%= concept.title %></summary>
+          <%= render "definition", concept:, contextual: false %>
+        </details>
+      <% end %>
+    </section>
+  <% end %>
+</div>

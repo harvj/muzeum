@@ -748,94 +748,69 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
 .resolution-review .review-string-label,
 .review-source-claims dt { margin: 0; color: var(--muted); font-size: .75rem; font-weight: 500; text-transform: none; }
 .review-source-claims > div { display: flex; flex-direction: column-reverse; gap: 0; }
-.muzeum-guide {
-  inset: 0 0 0 auto;
-  margin: 0;
-  inline-size: min(30rem, calc(100% - 1rem));
-  max-inline-size: 100%;
-  block-size: 100%;
-  max-block-size: 100%;
-  border: 0;
-  border-inline-start: 1px solid var(--line);
-  padding: 1rem;
-  color: var(--ink);
-  background: var(--card);
+.guide-page, .identity-editor-page {
+  width: min(100%, 55rem);
+  margin-inline: auto;
 }
-.muzeum-guide[open] { animation: guide-slide-in .2s ease-out; }
-@keyframes guide-slide-in { from { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .muzeum-guide[open] { animation: none; } }
-.muzeum-guide::backdrop { background: transparent; }
-.muzeum-guide-heading {
-  position: sticky;
-  inset-block-start: -1rem;
-  z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding-block: .5rem;
-  background: var(--card);
-}
-.muzeum-guide section { scroll-margin-block-start: 3.5rem; }
-.identity-assignment-summary { display: flex; align-items: center; gap: .4rem; }
-.identity-assignment-summary p { margin: 0; }
-.identity-color-picker { margin: .65rem 0; padding: 0; border: 0; }
-.identity-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 44px);
-  gap: 4px;
-  margin-block: .4rem;
-}
+.guide-page h1 { margin-bottom: 1rem; }
+.guide-introduction { max-width: 70ch; margin-block: 1.5rem 1.7rem; }
+.guide-definition p { margin-block: .6rem; max-width: 72ch; }
+.guide-search-field { display: flex; gap: .45rem; max-width: 34rem; }
+.guide-search-field input[type="search"] { min-width: 0; }
+.guide-search-field input[type="submit"] { cursor: pointer; }
+.guide-filters, .guide-related { display: flex; flex-wrap: wrap; gap: .3rem .75rem; margin-block: .7rem; }
+.guide-filters a { padding: .2rem .55rem; border-radius: .3rem; text-decoration: none; }
+.guide-filters [aria-current] { background: var(--surface-accent); box-shadow: inset 0 -2px 0 var(--ink); }
+.guide-category { margin-block: 1.45rem; }
+.guide-category h2 { margin-bottom: .35rem; }
+.guide-entry, .guide-introduction { scroll-margin-block-start: 7rem; }
+.guide-entry + .guide-entry { border-top: 1px solid var(--line); }
+.guide-entry summary { cursor: pointer; padding: .4rem .25rem; }
+.guide-entry summary:is(:hover, :focus-visible) { background: var(--surface-accent); }
+.guide-entry .guide-definition { padding-inline: .9rem .25rem; padding-bottom: .7rem; }
+.guide-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .55rem; padding: 0; list-style: none; }
+.guide-palette li, .identity-summary-colors li { display: flex; gap: .5rem; align-items: baseline; }
+.guide-palette small { display: block; color: var(--muted); }
+.guide-context [aria-busy="true"]:empty::before, .musical-identity-dialog [aria-busy="true"]:empty::before { content: "Loading…"; }
+
+.identity-assignment-summary { margin-block: .65rem; }
+.identity-summary-colors { padding: 0; list-style: none; margin-block: .2rem; }
+.identity-summary-colors li { align-items: center; font-size: .86rem; }
+.identity-color-picker { margin: .75rem 0; padding: 0; border: 0; min-inline-size: 0; }
+.identity-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .6rem; }
 .identity-choice {
   position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem;
   margin: 0;
   cursor: pointer;
+  font-size: .78rem;
 }
-.identity-choice .identity-swatch {
-  inline-size: 32px;
-  block-size: 32px;
-  border-color: var(--muted);
-}
-.identity-choice :checked + .identity-swatch {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.identity-choice:has(:focus-visible) {
-  outline: 2px dashed var(--ink);
-  outline-offset: 1px;
-}
-.identity-choice-order {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 4px;
-  pointer-events: none;
-  font-weight: 700;
-}
+.identity-choice .identity-swatch { inline-size: 1.4rem; block-size: 1.4rem; border-color: var(--muted); }
+.identity-choice :checked + .identity-swatch { outline: 1px solid var(--ink); outline-offset: 2px; }
+.identity-choice:has(:focus-visible) { outline: 2px dashed var(--ink); outline-offset: 1px; }
 .identity-choice-order:not(:empty) {
+  position: absolute;
+  inset-inline-start: .525rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  width: .95rem;
+  height: .95rem;
+  line-height: .95rem;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 2px;
   background: var(--card);
   color: var(--ink);
-  inset: 13px;
-  line-height: 1;
+  pointer-events: none;
 }
+.identity-editor-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .65rem; }
+.identity-editor-actions button, .guide-context button, .musical-identity-dialog button { min-height: 2rem; padding: .25rem .55rem; }
+.identity-editor-page .identity-editor-cancel { display: none; }
+.identity-editor-page textarea { display: block; max-width: 100%; }
 .identity-color-picker [role="status"]:empty { margin: 0; }
-#guide-assignment textarea {
-  display: block;
-  inline-size: 100%;
-  min-block-size: 4rem;
-  padding: .45rem;
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-.guide-palette { padding: 0; list-style: none; }
-.guide-palette li { display: flex; gap: .55rem; align-items: center; }
 .identity-swatch {
   inline-size: 18px;
   block-size: 18px;
@@ -846,11 +821,6 @@ main .plays-tools button[aria-pressed="true"] { background-color: var(--surface-
 }
 .site-footer nav { margin-block-end: .3rem; }
 
-.guide-dual-example { display: flex; align-items: center; gap: .55rem; margin-inline: 0; }
-.identity-swatch-dual {
-  inline-size: 2.5rem;
-  background: linear-gradient(120deg, var(--identity-color) 50%, var(--identity-blue) 50%);
-}
 .identity-black { --identity-color: var(--identity-black); }
 .identity-brown { --identity-color: var(--identity-brown); }
 .identity-salmon { --identity-color: var(--identity-salmon); }

@@ -9,4 +9,5 @@
   <article><span class="muted">Latest scrobble</span><p class="date"><%= @latest&.utc&.strftime("%d %b %Y") || "No history yet" %></p><p class="muted"><%= @latest&.utc&.strftime("%H:%M:%S UTC") %></p></article>
   </div>
   <p class="muted">Counts describe reported names. Album and track counts include the reported artist.</p>
+  <%= guide_reference("listening-history", "About listening history") %>
 </section>

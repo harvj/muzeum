@@ -1,0 +1,249 @@
+exploring:
+  title: Exploring music
+  concepts:
+    digital-music-shelf:
+      title: Your digital music shelf
+      text: |
+        Muzeum is a place to explore the music that has been part of your life and decide what you want to hear today.
+
+        Like standing before a shelf of records, browsing Muzeum invites you to rediscover familiar music, revisit forgotten favorites, explore different recordings, and follow your curiosity.
+
+        Your listening history gives that shelf a dimension that a physical collection cannot provide: time. You can explore not only what you have listened to, but when, how often, and how your listening has changed.
+
+        Musical identity colors provide another way to explore your collection, through character, texture, and feeling rather than genre alone.
+
+        Behind this experience is a growing shared catalog of musical knowledge. Muzeum establishes relationships between Artists, Songs, Recordings, and Releases so that your listening history becomes increasingly meaningful and navigable.
+
+        Your past listening is not simply something to measure. It is something to draw upon when deciding what to listen to next.
+      related: [browsing-library, rediscovering-music, musical-character]
+    browsing-library:
+      title: Browsing your library
+      text: Start with an Artist, Release, Recording or Song. Follow the catalog links to see a favorite in context, find another version, or see where a track appears. Use Plays to revisit a particular stretch of listening.
+      related: [personal-library, recording-versions, listening-history]
+    rediscovering-music:
+      title: Rediscovering music
+      text: Use familiar Artists and Releases as starting points. A view of when you listened can remind you of an album you had on repeat years ago. A Song's recordings can point you toward a different performance of something you already love.
+      related: [listening-history, song-history, musical-character]
+    musical-character:
+      title: Musical character
+      text: Musical character describes how music feels, sounds, and moves. The personal Resolution dashboard gives each distinct represented Recording one share. Two colors split that share evenly, and unassigned Recordings stay in the denominator. The five leading percentages help you see which characters are most represented in your listening.
+      related: [musical-identity-colors, personal-musical-identity, resolution-coverage]
+    musical-identity-colors:
+      title: Musical identity colors
+      text: |
+        A primary color describes the most defining musical character. An optional secondary color describes another meaningful affinity. A neutral badge has no assigned color. A two-color identity belongs to the music as a whole.
+
+        Genre is evidence for musical character. Power pop and emo may both support an earnest or yearning quality, while grunge can support a raw or gritty quality. A genre label cannot tell you everything about how a Recording sounds or how you hear it.
+      related: [shared-musical-identity, musical-identity-inheritance, personal-musical-identity]
+    listening-to-next:
+      title: Using past listening to choose what to hear next
+      text: Try starting with a Release you used to hear often or a Recording you returned to during a particular year. Follow its Artist, Song or Release links for a different way into familiar music. Your history is available for exploration while unresolved entries remain in the archive.
+      related: [rediscovering-music, recording-history, unresolved-observations]
+knowledge:
+  title: Musical knowledge
+  concepts:
+    canonical-identity:
+      title: Canonical identity
+      text: A canonical identity is an established catalog entry that connects evidence about the same musical entity. A single entry can bring together several names or provider identifiers. Similar names can also belong to different people or works.
+      related: [artist, song, recording, release, names-and-languages, evidence-sources]
+    artist:
+      title: Artist
+      text: An Artist is a credited person or group. One Recording or Release can credit several Artists. Muzeum keeps those credits attached to the entity they describe, so the performer on a track can differ from the Artist credited on the Release.
+      related: [recording, release, names-and-languages]
+    song:
+      title: Song
+      text: A Song identifies a musical work that can be performed and recorded more than once. A studio performance, a live performance and a cover can share one Song while retaining their own Recordings and credits.
+      related: [recording, recording-versions, song-history]
+    recording:
+      title: Recording
+      text: A Recording is a distinct recorded realization of music. The same Recording can appear on its original album, a single and a compilation. Confirming a Recording and verifying where it appears are separate decisions.
+      related: [song, release, recording-versions, recording-reconciliation]
+    recording-versions:
+      title: Recording versions
+      text: A live take and a studio take can share a Song while remaining distinct Recordings. Edits, remixes, and provider entries need evidence of what differs. An edition label or a remaster date alone does not establish a new Recording.
+      related: [song, recording, edition, recording-reconciliation]
+    release:
+      title: Release
+      text: A Release represents an established musical program, such as an album, EP or single. Verified appearances can connect a Recording to more than one Release. A Release can be represented in your listening history even when the edition you played is unknown.
+      related: [edition, original-publication, recording, release-history]
+    edition:
+      title: Edition
+      text: An edition is a particular publication of a Release, such as an initial pressing or a reissue. Differences in format, region or date can distinguish editions without establishing a separate canonical Release.
+      related: [release, original-publication, tracklists, additional-recordings]
+    original-publication:
+      title: Original publication
+      text: The original publication is the first supported publication of a Release's musical program. A recording date describes when the music was recorded, a publication date describes when the program appeared, and an edition date describes a particular issue. The dates can be years apart.
+      related: [release, edition, core-program]
+    core-program:
+      title: Core musical program
+      text: A Release's core program is its established original track sequence. When credible first-publication tracklists disagree, evidence or a deliberate choice is needed before selecting an original program.
+      related: [original-publication, tracklists, additional-recordings]
+    additional-recordings:
+      title: Additional Recordings
+      text: A later edition may add bonus tracks or other material. Muzeum can retain those verified appearances while keeping the original program intact. An appearance makes no claim that you played it.
+      related: [edition, core-program, release-history]
+    tracklists:
+      title: Verified tracklists
+      text: A verified tracklist identifies the music and ordering for a supported publication. It can include music you have never heard. Track positions describe a program and do not count as listening events.
+      related: [core-program, publication-sides, native-listening]
+    publication-sides:
+      title: Publication side divisions
+      text: Some publications have documented sides. A verified side groups its actual ordered tracks. Muzeum can log a whole side when that boundary is established for the Release.
+      related: [tracklists, native-listening, media-independence]
+    recording-reconciliation:
+      title: Recording identity reconciliation
+      text: When evidence shows that separate catalog entries describe the same Recording, Muzeum can treat them as one effective identity. Original observations and prior decisions are retained. Similar titles alone do not establish equivalence.
+      related: [canonical-identity, recording-versions, evidence]
+    names-and-languages:
+      title: Names, languages, translations, and aliases
+      text: A musical identity can have several established names. Muzeum retains their language and source and uses them for discovery. An established English name can appear alongside the original. A reported spelling or an unverified translation does not become an established name by itself.
+      related: [artist, canonical-identity, observed-metadata]
+    evidence-sources:
+      title: MusicBrainz and other evidence sources
+      text: MusicBrainz supplies identifiers, credits, tracklists and other evidence. Muzeum can also evaluate verified publication sources and retained historical evidence. Each source can be incomplete, and Muzeum evaluates what it supports.
+      related: [provider-independent-knowledge, evidence, shared-musical-identity]
+    provider-independent-knowledge:
+      title: Provider-independent musical knowledge
+      text: Muzeum owns its canonical catalog and can establish an identity from sufficiently verified evidence. Several external identifiers may describe one canonical entry. MusicBrainz evidence is useful even though MusicBrainz does not decide what Muzeum can establish.
+      related: [canonical-identity, evidence-sources, shared-catalog]
+listening:
+  title: Listening
+  concepts:
+    scrobble:
+      title: Scrobble
+      text: A scrobble is an imported listening observation reported by Last.fm, including the strings and time it reported. It tells you what was reported and cannot establish that you heard an entire track or an exact passage.
+      related: [play, scrobble-surface, listening-time]
+    play:
+      title: Play
+      text: A Play is one included listening observation in Muzeum. It can come from an imported scrobble or from listening you log directly. Several Plays of the same Recording remain distinct events in your history.
+      related: [scrobble, native-listening, combined-histories]
+    listening-history:
+      title: Listening history
+      text: Your history shows included Plays by time. Counts capture how often you returned to music, and time views help you explore periods of listening. Imported and directly logged Plays can appear together.
+      related: [play, recording-history, listening-time, listening-to-next]
+    listening-time:
+      title: Listening time
+      text: Muzeum estimates listening time using known Recording durations or retained duration estimates. Plays with unknown duration still count as Plays. An estimate cannot establish how much of a track you heard.
+      related: [estimated-listening, play, combined-histories]
+    recording-history:
+      title: Recording history
+      text: Recording history brings together included Plays attributed to the same effective Recording, even when the original strings differ. Explore it to see when you returned to a particular performance or version.
+      related: [recording, song-history, listening-history]
+    song-history:
+      title: Song history
+      text: Song history can bring together Plays across Recordings of the same Song and observations attributed directly to the Song. A direct Song attribution does not establish which recording was heard.
+      related: [song, recording-history, direct-attribution]
+    release-history:
+      title: Release history
+      text: Release history can include listening to Recordings in the Release's effective tracklist. A Play of a Recording that appears on two Releases can be relevant to both histories. Per-Play Release credit is separate and is used for disjoint Release rankings.
+      related: [release, combined-histories, individual-play-attribution]
+    combined-histories:
+      title: Combined listening histories
+      text: Combined histories count each underlying Play once. If an album and a compilation both contain a Recording you heard once, each separate history can show that Play, while a combined history counts it once.
+      related: [release-history, play, listening-time]
+    native-listening:
+      title: Logging listening in Muzeum
+      text: Use Log listening on a Release, Recording or Plays page. Log a single Recording, a whole Release, a selection of tracks or a verified side. Directly logged listening appears in your private history alongside eligible imports.
+      related: [play, publication-sides, estimated-listening, listening-corrections]
+    estimated-listening:
+      title: Estimated timestamps and durations
+      text: A logged program starts at the time you provide. Where duration is known, Muzeum can estimate subsequent track times. These times and the total listening duration are estimates. The capture retains its evidence.
+      related: [native-listening, listening-time, media-independence]
+    listening-corrections:
+      title: Listening corrections
+      text: You can revise or reverse a directly logged capture. Muzeum retains its correction history. Excluding an imported Play changes what counts in your library and preserves Last.fm's original observation.
+      related: [native-listening, scrobble, personal-listening-attribution]
+    media-independence:
+      title: Media independence
+      text: Listening belongs to the music and the observation. You can log music heard on vinyl, a CD, a stream or elsewhere without claiming a particular commercial edition.
+      related: [native-listening, edition, publication-sides]
+resolution:
+  title: Resolution
+  concepts:
+    observed-metadata:
+      title: Observed metadata
+      text: An imported observation retains the Artist, Album and Track strings Last.fm reported. Those strings help find evidence. They can contain aliases, errors or different spellings and remain available after resolution.
+      related: [scrobble-surface, names-and-languages, evidence]
+    scrobble-surface:
+      title: Scrobble surface
+      text: A scrobble surface is one exact combination of source archive and reported Artist, Album and Track strings. Many Plays can share that combination. Different strings may still describe the same music.
+      related: [scrobble, resolution-coverage, direct-attribution]
+    investigation:
+      title: Investigation
+      text: An investigation gathers and compares catalog matches, publication evidence and retained observations. Its results can support a decision, suggest possibilities or leave the music unresolved.
+      related: [evidence, resolution, unresolved-observations, suggested-resolutions]
+    evidence:
+      title: Evidence
+      text: Evidence can include credits, identifiers, track positions, durations and publication details. Matching Artist and Album strings are useful clues. A trustworthy identity decision also needs evidence that distinguishes the music from plausible alternatives.
+      related: [evidence-sources, investigation, canonical-identity]
+    resolution:
+      title: Resolution
+      text: Resolution connects observed listening to established musical knowledge, such as a Song or a verified Recording. The original observation stays intact, and the decision determines how that listening appears in your library.
+      related: [direct-attribution, individual-play-attribution, unresolved-observations]
+    unresolved-observations:
+      title: Unresolved observations
+      text: When evidence is insufficient or conflicts, leaving an observation unresolved preserves uncertainty. You can still see the listening you reported, and a later discovery can make a better-supported decision possible.
+      related: [investigation, evidence, resolution-coverage]
+    direct-attribution:
+      title: Direct attribution
+      text: A listener can assign an exact surface directly to a Song or Recording. Matching Plays inherit that decision across past and future observations unless an individual Play has its own decision.
+      related: [scrobble-surface, song-history, individual-play-attribution]
+    individual-play-attribution:
+      title: Individual Play attribution
+      text: When one Play differs from other observations with the same strings, an individual attribution takes precedence for that Play alone. This can preserve the particular Recording or Release credit you can support for that event.
+      related: [direct-attribution, release-history, personal-listening-attribution]
+    resolution-coverage:
+      title: Resolution coverage
+      text: Your dashboard counts exact scrobble surfaces across your authorized archives after exclusions. A surface is resolved when at least one included Play has an effective Song or Recording attribution. Repeated Plays do not inflate coverage, and directly logged Plays are outside the scrobble denominator.
+      related: [scrobble-surface, suggested-resolutions, public-catalog-statistics]
+    suggested-resolutions:
+      title: Suggested resolutions
+      text: Muzeum prioritizes wholly unresolved surfaces using listening frequency and recency, related observations, known catalog names and retained evidence. Resolving one surface can make a related investigation more promising. A previous unsuccessful investigation stays out of suggestions until relevant knowledge changes. The complete inventory is always available.
+      related: [resolution-coverage, investigation, reuse-of-knowledge]
+    reuse-of-knowledge:
+      title: Reusing established musical knowledge
+      text: A verified Recording, Release or alternate name can make the next investigation easier. Another listener's choices can supply clues while your own attribution remains yours to decide.
+      related: [shared-catalog, personal-listening-attribution, suggested-resolutions]
+shared-and-personal:
+  title: Shared and personal knowledge
+  concepts:
+    shared-catalog:
+      title: Shared canonical catalog
+      text: Authenticated listeners share Muzeum's canonical Artists, Songs, Recordings and Releases. Establishing a verified relationship can help everyone who browses that music. Shared catalog knowledge does not disclose who heard it.
+      related: [canonical-identity, personal-library, privacy]
+    personal-library:
+      title: Personal library
+      text: Your library brings together your authorized imported archive and the listening you log directly. Your decisions and exclusions determine what contributes, while the catalog supplies shared musical relationships.
+      related: [digital-music-shelf, personal-listening-attribution, privacy]
+    personal-listening-attribution:
+      title: Personal listening attribution
+      text: Your surface and individual Play decisions govern how your listening is understood. Other listeners may reach different conclusions from their observations without changing your history or decisions.
+      related: [direct-attribution, individual-play-attribution, shared-catalog]
+    shared-musical-identity:
+      title: Muzeum default musical identity
+      text: Muzeum uses supported MusicBrainz genre and tag evidence to assign shared Artist colors automatically. Catalog curators can deliberately set shared colors. Their decisions take precedence over future automation. The editor shows these defaults as a read-only reference.
+      related: [musical-identity-colors, musical-identity-inheritance, personal-musical-identity]
+    personal-musical-identity:
+      title: Personal musical identity
+      text: Open the musical identity badge to choose how the music appears in your library. You can choose a primary and optional secondary color or mark the music deliberately neutral. Your choices remain private and do not modify the shared catalog.
+      related: [personal-overrides, reset-to-default, musical-character]
+    musical-identity-inheritance:
+      title: Musical identity inheritance
+      text: A Release or Recording without direct colors can inherit the palette of its credited Artists when the available palettes agree. Conflicting palettes leave it neutral. Personal Artist palettes can affect inheritance in your library, and a direct identity for the descendant takes precedence.
+      related: [shared-musical-identity, personal-musical-identity, personal-overrides]
+    personal-overrides:
+      title: Personal overrides
+      text: Your direct palette or deliberately neutral decision takes precedence over the shared and inherited colors of that entity. It continues to apply as the catalog changes until you replace it or reset to default.
+      related: [personal-musical-identity, musical-identity-inheritance, reset-to-default]
+    reset-to-default:
+      title: Reset to default
+      text: Reset to default removes the current personal override so future shared changes and applicable inheritance can flow through. Clear colors instead establishes a personal neutral decision. Both preserve earlier decisions in history.
+      related: [personal-overrides, shared-musical-identity, musical-identity-inheritance]
+    privacy:
+      title: Privacy
+      text: General Guide explanations and approved catalog totals are public. Your personal listening, attribution decisions and color overrides are private. Existing intentionally published listening profiles follow their own access rules.
+      related: [shared-catalog, personal-library, public-catalog-statistics]
+    public-catalog-statistics:
+      title: Public catalog maturity statistics
+      text: Muzeum's public page shows how many unique stored scrobble surfaces are resolved, counts of canonical entities, and shared primary Artist colors. Each Artist counts once, including those without a color. These aggregates describe the catalog without identifying listeners or publishing personal decisions.
+      related: [resolution-coverage, shared-catalog, musical-character]

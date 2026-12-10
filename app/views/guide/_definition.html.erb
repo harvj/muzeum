@@ -1,0 +1,24 @@
+<div class="guide-definition">
+  <% concept.text.split(/\n\s*\n/).each do |paragraph| %>
+    <p><%= paragraph.strip %></p>
+  <% end %>
+  <% if concept.id == "musical-identity-colors" %>
+    <ul class="guide-palette">
+      <% MusicalIdentity::Palette::CHARACTERS.each do |color, character| %>
+        <li><span class="identity-swatch identity-<%= color %>" aria-hidden="true"></span>
+          <span><%= character %><small><%= MusicalIdentity::Palette::COLORS.fetch(color) %></small></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <nav class="guide-related" aria-label="Related concepts for <%= concept.title %>">
+    <% concept.related.each do |id| %>
+      <% related = Guide::Registry::CONCEPTS.fetch(id) %>
+      <%= link_to related.title, guide_path(anchor: related.id),
+        data: contextual ? { action: "guide-reference#open", url: guide_concept_path(related.id) } : {} %>
+    <% end %>
+  </nav>
+  <% unless contextual %>
+    <%= link_to "Link to this concept", guide_path(anchor: concept.id), class: "utility-link" %>
+  <% end %>
+</div>

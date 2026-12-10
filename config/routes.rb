@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
   get "application-shell", to: "application_shell#show", as: :application_shell
+  get "guide", to: "guide#show"
+  get "guide/concepts/:id", to: "guide#concept", as: :guide_concept
   get "site-art", to: "site_art#show"
   get "up" => "rails/health#show", as: :rails_health_check
   get "login", to: "sessions#login"
@@ -32,7 +34,9 @@ Rails.application.routes.draw do
   %i[artists releases recordings].each do |section|
     resources section, only: %i[index show], controller: "canonical_library", defaults: { section: } do
       post :import, on: :member
+      get :musical_identity, on: :member, action: :edit_musical_identity
       patch :musical_identity, on: :member
+      get :shared_musical_identity, on: :member, action: :edit_shared_musical_identity
       if section == :releases
         post :investigate_sides, on: :member
         post :retain_sides, on: :member

@@ -739,11 +739,12 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     account = LastfmAccount.associate!(user, "colors-owner")
     ListeningProfile.establish!(account:, owner: user, reference: "Fixture authorization")
     artist = Artist.create!(name: "Color test", mbid: SecureRandom.uuid)
-    get artist_path(artist)
-    expect(response.body).to include("Save my colors")
     endpoint = musical_identity_artist_path(artist)
+    get endpoint
+    expect(response.body).to include("Your musical identity")
+    expect(response.body).not_to include("Save shared colors")
     patch endpoint, params: { musical_identity: { colors: %w[light-green blue], head: "" } }
-    expect(response).to redirect_to(artist_path(artist, anchor: "guide-assignment"))
+    expect(response).to redirect_to(artist_path(artist))
     first = MusicalIdentityDecision.sole
     expect(first).to have_attributes(entity: artist, user:, colors: %w[light-green blue])
 
@@ -773,6 +774,8 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
 
     get artist_path(release_artist)
     expect(response.body).not_to include("Save shared colors")
+    get shared_musical_identity_artist_path(release_artist)
+    expect(response).to have_http_status(:forbidden)
     expect do
       patch musical_identity_artist_path(release_artist), params: input
     end.not_to change(MusicalIdentityDecision, :count)
@@ -781,12 +784,12 @@ RSpec.describe "Canonical library and resolution workspace", type: :request do
     account = LastfmAccount.associate!(user, "local-colors-owner")
     ListeningProfile.establish!(account:, owner: user, reference: "Fixture authorization")
     [ release_artist, recording_artist, recording, release ].each do |entry|
-      get polymorphic_path(entry)
-      expect(response.body).to include("Save shared colors", "Save my colors", "Musical rationale")
+      get polymorphic_path([ :shared_musical_identity, entry ])
+      expect(response.body).to include("Save shared colors", "Musical rationale")
       expect do
         patch polymorphic_path([ :musical_identity, entry ]), params: input
       end.to change(MusicalIdentityDecision, :count).by(1)
-      expect(response).to redirect_to(polymorphic_path(entry, anchor: "guide-assignment"))
+      expect(response).to redirect_to(polymorphic_path(entry))
       expect(MusicalIdentityDecision.latest_for([ entry ])[[ entry.class.name, entry.id ]]).to have_attributes(
         entity: entry, user:, colors: %w[blue])
     end

@@ -7,6 +7,7 @@ class MusicalIdentityDecision < ApplicationRecord
   validates :entity_type, inclusion: { in: %w[Artist Release Recording] }
   validates :rationale, length: { maximum: 1000 }
   validate :valid_palette
+  validate :valid_neutral_choice
 
   def self.latest_for(entries, stream: where(personal: false))
     entries.compact.group_by { |entry| entry.class.name }.each_with_object({}) do |(type, items), decisions|
@@ -35,9 +36,9 @@ class MusicalIdentityDecision < ApplicationRecord
     all = entries + artists.values
     decisions = latest_for(all)
     MusicalIdentity::AutomaticAssignment.shared_assignments(all.grep(Artist).uniq, decisions)
-    decisions.merge!(personal_for(all, listener).select { |_, decision| decision.colors.present? }) if listener
+    decisions.merge!(personal_for(all, listener).select { |_, decision| decision.colors.present? || decision.neutral? }) if listener
     inherited = credits.filter_map do |key, ids|
-      next if decisions[key]&.colors.present?
+      next if decisions[key]&.colors.present? || decisions[key]&.neutral?
 
       sources = ids.uniq.filter_map do |id|
         artists.fetch(id) if decisions[[ "Artist", id ]]&.colors.present?
@@ -58,6 +59,10 @@ class MusicalIdentityDecision < ApplicationRecord
   end
 
   private
+
+  def valid_neutral_choice
+    errors.add(:neutral, "requires a personal decision with no colors") if neutral? && (!personal? || colors.present?)
+  end
 
   def valid_palette
     unless colors.size <= MusicalIdentity::Palette::MAX_COLORS && colors.uniq == colors && (colors - MusicalIdentity::Palette::COLORS.keys).empty?

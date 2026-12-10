@@ -50,3 +50,9 @@ Bring the exact qualified release commit into protected GitHub main before
 promotion. Preserve ancestry with a merge commit when needed. Muzeum's
 protected prepare operation records the ancestry check before withdrawal or
 migration. Follow [Infrastructure REL-01](https://github.com/harvj/infrastructure/blob/main/docs/standards/main-branch-release-integrity.md).
+
+## The digital music shelf and Guide
+
+Muzeum supports exploration, reflection and resolution. An ordinary listener should be able to choose what to hear today and rediscover their music without participating in catalog construction.
+
+Review and update affected concepts in `config/guide.yml` whenever listener-facing domain semantics change. Keep concept identifiers and contextual links stable. The Guide describes current behavior. Use the engineering and domain documents for implementation contracts and historical release details.

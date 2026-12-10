@@ -13,7 +13,7 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body data-controller="guide" data-action="hashchange@window->guide#openFromLocation">
+  <body data-controller="guide-reference<%= " musical-identity" if current_user %>">
     <%= tag.div id: "site-art-environment", class: "stone-environment", aria: { hidden: true },
                 data: { controller: "site-art", turbo_permanent: true, site_art_urls_value: SiteArt.snapshot } %>
     <a class="shell-skip-link" href="#main-content">Skip to content</a>
@@ -50,7 +50,7 @@
       <%= yield %>
     </main>
     <footer class="site-footer">
-      <nav aria-label="Help"><%= link_to "Guide", "#guide-overview", class: "entity-link guide-trigger", data: { action: "guide#open" } %></nav>
+      <nav aria-label="Help"><%= link_to "Guide", guide_path, class: "entity-link" %></nav>
       <div class="footer-release">
         <span>© <%= Date.current.year %> <%= link_to "Jim Harvey", "https://harvj.com/" %></span>
         <% if (label = running_release_label) %><span>Muzeum <%= label %></span><% end %>
@@ -61,6 +61,7 @@
       <summary aria-label="Appearance settings"><span aria-hidden="true">◐</span></summary>
       <%= render "shared/appearance" %>
     </details>
-    <%= render "shared/guide" %>
+    <%= render "shared/guide_dialog" %>
+    <%= render "shared/musical_identity_dialog" if current_user %>
   </body>
 </html>

@@ -1,0 +1,10 @@
+<dialog class="listening-capture-dialog musical-identity-dialog" aria-labelledby="musical-identity-title" data-musical-identity-target="dialog"
+  data-action="click->musical-identity#dismissOutside cancel->musical-identity#cancel close->musical-identity#closed turbo:before-morph-element->musical-identity#preserveWhileOpen">
+  <div class="listening-capture-heading">
+    <h2 id="musical-identity-title">Musical identity</h2>
+    <button type="button" data-action="musical-identity#close" autofocus>Close</button>
+  </div>
+  <p role="alert" data-musical-identity-target="error" hidden></p>
+  <div data-musical-identity-target="body"></div>
+</dialog>
+<p class="visually-hidden" role="status" data-musical-identity-target="status"></p>

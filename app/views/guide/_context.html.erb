@@ -1,0 +1,3 @@
+<h3 tabindex="-1"><%= concept.title %></h3>
+<%= render "guide/definition", concept: concept, contextual: true %>
+<%= link_to "Open in the Guide", guide_path(anchor: concept.id) %>

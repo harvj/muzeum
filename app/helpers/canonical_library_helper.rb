@@ -71,12 +71,19 @@ module CanonicalLibraryHelper
     colors = effective_musical_colors(entry)
     return if colors.empty? && !detailed
 
-    label = colors.map { |color| MusicalIdentity::Palette::COLORS.fetch(color) }.to_sentence.presence || "unclassified"
+    label = colors.map { |color| MusicalIdentity::Palette::CHARACTERS.fetch(color) }.to_sentence.presence || "Neutral"
     if (inherited = inherited_musical_identity(entry))
       label += " · inherited from #{inherited.fetch(:artists).map(&:name).to_sentence}"
     end
-    link_to(detailed ? "#guide-assignment" : "#guide-colors", class: "identity-badge",
-      data: { action: "guide#open", **musical_identity_attributes(entry) },
+    path, data = if @public_profile || !current_user
+      [ guide_path(anchor: "musical-identity-colors"), {
+        action: "guide-reference#open", url: guide_concept_path("musical-identity-colors")
+      } ]
+    else
+      [ polymorphic_path([ :musical_identity, entry ]), { action: "musical-identity#open" } ]
+    end
+    link_to(path, class: "identity-badge",
+      data: { **data, turbo_prefetch: false, **musical_identity_attributes(entry) },
       aria: { label: "Musical identity for #{catalog_title(entry)}: #{label}" }) do
       tag.span(class: "identity-swatch", aria: { hidden: true })
     end

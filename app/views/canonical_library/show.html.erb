@@ -7,6 +7,7 @@
       <h1><%= musical_identity_badge(@entry, detailed: true) %><%= @entry.is_a?(Recording) ? recording_identity_title(@entry) : catalog_title(@entry) %>
         <%= catalog_release_date(@entry, selection: nil) if @entry.is_a?(Release) %></h1>
       <%= canonical_original_name(@entry) %>
+      <p><%= guide_reference(@entry.model_name.singular, "About this #{@entry.model_name.human.downcase}") %></p>
       <% case @entry
          when Release, Recording %>
         <p><span class="catalog-credit"><%= catalog_artists(@entry, badges: false).presence || "Artist credits pending" %></span></p>
@@ -40,6 +41,9 @@
   <%= render "listening_history", metric: (@entry.is_a?(Recording) ? :plays : :milliseconds) %>
   <%= render @entry.model_name.singular %>
   <%= render "shared/canonical_names", entry: @entry %>
+  <% if @may_edit_global_identity %>
+    <%= link_to "Edit shared musical identity", polymorphic_path([:shared_musical_identity, @entry]), class: "utility-link" %>
+  <% end %>
   <% if @entry.is_a?(Release) && @entry.catalog_verified_at? && @may_edit_global_identity %>
     <%= render "publication_sides", release: @entry %>
   <% end %>

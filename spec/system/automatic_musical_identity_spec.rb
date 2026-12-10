@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Automatic colors in the Guide", type: :system do
+RSpec.describe "Automatic colors and the independent identity editor", type: :system do
   before do
     skip "Run with BROWSER_TESTS=1 for browser conformance" unless ENV["BROWSER_TESTS"] == "1"
 
@@ -27,38 +27,19 @@ RSpec.describe "Automatic colors in the Guide", type: :system do
     browser = page.driver.browser
     browser.manage.add_cookie(name: "session_id", value: jar[:session_id], path: "/", http_only: true)
 
-    [ [ 1440, 960, "light" ], [ 390, 844, "dark" ] ].each do |width, height, theme|
-      browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: width < 700)
-      browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: theme } ])
-      visit artist_path(artist)
-      find("a.identity-badge[href='#guide-assignment']", match: :first).click
-      within("dialog[open]") do
-        expect(page).to have_text("Shared assignment")
-        expect(page).to have_button("Save shared colors")
-        expect(page).to have_no_button("Confirm provisional colors")
-        expect(page).to have_no_button("Reject provisional colors")
-      end
-      browser.execute_async_script(<<~JS)
-        const done = arguments[0]
-        const guide = document.querySelector("dialog[open]")
-        Promise.allSettled(guide.getAnimations().map(animation => animation.finished)).then(done)
-      JS
-      if ENV["MUZEUM_GUIDE_SCREENSHOTS"].present?
-        page.save_screenshot(File.join(ENV.fetch("MUZEUM_GUIDE_SCREENSHOTS"), "guide-#{theme}.png"))
-      end
+    visit artist_path(artist)
+    find(".catalog-heading .identity-badge").click
+    within("dialog.musical-identity-dialog[open]") do
+      expect(page).to have_text("Assigned using MusicBrainz evidence")
+      expect(page).to have_no_button("Save shared colors")
+      click_button "Close"
     end
 
-    within("dialog[open]") do
-      expect(page).to have_css("#identity-color-blue:checked", visible: :all)
-      find("label:has(#identity-color-blue)").click
-      expect(page).to have_css("#identity-color-blue:not(:checked)", visible: :all)
-      click_button "Save shared colors"
-    end
-    Selenium::WebDriver::Wait.new(timeout: Capybara.default_max_wait_time).until do
-      page.evaluate_script(<<~JS)
-        document.querySelector("dialog[open] [role=status]")?.textContent.includes("Musical identity saved.")
-      JS
-    end
+    click_link "Edit shared musical identity"
+    expect(page).to have_css("#identity-color-blue:checked", visible: :all)
+    find("label:has(#identity-color-blue)").click
+    click_button "Save shared colors"
+    expect(page).to have_current_path(artist_path(artist))
     expect(MusicalIdentityDecision.sole.colors).to eq([ "light-green" ])
   end
 end

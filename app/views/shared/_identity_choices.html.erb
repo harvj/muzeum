@@ -1,0 +1,15 @@
+<fieldset class="identity-color-picker">
+  <legend>Primary and optional secondary color</legend>
+  <div class="identity-choices">
+    <% MusicalIdentity::Palette::CHARACTERS.each do |color, character| %>
+      <label class="identity-choice">
+        <%= check_box_tag "musical_identity[colors][]", color, colors.include?(color), id: "identity-color-#{color}",
+          class: "visually-hidden", data: { identity_palette_target: "color", action: "change->identity-palette#choose" } %>
+        <span class="identity-swatch identity-<%= color %>" aria-hidden="true"></span>
+        <span class="identity-choice-order" aria-hidden="true"></span>
+        <span><%= character %></span>
+      </label>
+    <% end %>
+  </div>
+  <p role="status" class="muted" data-identity-palette-target="status"></p>
+</fieldset>

@@ -10,6 +10,7 @@ module MusicalIdentity
       def effective_colors = revision.evidence.fetch("colors").first(Palette::MAX_COLORS)
       alias colors effective_colors
       def personal? = false
+      def neutral? = false
     end
 
     def self.latest(type, artist_ids)

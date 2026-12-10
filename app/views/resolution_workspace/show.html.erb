@@ -32,7 +32,7 @@
   <% source = @selected_scrobble || @observation %>
   <p class="review-back">
     <% if (return_path = plays_return_path) %><%= link_to "Back to Plays", return_path, data: { turbo_prefetch: false } %> · <% end %>
-    <%= link_to "Recording resolution", resolution_surfaces_path %> / Observation <%= source.id %>
+    <%= link_to "Recording resolution", resolution_surfaces_path %> / Observation <%= source.id %> · <%= guide_reference("evidence", "About evidence") %>
   </p>
   <h1><%= observed_text(source.payload["track_name"], "Track") %></h1>
   <p class="review-string-label">Recording string</p>

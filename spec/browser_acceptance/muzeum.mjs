@@ -49,6 +49,13 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       assert.equal(await summaryLink.count(), 0);
       assert.equal(await page.getByText('Harbor Lights (reported)', { exact: true }).count(), 0);
     });
+    await step('anonymous-guide', async () => {
+      await page.goto(origin + '/guide#musical-identity-colors');
+      await page.getByRole('heading', { name: 'Your digital music shelf' }).waitFor();
+      await page.locator('#musical-identity-colors[open] .guide-palette').waitFor();
+      assert.equal(await page.locator('#musical-identity-colors .identity-swatch').count(), 12);
+      assert.equal(await page.locator('dialog.musical-identity-dialog').count(), 0);
+    });
     await step('native-password-totp-oidc', async () => {
       await nativeLogin(page, { issuer, callback, start: origin + '/', credentials: identity,
         otp: () => execFileSync(env.PILOT_RUBY, ['-rrotp', '-e', 'puts ROTP::TOTP.new(File.read("otp")).now'],
@@ -72,6 +79,27 @@ await runCandidate({ chromium: chrome, artifact: 'candidate.tar.gz', binding, ou
       await page.getByRole('link', { name: 'View all surfaces' }).click();
       await page.getByRole('heading', { name: 'Surface inventory' }).waitFor();
       await page.goto(origin + '/archive');
+    });
+    await step('contextual-guide-and-personal-editor', async () => {
+      await page.goto(origin + '/archive/summary');
+      const reference = page.getByRole('link', { name: 'About listening history' });
+      await reference.click();
+      const guide = page.locator('dialog.guide-context[open]');
+      await guide.getByRole('heading', { name: 'Listening history' }).waitFor();
+      await page.keyboard.press('Escape');
+      await guide.waitFor({ state: 'hidden' });
+      assert.equal(await reference.evaluate(link => document.activeElement === link), true);
+      assert.equal(page.url(), origin + '/archive/summary');
+      await page.goto(origin + '/recordings?q=Tithe');
+      await page.getByRole('link', { name: 'Tithe', exact: true }).first().click();
+      await page.locator('.catalog-heading .identity-badge').click();
+      const editor = page.locator('dialog.musical-identity-dialog[open]');
+      await editor.getByText('Muzeum default', { exact: true }).waitFor();
+      await editor.getByRole('button', { name: 'Clear colors' }).waitFor();
+      assert.equal(await editor.getByRole('checkbox').count(), 12);
+      assert.equal(await editor.getByRole('button', { name: 'Save shared colors' }).count(), 0);
+      await page.keyboard.press('Escape');
+      await editor.waitFor({ state: 'hidden' });
     });
     for (const { name, width, height } of viewports) {
       await step(name + '-archive-shell', async () => {

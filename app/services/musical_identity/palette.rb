@@ -2,6 +2,21 @@ module MusicalIdentity
   module Palette
     MAX_COLORS = 2
 
+    CHARACTERS = {
+      "black" => "Heavy · Intense · Relentless",
+      "brown" => "Raw · Gritty · Grounded",
+      "salmon" => "Earnest · Melodic · Yearning",
+      "pink" => "Vibrant · Playful · Immediate",
+      "orange" => "Expansive · Building · Cathartic",
+      "yellow" => "Atmospheric · Immersive · Ethereal",
+      "light-green" => "Fluid · Expressive · Spontaneous",
+      "green" => "Exploratory · Intricate · Unconventional",
+      "blue" => "Soulful · Warm · Grooving",
+      "purple" => "Rhythmic · Assertive · Lyrical",
+      "gray" => "Structured · Synthetic · Pulsating",
+      "beige" => "Intimate · Organic · Reflective"
+    }.freeze
+
     COLORS = {
       "black" => "Metal",
       "brown" => "Alternative rock, grunge, classic rock, and hard rock",

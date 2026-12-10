@@ -34,6 +34,8 @@ export default class extends Controller {
     this.colorTargets.forEach(input => {
       const index = this.selected.indexOf(input.value)
       input.checked = index >= 0
+      if (index >= 0) input.setAttribute("aria-description", index === 0 ? "Primary color" : "Secondary color")
+      else input.removeAttribute("aria-description")
       input.parentElement.querySelector(".identity-choice-order").textContent = index < 0 ? "" : index + 1
     })
     this.statusTarget.textContent = ""
