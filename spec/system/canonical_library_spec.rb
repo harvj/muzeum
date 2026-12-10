@@ -1120,7 +1120,8 @@ RSpec.describe "Canonical library resolution workflow", type: :system do
     end
     capture_resolution("featured-credit-resolution", full: true)
     click_button "Resolve this observation"
-    expect(page).to have_text("Recording decision saved.")
+    # The confirmation admits and credits a complete 15-track release before redirecting.
+    expect(page).to have_text("Recording decision saved.", wait: 10)
 
     entry = Recording.find_by!(mbid: source.fetch("id"))
     release = Release.sole
